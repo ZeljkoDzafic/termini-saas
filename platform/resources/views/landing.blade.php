@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TerminiHub — softver za online zakazivanje</title>
+  <meta name="description" content="TerminiHub: online zakazivanje termina za salone, barbere i uslužne biznise. Link za rezervaciju, raspored zaposlenih, podsjetnici i admin panel.">
   <style>
     :root{--bg:#0b1220;--card:#121b2e;--line:#22314f;--text:#e8eefc;--muted:#a9b7d0;--brand:#26c6a2;--brand2:#7ee7cf}
     *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:radial-gradient(1000px 500px at 10% -10%,#1a3a52,transparent),var(--bg);color:var(--text)}
@@ -43,6 +44,7 @@
           @if($orgs->first())<a class="btn btn-primary" href="/b/{{ $orgs->first()->slug }}">Otvori javnu rezervaciju</a>@endif
           <a class="btn btn-ghost" href="#funkcije">Pogledaj funkcije</a>
         </div>
+        <p class="muted" style="margin-top:14px">Podržano: online booking • ručni termini • rasporedi • lista čekanja • email potvrde/podsjetnici • API</p>
       </div>
       <div class="card">
         <div class="kpi"><strong>24/7 online rezervacije</strong>Klijenti zakazuju i van radnog vremena.</div>
@@ -55,14 +57,14 @@
 
     <div class="section" id="funkcije">
       <h2>Sve što treba za zakazivanje</h2>
-      <p class="muted">MVP spreman za produkcijsko testiranje i dalji razvoj.</p>
+      <p class="muted">MVP spreman za pilot i dalje produkcijsko hardeniranje.</p>
       <div class="grid">
         <div class="feature"><strong>Online booking link</strong><p class="muted">Javni profil `/b/{slug}` gdje klijent bira uslugu, zaposlenog i termin.</p></div>
         <div class="feature"><strong>Admin panel</strong><p class="muted">Filament panel za usluge, zaposlene, rasporede, klijente i termine.</p></div>
         <div class="feature"><strong>Rasporedi i odsustva</strong><p class="muted">Radno vrijeme, pauze/odsustva i realna dostupnost.</p></div>
         <div class="feature"><strong>Ručno zakazivanje</strong><p class="muted">Vlasnik može dodati termin telefonom ili uživo.</p></div>
         <div class="feature"><strong>Lista čekanja</strong><p class="muted">Upis klijenata kada nema slobodnih termina.</p></div>
-        <div class="feature"><strong>Podsjetnici</strong><p class="muted">Email podsjetnici + adapteri za SMS/Telegram/Viber/WhatsApp (spremni za povezivanje).</p></div>
+        <div class="feature"><strong>Podsjetnici</strong><p class="muted">Email potvrde/podsjetnici + adapteri za SMS/Telegram/Viber/WhatsApp (spremni za povezivanje).</p></div>
       </div>
     </div>
 
@@ -90,7 +92,7 @@
     </div>
 
     <div class="footer">
-      <div>TerminiHub MVP • Laravel + Filament + API-first • Spremno za Telegram/Viber/WhatsApp/SMS integracije.</div>
+      <div>TerminiHub • Laravel + Filament + API-first • Spec-kit vođen razvoj.</div>
     </div>
   </div>
 </body>
