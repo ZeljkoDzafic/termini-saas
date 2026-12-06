@@ -1,9 +1,11 @@
 <?php
 
 use App\Domain\Scheduling\BookingService;
+use App\Models\Booking;
 use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 
 Route::get('/', function () {
     $orgs = Organization::query()->where('status', 'active')->get(['name', 'slug']);
@@ -24,3 +26,21 @@ Route::get('/b/{slug}', function (string $slug, Request $request, BookingService
 
     return view('public-booking', compact('org', 'services', 'locations', 'staff', 'slots'));
 })->name('public.booking');
+
+Route::get('/booking/{booking}/manage', function (Booking $booking) {
+    $booking->load(['organization', 'service', 'staffProfile', 'client', 'location']);
+
+    return view('booking-manage', compact('booking'));
+})->middleware('signed')->name('public.booking.manage');
+
+Route::post('/booking/{booking}/cancel', function (Booking $booking, Request $request, BookingService $bookingService) {
+    try {
+        $bookingService->cancel($booking, null, $request->string('reason')->toString() ?: null, true);
+
+        return back()->with('ok', 'Termin je otkazan.');
+    } catch (ValidationException $e) {
+        $message = collect($e->errors())->flatten()->first() ?: 'Otkazivanje nije moguće.';
+
+        return back()->with('err', $message);
+    }
+})->middleware('signed')->name('public.booking.cancel');

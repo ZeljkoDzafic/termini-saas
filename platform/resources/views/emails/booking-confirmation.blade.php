@@ -9,5 +9,8 @@
     <tr><td><strong>Vrijeme</strong></td><td>{{ optional($booking->starts_at)->format('d.m.Y H:i') }} - {{ optional($booking->ends_at)->format('H:i') }}</td></tr>
     <tr><td><strong>Status</strong></td><td>{{ $booking->status }}</td></tr>
   </table>
-  <p style="color:#6b7280;font-size:13px">Ako trebate otkazati ili pomjeriti termin, kontaktirajte biznis.</p>
+  <p>
+    <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('public.booking.manage', ['booking' => $booking->id]) }}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none">Upravljaj terminom</a>
+  </p>
+  <p style="color:#6b7280;font-size:13px">Ako trebate otkazati ili pomjeriti termin, možete koristiti link iznad (važi ograničeno vrijeme).</p>
 </body></html>
