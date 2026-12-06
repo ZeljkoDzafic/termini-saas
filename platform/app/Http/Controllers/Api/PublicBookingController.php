@@ -10,6 +10,7 @@ use App\Models\Organization;
 use App\Models\Service;
 use App\Models\StaffProfile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
 class PublicBookingController extends Controller
@@ -86,9 +87,12 @@ class PublicBookingController extends Controller
             'idempotency_key' => $data['idempotency_key'] ?? null,
         ]);
 
+        $manageUrl = URL::temporarySignedRoute('public.booking.manage', now()->addDays(7), ['booking' => $booking->id]);
+
         return response()->json([
             'booking' => $booking->only(['id', 'starts_at', 'ends_at', 'status']),
-            'message' => 'Termin je uspješno rezervisan.',
+            'manage_url' => $manageUrl,
+            'message' => 'Termin je uspješno rezervisan. Potvrda je poslata emailom (ako je unijet).',
         ], 201);
     }
 }
