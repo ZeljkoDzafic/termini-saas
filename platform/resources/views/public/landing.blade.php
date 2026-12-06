@@ -7,7 +7,7 @@
     $brand = (string) config('app.name');
     /** @var array{practices: int, dentists: int, cities: int, featured: list<array<string, mixed>>, popular_cities: list<array{city: string, count: int}>} $showcase */
     $hasPractices = $showcase['practices'] > 0;
-    $features = ['search', 'availability', 'verified', 'reviews', 'emergency', 'region'];
+    $features = ['search', 'availability', 'verified', 'reviews', 'reminders', 'region'];
 @endphp
 
 <x-layouts.public :title="__('ui.landing_hero_title')">
@@ -48,10 +48,6 @@
                 </div>
             @endif
 
-            <a href="{{ route('public.emergency') }}" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700">
-                <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-60 motion-reduce:hidden"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-red-500"></span></span>
-                {{ __('ui.landing_cta_emergency') }} →
-            </a>
         </div>
 
         {{-- Brojke iz imenika --}}
@@ -144,36 +140,6 @@
             </div>
 
             <div class="mt-14 grid gap-5 lg:grid-cols-6">
-                {{-- Odontogram: karton zub po zub (sinteticki primjer, isti prikaz kao u ordinaciji i portalu) --}}
-                <div class="overflow-hidden rounded-3xl bg-white p-8 sm:p-10 lg:col-span-6 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
-                    <div class="grid items-center gap-10 lg:grid-cols-12">
-                        <div class="lg:col-span-4">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"><x-brand-mark class="h-3.5 w-3.5" /> {{ __('ui.landing_teeth_badge') }}</span>
-                            <h3 class="mt-4 text-3xl font-bold tracking-[-0.03em] text-brand-950 text-balance">{{ __('ui.landing_teeth_title') }}</h3>
-                            <p class="mt-3 text-base leading-relaxed text-stone-500">{{ __('ui.landing_teeth_body') }}</p>
-                            <ol class="mt-6 space-y-3" aria-label="{{ __('ui.landing_teeth_timeline') }}">
-                                @foreach ([['46', 'implant', '12.06.'], ['26', 'crown', '01.04.'], ['16', 'filling', '12.03.'], ['21', 'crown_planned', '—']] as [$code, $what, $date])
-                                    <li class="flex items-center gap-3 text-sm">
-                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 font-bold tabular-nums text-brand-950">{{ $code }}</span>
-                                        <span class="flex-1 text-stone-700">{{ __('ui.landing_teeth_'.$what) }}</span>
-                                        <span class="text-xs tabular-nums text-stone-400">{{ $date }}</span>
-                                    </li>
-                                @endforeach
-                            </ol>
-                        </div>
-                        <div class="lg:col-span-8">
-                            <div class="overflow-x-auto rounded-2xl bg-[#f8fafc] p-4 ring-1 ring-black/[.04]">
-                                <x-odontogram.teeth class="min-w-[640px]" :teeth="\App\Domain\Clinical\Odontogram\OdontogramVisual::demo()" />
-                            </div>
-                            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-500" aria-hidden="true">
-                                @foreach (\App\Domain\Clinical\Odontogram\OdontogramFinding::cases() as $item)
-                                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm" style="background: {{ $item->color() }}"></span>{{ $item->label() }}</span>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 {{-- Dostupnost: najveca plocica, sa prikazom termina --}}
                 <div class="overflow-hidden rounded-3xl bg-white p-8 lg:col-span-4 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
                     <x-feature-icon name="availability" class="h-7 w-7 text-brand-600" />
@@ -193,13 +159,12 @@
                     </div>
                 </div>
 
-                {{-- Hitna pomoc --}}
-                <a href="{{ route('public.emergency') }}" class="group flex flex-col rounded-3xl bg-gradient-to-br from-red-600 to-red-700 p-8 text-white lg:col-span-2 shadow-[0_18px_36px_-24px_rgba(185,28,28,.55)] transition duration-300 hover:-translate-y-0.5">
-                    <x-feature-icon name="emergency" class="h-7 w-7" />
-                    <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ __('ui.landing_feature_emergency_title') }}</h3>
-                    <p class="mt-2 text-base leading-relaxed text-white/90">{{ __('ui.landing_feature_emergency_body') }}</p>
-                    <span class="mt-auto pt-8 text-sm font-semibold">{{ __('ui.landing_cta_emergency') }} <span aria-hidden="true" class="inline-block transition group-hover:translate-x-0.5">→</span></span>
-                </a>
+                {{-- Podsjetnici preko kanala koje klijenti vec koriste --}}
+                <div class="flex flex-col rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-8 text-white lg:col-span-2">
+                    <x-feature-icon name="reminders" class="h-7 w-7" />
+                    <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ __('ui.landing_feature_reminders_title') }}</h3>
+                    <p class="mt-2 text-base leading-relaxed text-white/90">{{ __('ui.landing_feature_reminders_body') }}</p>
+                </div>
 
                 @foreach (['search', 'verified', 'reviews'] as $feature)
                     <div class="rounded-3xl bg-white p-8 lg:col-span-2 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">

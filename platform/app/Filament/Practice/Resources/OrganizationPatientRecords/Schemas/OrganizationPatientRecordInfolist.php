@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas;
 
-use App\Domain\Clinical\Odontogram\OdontogramProjector;
-use App\Domain\Clinical\Odontogram\OdontogramVisual;
 use App\Domain\Clinical\Shared\EncryptedBinary;
-use App\Enums\Dentition;
-use App\Filament\Practice\Resources\OrganizationPatientRecords\OrganizationPatientRecordResource;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Models\Document;
 use App\Models\OrganizationPatientRecord;
-use App\Models\ToothEvent;
 use App\Models\User;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -26,8 +21,7 @@ use Illuminate\Support\Facades\Auth;
  * (spec.md US-03 acceptance: "kritična alergija je vidljiva na vrhu kartona" —
  * organization_patient_records.alerts_summary, App\Domain\Clinical\Patient\PatientAlertsSummary).
  *
- * "Odontogram" sekcija prikazuje mali pregled stanja zuba i vodi na Pages\ViewOdontogram, gdje se
- * nalazi upisuju (odontogram v2).
+ * Fotografije klijenta (prije/poslije) vidi uloga sa pravom na dokumente.
  */
 final class OrganizationPatientRecordInfolist
 {
@@ -71,23 +65,9 @@ final class OrganizationPatientRecordInfolist
                             ->badge()
                             ->formatStateUsing(fn (string $state): string => OrganizationPatientRecordForm::statusOptions()[$state] ?? $state),
                     ]),
-                Section::make(PracticeLang::t('practice.odontogram.title'))
-                    // Klinicki sadrzaj: samo uloge sa ClinicalRead (ToothEventPolicy::viewAny);
-                    // recepcija vidi karton bez odontograma.
-                    ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->can('viewAny', ToothEvent::class))
-                    ->schema([
-                        View::make('filament.practice.odontogram-preview')
-                            ->viewData(fn (OrganizationPatientRecord $record): array => [
-                                'teeth' => OdontogramVisual::build(
-                                    app(OdontogramProjector::class)->project($record->patient_identity_id, $record->organization_id),
-                                    Dentition::Permanent,
-                                ),
-                                'url' => OrganizationPatientRecordResource::getUrl('view-odontogram', ['record' => $record]),
-                            ]),
-                    ]),
                 Section::make(PracticeLang::t('practice.photos.title'))
                     ->description(PracticeLang::t('practice.photos.description'))
-                    ->visible(fn (OrganizationPatientRecord $record): bool => Auth::user() instanceof User && Auth::user()->can('viewAny', ToothEvent::class)
+                    ->visible(fn (OrganizationPatientRecord $record): bool => Auth::user() instanceof User && Auth::user()->can('viewAny', Document::class)
                         && Document::query()->where('organization_id', $record->organization_id)->where('patient_identity_id', $record->patient_identity_id)->exists())
                     ->collapsible()
                     ->schema([

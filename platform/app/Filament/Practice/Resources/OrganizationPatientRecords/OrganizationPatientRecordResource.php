@@ -7,7 +7,6 @@ namespace App\Filament\Practice\Resources\OrganizationPatientRecords;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Pages\CreateOrganizationPatientRecord;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Pages\EditOrganizationPatientRecord;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Pages\ListOrganizationPatientRecords;
-use App\Filament\Practice\Resources\OrganizationPatientRecords\Pages\ViewOdontogram;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Pages\ViewOrganizationPatientRecord;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas\OrganizationPatientRecordForm;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas\OrganizationPatientRecordInfolist;
@@ -93,7 +92,6 @@ class OrganizationPatientRecordResource extends Resource
             'create' => CreateOrganizationPatientRecord::route('/create'),
             'view' => ViewOrganizationPatientRecord::route('/{record}'),
             'edit' => EditOrganizationPatientRecord::route('/{record}/edit'),
-            'view-odontogram' => ViewOdontogram::route('/{record}/odontogram'),
         ];
     }
 }

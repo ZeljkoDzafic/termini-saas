@@ -4,33 +4,17 @@ declare(strict_types=1);
 
 namespace App\Livewire\Patient;
 
-use App\Domain\Clinical\Odontogram\OdontogramFinding;
-use App\Domain\Clinical\Odontogram\OdontogramProjector;
-use App\Domain\Clinical\Odontogram\OdontogramSnapshot;
-use App\Domain\Clinical\Odontogram\OdontogramVisual;
-use App\Domain\Clinical\TreatmentPlan\PatientPlanAcceptance;
 use App\Domain\Consent\ConsentGrantService;
-use App\Domain\Consent\ShareableOrganizations;
-use App\Domain\Consent\SharedHistoryReader;
 use App\Domain\Scheduling\AppointmentCannotBeCancelledException;
 use App\Domain\Scheduling\PatientPortalAppointments;
-use App\Enums\Dentition;
 use App\Models\AccessAuditLog;
 use App\Models\Appointment;
 use App\Models\ConsentGrant;
-use App\Models\Organization;
 use App\Models\PatientIdentity;
-use App\Models\PracticeRelationship;
 use App\Models\Review;
-use App\Models\ToothEvent;
 use App\Models\User;
-use App\Support\Authorization\Purpose;
-use App\Support\Tenancy\SetsPostgresTenantVariable;
-use App\Support\Tenancy\TenantContext;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -57,17 +41,9 @@ class PatientPortal extends Component
 
     public ?string $notice = null;
 
-    /** Forma "Podijeli karton" (consent_grant prema izabranoj ordinaciji). */
-    public string $shareOrganizationId = '';
-
-    /** @var list<string> */
-    public array $shareScopes = ['allergies', 'medications', 'dental_history'];
-
-    public string $shareDuration = '90';
-
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['appointments', 'teeth', 'consents', 'access'], true) ? $tab : 'appointments';
+        $this->tab = in_array($tab, ['appointments', 'consents', 'access'], true) ? $tab : 'appointments';
         $this->notice = null;
     }
 
@@ -105,61 +81,6 @@ class PatientPortal extends Component
      * Otkaz termina do roka lokacije (spec 002 PX-07). Vlasnistvo provjerava servis (filter po
      * pacijentu prijavljenog korisnika), pa tudji UUID daje istu poruku kao nepostojeci.
      */
-    /**
-     * Pacijent sam daje saglasnost ordinaciji da vidi njegovu istoriju iz ordinacija u kojima se
-     * vec lijecio ("svi moji izvori"). Kategorije bira pacijent; trajanje je ograniceno ili do
-     * opoziva. Grant pise ISKLJUCIVO ConsentGrantService (sa auditom).
-     */
-    public function shareChart(): void
-    {
-        $patientId = $this->patientIdentityId();
-        $patient = $patientId !== null ? PatientIdentity::query()->find($patientId) : null;
-
-        if (! $patient instanceof PatientIdentity) {
-            return;
-        }
-
-        $scopes = array_values(array_intersect($this->shareScopes, SharedHistoryReader::SCOPES));
-        $recipient = $this->shareOrganizationId;
-
-        if ($scopes === [] || ! array_key_exists($recipient, $this->shareOptions($patient->id))) {
-            $this->notice = __('ui.portal_share_invalid');
-
-            return;
-        }
-
-        $days = match ($this->shareDuration) {
-            '30' => 30,
-            '90' => 90,
-            '365' => 365,
-            default => null,
-        };
-
-        app(ConsentGrantService::class)->grant(
-            patient: $patient,
-            recipientOrganizationId: $recipient,
-            sourceOrganizationIds: [],
-            scopes: $scopes,
-            purpose: Purpose::Treatment->value,
-            noticeVersion: 'portal-share-v1',
-            validUntil: $days === null ? null : CarbonImmutable::now()->addDays($days),
-        );
-
-        $this->shareOrganizationId = '';
-        $this->notice = __('ui.portal_share_done');
-    }
-
-    /**
-     * Ordinacije kojima pacijent moze dati pristup: one koje su javno u imeniku i one sa kojima
-     * vec ima odnos. Nikad slobodan unos ID-a (forma se ne moze iskoristiti za pogadjanje).
-     *
-     * @return array<string, string>
-     */
-    private function shareOptions(string $patientId): array
-    {
-        return app(ShareableOrganizations::class)->forPatient($patientId);
-    }
-
     public function cancelAppointment(string $appointmentId): void
     {
         $patientId = $this->patientIdentityId();
@@ -177,23 +98,6 @@ class PatientPortal extends Component
         }
     }
 
-    public function acceptPlan(string $planId): void
-    {
-        $patientId = $this->patientIdentityId();
-        $patient = $patientId !== null ? PatientIdentity::query()->find($patientId) : null;
-
-        if (! $patient instanceof PatientIdentity) {
-            return;
-        }
-
-        try {
-            app(PatientPlanAcceptance::class)->accept($patient, $planId);
-            $this->notice = __('ui.portal_plan_accepted');
-        } catch (\RuntimeException) {
-            $this->notice = __('ui.portal_plan_not_found');
-        }
-    }
-
     public function render(): View
     {
         $patientId = $this->patientIdentityId();
@@ -202,10 +106,7 @@ class PatientPortal extends Component
             'hasPatientRecord' => $patientId !== null,
             'appointments' => $patientId === null ? [] : $this->appointments($patientId),
             'consents' => $patientId === null ? [] : $this->consents($patientId),
-            'shareOptions' => $patientId !== null && $this->tab === 'consents' ? $this->shareOptions($patientId) : [],
             'accessLog' => $patientId === null ? [] : $this->accessLog($patientId),
-            'teeth' => $patientId !== null && $this->tab === 'teeth' ? $this->teeth($patientId) : null,
-            'plans' => $patientId !== null && $this->tab === 'teeth' && ($p = PatientIdentity::query()->find($patientId)) instanceof PatientIdentity ? app(PatientPlanAcceptance::class)->proposed($p) : [],
             'reviewedIds' => $patientId === null ? [] : array_values(array_filter(Review::withoutTenantScope()->where('patient_identity_id', $patientId)->pluck('appointment_id')->all(), 'is_string')),
         ]);
     }
@@ -244,59 +145,6 @@ class PatientPortal extends Component
             ->limit(50)
             ->get()
             ->all());
-    }
-
-    /**
-     * "Moji zubi" (odontogram v2): stanje zuba i istorija zahvata iz SVIH ordinacija sa kojima
-     * pacijent ima odnos. Citanje ide po ordinaciji, uz postavljenu RLS varijablu i kontekst
-     * ordinacije, pa izolacija tenanta vazi i ovdje; uvid u vlastite podatke je pravo pacijenta.
-     *
-     * @return array{visual: list<array<string, mixed>>, history: list<array{date: string, tooth: string, label: string, status: string, practice: string}>}
-     */
-    private function teeth(string $patientId): array
-    {
-        $entries = [];
-        $history = [];
-        $orgIds = PracticeRelationship::withoutTenantScope()->where('patient_identity_id', $patientId)->where('status', 'active')->pluck('organization_id')->all();
-
-        foreach ($orgIds as $orgId) {
-            if (! is_string($orgId)) {
-                continue;
-            }
-
-            DB::transaction(function () use ($orgId, $patientId, &$entries, &$history): void {
-                app(SetsPostgresTenantVariable::class)->set($orgId);
-                app(TenantContext::class)->runFor($orgId, function () use ($orgId, $patientId, &$entries, &$history): void {
-                    $entries = [...$entries, ...app(OdontogramProjector::class)->project($patientId, $orgId)->entries()];
-                    $practice = Organization::query()->find($orgId)->public_name ?? '';
-
-                    foreach (ToothEvent::query()->where('patient_identity_id', $patientId)->orderByDesc('effective_at')->limit(30)->get() as $event) {
-                        $finding = is_string($event->clinical_code) ? OdontogramFinding::tryFrom($event->clinical_code) : null;
-                        $history[] = [
-                            'at' => $event->effective_at->getTimestamp(),
-                            'date' => $event->effective_at->format('d.m.Y.'),
-                            'tooth' => $event->tooth_code,
-                            'label' => ($finding?->label() ?? (string) $event->clinical_code).($event->surfaces !== [] ? ' · '.implode('', $event->surfaces) : ''),
-                            'status' => is_string($event->payload['status'] ?? null) ? $event->payload['status'] : '',
-                            'practice' => $practice,
-                        ];
-                    }
-                });
-            });
-        }
-
-        usort($history, fn (array $a, array $b): int => $b['at'] <=> $a['at']);
-
-        return [
-            'visual' => OdontogramVisual::build(new OdontogramSnapshot($entries), Dentition::Permanent),
-            'history' => array_map(fn (array $h): array => [
-                'date' => $h['date'],
-                'tooth' => $h['tooth'],
-                'label' => $h['label'],
-                'status' => $h['status'],
-                'practice' => $h['practice'],
-            ], array_slice($history, 0, 40)),
-        ];
     }
 
     /**

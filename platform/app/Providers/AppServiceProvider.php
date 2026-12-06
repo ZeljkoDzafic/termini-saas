@@ -20,28 +20,19 @@ use App\Enums\DocumentLinkType;
 use App\Http\Middleware\ResolveTenantForLivewireUpdate;
 use App\Listeners\SelectActiveOrganizationOnLogin;
 use App\Models\AccessAuditLog;
-use App\Models\Allergy;
 use App\Models\Appointment;
-use App\Models\ClinicalNote;
-use App\Models\Condition;
 use App\Models\ConsentGrant;
 use App\Models\Document;
-use App\Models\EmergencyDutyShift;
-use App\Models\Encounter;
 use App\Models\Guardianship;
 use App\Models\Invoice;
-use App\Models\LabOrder;
 use App\Models\Location;
 use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
 use App\Models\LocationOpeningHour;
-use App\Models\Medication;
-use App\Models\Observation;
 use App\Models\Organization;
 use App\Models\OrganizationPatientRecord;
 use App\Models\Payment;
 use App\Models\PriceItem;
-use App\Models\Procedure;
 use App\Models\ProviderAbsence;
 use App\Models\ProviderCredential;
 use App\Models\ProviderEducation;
@@ -53,29 +44,18 @@ use App\Models\Resource;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\SponsoredCampaign;
-use App\Models\ToothEvent;
-use App\Models\TreatmentConsent;
-use App\Models\TreatmentPlan;
-use App\Models\TriageAssessment;
 use App\Models\User;
 use App\Policies\AccessAuditLogPolicy;
-use App\Policies\AllergyPolicy;
 use App\Policies\AppointmentPolicy;
-use App\Policies\ClinicalNotePolicy;
-use App\Policies\ConditionPolicy;
 use App\Policies\ConsentGrantPolicy;
 use App\Policies\DocumentPolicy;
-use App\Policies\EmergencyDutyShiftPolicy;
-use App\Policies\EncounterPolicy;
 use App\Policies\GuardianshipPolicy;
 use App\Policies\LocationClosurePolicy;
 use App\Policies\LocationLanguagePolicy;
 use App\Policies\LocationOpeningHourPolicy;
 use App\Policies\LocationPolicy;
-use App\Policies\MedicationPolicy;
 use App\Policies\OrganizationPatientRecordPolicy;
 use App\Policies\OrganizationPolicy;
-use App\Policies\ProcedurePolicy;
 use App\Policies\ProviderAbsencePolicy;
 use App\Policies\ProviderCredentialPolicy;
 use App\Policies\ProviderEducationPolicy;
@@ -87,9 +67,6 @@ use App\Policies\ResourcePolicy;
 use App\Policies\ReviewPolicy;
 use App\Policies\ServicePolicy;
 use App\Policies\SponsoredCampaignPolicy;
-use App\Policies\ToothEventPolicy;
-use App\Policies\TreatmentPlanPolicy;
-use App\Policies\TriageAssessmentPolicy;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
@@ -122,21 +99,9 @@ class AppServiceProvider extends ServiceProvider
      */
     private const array AUDITED_SENSITIVE_MODELS = [
         OrganizationPatientRecord::class,
-        Encounter::class,
-        ClinicalNote::class,
-        Allergy::class,
-        Medication::class,
-        Condition::class,
-        Observation::class,
-        ToothEvent::class,
-        TreatmentPlan::class,
-        Procedure::class,
         Document::class,
         Appointment::class,
-        TriageAssessment::class,
         // Spec 002 PX-17/PX-18: potpisane saglasnosti i laboratorijski nalozi (nalaz Codex #10).
-        TreatmentConsent::class,
-        LabOrder::class,
     ];
 
     /**
@@ -274,7 +239,6 @@ class AppServiceProvider extends ServiceProvider
         LocationOpeningHour::observe(ChangeAuditObserver::class);
         LocationLanguage::observe(ChangeAuditObserver::class);
         Service::observe(ChangeAuditObserver::class);
-        EmergencyDutyShift::observe(ChangeAuditObserver::class);
         // T107 "svaka izmjena licence i verifikacije se audituje": ProviderLicense nije tenant-owned
         // (globalni, vezan za Provider), pa ChangeAuditObserver ovdje upisuje acting_organization_id
         // = null (platform admin ne djeluje u ime nijedne organizacije) — isti obrazac kao Organization.
@@ -305,18 +269,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('viewHorizon', fn (?User $user = null): bool => $user?->is_platform_admin === true);
 
         Gate::policy(OrganizationPatientRecord::class, OrganizationPatientRecordPolicy::class);
-        Gate::policy(Encounter::class, EncounterPolicy::class);
-        Gate::policy(ClinicalNote::class, ClinicalNotePolicy::class);
-        Gate::policy(Allergy::class, AllergyPolicy::class);
-        Gate::policy(ToothEvent::class, ToothEventPolicy::class);
         Gate::policy(Document::class, DocumentPolicy::class);
         Gate::policy(Appointment::class, AppointmentPolicy::class);
         Gate::policy(ConsentGrant::class, ConsentGrantPolicy::class);
-        Gate::policy(TriageAssessment::class, TriageAssessmentPolicy::class);
         Gate::policy(AccessAuditLog::class, AccessAuditLogPolicy::class);
         Gate::policy(ProviderLicense::class, ProviderLicensePolicy::class);
         Gate::policy(LocationClosure::class, LocationClosurePolicy::class);
-        Gate::policy(EmergencyDutyShift::class, EmergencyDutyShiftPolicy::class);
         Gate::policy(Location::class, LocationPolicy::class);
         Gate::policy(Resource::class, ResourcePolicy::class);
         Gate::policy(Organization::class, OrganizationPolicy::class);
@@ -334,10 +292,6 @@ class AppServiceProvider extends ServiceProvider
         // T203/T206: Encounter/ClinicalNote/Allergy vec gore registrovani; Medication/Condition
         // prate isti EvaluatesAccess obrazac (AllergyPolicy), TreatmentPlan/Procedure isto
         // (EncounterPolicy) — svi cetiri su novi u ovoj sesiji.
-        Gate::policy(Medication::class, MedicationPolicy::class);
-        Gate::policy(Condition::class, ConditionPolicy::class);
-        Gate::policy(TreatmentPlan::class, TreatmentPlanPolicy::class);
-        Gate::policy(Procedure::class, ProcedurePolicy::class);
         // T405: Guardianship autorizacija (da li JA smijem djelovati kao staratelj OVOG pacijenta
         // upravo sada) delegira na App\Domain\Clinical\Patient\GuardianshipService::canAccess(),
         // ne duplira valid_range logiku u samoj Policy.
@@ -347,13 +301,7 @@ class AppServiceProvider extends ServiceProvider
         // kako Eloquent morphTo po defaultu ocekuje — morph map prevodi izmedju njih za
         // DocumentLink::linked().
         Relation::morphMap([
-            DocumentLinkType::Encounter->value => Encounter::class,
-            DocumentLinkType::ClinicalNote->value => ClinicalNote::class,
-            DocumentLinkType::ToothEvent->value => ToothEvent::class,
-            DocumentLinkType::TreatmentPlan->value => TreatmentPlan::class,
-            DocumentLinkType::Procedure->value => Procedure::class,
             DocumentLinkType::Appointment->value => Appointment::class,
-            DocumentLinkType::TriageAssessment->value => TriageAssessment::class,
         ]);
     }
 

@@ -37,18 +37,8 @@ final class DeployCheck extends Command
      */
     private const RLS_TABLES = [
         'organization_patient_records',
-        'encounters',
-        'clinical_notes',
-        'allergies',
-        'tooth_events',
         'documents',
         'appointments',
-        'triage_assessments',
-        'medications',
-        'conditions',
-        'observations',
-        'treatment_plans',
-        'procedures',
     ];
 
     private int $failures = 0;

@@ -4,14 +4,13 @@
         <a href="{{ route('public.practice-profile', ['slug' => $location->public_slug]) }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-brand-700">← {{ $location->name }}</a>
         <h1 class="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-brand-950">{{ __('ui.book_title') }}</h1>
 
-        {{-- Hitni kontakt UVIJEK iznad forme (pravilo 8) --}}
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-red-50 px-5 py-4 ring-1 ring-red-200">
-            <p class="text-sm font-medium text-red-900">{{ __('ui.book_emergency') }}</p>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('public.emergency') }}" class="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">{{ __('ui.book_emergency_cta') }}</a>
-                <a href="tel:{{ $emergencyPhone }}" class="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-red-800 ring-1 ring-red-200">{{ $emergencyPhone }}</a>
+        {{-- Kontakt biznisa vidljiv prije forme (pravilo 8) --}}
+        @if ($contactPhone)
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-50 px-5 py-4 ring-1 ring-brand-100">
+                <p class="text-sm font-medium text-brand-950">{{ __('ui.book_contact') }}</p>
+                <a href="tel:{{ $contactPhone }}" class="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-900 ring-1 ring-brand-200">{{ $contactPhone }}</a>
             </div>
-        </div>
+        @endif
 
         @if ($done !== null)
             <div class="mt-8 rounded-3xl bg-white p-8 sm:p-10 text-center shadow-sm ring-1 ring-black/[.04]" role="status">

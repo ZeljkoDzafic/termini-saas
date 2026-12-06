@@ -9,13 +9,7 @@ namespace App\Enums;
 // odobrila da mogu imati prilozen dokument.
 enum DocumentLinkType: string
 {
-    case Encounter = 'encounter';
-    case ClinicalNote = 'clinical_note';
-    case ToothEvent = 'tooth_event';
-    case TreatmentPlan = 'treatment_plan';
-    case Procedure = 'procedure';
     case Appointment = 'appointment';
-    case TriageAssessment = 'triage_assessment';
 
     /**
      * @return list<string>

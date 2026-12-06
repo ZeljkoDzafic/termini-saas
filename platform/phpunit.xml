@@ -27,7 +27,7 @@
         <env name="DB_CONNECTION" value="pgsql"/>
         <env name="DB_HOST" value="postgres" force="false"/>
         <env name="DB_PORT" value="5432"/>
-        <env name="DB_DATABASE" value="dentalhub_testing"/>
+        <env name="DB_DATABASE" value="termini_testing"/>
         <env name="DB_USERNAME" value="dentalhub"/>
         <env name="DB_PASSWORD" value="local-only"/>
         <!-- 'array' a NE 'log': log transport upisuje CIJELO tijelo poruke u laravel.log, pa bi

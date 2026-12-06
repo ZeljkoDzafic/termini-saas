@@ -59,9 +59,5 @@
 
     <p class="mt-6 text-center text-sm text-stone-500">{{ __('ui.signup_patient_question') }} <a href="{{ route('signup.patient') }}" class="font-semibold text-brand-700 underline underline-offset-2">{{ __('ui.signup_patient_link') }}</a></p>
 
-    {{-- Ustav §1 / pravilo 8: hitni kontakt je dostupan i sa ekrana za prijavu, bez prijave. --}}
-    <p class="mt-8 text-center text-sm">
-        <a href="{{ route('public.emergency') }}" class="font-medium text-red-700 underline underline-offset-2">{{ __('ui.portal_emergency_link') }}</a>
-    </p>
 </div>
 </div>

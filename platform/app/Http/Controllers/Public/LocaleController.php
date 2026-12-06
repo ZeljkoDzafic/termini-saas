@@ -41,8 +41,6 @@ final class LocaleController extends Controller
             $user->forceFill(['locale' => $data['locale']])->save();
         }
 
-        $pitch = PitchPageController::localizedBack((string) url()->previous(), $data['locale']);
-
-        return $pitch !== null ? redirect()->to($pitch) : back();
+        return back();
     }
 }

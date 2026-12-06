@@ -381,62 +381,6 @@ CREATE TABLE organization_patient_records (
   UNIQUE (organization_id, patient_identity_id)
 );
 
-
--- Migracija 0001_01_01_000033 (spec 002 PX-18): radni nalog zubotehnickoj laboratoriji (link
--- bez naloga, minimum podataka, bez imena pacijenta i dijagnoze).
-CREATE TABLE lab_orders (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  provider_id uuid REFERENCES providers(id),
-  lab_name text NOT NULL,
-  lab_contact text,
-  work_type text NOT NULL CHECK (work_type IN ('crown', 'bridge', 'veneer', 'inlay', 'implant_crown', 'denture', 'partial_denture', 'night_guard', 'aligner', 'other')),
-  teeth text,
-  shade text,
-  instructions text,
-  due_date date,
-  status text NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'accepted', 'in_progress', 'ready', 'delivered', 'cancelled')),
-  lab_price numeric(12,2) CHECK (lab_price IS NULL OR lab_price >= 0),
-  currency char(3) NOT NULL DEFAULT 'BAM',
-  lab_note text,
-  created_by_user_id uuid REFERENCES users(id),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX lab_orders_org_status_idx ON lab_orders (organization_id, status, due_date);
-
--- Migracija 0001_01_01_000032 (spec 002 PX-17): informisana saglasnost potpisana prstom.
--- Potpisan red je nepromjenjiv (trigger treatment_consents_immutable, Ustav §4).
-CREATE TABLE treatment_consents (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  provider_id uuid REFERENCES providers(id),
-  template_key text NOT NULL,
-  title text NOT NULL,
-  body text NOT NULL,
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'signed')),
-  signer_name_enc bytea,
-  signature_enc bytea,
-  signed_at timestamptz,
-  document_hash char(64),
-  created_by_user_id uuid REFERENCES users(id),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (status = 'pending' OR (signed_at IS NOT NULL AND signature_enc IS NOT NULL AND document_hash IS NOT NULL))
-);
-CREATE INDEX treatment_consents_patient_idx ON treatment_consents (organization_id, patient_identity_id, created_at);
-
-CREATE FUNCTION treatment_consents_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF OLD.status = 'signed' THEN
-    RAISE EXCEPTION 'treatment_consents: potpisana saglasnost se ne mijenja niti brise (%)', OLD.id;
-  END IF;
-  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER treatment_consents_immutable BEFORE UPDATE OR DELETE ON treatment_consents FOR EACH ROW EXECUTE FUNCTION treatment_consents_immutable();
-
 -- Migracija 0001_01_01_000027 (spec 002 PX-16): samoprijava novog pacijenta preko QR koda.
 -- Zahtjev koji osoblje prihvata ili odbija; licni i zdravstveni podaci su sifrovani.
 CREATE TABLE patient_intakes (
@@ -468,153 +412,6 @@ CREATE TABLE guardianships (
   evidence_object_key text,
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK (guardian_patient_identity_id IS NOT NULL OR guardian_user_id IS NOT NULL)
-);
-
-
-CREATE TABLE encounters (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  provider_id uuid NOT NULL REFERENCES providers(id),
-  location_id uuid REFERENCES locations(id),
-  started_at timestamptz NOT NULL,
-  ended_at timestamptz,
-  status clinical_record_status NOT NULL DEFAULT 'draft',
-  signed_at timestamptz
-);
-
-
-CREATE TABLE clinical_notes (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  author_provider_id uuid REFERENCES providers(id),
-  note_type text NOT NULL,
-  content_enc bytea NOT NULL,
-  status clinical_record_status NOT NULL DEFAULT 'draft',
-  supersedes_id uuid REFERENCES clinical_notes(id),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  signed_at timestamptz
-);
-
-
-CREATE TABLE allergies (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  substance_code text,
-  substance_text text NOT NULL,
-  criticality text,
-  reaction text,
-  verification_status text NOT NULL DEFAULT 'unconfirmed',
-  recorded_by uuid REFERENCES providers(id),
-  recorded_at timestamptz NOT NULL DEFAULT now()
-);
-
-
-CREATE TABLE medications (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  author_provider_id uuid REFERENCES providers(id),
-  medication_code text,
-  medication_text text NOT NULL,
-  dosage_text text,
-  medication_status text NOT NULL DEFAULT 'active'
-    CHECK (medication_status IN ('active','completed','stopped')),
-  record_status clinical_record_status NOT NULL DEFAULT 'draft',
-  effective_at timestamptz NOT NULL DEFAULT now(),
-  supersedes_id uuid REFERENCES medications(id)
-);
-
-
-CREATE TABLE conditions (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  author_provider_id uuid REFERENCES providers(id),
-  condition_code text,
-  condition_text text NOT NULL,
-  clinical_status text NOT NULL DEFAULT 'active'
-    CHECK (clinical_status IN ('active','resolved','remission')),
-  onset_date date,
-  record_status clinical_record_status NOT NULL DEFAULT 'draft',
-  effective_at timestamptz NOT NULL DEFAULT now(),
-  supersedes_id uuid REFERENCES conditions(id)
-);
-
-
-CREATE TABLE observations (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  author_provider_id uuid REFERENCES providers(id),
-  observation_code text,
-  observation_text text,
-  value_text text,
-  value_numeric numeric,
-  unit text,
-  record_status clinical_record_status NOT NULL DEFAULT 'draft',
-  effective_at timestamptz NOT NULL DEFAULT now(),
-  supersedes_id uuid REFERENCES observations(id)
-);
-
-
-CREATE TABLE tooth_events (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  author_provider_id uuid REFERENCES providers(id),
-  dentition text NOT NULL CHECK (dentition IN ('primary','permanent')),
-  tooth_code varchar(4) NOT NULL,
-  surfaces text[] NOT NULL DEFAULT '{}',
-  event_type text NOT NULL,
-  clinical_code text,
-  payload jsonb NOT NULL DEFAULT '{}',
-  record_status clinical_record_status NOT NULL DEFAULT 'draft',
-  effective_at timestamptz NOT NULL DEFAULT now(),
-  supersedes_id uuid REFERENCES tooth_events(id)
-);
-
-
-CREATE TABLE treatment_plans (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  author_provider_id uuid REFERENCES providers(id),
-  title text NOT NULL,
-  description jsonb NOT NULL DEFAULT '{}',
-  status text NOT NULL DEFAULT 'proposed'
-    CHECK (status IN ('proposed','accepted','in_progress','completed','cancelled')),
-  record_status clinical_record_status NOT NULL DEFAULT 'draft',
-  created_at timestamptz NOT NULL DEFAULT now(),
-  supersedes_id uuid REFERENCES treatment_plans(id),
-  -- Migracija 0001_01_01_000031: pacijent je prihvatio plan (i predracun) u portalu.
-  patient_accepted_at timestamptz
-);
-
-
-CREATE TABLE procedures (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  encounter_id uuid REFERENCES encounters(id),
-  tooth_event_id uuid REFERENCES tooth_events(id),
-  treatment_plan_id uuid REFERENCES treatment_plans(id),
-  author_provider_id uuid REFERENCES providers(id),
-  procedure_code text,
-  procedure_text text NOT NULL,
-  status text NOT NULL DEFAULT 'completed'
-    CHECK (status IN ('planned','in_progress','completed','cancelled')),
-  performed_at timestamptz,
-  record_status clinical_record_status NOT NULL DEFAULT 'draft',
-  supersedes_id uuid REFERENCES procedures(id)
 );
 
 
@@ -679,22 +476,6 @@ CREATE TABLE provider_busy_intervals (
 );
 
 
-CREATE TABLE triage_assessments (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid REFERENCES organizations(id),
-  patient_identity_id uuid REFERENCES patient_identities(id),
-  input_enc bytea,
-  output jsonb NOT NULL,
-  urgency text NOT NULL,
-  model_name text,
-  model_version text,
-  prompt_version text,
-  reviewed_by uuid REFERENCES users(id),
-  reviewed_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-
 CREATE TABLE waitlist_entries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
@@ -706,38 +487,6 @@ CREATE TABLE waitlist_entries (
   status text NOT NULL DEFAULT 'waiting'
     CHECK (status IN ('waiting','offered','booked','expired','cancelled')),
   created_at timestamptz NOT NULL DEFAULT now()
-);
-
-
-CREATE TABLE emergency_duty_shifts (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  location_id uuid NOT NULL REFERENCES locations(id),
-  provider_id uuid REFERENCES providers(id),
-  slot tstzrange NOT NULL,
-  walk_in_only boolean NOT NULL DEFAULT true,
-  contact_phone text,
-  published boolean NOT NULL DEFAULT false,
-  note jsonb NOT NULL DEFAULT '{}',
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (lower(slot) < upper(slot)),
-  EXCLUDE USING gist (location_id WITH =, slot WITH &&) WHERE (published)
-);
-
-
--- Namjerno bez patient_identity_id i bez koordinata pacijenta: koordinate pretrage se koriste
--- samo u trenutku upita (ll_to_earth poređenje sa idx_locations_geo) i ne persistuju se, jer
--- nisu klinički niti operativno neophodne, a povećavaju rizik po Ustav §7.
-CREATE TABLE emergency_routing_logs (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  occurred_at timestamptz NOT NULL DEFAULT now(),
-  requested_language varchar(8),
-  radius_km numeric(6,2),
-  results_count integer,
-  served_location_id uuid REFERENCES locations(id),
-  red_flag boolean NOT NULL DEFAULT false,
-  outcome text,
-  context jsonb NOT NULL DEFAULT '{}'
 );
 
 
@@ -768,20 +517,6 @@ CREATE TABLE consent_grants (
   valid_until timestamptz,
   revoked_at timestamptz,
   notice_version text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-
--- T402 (migracija 0001_01_01_000015): jednokratan, vremenski ogranicen poziv ordinacije
--- pacijentu da potvrdi practice_relationships. token_hash je HMAC (EncryptedBinary::deterministicHash),
--- sirovi token se nikad ne persistuje.
-CREATE TABLE practice_invitations (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid NOT NULL REFERENCES organizations(id),
-  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  token_hash text NOT NULL,
-  expires_at timestamptz NOT NULL,
-  used_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -1303,8 +1038,6 @@ CREATE INDEX personal_access_tokens_expires_at_index ON personal_access_tokens (
 
 -- Osnovni klinički i scheduling indeksi
 CREATE INDEX idx_patient_record_patient ON organization_patient_records(patient_identity_id);
-CREATE INDEX idx_encounter_patient_time ON encounters(patient_identity_id, started_at DESC);
-CREATE INDEX idx_tooth_history ON tooth_events(patient_identity_id, tooth_code, effective_at DESC);
 CREATE INDEX idx_appointment_org_slot ON appointments USING gist(organization_id, slot);
 CREATE INDEX idx_consent_recipient ON consent_grants(recipient_organization_id, patient_identity_id);
 
@@ -1331,22 +1064,11 @@ CREATE INDEX idx_location_opening_hours_org ON location_opening_hours(organizati
 CREATE INDEX idx_provider_absences_org ON provider_absences(organization_id) WHERE organization_id IS NOT NULL;
 CREATE INDEX idx_engagement_schedules_org ON engagement_schedules(organization_id);
 CREATE INDEX idx_location_languages_org ON location_languages(organization_id);
-CREATE INDEX idx_encounters_org ON encounters(organization_id);
-CREATE INDEX idx_clinical_notes_org ON clinical_notes(organization_id);
-CREATE INDEX idx_allergies_org ON allergies(organization_id);
-CREATE INDEX idx_medications_org ON medications(organization_id, patient_identity_id);
-CREATE INDEX idx_conditions_org ON conditions(organization_id, patient_identity_id);
-CREATE INDEX idx_observations_org ON observations(organization_id, patient_identity_id);
-CREATE INDEX idx_tooth_events_org ON tooth_events(organization_id);
-CREATE INDEX idx_treatment_plans_org ON treatment_plans(organization_id, patient_identity_id);
-CREATE INDEX idx_procedures_org ON procedures(organization_id, patient_identity_id);
 CREATE INDEX idx_services_org ON services(organization_id);
 CREATE INDEX idx_waitlist_org ON waitlist_entries(organization_id, status);
-CREATE INDEX idx_emergency_duty_shifts_org ON emergency_duty_shifts(organization_id);
 CREATE INDEX idx_documents_org ON documents(organization_id);
 CREATE INDEX idx_document_links_org ON document_links(organization_id);
 CREATE INDEX idx_notification_log_org ON notification_log(organization_id);
-CREATE INDEX idx_triage_org ON triage_assessments(organization_id);
 CREATE INDEX idx_public_profiles_org ON public_profiles(organization_id);
 CREATE INDEX idx_reviews_org ON reviews(organization_id);
 CREATE INDEX idx_sponsored_campaigns_org ON sponsored_campaigns(organization_id);
@@ -1377,12 +1099,6 @@ CREATE INDEX idx_subscriptions_org ON subscriptions(organization_id);
 ALTER TABLE practice_notices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE practice_notices FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON practice_notices
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE lab_orders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE lab_orders FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON lab_orders
   USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
 
@@ -1422,12 +1138,6 @@ CREATE POLICY tenant_isolation ON inventory_movements
   USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
 
-ALTER TABLE treatment_consents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE treatment_consents FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON treatment_consents
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
 ALTER TABLE patient_intakes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patient_intakes FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON patient_intakes
@@ -1440,30 +1150,6 @@ CREATE POLICY tenant_isolation ON organization_patient_records
   USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
 
-ALTER TABLE encounters ENABLE ROW LEVEL SECURITY;
-ALTER TABLE encounters FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON encounters
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE clinical_notes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE clinical_notes FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON clinical_notes
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE allergies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE allergies FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON allergies
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE tooth_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE tooth_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON tooth_events
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE documents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON documents
@@ -1473,46 +1159,6 @@ CREATE POLICY tenant_isolation ON documents
 ALTER TABLE appointments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE appointments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON appointments
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
--- triage_assessments.organization_id je nullable (anonimna trijaža prije izbora ordinacije).
--- Pod ovom politikom takvi redovi (organization_id IS NULL) nisu vidljivi ni jednom tenant
--- kontekstu — to je namjerno; njihov naredni pristup ide kroz aplikacioni put koji ne
--- zavisi od RLS transakcionog konteksta.
-ALTER TABLE triage_assessments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE triage_assessments FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON triage_assessments
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE medications ENABLE ROW LEVEL SECURITY;
-ALTER TABLE medications FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON medications
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE conditions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE conditions FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON conditions
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE observations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE observations FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON observations
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE treatment_plans ENABLE ROW LEVEL SECURITY;
-ALTER TABLE treatment_plans FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON treatment_plans
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
-
-ALTER TABLE procedures ENABLE ROW LEVEL SECURITY;
-ALTER TABLE procedures FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON procedures
   USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
 

@@ -6,18 +6,12 @@ namespace App\Domain\Clinical\Patient;
 
 use App\Domain\Billing\CollectPaymentService;
 use App\Enums\AppointmentStatus;
-use App\Enums\ClinicalRecordStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentStatus;
-use App\Enums\ProcedureStatus;
-use App\Enums\TreatmentPlanStatus;
 use App\Models\Appointment;
 use App\Models\Invoice;
 use App\Models\Payment;
-use App\Models\Procedure;
-use App\Models\TreatmentPlan;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Pregled pacijenta na vrhu kartona (spec 002 PX-23): sljedeci termin, zadnja posjeta, dug,
@@ -78,34 +72,8 @@ final class PatientOverview
             'last' => $last,
             'balance' => $balance,
             'unpaid_invoices' => $unpaid,
-            'plan' => $withClinical ? $this->activePlan($patientIdentityId) : null,
+            'plan' => null,
             'timeline' => $this->timeline($patientIdentityId, $withClinical, $withBilling, $timelineLimit),
-        ];
-    }
-
-    /**
-     * @return array{title: string, status: string, done: int, total: int}|null
-     */
-    private function activePlan(string $patientIdentityId): ?array
-    {
-        $plan = TreatmentPlan::query()
-            ->where('patient_identity_id', $patientIdentityId)
-            ->whereIn('status', [TreatmentPlanStatus::Accepted->value, TreatmentPlanStatus::InProgress->value, TreatmentPlanStatus::Proposed->value])
-            ->where('record_status', '!=', ClinicalRecordStatus::EnteredInError->value)
-            ->orderByDesc('created_at')
-            ->first();
-
-        if (! $plan instanceof TreatmentPlan) {
-            return null;
-        }
-
-        $procedures = $this->currentProcedures()->where('treatment_plan_id', $plan->id)->get();
-
-        return [
-            'title' => $plan->title,
-            'status' => $plan->status->value,
-            'done' => $procedures->where('status', ProcedureStatus::Completed)->count(),
-            'total' => $procedures->where('status', '!=', ProcedureStatus::Cancelled)->count(),
         ];
     }
 
@@ -142,28 +110,6 @@ final class PatientOverview
             ];
         }
 
-        if ($withClinical) {
-            foreach ($this->currentProcedures()
-                ->where('patient_identity_id', $patientIdentityId)
-                ->where('status', ProcedureStatus::Completed->value)
-                ->whereNotNull('performed_at')
-                ->orderByDesc('performed_at')
-                ->limit($limit)
-                ->get() as $procedure) {
-                if ($procedure->performed_at === null) {
-                    continue;
-                }
-
-                $events[] = [
-                    'at' => $procedure->performed_at,
-                    'type' => 'procedure',
-                    'title' => $procedure->procedure_text,
-                    'detail' => (string) ($procedure->procedure_code ?? ''),
-                    'tone' => 'teal',
-                ];
-            }
-        }
-
         if ($withBilling) {
             foreach (Payment::query()
                 ->whereIn('invoice_id', Invoice::query()->select('id')->where('patient_identity_id', $patientIdentityId))
@@ -189,18 +135,5 @@ final class PatientOverview
         usort($events, static fn (array $a, array $b): int => $b['at'] <=> $a['at']);
 
         return array_slice($events, 0, $limit);
-    }
-
-    /**
-     * Samo vazece verzije: bez zapisa unesenih greskom i bez verzija koje je zamijenila korekcija
-     * (Ustav §4: potpisan zapis se ne mijenja, korekcija je nova verzija sa supersedes_id).
-     *
-     * @return Builder<Procedure>
-     */
-    private function currentProcedures(): Builder
-    {
-        return Procedure::query()
-            ->where('record_status', '!=', ClinicalRecordStatus::EnteredInError->value)
-            ->whereNotIn('id', Procedure::query()->select('supersedes_id')->whereNotNull('supersedes_id'));
     }
 }

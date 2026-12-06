@@ -5,11 +5,8 @@ use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
 use App\Http\Controllers\Public\AppointmentResponseController;
-use App\Http\Controllers\Public\ConsentSigningController;
-use App\Http\Controllers\Public\LabOrderController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
-use App\Http\Controllers\Public\PitchPageController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
 use App\Http\Controllers\Public\ReviewFormController;
@@ -22,7 +19,6 @@ use App\Livewire\Onboarding\PracticeSignup;
 use App\Livewire\Patient\PatientLogin;
 use App\Livewire\Patient\PatientPortal;
 use App\Livewire\Public\BookAppointment;
-use App\Livewire\Public\EmergencyNearby;
 use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
 use Illuminate\Support\Facades\Route;
@@ -32,18 +28,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingPageController::class)->name('home');
 
 Route::view('/za-ordinacije', 'public.for-practices')->name('public.for-practices');
-// Skrivena marketinska stranica: link koji se salje stomatolozima; nije u meniju, nosi noindex.
-Route::get('/predstavljanje', [PitchPageController::class, 'show'])->name('public.pitch');
-Route::get('/predstavljanje/{jezik}', [PitchPageController::class, 'withLocale'])
-    ->where('jezik', '[A-Za-z-]{2,7}')
-    ->name('public.pitch.locale');
 Route::get('/ordinacije', PracticeDirectory::class)->name('public.directory');
 Route::get('/ordinacije/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
 Route::get('/ordinacije/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
-
-Route::get('/hitna-intervencija', EmergencyNearby::class)->name('public.emergency');
-// Stari engleski URL ostaje kao trajno preusmjerenje (dijeljeni linkovi, Google indeks).
-Route::permanentRedirect('/emergency', '/hitna-intervencija');
 
 // Legal stranice — javne, staticne, bez auth-a. Sadrzaj su NACRTI (vidljiv banner na stranici)
 // dok advokat ne odobri tekstove iz docs/legal/*; tada se azuriraju ISKLJUCIVO iz tih fajlova
@@ -75,12 +62,6 @@ Route::middleware('signed')->group(function (): void {
     Route::get('/termin/{organization}/{appointment}', [AppointmentResponseController::class, 'show'])->name('appointment.respond');
     Route::post('/termin/{organization}/{appointment}/potvrda', [AppointmentResponseController::class, 'confirm'])->name('appointment.respond.confirm');
     Route::post('/termin/{organization}/{appointment}/otkaz', [AppointmentResponseController::class, 'cancel'])->name('appointment.respond.cancel');
-    // Potpis saglasnosti prstom (spec 002 PX-17): tablet u ordinaciji ili link pacijentu.
-    Route::get('/saglasnost/{organization}/{consent}', [ConsentSigningController::class, 'show'])->name('consent.sign');
-    Route::post('/saglasnost/{organization}/{consent}', [ConsentSigningController::class, 'store'])->middleware('throttle:public')->name('consent.sign.store');
-    // Nalog zubotehnickoj laboratoriji (spec 002 PX-18), bez naloga laboratorije.
-    Route::get('/laboratorija/{organization}/{order}', [LabOrderController::class, 'show'])->name('lab.order');
-    Route::post('/laboratorija/{organization}/{order}', [LabOrderController::class, 'update'])->middleware('throttle:public')->name('lab.order.update');
     // Ocjena posjete iz zahvalnice (spec 002, poslije posjete).
     Route::get('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'show'])->name('review.form');
     Route::post('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'store'])->middleware('throttle:public')->name('review.store');

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing;
 
-use App\Domain\Clinical\Coding\Mkb10Dental;
 use App\Enums\AppointmentStatus;
-use App\Enums\ClinicalRecordStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PriceType;
 use App\Models\Appointment;
-use App\Models\Condition;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PriceItem;
@@ -114,38 +111,6 @@ final class PracticeReport
             'by_service' => self::sorted($byService),
             'by_source' => $sources,
         ];
-    }
-
-    /**
-     * Dijagnoze po MKB-10 sifri u periodu (broj dijagnoza i broj razlicitih pacijenata), za
-     * izvjestaje zavodu za javno zdravstvo. Samo agregati; bez imena pacijenata.
-     *
-     * @return list<array{code: string, label: string, count: int, patients: int}>
-     */
-    public function diagnoses(CarbonImmutable $from, CarbonImmutable $to): array
-    {
-        $rows = Condition::query()
-            ->toBase()
-            ->selectRaw("coalesce(nullif(condition_code, ''), '—') as code, count(*) as total, count(distinct patient_identity_id) as patients")
-            ->whereNotIn('record_status', [ClinicalRecordStatus::EnteredInError->value, ClinicalRecordStatus::Corrected->value])
-            ->whereBetween('effective_at', [$from->utc(), $to->utc()])
-            ->groupBy('code')
-            ->orderByDesc('total')
-            ->get();
-
-        $result = [];
-
-        foreach ($rows as $row) {
-            $code = is_string($row->code ?? null) ? $row->code : '—';
-            $result[] = [
-                'code' => $code,
-                'label' => Mkb10Dental::label($code),
-                'count' => is_numeric($row->total ?? null) ? (int) $row->total : 0,
-                'patients' => is_numeric($row->patients ?? null) ? (int) $row->patients : 0,
-            ];
-        }
-
-        return $result;
     }
 
     /**

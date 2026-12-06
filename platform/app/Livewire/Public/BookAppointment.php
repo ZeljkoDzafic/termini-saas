@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Public;
 
-use App\Domain\Emergency\EmergencyRouter;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Domain\Scheduling\PublicBookingService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
@@ -193,7 +192,7 @@ class BookAppointment extends Component
             'days' => $days,
             'times' => $service instanceof Service && $this->date !== null ? $this->times($location, $service, $this->date) : [],
             'patient' => $this->patient(),
-            'emergencyPhone' => app(EmergencyRouter::class)->emergencyPhonePublic(),
+            'contactPhone' => $location->emergency_phone,
             'selected' => $this->decodedSlot()[1]?->setTimezone($location->timezone),
         ]);
 

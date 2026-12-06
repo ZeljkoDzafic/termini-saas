@@ -17,7 +17,6 @@ Route::get('/up', HealthController::class);
 // bez "tenant"/"tenant.required" middleware-a; svaki fajl obrazlaze zasto u sopstvenom komentaru.
 require __DIR__.'/public/practices.php';
 require __DIR__.'/public/practice-profile.php';
-require __DIR__.'/public/emergency.php';
 require __DIR__.'/public/slots.php';
 require __DIR__.'/public/widget.php';
 

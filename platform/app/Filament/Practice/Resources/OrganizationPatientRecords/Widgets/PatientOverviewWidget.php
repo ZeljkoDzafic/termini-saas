@@ -10,17 +10,14 @@ use App\Filament\Practice\Resources\Appointments\Schemas\AppointmentInfolist;
 use App\Models\Appointment;
 use App\Models\Invoice;
 use App\Models\OrganizationPatientRecord;
-use App\Models\TreatmentPlan;
 use App\Models\User;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Pregled pacijenta na vrhu kartona (spec 002 PX-23). Svaki dio se prikazuje samo uz dozvolu:
- * dug i uplate uz InvoicePolicy::viewAny (billing.read), plan i procedure uz
- * TreatmentPlanPolicy::viewAny (clinical.read). Recepcija tako vidi termine, ne i klinicki
- * sadrzaj ni finansije.
+ * Pregled klijenta na vrhu kartona: sljedeci i zadnji termin, istorija; dug i uplate samo uz
+ * InvoicePolicy::viewAny (billing.read). Recepcija tako vidi termine, ne i finansije.
  */
 class PatientOverviewWidget extends Widget
 {
@@ -43,7 +40,7 @@ class PatientOverviewWidget extends Widget
 
         $user = Auth::user();
         $withBilling = $user instanceof User && $user->can('viewAny', Invoice::class);
-        $withClinical = $user instanceof User && $user->can('viewAny', TreatmentPlan::class);
+        $withClinical = false;
 
         return [
             'overview' => app(PatientOverview::class)->for($record->patient_identity_id, $withClinical, $withBilling),

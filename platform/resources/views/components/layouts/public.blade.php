@@ -28,18 +28,6 @@
 </head>
 <body class="min-h-screen bg-canvas-100 text-stone-700 antialiased flex flex-col">
 
-    {{-- AGENTS.md pravilo 8: hitni kontakt je prvo sto se vidi, prije bilo kakvog koraka prijave. --}}
-    <a href="{{ route('public.emergency') }}" class="group block bg-red-700 text-white transition hover:bg-red-800">
-        <span class="mx-auto flex max-w-7xl items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-[13px] leading-snug sm:text-sm">
-            <svg class="h-4 w-4 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 18v-4.6a5 5 0 0 1 10 0V18"/><path d="M5 18h14M12 3.2v2M4.6 6.4l1.5 1.4M19.4 6.4l-1.5 1.4"/>
-            </svg>
-            {{-- Na telefonu jedan kratak red umjesto dva-tri; puni tekst od sm naviše. --}}
-            <span class="font-medium sm:hidden">{{ __('ui.emergency_banner_short') }}</span>
-            <span class="hidden font-medium sm:inline">{{ __('ui.emergency_banner_question') }}</span>
-            <span class="hidden underline underline-offset-4 decoration-white/40 group-hover:decoration-white sm:inline">{{ __('ui.emergency_banner_link') }}</span>
-        </span>
-    </a>
 
     <header class="sticky top-0 z-40 border-b border-black/[.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150" x-data="{ menu: false }">
         <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
@@ -51,7 +39,7 @@
             <div class="hidden xl:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-stone-600">
                 <a href="{{ url('/') }}#ponuda" class="transition hover:text-brand-950">{{ __('ui.nav_what_we_offer') }}</a>
                 {{-- Trenutna sekcija tamnija (aria-current), kao u Apple globalnoj navigaciji. --}}
-                @foreach ([['ordinacije*', url('/ordinacije'), 'ui.nav_find_practice'], ['hitna-intervencija', route('public.emergency'), 'ui.nav_emergency'], ['za-ordinacije', url('/za-ordinacije'), 'ui.nav_for_practices']] as [$pattern, $href, $label])
+                @foreach ([['ordinacije*', url('/ordinacije'), 'ui.nav_find_practice'], ['za-ordinacije', url('/za-ordinacije'), 'ui.nav_for_practices']] as [$pattern, $href, $label])
                     <a href="{{ $href }}" @if (request()->is($pattern)) aria-current="page" @endif @class(['transition hover:text-brand-950', 'text-brand-950' => request()->is($pattern)])>{{ __($label) }}</a>
                 @endforeach
             </div>
@@ -76,7 +64,6 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 py-3 grid gap-1 text-base font-medium text-stone-700">
                 <a href="{{ url('/') }}#ponuda" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_what_we_offer') }}</a>
                 <a href="{{ url('/ordinacije') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_find_practice') }}</a>
-                <a href="{{ route('public.emergency') }}" class="rounded-lg px-3 py-2.5 text-red-700 hover:bg-red-50">{{ __('ui.nav_emergency') }}</a>
                 <a href="{{ url('/za-ordinacije') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_for_practices') }}</a>
                 <div class="my-1 border-t border-stone-200"></div>
                 <a href="{{ url('/pacijent/prijava') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_patient_login') }}</a>
@@ -103,7 +90,6 @@
                 <ul class="space-y-2 text-sm text-brand-200/70">
                     <li><a href="{{ url('/ordinacije') }}" class="hover:text-white transition">{{ __('ui.nav_find_practice') }}</a></li>
                     <li><a href="{{ url('/pacijent/prijava') }}" class="hover:text-white transition">{{ __('ui.nav_patient_login') }}</a></li>
-                    <li><a href="{{ route('public.emergency') }}" class="hover:text-white transition">{{ __('ui.nav_emergency') }}</a></li>
                 </ul>
             </div>
             <div>

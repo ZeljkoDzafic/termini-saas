@@ -142,19 +142,6 @@
         </div>
     </section>
 
-    {{-- ─── Odontogram ───────────────────────────────────────────────────────────────────── --}}
-    <section class="bg-white">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32">
-            <div class="mx-auto max-w-3xl text-center">
-                <h2 class="text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-brand-950 text-balance">{{ __('ui.b2b_teeth_title') }}</h2>
-                <p class="mt-5 text-lg leading-relaxed text-stone-500">{{ __('ui.b2b_teeth_body') }}</p>
-            </div>
-            <div class="dh-shot mt-12 overflow-x-auto rounded-3xl bg-[#f8fafc] p-6">
-                <x-odontogram.teeth class="min-w-[720px]" :teeth="\App\Domain\Clinical\Odontogram\OdontogramVisual::demo()" />
-            </div>
-        </div>
-    </section>
-
     {{-- ─── Podsjetnici ──────────────────────────────────────────────────────────────────── --}}
     <section class="bg-white">
         <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:grid-cols-2">

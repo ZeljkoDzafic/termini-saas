@@ -20,7 +20,7 @@
         </div>
     @else
         <nav class="flex gap-2 border-b border-stone-200 mb-6" role="tablist">
-            @foreach (['appointments' => __('ui.portal_tab_appointments'), 'teeth' => __('ui.portal_tab_teeth'), 'consents' => __('ui.portal_tab_consents'), 'access' => __('ui.portal_tab_access')] as $key => $label)
+            @foreach (['appointments' => __('ui.portal_tab_appointments'), 'consents' => __('ui.portal_tab_consents'), 'access' => __('ui.portal_tab_access')] as $key => $label)
                 <button type="button" wire:click="setTab('{{ $key }}')" role="tab"
                         @class([
                             'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition',
@@ -100,91 +100,8 @@
                 </div>
             @endif
 
-        @elseif ($tab === 'teeth' && $teeth)
-            @foreach ($plans as $plan)
-                <div class="mb-6 rounded-2xl bg-gradient-to-br from-brand-50 to-white p-6 ring-1 ring-brand-200" wire:key="plan-{{ $plan['id'] }}">
-                    <div class="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ __('ui.portal_plan_proposed') }} · {{ $plan['practice'] }}</p>
-                            <h3 class="mt-1 text-lg font-semibold text-stone-900">{{ $plan['title'] }}</h3>
-                            <p class="text-xs text-stone-500">{{ $plan['created'] }}</p>
-                        </div>
-                        @if ($plan['estimate'] !== null)
-                            <div class="text-right">
-                                <p class="text-xs text-stone-500">{{ __('ui.portal_plan_estimate') }}</p>
-                                <p class="text-2xl font-bold tabular-nums text-stone-900">{{ number_format((float) $plan['estimate'], 2, ',', '.') }} {{ $plan['currency'] === 'BAM' ? 'KM' : $plan['currency'] }}</p>
-                            </div>
-                        @endif
-                    </div>
-                    @if ($plan['procedures'] !== [])
-                        <ul class="mt-4 list-inside list-disc space-y-1 text-sm text-stone-700">
-                            @foreach ($plan['procedures'] as $procedure)<li>{{ $procedure }}</li>@endforeach
-                        </ul>
-                    @endif
-                    <div class="mt-5 flex flex-wrap items-center gap-3">
-                        <button type="button" wire:click="acceptPlan('{{ $plan['id'] }}')" wire:confirm="{{ __('ui.portal_plan_accept_confirm') }}" class="rounded-xl bg-brand-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{{ __('ui.portal_plan_accept') }}</button>
-                        <span class="text-xs text-stone-500">{{ __('ui.portal_plan_note') }}</span>
-                    </div>
-                </div>
-            @endforeach
-            <p class="mb-4 text-sm text-stone-600">{{ __('ui.portal_teeth_intro') }}</p>
-            <div class="overflow-x-auto rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/[.05]">
-                <x-odontogram.teeth class="min-w-[640px]" :teeth="$teeth['visual']" />
-            </div>
-            <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-500">
-                @foreach (\App\Domain\Clinical\Odontogram\OdontogramFinding::cases() as $item)
-                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm" style="background: {{ $item->color() }}"></span>{{ $item->label() }}</span>
-                @endforeach
-            </div>
-            <h2 class="mb-3 mt-8 text-lg font-semibold text-stone-900">{{ __('ui.portal_teeth_history') }}</h2>
-            <div class="divide-y divide-stone-100 rounded-2xl bg-white ring-1 ring-black/[.05]">
-                @forelse ($teeth['history'] as $row)
-                    <div class="flex flex-wrap items-center gap-3 px-5 py-3">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-100 text-sm font-bold tabular-nums">{{ $row['tooth'] }}</span>
-                        <span class="flex-1 text-sm text-stone-800">{{ $row['label'] }}@if ($row['status'] !== '')<span class="text-stone-500"> · {{ __('practice.odontogram.status_'.$row['status']) }}</span>@endif</span>
-                        <span class="text-xs text-stone-500">{{ $row['date'] }} · {{ $row['practice'] }}</span>
-                    </div>
-                @empty
-                    <p class="px-5 py-8 text-center text-sm text-stone-500">{{ __('ui.portal_teeth_empty') }}</p>
-                @endforelse
-            </div>
-
         @elseif ($tab === 'consents')
             {{-- Pacijent sam dijeli istoriju sa ordinacijom (consent_grant, "svi moji izvori"). --}}
-            <form wire:submit="shareChart" class="mb-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/[.06] sm:p-8">
-                <h2 class="text-xl font-semibold tracking-tight text-brand-950">{{ __('ui.portal_share_title') }}</h2>
-                <p class="mt-2 text-[15px] leading-relaxed text-stone-600">{{ __('ui.portal_share_intro') }}</p>
-
-                <label for="share-org" class="mt-6 block text-sm font-medium text-stone-800">{{ __('ui.portal_share_practice') }}</label>
-                <select id="share-org" wire:model="shareOrganizationId" required class="dh-select mt-2 block min-h-11 w-full rounded-xl border-stone-300 text-base">
-                    <option value="">{{ __('ui.portal_share_choose') }}</option>
-                    @foreach ($shareOptions as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
-
-                <fieldset class="mt-6">
-                    <legend class="text-sm font-medium text-stone-800">{{ __('ui.portal_share_what') }}</legend>
-                    <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                        @foreach (\App\Domain\Consent\SharedHistoryReader::SCOPES as $scope)
-                            <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-canvas-100 px-4 text-[15px] text-stone-800">
-                                <input type="checkbox" wire:model="shareScopes" value="{{ $scope }}" class="h-5 w-5 rounded border-stone-300 text-brand-700">
-                                {{ __('ui.portal_scope_'.$scope) }}
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
-
-                <label for="share-duration" class="mt-6 block text-sm font-medium text-stone-800">{{ __('ui.portal_share_duration') }}</label>
-                <select id="share-duration" wire:model="shareDuration" class="dh-select mt-2 block min-h-11 w-full rounded-xl border-stone-300 text-base sm:w-72">
-                    @foreach (['30', '90', '365', 'revoke'] as $d)
-                        <option value="{{ $d }}">{{ __('ui.portal_share_duration_'.$d) }}</option>
-                    @endforeach
-                </select>
-
-                <p class="mt-6 text-sm text-stone-500">{{ __('ui.portal_share_note') }}</p>
-                <button type="submit" class="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-950 px-6 text-sm font-semibold text-white transition hover:bg-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ __('ui.portal_share_submit') }}</button>
-            </form>
 
             <p class="text-sm text-stone-600 mb-4">{{ __('ui.portal_consents_intro') }}</p>
 

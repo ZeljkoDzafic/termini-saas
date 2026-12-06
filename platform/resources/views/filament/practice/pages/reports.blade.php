@@ -66,23 +66,5 @@
             </div>
         </div>
 
-        @if ($diagnoses !== null)
-            <div style="{{ $card }}">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 style="font-family:var(--dh-font-display);font-weight:600;font-size:1.0625rem;color:var(--dh-label)">{{ PracticeLang::t('practice.reports.diagnoses') }}</h3>
-                    <p class="text-xs" style="color:var(--dh-label-3)">{{ PracticeLang::t('practice.reports.diagnoses_hint') }}</p>
-                </div>
-                <table class="mt-3 w-full text-sm">
-                    <thead><tr style="color:var(--dh-label-2)"><th class="py-1.5 text-left font-medium">MKB-10</th><th class="py-1.5 text-left font-medium">{{ PracticeLang::t('practice.ui.dijagnoza') }}</th><th class="py-1.5 text-right font-medium">{{ PracticeLang::t('practice.reports.diagnoses_count') }}</th><th class="py-1.5 text-right font-medium">{{ PracticeLang::t('practice.reports.diagnoses_patients') }}</th></tr></thead>
-                    <tbody>
-                        @forelse ($diagnoses as $row)
-                            <tr style="border-top:1px solid var(--dh-separator)"><td class="py-1.5 font-mono">{{ $row['code'] }}</td><td class="py-1.5" style="color:var(--dh-label)">{{ $row['label'] }}</td><td class="py-1.5 text-right tabular-nums font-semibold">{{ $row['count'] }}</td><td class="py-1.5 text-right tabular-nums">{{ $row['patients'] }}</td></tr>
-                        @empty
-                            <tr><td colspan="4" class="py-3 text-sm" style="color:var(--dh-label-3)">{{ PracticeLang::t('practice.reports.no_data') }}</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        @endif
     </div>
 </x-filament-panels::page>

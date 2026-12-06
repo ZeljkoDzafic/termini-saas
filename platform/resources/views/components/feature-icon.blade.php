@@ -35,11 +35,10 @@
             <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8L12 4Z"/>
             @break
 
-        @case('emergency')
-            <path d="M7 18v-4.6a5 5 0 0 1 10 0V18"/>
-            <path d="M5 18h14M12 3.2v2M4.6 6.4l1.5 1.4M19.4 6.4l-1.5 1.4"/>
+        @case('reminders')
+            <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/>
+            <path d="M10 20a2 2 0 0 0 4 0"/>
             @break
-
         @case('region')
             <circle cx="12" cy="12" r="8.6"/>
             <path d="M3.4 12h17.2"/>
