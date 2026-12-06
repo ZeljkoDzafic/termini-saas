@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Domain\Scheduling;
+
+use App\Models\Booking;
+use App\Models\BookingEvent;
+use App\Models\Service;
+use App\Models\StaffProfile;
+use App\Models\StaffSchedule;
+use App\Models\TimeOff;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class BookingService
+{
+    /**
+     * @return array<int, array{starts_at:string,ends_at:string,staff_profile_id:int|null}>
+     */
+    public function availableSlots(int $organizationId, int $locationId, int $serviceId, string $date, ?int $staffProfileId = null): array
+    {
+        $service = Service::query()->where('organization_id', $organizationId)->findOrFail($serviceId);
+        $day = CarbonImmutable::parse($date);
+        $dow = (int) $day->dayOfWeek; // 0 Sun
+
+        $staffQuery = StaffProfile::query()
+            ->where('organization_id', $organizationId)
+            ->where('is_active', true)
+            ->where('is_bookable', true)
+            ->whereHas('services', fn($q) => $q->where('services.id', $serviceId))
+            ->whereHas('locations', fn($q) => $q->where('locations.id', $locationId));
+
+        if ($staffProfileId) $staffQuery->where('id', $staffProfileId);
+        $staffMembers = $staffQuery->get();
+        $slots = [];
+
+        foreach ($staffMembers as $staff) {
+            $schedules = StaffSchedule::query()
+                ->where('organization_id', $organizationId)
+                ->where('staff_profile_id', $staff->id)
+                ->where('day_of_week', $dow)
+                ->where(function($q) use ($locationId) { $q->whereNull('location_id')->orWhere('location_id', $locationId); })
+                ->get();
+
+            foreach ($schedules as $schedule) {
+                $cursor = $day->setTimeFromTimeString($schedule->starts_at);
+                $endOfDay = $day->setTimeFromTimeString($schedule->ends_at);
+                $duration = $service->duration_minutes + $service->buffer_before_minutes + $service->buffer_after_minutes;
+
+                while ($cursor->addMinutes($duration)->lte($endOfDay)) {
+                    $start = $cursor->addMinutes($service->buffer_before_minutes);
+                    $end = $start->addMinutes($service->duration_minutes);
+                    $blockStart = $cursor;
+                    $blockEnd = $cursor->addMinutes($duration);
+
+                    if ($blockStart->lt(now())) { $cursor = $cursor->addMinutes(15); continue; }
+
+                    $conflict = Booking::query()
+                        ->where('organization_id', $organizationId)
+                        ->where('staff_profile_id', $staff->id)
+                        ->blocking()
+                        ->where('starts_at', '<', $blockEnd)
+                        ->where('ends_at', '>', $blockStart)
+                        ->exists();
+
+                    $timeOff = TimeOff::query()
+                        ->where('organization_id', $organizationId)
+                        ->where(function($q) use ($staff) { $q->whereNull('staff_profile_id')->orWhere('staff_profile_id', $staff->id); })
+                        ->where('starts_at', '<', $blockEnd)
+                        ->where('ends_at', '>', $blockStart)
+                        ->exists();
+
+                    if (! $conflict && ! $timeOff) {
+                        $slots[] = [
+                            'starts_at' => $start->toIso8601String(),
+                            'ends_at' => $end->toIso8601String(),
+                            'staff_profile_id' => $staff->id,
+                        ];
+                    }
+
+                    $cursor = $cursor->addMinutes(15); // step
+                }
+            }
+        }
+
+        usort($slots, fn($a,$b) => strcmp($a['starts_at'].$a['staff_profile_id'], $b['starts_at'].$b['staff_profile_id']));
+        return $slots;
+    }
+
+    /** @param array<string,mixed> $data */
+    public function create(array $data, ?int $actorUserId = null): Booking
+    {
+        return DB::transaction(function () use ($data, $actorUserId) {
+            $service = Service::query()->where('organization_id', $data['organization_id'])->findOrFail($data['service_id']);
+            $start = CarbonImmutable::parse($data['starts_at']);
+            $end = isset($data['ends_at'])
+                ? CarbonImmutable::parse($data['ends_at'])
+                : $start->addMinutes((int) $service->duration_minutes);
+
+            if ($end->lte($start)) {
+                throw ValidationException::withMessages(['ends_at' => 'End time must be after start time.']);
+            }
+
+            if (!empty($data['staff_profile_id'])) {
+                $conflict = Booking::query()
+                    ->where('organization_id', $data['organization_id'])
+                    ->where('staff_profile_id', $data['staff_profile_id'])
+                    ->blocking()
+                    ->where('starts_at', '<', $end)
+                    ->where('ends_at', '>', $start)
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($conflict) {
+                    throw ValidationException::withMessages(['starts_at' => 'Selected slot is no longer available.']);
+                }
+            }
+
+            $booking = Booking::create([
+                'organization_id' => $data['organization_id'],
+                'location_id' => $data['location_id'],
+                'client_id' => $data['client_id'] ?? null,
+                'staff_profile_id' => $data['staff_profile_id'] ?? null,
+                'service_id' => $service->id,
+                'starts_at' => $start,
+                'ends_at' => $end,
+                'status' => $data['status'] ?? 'confirmed',
+                'source' => $data['source'] ?? 'admin',
+                'price_cents_snapshot' => $service->price_cents ?? $service->price_from_cents,
+                'currency' => $service->currency ?? 'BAM',
+                'notes_internal' => $data['notes_internal'] ?? null,
+                'client_note' => $data['client_note'] ?? null,
+                'created_by' => $actorUserId,
+            ]);
+
+            BookingEvent::create([
+                'organization_id' => $booking->organization_id,
+                'booking_id' => $booking->id,
+                'actor_user_id' => $actorUserId,
+                'type' => 'created',
+                'old_values' => null,
+                'new_values' => $booking->only(['status','starts_at','ends_at','staff_profile_id','service_id','client_id']),
+                'created_at' => now(),
+            ]);
+
+            return $booking;
+        });
+    }
+}

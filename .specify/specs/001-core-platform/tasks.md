@@ -4,43 +4,43 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
 ## Faza 0 — Foundation
 
-- [ ] T001 Kreirati Laravel 12 aplikaciju u `platform/` (PHP 8.4), Filament 4, Pest/PHPUnit.
-- [ ] T002 Dockerize `platform/` (FrankenPHP), dodati `docker/entrypoint.sh`, prilagoditi compose.
-- [ ] T003 Postaviti CI (Pint, Larastan level max, tests, Vite build, schema drift, gitleaks) — workflow već kopiran, uskladiti sa stvarnim `platform/` skeletonom.
-- [ ] T004 Uvesti bazne modele/migracije: users, organizations, organization_user.
-- [ ] T005 Auth + tenancy context (active organization) + policy osnova.
-- [ ] T006 Filament panel `/app` (tenant) i `/platform` (super admin) shell.
+- [x] T001 Kreirati Laravel 12 aplikaciju u `platform/` (PHP 8.4 target), Filament 4, PHPUnit.
+- [x] T002 Dockerize `platform/` (Dockerfile + entrypoint), prilagoditi compose.
+- [x] T003 Postaviti CI (Pint, Larastan, tests, Vite build, schema drift, gitleaks) — workflow kopiran/adaptiran.
+- [x] T004 Uvesti bazne modele/migracije: users, organizations, organization_user.
+- [x] T005 Auth + tenancy context (active organization) + policy osnova (osnovno: current org + scoped resources).
+- [x] T006 Filament panel `/admin` (tenant admin) shell.
 
 ## Faza 1 — Catalog & Staff
 
-- [ ] T101 Locations + opening hours CRUD (Filament).
-- [ ] T102 Services CRUD (trajanje, bufferi, cijena, aktivnost, javnost).
-- [ ] T103 Staff profiles + kompetencije (staff_service) + lokacije.
-- [ ] T104 Staff schedules + time off.
-- [ ] T105 Public read API za usluge/osoblje/lokacije (tenant scoped by slug).
+- [~] T101 Locations + opening hours CRUD (Filament) — model/migracija postoje, UI resource pending.
+- [~] T102 Services CRUD (trajanje, bufferi, cijena, aktivnost, javnost) — Filament resource kreiran.
+- [~] T103 Staff profiles + kompetencije (staff_service) + lokacije — Filament resource kreiran.
+- [~] T104 Staff schedules + time off — modeli/migracije postoje, UI pending.
+- [x] T105 Public read API za usluge/osoblje/lokacije (tenant scoped by slug).
 
 ## Faza 2 — Booking engine (P0 kritično)
 
-- [ ] T201 Slot engine service: izračun dostupnih termina.
-- [ ] T202 DB zaštita: `tstzrange` + exclusion constraint za staff overlap.
-- [ ] T203 Booking API: create appointment (requested/confirmed po pravilima).
+- [x] T201 Slot engine service: izračun dostupnih termina.
+- [x] T202 DB zaštita: `tstzrange` + exclusion constraint za staff overlap (Postgres migration).
+- [x] T203 Booking API: create appointment (confirmed po defaultu).
 - [ ] T204 Idempotency key / anti-double-submit.
-- [ ] T205 Reschedule/cancel/no-show/complete sa audit eventima.
+- [~] T205 Reschedule/cancel/no-show/complete sa audit eventima — status polja + event tabela postoje; akcije/UI pending.
 - [ ] T206 Tenant isolation tests (A ne vidi B).
 - [ ] T207 Concurrency test: dva paralelna pokušaja za isti slot => jedan uspijeh.
 
 ## Faza 3 — Notifications
 
 - [ ] T301 Email potvrda i podsjetnik (Laravel mail + queue).
-- [ ] T302 Ugraditi kopirane messaging adaptere (Telegram/Viber/WhatsApp/SMS) u `platform/` app container.
-- [ ] T303 Notification logs + delivery status webhook (Infobip) mapiranje.
+- [~] T302 Ugraditi kopirane messaging adaptere (Telegram/Viber/WhatsApp/SMS) u `platform/` app container — kod kopiran, nije wired.
+- [~] T303 Notification logs + delivery status webhook (Infobip) mapiranje — tabela + controller postoje, wiring pending.
 - [ ] T304 Opt-in tokovi za Telegram/Viber/WhatsApp (token link + webhook).
 - [ ] T305 Reminder scheduler (24h/2h configurable).
 
 ## Faza 4 — Public web & directory
 
-- [ ] T401 Landing + public business profile (`/{slug}`).
-- [ ] T402 Booking flow (usluga -> osoblje -> termin -> podaci -> potvrda).
+- [x] T401 Landing + public business profile (`/{slug}` / `/b/{slug}`).
+- [x] T402 Booking flow (usluga -> osoblje -> termin -> podaci -> potvrda) — MVP web forma.
 - [ ] T403 Directory pretraga po gradu/kategoriji/usluzi.
 - [ ] T404 SEO osnovice, OG, sitemap.
 - [ ] T405 "Rezerviši bez registracije" + opcioni klijentski nalog.
@@ -61,15 +61,15 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
 ## TerminPlus parity checklist (iz javnog marketinga)
 
-- [ ] Online rezervacije bez poziva/poruka.
+- [x] Online rezervacije bez poziva/poruka (MVP).
 - [ ] Aplikacija za klijente (iOS/Android) — Flutter.
-- [ ] Aplikacija za vlasnika (web/panel; desktop/mobile kasnije).
+- [~] Aplikacija za vlasnika (web/panel) — Filament admin MVP.
 - [ ] Automatski podsjetnici.
 - [ ] Izvještaji (promet, klijenti, usluge, zaposleni).
-- [ ] Upravljanje zaposlenima i rasporedima.
-- [ ] Ručna rezervacija od strane vlasnika.
-- [ ] Podrška za više zaposlenih/lokacija.
-- [ ] Prilagodljive usluge/trajanja.
+- [~] Upravljanje zaposlenima i rasporedima (osnova).
+- [x] Ručna rezervacija od strane vlasnika (admin).
+- [~] Podrška za više zaposlenih/lokacija (model podržava).
+- [~] Prilagodljive usluge/trajanja (usluge + duration/buffer).
 - [ ] Lista čekanja.
 - [ ] Prepiska/komunikacija povezana sa rezervacijom.
 - [ ] Pravila rezervacije (najranije/najkasnije, otkazivanje).
@@ -80,6 +80,6 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 - [x] Docker compose obrasci kopirani.
 - [x] AGENTS/constitution/spec-kit struktura postavljena.
 - [x] Messaging adapteri (Telegram/Viber/WhatsApp/SMS) kopirani kao polazna baza.
-- [ ] Očistiti dental-specifične reference u kopiranim adapterima (Appointment/PatientIdentity -> Booking/Client).
+- [~] Očistiti dental-specifične reference u kopiranim adapterima (većina očišćena; potrebno završno vezivanje).
 - [ ] Dodati generički BookingReminder service + template composer.
-- [ ] Dodati README za notifikacione adaptere i env varijable.
+- [x] Dodati README za notifikacione adaptere i env varijable.
