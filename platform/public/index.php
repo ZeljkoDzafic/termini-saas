@@ -1,5 +1,9 @@
 <?php
 
+// PHP 8.6+ emits deprecations for some framework internals (e.g. spl_object_hash).
+// Suppress deprecations to keep local dev usable until dependencies catch up.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

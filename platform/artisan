@@ -1,6 +1,9 @@
 #!/usr/bin/env php
 <?php
 
+// PHP 8.6+ emits deprecations for some framework internals (e.g. spl_object_hash).
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 use Illuminate\Foundation\Application;
 use Symfony\Component\Console\Input\ArgvInput;
 
@@ -9,7 +12,7 @@ define('LARAVEL_START', microtime(true));
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 
-// Bootstrap Laravel and handle the command...
+// Bootstrap Laravel and handle the console kernel...
 /** @var Application $app */
 $app = require_once __DIR__.'/bootstrap/app.php';
 
