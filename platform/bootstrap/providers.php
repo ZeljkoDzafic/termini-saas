@@ -1,9 +1,15 @@
 <?php
 
 use App\Providers\AppServiceProvider;
-use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\Filament\PlatformPanelProvider;
+use App\Providers\Filament\PracticePanelProvider;
+use App\Providers\MailTransportServiceProvider;
 
 return [
     AppServiceProvider::class,
-    AdminPanelProvider::class,
+    PracticePanelProvider::class,
+    PlatformPanelProvider::class,
+    // Mail::extend() registracije za provajdere bez nativnog Symfony transporta u ovoj
+    // instalaciji (sendgrid/brevo/mailchimp/mailgun — vidi klasni komentar zasto i mailgun).
+    MailTransportServiceProvider::class,
 ];

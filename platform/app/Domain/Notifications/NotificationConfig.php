@@ -7,7 +7,7 @@ namespace App\Domain\Notifications;
 /**
  * Tipizirano citanje config/notifications.php. Laravel-ov `config()` stub vraca `mixed`, pa bi
  * svaka upotreba na PHPStan level max trazila `@var` anotaciju ili cast (vidi obrazac u
- * BookingReminderService::sendDueReminders i TriageRules) — ovdje je taj cast napisan JEDNOM,
+ * AppointmentReminderService::sendDueReminders i TriageRules) — ovdje je taj cast napisan JEDNOM,
  * uz stvarnu provjeru tipa, umjesto desetak puta kroz kanale i kaskadu.
  *
  * Namjerno bez izuzetaka: nedostajuca ili pogresno tipizirana konfiguracija pada na default, a

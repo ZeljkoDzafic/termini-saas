@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Http;
  * `receiver` je VIBER-OV subscriber ID, NIJE broj telefona — dobija se iz webhook dogadjaja
  * (`conversation_started`/`subscribed`) kad korisnik prvi kontaktira Public Account. Adresiranje
  * BROJEM TELEFONA postoji samo na Business Messages/partner API-ju (aggregator endpoint). Zato
- * ClientChannelIdentityDirectory za viber cita ISKLJUCIVO `patient_channel_identities`
+ * PatientChannelIdentityDirectory za viber cita ISKLJUCIVO `patient_channel_identities`
  * (channel='viber') i NE izvodi identifikator iz telefona: koji od dva oblika je ispravan zavisi od
  * ugovorenog puta iz tacke 1, a upis pogresnog oblika bi znacio tiho neuspjelo slanje.
  *

@@ -1,11 +1,162 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+/* Inter (self-hosted, @fontsource) samo kao rezerva za Windows/Android — Apple uredjaji dobijaju
+   SF Pro iz sistemskog stacka i ovaj fajl nikad ne preuzimaju (font se ucitava tek kad se koristi). */
+@import "@fontsource-variable/inter/opsz.css";
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
+/*
+ * Design system za javni frontend (landing/direktorijum/profil/hitna pomoć) — jedini kanonski
+ * izvor `brand`/`accent` palete. Sve `bg-brand-600`, `text-accent-500` itd. u Blade fajlovima
+ * čitaju odavde, pa se identitet mijenja na jednom mjestu.
+ *
+ * PALETA (2026-08-15). Ranije je bila teal (#178a7c) na hladnoj sivoj — ista kombinacija koju
+ * koristi i sestrinski proizvod mojpsihoterapeut.app (teal + gray), pa su dva različita brenda
+ * izgledala kao isti proizvod. Zato:
+ *
+ *   brand   — duboka ink-navy. Nosi povjerenje i kliničku ozbiljnost, a nije ni približno
+ *             tealu; 900/950 su dovoljno tamni da tamne sekcije djeluju kao mastilo, ne kao
+ *             siva. Namjerno blago desaturirana da ne izgleda kao default Bootstrap plava.
+ *   accent  — topla mesingana. Koristi se ŠTEDLJIVO (tanke linije, sitni naglasci, brojevi
+ *             koraka). Zlato na mastilu je ono što razliku između "SaaS šablon" i "premium"
+ *             pravi jeftinije nego bilo koja ilustracija — ali samo dok je suzdržano.
+ *   canvas  — topla ivory podloga umjesto hladne `stone-50`. Papirnata, ne ekranska; čini
+ *             bijele kartice da izgledaju kao da leže na nečemu, umjesto da se stapaju.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Isti stack kao Filament paneli (panel.css --dh-font): javni sajt i aplikacija izgledaju kao
+       jedan proizvod. SF Pro na Apple uredjajima, self-hostovani Inter svuda drugdje. */
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", Roboto, sans-serif;
+
+    /* Ink navy — primarna */
+    --color-brand-50: #f2f6fc;
+    --color-brand-100: #e3ecf8;
+    --color-brand-200: #c7d9f0;
+    --color-brand-300: #9bbbe2;
+    --color-brand-400: #6795cf;
+    --color-brand-500: #4174b8;
+    --color-brand-600: #2f5a9a;
+    --color-brand-700: #28497c;
+    --color-brand-800: #253e67;
+    --color-brand-900: #16294a;
+    --color-brand-950: #0d1a31;
+
+    /* Mesing — akcenat, štedljivo */
+    --color-accent-50: #fbf8ef;
+    --color-accent-100: #f5edd4;
+    --color-accent-200: #ecd9a4;
+    --color-accent-300: #dfbf6d;
+    --color-accent-400: #d4a746;
+    --color-accent-500: #c28f30;
+    /* 600/700 potamnjeni (2026-12): #a37127 je na bijelom imao 4.2:1 — ispod WCAG AA za sitne
+       nadnaslove (eyebrow) koji se upravo u ovoj boji pisu. #8a5e1f = 5.6:1, #74501f = 7:1. */
+    --color-accent-600: #8a5e1f;
+    --color-accent-700: #74501f;
+    --color-accent-800: #6d4423;
+    --color-accent-900: #5c3921;
+
+    /* Podloga stranice. Ranije topla ivory, ali su sekcije vec bile hladna #f5f5f7 i `stone-*`,
+       pa su se na istoj stranici mijesale tri razlicite "bijele" (vidljiv sav izmedju zaglavlja i
+       heroja). Sada je jedna neutralna skala, ista kao `--dh-canvas` u Filament panelima. */
+    --color-canvas-50: #fbfbfd;
+    --color-canvas-100: #f5f5f7;
+    --color-canvas-200: #ececf0;
+    --color-canvas-300: #d2d2d7;
+
+    /*
+     * Neutralna siva. Tailwind `stone` je topla (zuckasta) siva i, uz hladnu #f5f5f7 podlogu,
+     * davala je blago prljav ton tekstu i cipovima. Skala je preslikana na Apple sistemske sive,
+     * pa sve postojece `text-stone-500`, `bg-stone-100` klase dobijaju isti, cist ton bez
+     * diranja ijednog Blade fajla. Kontrast na bijelom: 500 = 5.0:1, 600 = 7.9:1 (AA za tekst).
+     */
+    --color-stone-50: #fafafc;
+    --color-stone-100: #f2f2f5;
+    --color-stone-200: #e5e5ea;
+    --color-stone-300: #d1d1d6;
+    --color-stone-400: #98989d;
+    --color-stone-500: #6e6e73;
+    --color-stone-600: #515154;
+    --color-stone-700: #3a3a3c;
+    --color-stone-800: #2c2c2e;
+    --color-stone-900: #1d1d1f;
+    --color-stone-950: #111113;
 }
+
+/*
+ * Tipografija je druga polovina "premium" utiska, uz paletu. Bez vanjskog fonta: hotlinkovanje
+ * Google Fontsa iz EU je GDPR rizik (IP adresa posjetioca odlazi trećoj strani bez osnova), a
+ * self-hosting cijele porodice fontova nije nešto što se uvodi usput. Umjesto toga se iz
+ * sistemskog stacka izvlači maksimum — negativan tracking na krupnim naslovima i optičko
+ * poravnanje interpunkcije rade najveći dio razlike.
+ */
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-brand-500) 22%, transparent);
+    }
+
+    /*
+     * Jedan, jasno vidljiv fokus za tastaturu na svim javnim stranicama (WCAG 2.4.7). Mnoga
+     * polja imaju `focus:ring-0`/`focus:outline-none` zbog izgleda na klik — :focus-visible se
+     * pali samo za tastaturu, pa mis/dodir ostaju cisti, a tastatura uvijek vidi gdje je.
+     */
+    :where(a, button, summary, [role="button"], [role="radio"]):focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+
+    /* Polja: tanak plavi rub + meki "halo" (kao macOS), umjesto debelog default prstena. */
+    :where(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+        border-color: var(--color-brand-500);
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-500) 16%, transparent);
+    }
+
+    :where(input[type="checkbox"], input[type="radio"]) {
+        accent-color: var(--color-brand-700);
+    }
+
+    :where(input[type="checkbox"], input[type="radio"]):focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+
+    h1, h2 {
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+}
+
+/*
+ * Native <select> u stilu ostalih kontrola: bez sistemske strelice (koja je na macOS-u siva
+ * "dugmad" unutar pilule), sa istom tankom strelicom kao ostatak sajta.
+ */
+@utility dh-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398989d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 0.9rem;
+}
+
+/* Smanjen pokret: bez hover-podizanja, skaliranja i glatkog skrola (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    [class*="hover:-translate-y"]:hover, [class*="active:scale"]:active { transform: none !important; }
+}
+
+/* Alpine: sakrij elemente dok se Alpine ne inicijalizuje (mobilni meni). */
+[x-cloak] { display: none !important; }

@@ -1,0 +1,29 @@
+# Build context je `platform/` (vidi docker-compose*.yml `build.context: ./platform`), pa se
+# root-level direktoriji repoa (.git, .github, docs, pitch, .specify, mobile) NIKAD ne nalaze u
+# kontekstu i ne treba ih ovdje navoditi — sve ispod je relativno prema platform/.
+
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+
+# Laravelov kes otkrivenih paketa. Ako ga developer generise lokalno sa DEV zavisnostima
+# (`composer install` bez `--no-dev`), fajl navodi npr. CollisionServiceProvider — a produkcijska
+# slika se gradi sa `--no-dev` i ta klasa u njoj ne postoji. `composer dump-autoload` tada puca sa
+# "Class ... not found" i BUILD NE PROLAZI. Kes se ionako regenerise u kontejneru.
+bootstrap/cache/*.php
+
+# `dir/*` (sadrzaj), NE `dir` (sam direktorij). Razlika je bila produkcijski kvar: sa
+# `storage/framework/views` Docker izbacuje i sam direktorij iz konteksta, pa `composer
+# dump-autoload` (koji okida `artisan package:discover`) pukne sa "Please provide a valid cache
+# path" i BUILD NE PROLAZI. Dockerfile ih uz ovo jos i eksplicitno kreira (pojas i tregeri —
+# volume montiran preko /app/storage bi ih ionako prekrio).
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/logs/*
+storage/*.log
+tests
+*.md

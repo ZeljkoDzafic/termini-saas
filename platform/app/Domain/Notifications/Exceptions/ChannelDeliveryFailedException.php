@@ -9,7 +9,7 @@ use RuntimeException;
 /**
  * Slanje kroz jedan kanal je palo — ChannelCascade to evidentira i ide na sljedeci kanal.
  *
- * AGENTS.md pravilo 7 (i BookingReminderService koji u notification_log.error upisuje SAMO
+ * AGENTS.md pravilo 7 (i AppointmentReminderService koji u notification_log.error upisuje SAMO
  * klasu izuzetka): poruka ovog izuzetka NIKAD ne smije sadrzavati tijelo odgovora provajdera, broj
  * telefona, chat_id ni tekst poruke — odgovori Telegram/Viber/WhatsApp/Infobip API-ja rutinski
  * vracaju primaoca u tijelu greske. Dozvoljeni su isključivo: kljuc kanala, HTTP status i

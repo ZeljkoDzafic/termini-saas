@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Practice\Resources\Invoices\Pages;
+
+use App\Filament\Practice\Resources\Invoices\InvoiceResource;
+use App\Filament\Practice\Resources\Invoices\Tables\InvoiceActions;
+use App\Filament\Practice\Support\PracticeLang;
+use Filament\Actions\ActionGroup;
+use Filament\Resources\Pages\ViewRecord;
+
+class ViewInvoice extends ViewRecord
+{
+    protected static string $resource = InvoiceResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            InvoiceActions::recordPayment(),
+            ActionGroup::make([InvoiceActions::installmentPlan(), InvoiceActions::clearInstallmentPlan()])
+                ->label(PracticeLang::t('practice.billing.installments.title'))
+                ->icon('heroicon-o-calendar-days')
+                ->button()
+                ->color('gray'),
+            InvoiceActions::retryFiscalization(),
+            InvoiceActions::void(),
+        ];
+    }
+}

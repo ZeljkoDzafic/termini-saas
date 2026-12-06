@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * Rezultat slanja kroz JEDAN MessagingChannel — identifikator poruke kod provajdera i vrijeme
- * slanja. Isti obrazac (i isti minimum podataka) kao App\Domain\Notifications\MessageDispatchReference
+ * slanja. Isti obrazac (i isti minimum podataka) kao App\Domain\Scheduling\ReminderDispatchReference
  * i App\Domain\Billing\FiscalReceiptReference: namjerno NE nosi ni tekst poruke, ni broj telefona,
  * ni chat_id primaoca (AGENTS.md pravilo 7) — samo ono cime se slanje kasnije identifikuje kod
  * provajdera.

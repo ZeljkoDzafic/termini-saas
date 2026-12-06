@@ -1,252 +1,206 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Scheduling;
 
-use App\Mail\BookingConfirmationMail;
-use App\Models\Booking;
-use App\Models\BookingEvent;
-use App\Models\NotificationLog;
-use App\Models\Organization;
+use App\Domain\Availability\AvailabilityEngine;
+use App\Domain\Availability\ProviderAvailabilityResolver;
+use App\Domain\Availability\ResourceAvailabilityResolver;
+use App\Enums\AppointmentStatus;
+use App\Events\AppointmentConfirmed;
+use App\Models\Appointment;
+use App\Models\AppointmentResource;
+use App\Models\Location;
+use App\Models\ProviderBusyInterval;
+use App\Models\ProviderEngagement;
 use App\Models\Service;
-use App\Models\StaffProfile;
-use App\Models\StaffSchedule;
-use App\Models\TimeOff;
+use App\Support\Database\Values\TimeRange;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
-class BookingService
+/**
+ * T303/T304: potvrdjuje termin uz stvarnu rezervaciju svih obaveznih resursa u jednoj transakciji
+ * — Ustav §5 "Sistem ne smije potvrditi termin ako bilo koji obavezni resurs nije dostupan."
+ *
+ * Odbrana u dva sloja (ARCHITECTURE.md "Zakazivanje" — "Exclusion constraint je posljednja
+ * zastita od kolizije"):
+ *
+ *   1. Aplikaciona ponovna provjera UNUTAR transakcije (korak 7 booking algoritma) — ProviderAvailabilityResolver
+ *      i ResourceAvailabilityResolver se pozivaju OPET, ne se oslanja na rezultat SlotFinder-a
+ *      koji je mozda zastario izmedju prikaza slota i potvrde.
+ *   2. `EXCLUDE USING gist` na `provider_busy_intervals`/`appointment_resources` (SQLSTATE 23P01)
+ *      hvata slucaj kad dva zahtjeva prodju provjeru #1 ISTOVREMENO (obje transakcije citaju
+ *      "slobodno" prije nego ijedna upise) — jedina situacija koju cist aplikacioni presjek ne
+ *      moze sam sprijeciti bez DB-nivo garancije.
+ *
+ * NAMJERNO ne koristi SERIALIZABLE izolaciju: pod SERIALIZABLE bi PostgreSQL mogao odbiti drugu
+ * transakciju sa generickim "could not serialize access" (SQLSTATE 40001) prije nego uopste
+ * stigne do INSERT-a koji bi trigerovao exclusion constraint, cineci ishod nedeterministickim
+ * izmedju 40001 i 23P01. Default READ COMMITTED + eksplicitan catch SQLSTATE 23P01 daje
+ * deterministicno, testabilno ponasanje: kad dvije transakcije zaista trkaju za isti resurs,
+ * druga UVIJEK dobija exclusion_violation (index-nivo provjera se ne odgadja do commita), sto
+ * ovaj servis pretvara u SlotNoLongerAvailableException.
+ */
+final class BookingService
 {
+    public function __construct(
+        private readonly AvailabilityEngine $engine,
+        private readonly ProviderAvailabilityResolver $providerAvailability,
+        private readonly ResourceAvailabilityResolver $resourceAvailability,
+        private readonly LicenseBookingGuard $licenseGuard,
+    ) {}
+
     /**
-     * @return array<int, array{starts_at:string,ends_at:string,staff_profile_id:int|null}>
+     * DIRECT booking (services.booking_mode = 'direct'): kreira i odmah potvrdjuje termin.
      */
-    public function availableSlots(int $organizationId, int $locationId, int $serviceId, string $date, ?int $staffProfileId = null): array
-    {
-        $service = Service::query()->where('organization_id', $organizationId)->findOrFail($serviceId);
-        $org = Organization::query()->findOrFail($organizationId);
-        $day = CarbonImmutable::parse($date, $org->timezone ?? config('app.timezone'));
-        $dow = (int) $day->dayOfWeek; // 0 Sun
-
-        $staffQuery = StaffProfile::query()
-            ->where('organization_id', $organizationId)
-            ->where('is_active', true)
-            ->where('is_bookable', true)
-            ->whereHas('services', fn ($q) => $q->where('services.id', $serviceId))
-            ->whereHas('locations', fn ($q) => $q->where('locations.id', $locationId));
-
-        if ($staffProfileId) {
-            $staffQuery->where('id', $staffProfileId);
-        }
-        $staffMembers = $staffQuery->get();
-        $slots = [];
-
-        foreach ($staffMembers as $staff) {
-            $schedules = StaffSchedule::query()
-                ->where('organization_id', $organizationId)
-                ->where('staff_profile_id', $staff->id)
-                ->where('day_of_week', $dow)
-                ->where(function ($q) use ($locationId) {
-                    $q->whereNull('location_id')->orWhere('location_id', $locationId);
-                })
-                ->get();
-
-            foreach ($schedules as $schedule) {
-                $cursor = $day->setTimeFromTimeString($schedule->starts_at);
-                $endOfDay = $day->setTimeFromTimeString($schedule->ends_at);
-                $duration = (int) $service->duration_minutes + (int) $service->buffer_before_minutes + (int) $service->buffer_after_minutes;
-
-                while ($cursor->addMinutes($duration)->lte($endOfDay)) {
-                    $start = $cursor->addMinutes((int) $service->buffer_before_minutes);
-                    $end = $start->addMinutes((int) $service->duration_minutes);
-                    $blockStart = $cursor;
-                    $blockEnd = $cursor->addMinutes($duration);
-
-                    if ($blockStart->lt(now()->addMinutes((int) ($org->booking_min_notice_minutes ?? 0)))) {
-                        $cursor = $cursor->addMinutes(15);
-
-                        continue;
-                    }
-                    if ($blockStart->gt(now()->addDays((int) ($org->booking_max_advance_days ?? 365)))) {
-                        $cursor = $cursor->addMinutes(15);
-
-                        continue;
-                    }
-
-                    $conflict = Booking::query()
-                        ->where('organization_id', $organizationId)
-                        ->where('staff_profile_id', $staff->id)
-                        ->blocking()
-                        ->where('starts_at', '<', $blockEnd)
-                        ->where('ends_at', '>', $blockStart)
-                        ->exists();
-
-                    $timeOff = TimeOff::query()
-                        ->where('organization_id', $organizationId)
-                        ->where(function ($q) use ($staff) {
-                            $q->whereNull('staff_profile_id')->orWhere('staff_profile_id', $staff->id);
-                        })
-                        ->where('starts_at', '<', $blockEnd)
-                        ->where('ends_at', '>', $blockStart)
-                        ->exists();
-
-                    if (! $conflict && ! $timeOff) {
-                        $slots[] = [
-                            'starts_at' => $start->toIso8601String(),
-                            'ends_at' => $end->toIso8601String(),
-                            'staff_profile_id' => $staff->id,
-                        ];
-                    }
-
-                    $cursor = $cursor->addMinutes(15); // step
-                }
-            }
-        }
-
-        usort($slots, fn ($a, $b) => strcmp($a['starts_at'].$a['staff_profile_id'], $b['starts_at'].$b['staff_profile_id']));
-
-        return $slots;
+    public function confirm(
+        Service $service,
+        Location $location,
+        ProviderEngagement $engagement,
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+        ?string $patientIdentityId,
+        string $source = 'staff',
+    ): Appointment {
+        return $this->confirmAppointment(null, $service, $location, $engagement, $start, $end, $patientIdentityId, $source);
     }
 
-    /** @param array<string,mixed> $data */
-    public function create(array $data, ?int $actorUserId = null): Booking
-    {
-        return DB::transaction(function () use ($data, $actorUserId) {
-            $org = Organization::query()->findOrFail($data['organization_id']);
-            $service = Service::query()->where('organization_id', $org->id)->findOrFail($data['service_id']);
-            $start = CarbonImmutable::parse($data['starts_at']);
-            $end = ! empty($data['ends_at'])
-                ? CarbonImmutable::parse($data['ends_at'])
-                : $start->addMinutes((int) $service->duration_minutes);
+    /**
+     * INDIRECT booking (ADR-0005): potvrdjuje vec postojeci 'requested' termin nakon sto osoblje
+     * odabere tacnu uslugu/pruzaoca/trajanje — koristi ga IndirectBookingService::confirm().
+     */
+    public function confirmRequested(
+        Appointment $appointment,
+        Service $service,
+        Location $location,
+        ProviderEngagement $engagement,
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+    ): Appointment {
+        if ($appointment->status !== AppointmentStatus::Requested && $appointment->status !== AppointmentStatus::Held) {
+            throw new RuntimeException(sprintf(
+                'Samo "requested" ili "held" termin moze biti potvrdjen (appointment %s ima status %s).',
+                $appointment->id,
+                $appointment->status->value,
+            ));
+        }
 
-            if ($end->lte($start)) {
-                throw ValidationException::withMessages(['ends_at' => 'End time must be after start time.']);
+        return $this->confirmAppointment($appointment, $service, $location, $engagement, $start, $end, $appointment->patient_identity_id, $appointment->source);
+    }
+
+    private function confirmAppointment(
+        ?Appointment $appointment,
+        Service $service,
+        Location $location,
+        ProviderEngagement $engagement,
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+        ?string $patientIdentityId,
+        string $source,
+    ): Appointment {
+        // T110: istekla/suspendovana licenca zaustavlja NOVI JAVNI booking (spec.md US-02A) —
+        // vazi za oba javna puta (direktan confirm() sa javnim izvorom i indirektan
+        // confirmRequested(), gdje $source dolazi iz appointment.source). Provjera je namjerno
+        // PRIJE transakcije: ne mijenja postojecu transakcionu/exclusion logiku (Ustav §5),
+        // samo odbija javni zahtjev prije nego ista bude upisano. Interno 'staff' zakazivanje
+        // NIJE blokirano (vidi LicenseBookingGuard).
+        if ($this->licenseGuard->isPublicSource($source)) {
+            $this->licenseGuard->ensureProviderMayAcceptPublicBooking($engagement->provider_id);
+        }
+
+        // buffer_before_min/buffer_after_min DB default je 0, ali Eloquent::create() ne osvjezava
+        // model tim defaultom u memoriji — ?? 0 pokriva Service kreiran bez eksplicitnih vrijednosti.
+        $blockedWindow = $this->engine->blockedWindowFor($start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
+        // required_capabilities DB default je '[]'::jsonb, ali Eloquent::create() ne osvjezava
+        // model tim defaultom u memoriji — ?? [] pokriva Service kreiran bez eksplicitne vrijednosti.
+        $requiredCapabilities = array_values(array_unique(['chair', ...($service->required_capabilities ?? [])]));
+
+        return DB::transaction(function () use ($appointment, $service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow, $requiredCapabilities): Appointment {
+            // Korak 7: ponovna provjera unutar transakcije — nikad se ne vjeruje slotu koji je
+            // izracunat prije otvaranja transakcije.
+            if (! $this->providerAvailability->isAvailable($engagement, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)) {
+                throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
             }
 
-            $minNotice = (int) ($org->booking_min_notice_minutes ?? 0);
-            $maxAdvance = (int) ($org->booking_max_advance_days ?? 365);
-            if ($start->lt(now()->addMinutes($minNotice))) {
-                throw ValidationException::withMessages(['starts_at' => 'Termin je preblizu trenutnom vremenu.']);
-            }
-            if ($start->gt(now()->addDays($maxAdvance))) {
-                throw ValidationException::withMessages(['starts_at' => 'Termin je predaleko u budućnosti.']);
-            }
+            $reservedResources = [];
 
-            if (! empty($data['idempotency_key'])) {
-                $existing = Booking::query()
-                    ->where('organization_id', $org->id)
-                    ->where('idempotency_key', $data['idempotency_key'])
+            foreach ($requiredCapabilities as $capability) {
+                $resource = $this->resourceAvailability
+                    ->availableResourcesFor($location, $capability, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)
                     ->first();
-                if ($existing) {
-                    return $existing;
+
+                if ($resource === null) {
+                    throw new SlotNoLongerAvailableException(sprintf('Nema slobodnog resursa za sposobnost "%s" u trazenom terminu.', $capability));
                 }
+
+                $reservedResources[] = $resource;
             }
 
-            if (! empty($data['staff_profile_id'])) {
-                $conflict = Booking::query()
-                    ->where('organization_id', $org->id)
-                    ->where('staff_profile_id', $data['staff_profile_id'])
-                    ->blocking()
-                    ->where('starts_at', '<', $end)
-                    ->where('ends_at', '>', $start)
-                    ->lockForUpdate()
-                    ->exists();
-
-                if ($conflict) {
-                    throw ValidationException::withMessages(['starts_at' => 'Odabrani termin više nije slobodan.']);
-                }
-            }
-
-            $booking = Booking::create([
-                'organization_id' => $org->id,
-                'location_id' => $data['location_id'],
-                'client_id' => $data['client_id'] ?? null,
-                'staff_profile_id' => $data['staff_profile_id'] ?? null,
-                'service_id' => $service->id,
-                'starts_at' => $start,
-                'ends_at' => $end,
-                'status' => $data['status'] ?? 'confirmed',
-                'source' => $data['source'] ?? 'admin',
-                'idempotency_key' => $data['idempotency_key'] ?? null,
-                'price_cents_snapshot' => $service->price_cents ?? $service->price_from_cents,
-                'currency' => $service->currency ?? 'BAM',
-                'notes_internal' => $data['notes_internal'] ?? null,
-                'client_note' => $data['client_note'] ?? null,
-                'created_by' => $actorUserId,
-            ]);
-
-            BookingEvent::create([
-                'organization_id' => $booking->organization_id,
-                'booking_id' => $booking->id,
-                'actor_user_id' => $actorUserId,
-                'type' => 'created',
-                'old_values' => null,
-                'new_values' => $booking->only(['status', 'starts_at', 'ends_at', 'staff_profile_id', 'service_id', 'client_id']),
-                'created_at' => now(),
-            ]);
-
-            $booking->loadMissing(['client', 'organization', 'service', 'staffProfile', 'location']);
-            if ($booking->client?->email) {
-                try {
-                    Mail::to($booking->client->email)->send(new BookingConfirmationMail($booking));
-                    NotificationLog::create([
-                        'organization_id' => $booking->organization_id,
-                        'booking_id' => $booking->id,
-                        'channel' => 'email',
-                        'status' => 'sent',
-                        'recipient_masked' => preg_replace('/(^.).*(@.*$)/', '$1***$2', (string) $booking->client->email),
-                        'template_key' => 'booking_confirmation',
-                        'sent_at' => now(),
+            try {
+                if ($appointment === null) {
+                    $appointment = Appointment::create([
+                        'organization_id' => $location->organization_id,
+                        'location_id' => $location->id,
+                        'patient_identity_id' => $patientIdentityId,
+                        'provider_id' => $engagement->provider_id,
+                        'service_id' => $service->id,
+                        'slot' => new TimeRange($start, $end),
+                        'status' => AppointmentStatus::Confirmed,
+                        'source' => $source,
                     ]);
-                } catch (\Throwable $e) {
-                    NotificationLog::create([
-                        'organization_id' => $booking->organization_id,
-                        'booking_id' => $booking->id,
-                        'channel' => 'email',
-                        'status' => 'failed',
-                        'recipient_masked' => preg_replace('/(^.).*(@.*$)/', '$1***$2', (string) $booking->client->email),
-                        'template_key' => 'booking_confirmation',
-                        'error' => mb_substr($e->getMessage(), 0, 500),
+                } else {
+                    $appointment->provider_id = $engagement->provider_id;
+                    $appointment->service_id = $service->id;
+                    $appointment->slot = new TimeRange($start, $end);
+                    $appointment->status = AppointmentStatus::Confirmed;
+                    $appointment->save();
+                }
+
+                ProviderBusyInterval::create([
+                    'provider_id' => $engagement->provider_id,
+                    'appointment_id' => $appointment->id,
+                    'slot' => $blockedWindow,
+                    'active' => true,
+                ]);
+
+                foreach ($reservedResources as $resource) {
+                    AppointmentResource::create([
+                        'appointment_id' => $appointment->id,
+                        'resource_id' => $resource->id,
+                        'slot' => $blockedWindow,
+                        'active' => true,
                     ]);
                 }
+            } catch (QueryException $e) {
+                if ($this->isExclusionViolation($e)) {
+                    throw new SlotNoLongerAvailableException(previous: $e);
+                }
+
+                throw $e;
             }
 
-            return $booking;
+            event(new AppointmentConfirmed((string) $appointment->id, $appointment->organization_id));
+
+            return $appointment;
         });
     }
 
-    public function cancel(Booking $booking, ?int $actorUserId = null, ?string $reason = null, bool $enforcePolicy = false): Booking
+    /**
+     * PostgreSQL SQLSTATE 23P01 = exclusion_violation — jedini kod koji ovaj servis pretvara u
+     * domensku SlotNoLongerAvailableException; sve ostale greske se prosljedjuju nepromijenjene
+     * jer ne predstavljaju "slot vise nije dostupan" nego stvarni bug/infrastrukturni problem.
+     */
+    private function isExclusionViolation(QueryException $e): bool
     {
-        if ($booking->status === 'cancelled') {
-            return $booking;
+        if ($e->getCode() === '23P01') {
+            return true;
         }
 
-        if ($enforcePolicy) {
-            $org = $booking->organization;
-            $minNotice = (int) ($org?->cancel_min_notice_minutes ?? 0);
-            if ($booking->starts_at && $booking->starts_at->lt(now()->addMinutes($minNotice))) {
-                throw ValidationException::withMessages(['booking' => 'Otkazivanje više nije moguće prema pravilima biznisa.']);
-            }
-        }
+        $errorInfo = $e->errorInfo ?? null;
 
-        $old = $booking->status;
-        $booking->update([
-            'status' => 'cancelled',
-            'cancelled_at' => now(),
-            'cancelled_by' => $actorUserId,
-            'cancel_reason' => $reason,
-        ]);
-
-        BookingEvent::create([
-            'organization_id' => $booking->organization_id,
-            'booking_id' => $booking->id,
-            'actor_user_id' => $actorUserId,
-            'type' => 'cancelled',
-            'old_values' => ['status' => $old],
-            'new_values' => ['status' => 'cancelled', 'cancel_reason' => $reason],
-            'created_at' => now(),
-        ]);
-
-        return $booking->fresh();
+        return is_array($errorInfo) && ($errorInfo[0] ?? null) === '23P01';
     }
 }

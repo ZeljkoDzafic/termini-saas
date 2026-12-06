@@ -10,11 +10,11 @@ use App\Enums\NotificationChannel;
 
 /**
  * Jedan messaging kanal (Telegram, Viber, WhatsApp, SMS). Isti obrazac kao
- * App\Domain\Billing\FiscalizationAdapter i App\Domain\Notifications\Contracts\ReminderChannel: pozivalac
+ * App\Domain\Billing\FiscalizationAdapter i App\Domain\Scheduling\ReminderChannel: pozivalac
  * (ChannelCascade) zavisi SAMO od ovog interfejsa, nikad od konkretnog provajdera.
  *
- * Razlika prema ReminderChannel-u je namjerna i bitna: ReminderChannel prima Booking i sam
- * sastavlja tekst (interfejs kojem se potpis NE MIJENJA jer ga BookingReminderService koristi),
+ * Razlika prema ReminderChannel-u je namjerna i bitna: ReminderChannel prima Appointment i sam
+ * sastavlja tekst (interfejs kojem se potpis NE MIJENJA jer ga AppointmentReminderService koristi),
  * dok MessagingChannel prima gotovog primaoca i gotovu poruku i ne zna nista o terminima. Spoj tih
  * dvaju svjetova je CascadingReminderChannel, jedina klasa koja vidi oba.
  *

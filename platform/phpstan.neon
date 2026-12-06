@@ -1,0 +1,29 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+        - database
+        - tests
+
+    level: max
+
+    excludePaths:
+        - database/migrations/*
+
+    # Ova razvojna masina dijeli Docker VM sa nekoliko drugih, nepovezanih projekata i k8s
+    # klasterom (ogranicena ukupna memorija/CPU). Podrazumijevani PHPStan paralelizam (do broja
+    # jezgara, ovdje 12, ili cak 4) izazivao je 10+ minutnih zastoja — worker procesi su ostajali
+    # gotovo besposleni (par sekundi CPU vremena kroz vise minuta), sto ukazuje na zaglavljenu
+    # TCP koordinaciju izmedju glavnog procesa i workera pod opterecenjem hosta, ne na stvarni
+    # racunski rad. Jedan proces izbjegava tu koordinaciju u potpunosti — sporije na praznoj
+    # masini, ali pouzdano ovdje; slobodno povecaj na drugoj masini.
+    parallel:
+        maximumNumberOfProcesses: 1
+        # I sa jednim procesom PHPStan koristi worker proces sa default 600s timeoutom — pod
+        # opterecenjem hosta (load 25+) worker legitimno radi duze od toga. 3600 je namjerno
+        # izdasno: bolje sporo nego "Child process timed out" sa nepotpunim rezultatom.
+        processTimeout: 3600.0

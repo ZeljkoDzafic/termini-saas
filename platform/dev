@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Lokalni razvojni wrapper. Pokrece artisan/composer/pint/phpstan/phpunit u kontejneru
+# koji ima pdo_pgsql, intl i pcntl (vidi Dockerfile) i povezan je na dh-pg bazu.
+#
+# Vendor zivi u Linux docker volumeu `dh-vendor`, ne na Windows mountu — unzip na
+# Windows fajlsistemu je previse spor i obara composer u timeout.
+#
+# Upotreba:
+#   ./dev artisan migrate
+#   ./dev artisan test
+#   ./dev composer require paket/ime
+#   ./dev pint
+#   ./dev phpstan
+#   ./dev psql -c "select 1"
+set -euo pipefail
+
+export PATH="/c/Program Files/Rancher Desktop/resources/resources/win32/bin:$PATH"
+export MSYS_NO_PATHCONV=1
+
+PROJECT_WIN='C:\Users\ZeljkoDzafic\Documents\dental-saas'
+IMAGE='dentalhub-app:local'
+DB="${DB_DATABASE:-migtest}"
+
+run() {
+  docker run --rm --link dh-pg \
+    -e DB_DATABASE="$DB" \
+    -e DB_HOST=dh-pg \
+    -v "${PROJECT_WIN}:/app" \
+    -v 'dh-vendor:/app/vendor' \
+    -w /app "$IMAGE" "$@"
+}
+
+cmd="${1:-}"; shift || true
+
+case "$cmd" in
+  artisan)  run php artisan "$@" ;;
+  composer) run composer "$@" ;;
+  pint)     run vendor/bin/pint "$@" ;;
+  phpstan)  run vendor/bin/phpstan analyse --memory-limit=1G "$@" ;;
+  phpunit)  run vendor/bin/phpunit "$@" ;;
+  test)     run vendor/bin/phpunit "$@" ;;
+  php)      run php "$@" ;;
+  sh)       run sh -c "$*" ;;
+  psql)     docker exec -i dh-pg psql -U dentalhub -d "$DB" "$@" ;;
+  reset-db) docker exec dh-pg psql -U dentalhub -d postgres \
+              -c "DROP DATABASE IF EXISTS ${DB};" -c "CREATE DATABASE ${DB};" ;;
+  *) echo "upotreba: ./dev {artisan|composer|pint|phpstan|phpunit|php|sh|psql|reset-db} ..." >&2; exit 2 ;;
+esac

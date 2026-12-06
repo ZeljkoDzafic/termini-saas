@@ -11,7 +11,7 @@ namespace App\Domain\Notifications;
  *
  * Namjerno vraca null umjesto da baca: kanal sam odlucuje sta znaci nedostajuce polje (kod
  * Telegrama/Vibera "prihvaceno bez identifikatora" NIJE neuspjeh — poruka je poslata i ponovni
- * pokusaj kroz sljedeci kanal bi znacio duplu poruku klijentu).
+ * pokusaj kroz sljedeci kanal bi znacio duplu poruku pacijentu).
  *
  * Vrijednosti procitane ovom klasom se NIKAD ne loguju osim ako su tehnicki identifikator poruke
  * (AGENTS.md pravilo 7) — tijela odgovora messaging API-ja sadrze primaoca.

@@ -28,11 +28,11 @@ use Illuminate\Support\Facades\Http;
  *  1. `base_url` je SPECIFICAN ZA RACUN (npr. `https://xyz123.api.infobip.com`) i dobija se u
  *     Infobip portalu — nema univerzalnog default hosta, pa kanal bez njega ostaje nekonfigurisan.
  *  2. Autorizaciona shema je `App {api_key}` (Infobip-ov vlastiti prefiks), NIJE `Bearer`.
- *  3. `from` (alfanumericki sender ID, npr. "TerminiHub") mora biti registrovan kod operatera; u
+ *  3. `from` (alfanumericki sender ID, npr. "DentalHub") mora biti registrovan kod operatera; u
  *     dijelu zemalja regiona neregistrovan sender se tiho zamijeni brojem ili poruka bude odbijena.
  *     Ovo je operativni zadatak sa provajderom, ne konfiguracija koda.
  *
- * Infobip je TRECI PROCESOR (broj telefona klijenta + cinjenica da ima termin) — trazi potpisan
+ * Infobip je TRECI PROCESOR (broj telefona pacijenta + cinjenica da ima termin) — trazi potpisan
  * DPA i unos u docs/security/DPIA.md § Records of Processing prije prve poruke.
  */
 final readonly class SmsChannel implements MessagingChannel

@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 /**
  * Testni/no-op messaging kanal — NIKAD ne pravi mrezni poziv (isti obrazac kao
- * App\Domain\Billing\NullFiscalizationAdapter i App\Domain\Notifications\Channels\NullReminderChannel). Vraca
+ * App\Domain\Billing\NullFiscalizationAdapter i App\Domain\Scheduling\NullReminderChannel). Vraca
  * sintetsku lokalnu referencu (`local-<uuid>`, isti oblik kao NullReminderChannel) i ne salje niti
  * loguje nikakav sadrzaj poruke.
  *

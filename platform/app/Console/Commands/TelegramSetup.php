@@ -99,7 +99,7 @@ final class TelegramSetup extends Command
             $this->warn('Opt-in radi, ali podsjetnici se ne salju dok TELEGRAM_ENABLED nije true.');
         }
 
-        $this->line('Probni link za klijenta: php artisan notifications:opt-in-link <patient_identity_id> --channel=telegram');
+        $this->line('Probni link za pacijenta: php artisan notifications:opt-in-link <patient_identity_id> --channel=telegram');
 
         return self::SUCCESS;
     }

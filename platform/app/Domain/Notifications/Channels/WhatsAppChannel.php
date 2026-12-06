@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Http;
  * Dodatno prije produkcije: verifikovan Meta Business racun, registrovan `phone_number_id` (broj
  * koji NE smije biti aktivan u obicnoj WhatsApp/Business aplikaciji), prihvacena WhatsApp Business
  * politika i naplata po konverzaciji. Meta je TRECI PROCESOR licnih podataka (broj telefona
- * klijenta + cinjenica da ima termin) — DPIA § Records of Processing to mora nositi kao zaseban
+ * pacijenta + cinjenica da ima termin) — DPIA § Records of Processing to mora nositi kao zaseban
  * subprocessor unos sa potpisanim DPA prije prve poruke.
  *
  * `access_token`: dugotrajni System User token, nikad korisnicki token (istice). U kodu ga nema —
@@ -118,7 +118,7 @@ final readonly class WhatsAppChannel implements MessagingChannel
         $payload = $response->json();
 
         // Graph API vraca `{messages:[{id:'wamid...'}]}`. Nedostatak `id`-a se NE tretira kao
-        // neuspjeh (HTTP 2xx znaci prihvaceno) da klijent ne dobije duplu poruku kroz sljedeci
+        // neuspjeh (HTTP 2xx znaci prihvaceno) da pacijent ne dobije duplu poruku kroz sljedeci
         // kanal — ali se tada nema cime pratiti status kod Mete, sto je poznat kompromis.
         return new MessageDispatchReference(
             providerMessageId: ProviderResponse::stringAt($payload, ['messages', 0, 'id']) ?? self::CHANNEL_KEY.'-accepted',

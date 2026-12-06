@@ -1,0 +1,273 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Practice\Resources\Invoices\Tables;
+
+use App\Domain\Billing\CollectPaymentService;
+use App\Domain\Billing\Exceptions\IndeterminatePriceItemException;
+use App\Domain\Billing\Exceptions\InvalidInvoiceTransitionException;
+use App\Domain\Billing\Installments\InstallmentPlanService;
+use App\Domain\Billing\InvoiceHasPaymentsException;
+use App\Domain\Billing\InvoiceService;
+use App\Domain\Billing\PaymentExceedsBalanceException;
+use App\Enums\AppointmentStatus;
+use App\Enums\InvoiceStatus;
+use App\Enums\PaymentMethod;
+use App\Filament\Practice\Resources\Invoices\InvoiceResource;
+use App\Filament\Practice\Resources\Invoices\Schemas\InvoiceForm;
+use App\Filament\Practice\Support\BillingPresenter;
+use App\Filament\Practice\Support\PracticeLang;
+use App\Models\Appointment;
+use App\Models\Invoice;
+use App\Models\Organization;
+use App\Models\PatientIdentity;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Support\Exceptions\Halt;
+use Illuminate\Support\Facades\Auth;
+use InvalidArgumentException;
+
+/**
+ * Akcije naplate, dijeljene izmedju liste racuna, pregleda racuna i liste termina. Svaka ide kroz
+ * domenski servis (InvoiceService, CollectPaymentService), nikad `$record->update()`.
+ */
+final class InvoiceActions
+{
+    /**
+     * Plan otplate na rate: dogovor sa pacijentom o iznosima i rokovima. Uplate se i dalje
+     * evidentiraju kroz "Evidentiraj uplatu"; raspored samo pokazuje koje su rate pokrivene.
+     */
+    public static function installmentPlan(): Action
+    {
+        return Action::make('installmentPlan')
+            ->label(PracticeLang::t('practice.billing.installments.action'))
+            ->icon('heroicon-o-calendar-days')
+            ->color('gray')
+            ->visible(fn (Invoice $record): bool => in_array($record->status, [InvoiceStatus::Issued, InvoiceStatus::Overdue], true))
+            ->authorize('update')
+            ->fillForm(fn (Invoice $record): array => [
+                'count' => max(InstallmentPlanService::MIN_COUNT, $record->installments()->count()),
+                'first_due' => CarbonImmutable::today()->addMonthNoOverflow()->toDateString(),
+                'interval' => 1,
+            ])
+            ->schema([
+                TextInput::make('count')
+                    ->label(PracticeLang::t('practice.billing.installments.count'))
+                    ->integer()
+                    ->minValue(InstallmentPlanService::MIN_COUNT)
+                    ->maxValue(InstallmentPlanService::MAX_COUNT)
+                    ->required(),
+                DatePicker::make('first_due')
+                    ->label(PracticeLang::t('practice.billing.installments.first_due'))
+                    ->native(false)
+                    ->displayFormat('d.m.Y')
+                    ->required(),
+                Select::make('interval')
+                    ->label(PracticeLang::t('practice.billing.installments.interval'))
+                    ->options(collect([1, 2, 3, 6])->mapWithKeys(fn (int $n): array => [$n => PracticeLang::t('practice.billing.installments.interval_months', ['n' => $n])])->all())
+                    ->required(),
+            ])
+            ->action(function (Invoice $record, array $data): void {
+                try {
+                    app(InstallmentPlanService::class)->plan(
+                        $record,
+                        is_numeric($data['count'] ?? null) ? (int) $data['count'] : 0,
+                        CarbonImmutable::parse(is_string($data['first_due'] ?? null) ? $data['first_due'] : 'tomorrow'),
+                        is_numeric($data['interval'] ?? null) ? (int) $data['interval'] : 1,
+                    );
+                } catch (InvalidArgumentException) {
+                    self::fail(PracticeLang::t('practice.billing.installments.failed'));
+                }
+
+                Notification::make()->title(PracticeLang::t('practice.billing.installments.saved'))->success()->send();
+            });
+    }
+
+    public static function clearInstallmentPlan(): Action
+    {
+        return Action::make('clearInstallmentPlan')
+            ->label(PracticeLang::t('practice.billing.installments.clear'))
+            ->icon('heroicon-o-x-mark')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->visible(fn (Invoice $record): bool => $record->installments()->exists())
+            ->authorize('update')
+            ->action(function (Invoice $record): void {
+                app(InstallmentPlanService::class)->clear($record);
+                Notification::make()->title(PracticeLang::t('practice.billing.installments.cleared'))->success()->send();
+            });
+    }
+
+    public static function recordPayment(): Action
+    {
+        return Action::make('recordPayment')
+            ->label(PracticeLang::t('practice.billing.actions.record_payment'))
+            ->icon('heroicon-o-banknotes')
+            ->color('success')
+            ->visible(fn (Invoice $record): bool => in_array($record->status, [InvoiceStatus::Issued, InvoiceStatus::Overdue], true)
+                && bccomp(CollectPaymentService::balance($record), '0', 2) > 0)
+            ->authorize('update')
+            ->fillForm(fn (Invoice $record): array => [
+                'amount' => CollectPaymentService::balance($record),
+                'method' => PaymentMethod::Cash->value,
+            ])
+            ->schema([
+                TextInput::make('amount')
+                    ->label(PracticeLang::t('practice.billing.fields.amount'))
+                    ->numeric()
+                    ->minValue(0.01)
+                    ->step('0.01')
+                    ->required(),
+                Select::make('method')
+                    ->label(PracticeLang::t('practice.billing.fields.method'))
+                    ->options(BillingPresenter::methodOptions())
+                    ->required(),
+            ])
+            ->action(function (Invoice $record, array $data): void {
+                $amount = is_numeric($data['amount'] ?? null) ? number_format((float) $data['amount'], 2, '.', '') : '0';
+                $method = is_string($data['method'] ?? null) ? $data['method'] : PaymentMethod::Cash->value;
+
+                try {
+                    $result = app(CollectPaymentService::class)->collect($record, $method, $amount);
+                } catch (PaymentExceedsBalanceException $e) {
+                    self::fail(PracticeLang::t('practice.billing.errors.amount_too_high', ['balance' => BillingPresenter::money($e->balance, $record->currency)]));
+                } catch (InvalidArgumentException|InvalidInvoiceTransitionException) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.failed'));
+                }
+
+                if ($result['paid_in_full'] && ! $result['fiscalized']) {
+                    Notification::make()->title(PracticeLang::t('practice.billing.notifications.payment_recorded'))
+                        ->body(PracticeLang::t('practice.billing.notifications.fiscal_failed'))->warning()->persistent()->send();
+
+                    return;
+                }
+
+                Notification::make()
+                    ->title(PracticeLang::t($result['paid_in_full'] ? 'practice.billing.notifications.invoice_paid' : 'practice.billing.notifications.payment_recorded'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * Ponovni pokusaj fiskalizacije za racun koji je vec u cijelosti placen.
+     */
+    public static function retryFiscalization(): Action
+    {
+        return Action::make('retryFiscalization')
+            ->label(PracticeLang::t('practice.billing.actions.retry_fiscalization'))
+            ->icon('heroicon-o-arrow-path')
+            ->color('warning')
+            ->visible(fn (Invoice $record): bool => CollectPaymentService::awaitsFiscalization($record))
+            ->authorize('update')
+            ->requiresConfirmation()
+            ->action(function (Invoice $record): void {
+                try {
+                    $fiscalized = app(CollectPaymentService::class)->retryFiscalization($record);
+                } catch (InvalidInvoiceTransitionException) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.failed'));
+                }
+
+                if (! $fiscalized) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.fiscal_retry_failed'));
+                }
+
+                Notification::make()->title(PracticeLang::t('practice.billing.notifications.invoice_paid'))->success()->send();
+            });
+    }
+
+    public static function void(): Action
+    {
+        return Action::make('void')
+            ->label(PracticeLang::t('practice.billing.actions.void'))
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->visible(fn (Invoice $record): bool => in_array($record->status, [InvoiceStatus::Draft, InvoiceStatus::Issued], true)
+                && bccomp(CollectPaymentService::paidAmount($record), '0', 2) === 0)
+            ->authorize('update')
+            ->requiresConfirmation()
+            ->action(function (Invoice $record): void {
+                try {
+                    app(CollectPaymentService::class)->void($record);
+                } catch (InvoiceHasPaymentsException) {
+                    self::fail(PracticeLang::t('practice.billing.errors.void_has_payments'));
+                } catch (InvalidInvoiceTransitionException) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.failed'));
+                }
+
+                Notification::make()->title(PracticeLang::t('practice.billing.notifications.invoice_voided'))->success()->send();
+            });
+    }
+
+    /**
+     * "Napravi racun" iz zavrsenog termina: stavke su unaprijed izabrane po usluzi termina.
+     */
+    public static function createFromAppointment(): Action
+    {
+        return Action::make('createInvoice')
+            ->label(PracticeLang::t('practice.billing.actions.create_invoice'))
+            ->icon('heroicon-o-document-currency-euro')
+            ->color('gray')
+            ->visible(fn (Appointment $record): bool => self::canInvoice($record))
+            ->fillForm(fn (Appointment $record): array => [
+                'price_item_ids' => BillingPresenter::defaultPriceItemsForService($record->service_id),
+            ])
+            ->schema([InvoiceForm::itemsField()])
+            ->action(function (Appointment $record, array $data, Action $action): void {
+                $patient = $record->patient_identity_id !== null ? PatientIdentity::query()->find($record->patient_identity_id) : null;
+
+                if (! $patient instanceof PatientIdentity) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.failed'));
+                }
+
+                $invoice = self::issue($patient, $record, $data['price_item_ids'] ?? []);
+
+                Notification::make()->title(PracticeLang::t('practice.billing.notifications.invoice_issued'))->success()->send();
+                $action->redirect(InvoiceResource::getUrl('view', ['record' => $invoice]));
+            });
+    }
+
+    /**
+     * @param  mixed  $priceItemIds  iz forme (CheckboxList)
+     */
+    public static function issue(PatientIdentity $patient, ?Appointment $appointment, mixed $priceItemIds): Invoice
+    {
+        $ids = is_array($priceItemIds) ? array_values(array_filter($priceItemIds, 'is_string')) : [];
+
+        if ($ids === []) {
+            self::fail(PracticeLang::t('practice.billing.errors.no_items'));
+        }
+
+        $organization = Organization::query()->findOrFail(BillingPresenter::organizationId());
+
+        try {
+            return app(InvoiceService::class)->issue($organization, $patient, $appointment, $ids);
+        } catch (IndeterminatePriceItemException) {
+            self::fail(PracticeLang::t('practice.billing.errors.no_items'));
+        }
+    }
+
+    private static function canInvoice(Appointment $appointment): bool
+    {
+        $user = Auth::user();
+
+        return $appointment->status === AppointmentStatus::Completed
+            && $appointment->patient_identity_id !== null
+            && $user instanceof User
+            && $user->can('create', Invoice::class)
+            && ! Invoice::query()->where('appointment_id', $appointment->id)->where('status', '!=', InvoiceStatus::Void->value)->exists();
+    }
+
+    private static function fail(string $message): never
+    {
+        Notification::make()->title(PracticeLang::t('practice.billing.notifications.failed'))->body($message)->danger()->send();
+
+        throw new Halt;
+    }
+}

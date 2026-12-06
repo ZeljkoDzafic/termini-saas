@@ -1,10 +1,58 @@
 <?php
 
-use App\Http\Controllers\Api\PublicBookingController;
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\Webhooks\InfobipDeliveryReportController;
+use App\Http\Controllers\Webhooks\TelegramWebhookController;
+use App\Http\Controllers\Webhooks\ViberWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('public/{slug}')->middleware('throttle:60,1')->group(function () {
-    Route::get('/', [PublicBookingController::class, 'organization']);
-    Route::get('/slots', [PublicBookingController::class, 'slots']);
-    Route::post('/bookings', [PublicBookingController::class, 'book'])->middleware('throttle:20,1');
-});
+// TODO: Vecina API ruta dolazi iz ugovora definisanog u
+// .specify/specs/001-core-platform/contracts/openapi.yaml (vidi tasks.md T101+).
+// JEDINA `/up` ruta u aplikaciji — Laravelov ugradjeni `health: '/up'` je uklonjen iz
+// bootstrap/app.php da dvije rute ne otimaju isti URI (vidi komentar u HealthController).
+Route::get('/up', HealthController::class);
+
+// "/public/*" — javni, neautentikovani direktorijum/hitna pomoc (T803/T805/T902/T903). Namjerno
+// bez "tenant"/"tenant.required" middleware-a; svaki fajl obrazlaze zasto u sopstvenom komentaru.
+require __DIR__.'/public/practices.php';
+require __DIR__.'/public/practice-profile.php';
+require __DIR__.'/public/emergency.php';
+require __DIR__.'/public/slots.php';
+require __DIR__.'/public/widget.php';
+
+// T402/T403/T406 — pacijentske, autentikovane rute (practice-invitations, consents, export).
+// routes/patients.php obrazlaze zasto nose sopstveni EncryptCookies+StartSession+"auth" stek
+// umjesto oslanjanja na "api" middleware grupu (koja nema sesiju).
+require __DIR__.'/patients.php';
+
+// ADR-0018 — API sloj za osoblje (mobilna aplikacija za stomatologa). Token sposobnost `staff`,
+// organizacija kao eksplicitan parametar; vidi komentar u samom fajlu.
+require __DIR__.'/staff.php';
+
+// Callback platnog provajdera — NEAUTENTIKOVAN vanjski POST. Namjerno u api.php, ne web.php:
+// "web" grupa bi vanjski POST bez CSRF tokena odbila sa 419 i callback nikad ne bi stigao.
+// Potpis se verifikuje PRIJE ijedne izmjene stanja (vidi PaymentCallbackController).
+Route::post('/webhooks/payments/{gateway}', PaymentCallbackController::class)
+    ->middleware('throttle:120,1')
+    ->name('payments.callback');
+
+// Messaging opt-in webhookovi — NEAUTENTIKOVANI vanjski POST, isti razlozi kao payments callback
+// (api.php a ne web.php: CSRF bi odbio vanjski POST sa 419). Autentikacija je platformska i
+// fail-closed: Telegram preko `X-Telegram-Bot-Api-Secret-Token` zaglavlja, Viber preko
+// `X-Viber-Content-Signature` HMAC potpisa — bez konfigurisanog secreta/tokena endpoint vraca
+// 404 (vidi kontrolere). Nijedan nije u openapi.yaml — isti presedan kao payments callback:
+// oblik tijela diktira platforma, ne nas ugovor.
+Route::post('/webhooks/telegram', TelegramWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.telegram');
+Route::post('/webhooks/viber', ViberWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.viber');
+
+// Infobip delivery report (DLR) — zatvara razliku izmedju "provajder primio" i "pacijent dobio".
+// Blazi throttle od ostalih webhookova: jedan poziv nosi VISE izvjestaja i Infobip ih salje u
+// naletima nakon masovnog slanja podsjetnika, pa bi 120/min ovdje bio pretijesan.
+Route::post('/webhooks/infobip/delivery', InfobipDeliveryReportController::class)
+    ->middleware('throttle:600,1')
+    ->name('webhooks.infobip.delivery');

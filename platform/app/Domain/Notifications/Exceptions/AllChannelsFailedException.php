@@ -9,8 +9,8 @@ use RuntimeException;
 /**
  * Kaskada je prosla kroz cijeli konfigurisani redoslijed i nijedan kanal nije uspio (ili nijedan
  * nije bio ni dostupan). NAMJERNO izuzetak, ne tih no-op: "podsjetnik nije poslat" je operativno
- * vidljiv dogadjaj (BookingReminderService ga upise kao status='failed' + klasa izuzetka), a
- * tiho preskakanje bi znacilo da klijent ne dodje na termin a niko to ne zna.
+ * vidljiv dogadjaj (AppointmentReminderService ga upise kao status='failed' + klasa izuzetka), a
+ * tiho preskakanje bi znacilo da pacijent ne dodje na termin a niko to ne zna.
  *
  * Poruka izuzetka nosi SAMO kljuceve kanala i ishode (`skipped_*`/`failed`) i klase izuzetaka —
  * nikad primaoca, tijelo odgovora ni tekst poruke (AGENTS.md pravilo 7).
@@ -42,6 +42,6 @@ final class AllChannelsFailedException extends RuntimeException
 
     public static function withoutRecipient(): self
     {
-        return new self('Poruka nema primaoca — termin nije vezan na globalni identitet klijenta, pa nema kanala za slanje.');
+        return new self('Poruka nema primaoca — termin nije vezan na globalni identitet pacijenta, pa nema kanala za slanje.');
     }
 }

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
  *
  * ZASTO POSTOJI: `status='sent'` znaci samo "provajder je primio zahtjev". SMS na ugasen telefon,
  * blokiran Telegram bot ili broj koji vise ne postoji — sve to danas izgleda kao uspjeh, pa
- * biznis misli da je klijent obavijesten a nije. Ovo je jedina tacka koja tu razliku upisuje.
+ * ordinacija misli da je pacijent obavijesten a nije. Ovo je jedina tacka koja tu razliku upisuje.
  *
  * NIKAD ne mijenja `status` unazad iz `failed` u nesto blaze: ako je slanje vec zabiljezeno kao
  * neuspjeh, zakasnjeli "delivered" izvjestaj za istu poruku je kontradikcija koju treba vidjeti u
@@ -72,7 +72,7 @@ final class DeliveryReceiptRecorder
         } else {
             $log->status = 'undelivered';
             // `error` nosi SAMO sifru/klasu razloga od provajdera — nikad slobodan tekst poruke,
-            // koji zna sadrzavati broj telefona (isti razlog kao u BookingReminderService).
+            // koji zna sadrzavati broj telefona (isti razlog kao u AppointmentReminderService).
             $log->error = $reasonCode;
         }
 

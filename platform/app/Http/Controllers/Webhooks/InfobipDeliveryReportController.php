@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 /**
  * Infobip delivery report (DLR) webhook — zatvara razliku izmedju "provajder je primio zahtjev"
- * i "klijent je poruku dobio". Bez ovoga `notification_log.status='sent'` znaci samo ono prvo,
+ * i "pacijent je poruku dobio". Bez ovoga `notification_log.status='sent'` znaci samo ono prvo,
  * pa SMS na ugasen telefon izgleda kao uspjeh.
  *
  * REGISTRACIJA: Infobip salje DLR na URL koji se zada pri slanju poruke (`notifyUrl`) ili

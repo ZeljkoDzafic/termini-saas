@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Scheduling;
+
+use App\Domain\Clinical\Patient\PatientRegistrar;
+use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Enums\AppointmentStatus;
+use App\Enums\BookingMode;
+use App\Models\Appointment;
+use App\Models\Location;
+use App\Models\PatientIdentity;
+use App\Models\PracticeRelationship;
+use App\Models\Provider;
+use App\Models\ProviderEngagement;
+use App\Models\Service;
+use App\Support\Tenancy\SetsPostgresTenantVariable;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Online zakazivanje pacijenta sa javnog profila (spec 002 UX-05 / PX-06). Izvor je uvijek
+ * `public_web`; `direct` usluga se odmah potvrdjuje kroz BookingService (licenca, resursi,
+ * exclusion constraint), `indirect` postaje zahtjev koji recepcija potvrdjuje.
+ *
+ * Pacijent smije uzeti SAMO slot iz javne projekcije slobode (SlotDiscoveryService): tako hitna
+ * rezerva i nejavne usluge ostaju nedostupne i kad klijent posalje proizvoljno vrijeme.
+ */
+final class PublicBookingService
+{
+    public const string SOURCE = 'public_web';
+
+    public function __construct(
+        private readonly SlotDiscoveryService $slots,
+        private readonly BookingService $booking,
+        private readonly IndirectBookingService $indirect,
+        private readonly TenantContext $tenant,
+        private readonly SetsPostgresTenantVariable $variable,
+        private readonly PatientRegistrar $registrar,
+    ) {}
+
+    /**
+     * Javno vidljiva lokacija i njena javna usluga, ili null (ista poruka za sve slucajeve).
+     */
+    public static function publicService(Location $location, string $serviceId): ?Service
+    {
+        return Service::withoutTenantScope()
+            ->where('id', $serviceId)
+            ->where('organization_id', $location->organization_id)
+            ->where('public', true)
+            ->where('booking_mode', '!=', BookingMode::StaffOnly->value)
+            ->first();
+    }
+
+    /**
+     * Prijavljen pacijent: `direct` usluga se odmah potvrdjuje, `indirect` postaje zahtjev.
+     *
+     * @throws SlotNoLongerAvailableException
+     */
+    public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient): Appointment
+    {
+        return $this->within($location, function () use ($location, $service, $start, $providerId, $patient): Appointment {
+            // Dupli klik / ponovljen zahtjev vraca isti termin (prije provjere slobode, jer je
+            // slot sada zauzet upravo tim terminom).
+            $existing = $this->duplicate($location, $patient, $start);
+
+            if ($existing instanceof Appointment) {
+                return $existing;
+            }
+
+            $end = $this->offeredEnd($location, $service, $start, $providerId);
+
+            // Pacijent je sam izabrao ordinaciju (prijavljen nalog): to zasniva odnos lijecenja sa
+            // LOKALNIM kartonom ove ordinacije (ADR-0002); istorija iz drugih ordinacija i dalje
+            // trazi posebnu saglasnost.
+            $this->relate($location, $patient, 'patient_booking', verified: true);
+
+            if ($service->booking_mode === BookingMode::Direct) {
+                $engagement = $this->engagement($providerId, $location, $start);
+
+                if (! $engagement instanceof ProviderEngagement) {
+                    throw new SlotNoLongerAvailableException('Stomatolog ne prima termine u tom periodu.');
+                }
+
+                return $this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE);
+            }
+
+            return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+        });
+    }
+
+    /**
+     * Gost bez naloga (ime + telefon): UVIJEK samo zahtjev koji recepcija potvrdjuje telefonom,
+     * nikad automatska potvrda, ni za `direct` uslugu (zastita od laznih rezervacija). Identitet
+     * je novi i neverifikovan; recepcija ga spaja sa postojecim kartonom ako treba (dedup).
+     *
+     * @throws SlotNoLongerAvailableException
+     */
+    public function requestAsGuest(Location $location, Service $service, CarbonImmutable $start, string $providerId, string $name, string $phone): Appointment
+    {
+        $end = $this->offeredEnd($location, $service, $start, $providerId);
+
+        return $this->within($location, function () use ($location, $service, $start, $end, $providerId, $name, $phone): Appointment {
+            $patient = $this->registrar->registerGlobalIdentity(['legal_name' => $name, 'contact' => $phone]);
+            $this->relate($location, $patient, 'guest_request', verified: false);
+
+            return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+        });
+    }
+
+    private function offeredEnd(Location $location, Service $service, CarbonImmutable $start, string $providerId): CarbonImmutable
+    {
+        // Klijent moze poslati proizvoljno vrijeme; engine ne iskljucuje proslost, pa to radi
+        // server (isto pravilo kao prikaz: najranije 30 minuta od sada). Nalaz Codex review-a #9.
+        if ($start->lessThan(CarbonImmutable::now()->addMinutes(30))) {
+            throw new SlotNoLongerAvailableException('Termin je u proslosti ili prerano.');
+        }
+
+        // Mreza slotova krece od pocetka prozora + bafer prije usluge (AvailabilityEngine::
+        // shrinkEdges), pa prozor pocinje tacno bafer prije izabranog pocetka; inace usluga sa
+        // baferom nikad ne bi nasla svoj slot (nalaz Codex review-a na PR #9).
+        $windowStart = $start->subMinutes(max(0, $service->buffer_before_min ?? 0));
+        $offered = collect($this->slots->publicFreeSlots($location, $service, $windowStart, $start->addHours(12)))
+            ->first(fn (array $slot): bool => $slot['provider_id'] === $providerId && CarbonImmutable::parse($slot['starts_at'])->equalTo($start));
+
+        if ($offered === null) {
+            throw new SlotNoLongerAvailableException('Termin vise nije javno slobodan.');
+        }
+
+        return CarbonImmutable::parse($offered['ends_at']);
+    }
+
+    /**
+     * @param  \Closure(): Appointment  $callback
+     */
+    private function within(Location $location, \Closure $callback): Appointment
+    {
+        return DB::transaction(function () use ($location, $callback): Appointment {
+            $this->variable->set($location->organization_id);
+
+            return $this->tenant->runFor($location->organization_id, $callback);
+        });
+    }
+
+    private function duplicate(Location $location, PatientIdentity $patient, CarbonImmutable $start): ?Appointment
+    {
+        return Appointment::query()
+            ->where('location_id', $location->id)
+            ->where('patient_identity_id', $patient->id)
+            ->whereIn('status', [AppointmentStatus::Requested->value, AppointmentStatus::Confirmed->value])
+            ->whereRaw('lower(slot) = ?', [$start->utc()->toIso8601String()])
+            ->first();
+    }
+
+    private function relate(Location $location, PatientIdentity $patient, string $method, bool $verified): void
+    {
+        $relationship = PracticeRelationship::query()->firstOrCreate(
+            ['organization_id' => $location->organization_id, 'patient_identity_id' => $patient->id],
+            ['status' => 'active', 'verification_method' => $method, 'verified_at' => $verified ? now() : null],
+        );
+
+        if ($relationship->status !== 'active') {
+            $relationship->forceFill(['status' => 'active'])->save();
+        }
+
+        $this->registrar->registerAtOrganization($patient, $location->organization_id);
+    }
+
+    private function engagement(string $providerId, Location $location, CarbonImmutable $on): ?ProviderEngagement
+    {
+        $day = $on->setTimezone($location->timezone)->toDateString();
+
+        return ProviderEngagement::query()
+            ->where('provider_id', $providerId)
+            ->where('location_id', $location->id)
+            ->where('booking_enabled', true)
+            ->where('starts_on', '<=', $day)
+            ->where(fn (Builder $query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $day))
+            ->first();
+    }
+}

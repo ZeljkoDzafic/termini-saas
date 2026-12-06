@@ -23,7 +23,7 @@ declare(strict_types=1);
  * NEKONFIGURISAN, a nekonfigurisan kanal po ugovoru interfejsa (App\Domain\Notifications\
  * MessagingChannel) NE SMIJE napraviti mrezni poziv; zato CI/test okruzenje ne salje nista vani.
  *
- * SVAKI ukljucen kanal je TRECI PROCESOR licnih podataka (broj telefona/chat_id klijenta + cinjenica
+ * SVAKI ukljucen kanal je TRECI PROCESOR licnih podataka (broj telefona/chat_id pacijenta + cinjenica
  * da ima termin) i trazi potpisan DPA i zaseban unos u docs/security/DPIA.md § Records of Processing
  * PRIJE prve poruke — `enabled=true` bez tog unosa je povreda registra obrade, ne samo konfiguracija.
  */
@@ -36,7 +36,7 @@ return [
 
         /*
          * Redoslijed probavanja. Prvi uspjeh zaustavlja kaskadu; kanal koji je iskljucen,
-         * nekonfigurisan ili za koji klijent nema identifikator/opt-in se preskace BEZ pokusaja.
+         * nekonfigurisan ili za koji pacijent nema identifikator/opt-in se preskace BEZ pokusaja.
          * Kljucevi su vrijednosti App\Enums\NotificationChannel.
          */
         'order' => array_values(array_filter(
@@ -46,11 +46,11 @@ return [
 
         /*
          * Zahtjev za KOJIM kanalom pokrece cijelu kaskadu (App\Domain\Notifications\
-         * CascadingReminderChannel / Booking reminder service trazi slanje po kanalu (sms + email
+         * CascadingReminderChannel). AppointmentReminderService trazi slanje po kanalu (sms + email
          * obavezno, whatsapp opcion); da kaskada ne bi odgovorila na svaki od tih zahtjeva i poslala
-         * klijentu dvije-tri poruke za isti termin, kaskadu pokrece SAMO `sms` — jedini kanal koji
+         * pacijentu dvije-tri poruke za isti termin, kaskadu pokrece SAMO `sms` — jedini kanal koji
          * FR-008 ne dozvoljava iskljuciti, dakle jedina garantovana ulazna tacka. Ostali zahtjevi
-         * (email, push) idu na delegata (Null channel po defaultu).
+         * (email, push) idu na delegata (NullReminderChannel po defaultu).
          */
         'trigger_channels' => ['sms'],
     ],
@@ -70,8 +70,8 @@ return [
 
     /*
      * Opt-in tok (App\Domain\Notifications\OptIn\ChannelOptInService): jednokratni deep-link
-     * token kojim se klijentov Telegram chat_id / Viber subscriber ID vezuje za klijenta.
-     * TTL od 3 dana: dovoljno da klijent klikne link iz poruke/emaila kad stigne do njega,
+     * token kojim se pacijentov Telegram chat_id / Viber subscriber ID vezuje za pacijenta.
+     * TTL od 3 dana: dovoljno da pacijent klikne link iz poruke/emaila kad stigne do njega,
      * dovoljno kratko da zaboravljen link ne ostane trajna ulazna tacka.
      */
     'opt_in' => [
@@ -85,7 +85,7 @@ return [
          *
          * Besplatan i bez odobrenja platforme: dovoljno je registrovati bota kod @BotFather.
          *
-         * OGRANICENJE: bot NE MOZE inicirati razgovor. Klijent mora prvi poslati `/start`, tek tada
+         * OGRANICENJE: bot NE MOZE inicirati razgovor. Pacijent mora prvi poslati `/start`, tek tada
          * dobijamo `chat_id` — jedini adresabilan identifikator, koji NIJE broj telefona i ne moze se
          * iz njega izvesti. Cita se isključivo iz `patient_channel_identities` (channel='telegram').
          * To je GDPR-povoljan opt-in mehanizam, ne bug.

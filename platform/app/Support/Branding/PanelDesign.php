@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Branding;
+
+use Filament\FontProviders\LocalFontProvider;
+use Filament\Panel;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Foundation\Vite;
+
+/**
+ * Zajednicki vizuelni sloj oba Filament panela (Practice, Platform): DentalHub dizajn sistem
+ * (docs/design/DESIGN-SYSTEM.md, resources/css/filament/panel.css), lokalni font i lokalni avatar.
+ *
+ * Nista od ovoga ne salje zahtjev trecoj strani: font je self-hosted Inter (Vite), a avatar je
+ * inline SVG (InitialsAvatarProvider). Filament podrazumijevano koristi Bunny Fonts i ui-avatars.com.
+ */
+final class PanelDesign
+{
+    public const string STYLESHEET = 'resources/css/filament/panel.css';
+
+    /** Tailwind utilities samo za nase prikaze u panelu (vidi panel-utilities.css). */
+    public const string UTILITIES = 'resources/css/filament/panel-utilities.css';
+
+    public static function apply(Panel $panel): Panel
+    {
+        return $panel
+            // LocalFontProvider bez URL-a ne ispisuje <link>; @font-face dolazi iz panel.css.
+            ->font('Inter Variable', provider: LocalFontProvider::class)
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                static fn (): string => app(Vite::class)([self::UTILITIES, self::STYLESHEET])->toHtml(),
+            );
+    }
+}

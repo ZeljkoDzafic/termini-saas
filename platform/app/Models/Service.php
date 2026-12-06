@@ -1,21 +1,98 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Enums\BookingMode;
+use App\Support\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * db/schema.sql sekcija 06.
+ *
+ * @property string $id
+ * @property string $organization_id
+ * @property string $name
+ * @property string $category
+ * @property int $duration_min
+ * @property int $buffer_before_min
+ * @property string|null $aftercare_instructions
+ * @property int $buffer_after_min
+ * @property BookingMode $booking_mode
+ * @property list<string> $required_capabilities
+ * @property bool $public
+ * @property bool $emergency
+ * @property int $emergency_reserve_slots_per_day
+ * @property-read Collection<int, Appointment> $appointments
+ * @property-read Collection<int, PriceItem> $priceItems
+ * @property-read Collection<int, WaitlistEntry> $waitlistEntries
+ * @property-read Organization|null $organization
+ */
 class Service extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasUuids;
 
-    protected $fillable = ['organization_id', 'name', 'description', 'category', 'duration_minutes', 'buffer_before_minutes', 'buffer_after_minutes', 'price_cents', 'price_from_cents', 'currency', 'is_active', 'is_public', 'requires_staff'];
+    public $incrementing = false;
 
-    protected $casts = ['is_active' => 'bool', 'is_public' => 'bool', 'requires_staff' => 'bool'];
+    protected $keyType = 'string';
 
-    public function organization(): BelongsTo
+    public $timestamps = false;
+
+    /** @var list<string> */
+    protected $fillable = [
+        'organization_id',
+        'name',
+        'category',
+        'duration_min',
+        'buffer_before_min',
+        'buffer_after_min',
+        'booking_mode',
+        'required_capabilities',
+        'public',
+        'emergency',
+        'emergency_reserve_slots_per_day',
+        'aftercare_instructions',
+    ];
+
+    protected function casts(): array
     {
-        return $this->belongsTo(Organization::class);
+        return [
+            'duration_min' => 'integer',
+            'buffer_before_min' => 'integer',
+            'buffer_after_min' => 'integer',
+            'booking_mode' => BookingMode::class,
+            'required_capabilities' => 'array',
+            'public' => 'boolean',
+            'emergency' => 'boolean',
+            'emergency_reserve_slots_per_day' => 'integer',
+        ];
+    }
+
+    /**
+     * @return HasMany<Appointment, $this>
+     */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * @return HasMany<PriceItem, $this>
+     */
+    public function priceItems(): HasMany
+    {
+        return $this->hasMany(PriceItem::class);
+    }
+
+    /**
+     * @return HasMany<WaitlistEntry, $this>
+     */
+    public function waitlistEntries(): HasMany
+    {
+        return $this->hasMany(WaitlistEntry::class);
     }
 }

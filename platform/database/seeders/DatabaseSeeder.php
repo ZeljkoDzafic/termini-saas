@@ -2,100 +2,40 @@
 
 namespace Database\Seeders;
 
-use App\Models\Client;
-use App\Models\Location;
-use App\Models\LocationOpeningHour;
-use App\Models\Organization;
-use App\Models\Service;
-use App\Models\StaffProfile;
-use App\Models\StaffSchedule;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Seed the application's database.
+     *
+     * Pravilo (quickstart.md, Ustav §7): SVI podaci uneseni ovim seederom moraju biti
+     * sintetički. Nikad ne unositi realne pacijente, licence ili kontakt podatke, ni u
+     * lokalnom/demo okruženju.
+     *
+     * TODO (T001-T003 su obim ovog fajla samo kao placeholder; stvarno punjenje ide u
+     * kasnijim taskovima iz tasks.md, npr. T101+). Kreirati 5 demo persona iz
+     * .specify/specs/001-core-platform/quickstart.md:
+     *   - platform.admin@example.test (platformski administrator)
+     *   - owner@example.test          (vlasnik/administrator ordinacije)
+     *   - dentist@example.test        (stomatolog/provider)
+     *   - reception@example.test      (recepcija ordinacije)
+     *   - patient@example.test        (pacijent)
+     */
     public function run(): void
     {
-        $org = Organization::query()->firstOrCreate(
-            ['slug' => 'salon-demo'],
-            [
-                'name' => 'Salon Demo',
-                'type' => 'salon',
-                'timezone' => 'Europe/Sarajevo',
-                'status' => 'active',
-                'settings' => ['currency' => 'BAM'],
-                'booking_min_notice_minutes' => 60,
-                'booking_max_advance_days' => 60,
-                'cancel_min_notice_minutes' => 120,
-            ]
-        );
+        // T1007: praznici su globalna referentna tabela (bez organization_id), ne tenant
+        // podatak — sigurno ih je seedati u svakom okruženju. Lista u PublicHolidaySeeder je
+        // pravno NEPROVJERENA (vidi docblock tog fajla) i mora proći ljudsku provjeru prije
+        // produkcije.
+        $this->call(PublicHolidaySeeder::class);
 
-        $user = User::query()->firstOrCreate(
-            ['email' => 'owner@example.com'],
-            [
-                'name' => 'Owner Demo',
-                'password' => Hash::make('password'),
-                'current_organization_id' => $org->id,
-                'role' => 'owner',
-            ]
-        );
-        $user->update(['current_organization_id' => $org->id, 'role' => 'owner']);
-        $org->users()->syncWithoutDetaching([$user->id => ['role' => 'owner', 'status' => 'active']]);
+        // Geo šifarnik (države/gradovi) je isto globalna referentna tabela bez organization_id.
+        // Ide POSLIJE praznika samo radi čitljivosti ispisa — nema zavisnosti između njih.
+        // Šifarnik je predlog/autocomplete i osnova filtera, nikad ograničenje: `locations.city`
+        // i `locations.country_code` namjerno nemaju FK na te tabele (migracija 000016, grupa 5).
+        $this->call(GeoReferenceSeeder::class);
 
-        $location = Location::query()->firstOrCreate(
-            ['organization_id' => $org->id, 'name' => 'Centar'],
-            [
-                'address' => 'Zmaja od Bosne 1',
-                'city' => 'Sarajevo',
-                'country_code' => 'BA',
-                'timezone' => 'Europe/Sarajevo',
-                'phone' => '+38761111222',
-                'email' => 'salon@example.com',
-                'is_public' => true,
-            ]
-        );
-
-        foreach ([1, 2, 3, 4, 5, 6] as $dow) {
-            LocationOpeningHour::query()->firstOrCreate([
-                'organization_id' => $org->id, 'location_id' => $location->id, 'day_of_week' => $dow,
-                'opens_at' => '09:00', 'closes_at' => '17:00',
-            ]);
-        }
-
-        $services = collect([
-            ['name' => 'Šišanje', 'category' => 'Frizer', 'duration_minutes' => 30, 'price_cents' => 2500],
-            ['name' => 'Feniranje', 'category' => 'Frizer', 'duration_minutes' => 45, 'price_cents' => 3000],
-            ['name' => 'Manikir', 'category' => 'Nokti', 'duration_minutes' => 60, 'price_cents' => 3500],
-        ])->map(fn ($s) => Service::query()->firstOrCreate(
-            ['organization_id' => $org->id, 'name' => $s['name']],
-            $s + ['currency' => 'BAM', 'is_active' => true, 'is_public' => true]
-        ));
-
-        $staff = collect([
-            ['display_name' => 'Amina', 'color' => '#f59e0b'],
-            ['display_name' => 'Lejla', 'color' => '#10b981'],
-        ])->map(fn ($s) => StaffProfile::query()->firstOrCreate(
-            ['organization_id' => $org->id, 'display_name' => $s['display_name']],
-            $s + ['is_active' => true, 'is_bookable' => true]
-        ));
-
-        foreach ($staff as $member) {
-            $member->locations()->syncWithoutDetaching([$location->id => ['organization_id' => $org->id]]);
-            foreach ($services as $service) {
-                $member->services()->syncWithoutDetaching([$service->id => ['organization_id' => $org->id]]);
-            }
-            foreach ([1, 2, 3, 4, 5] as $dow) {
-                StaffSchedule::query()->firstOrCreate([
-                    'organization_id' => $org->id, 'staff_profile_id' => $member->id, 'location_id' => $location->id,
-                    'day_of_week' => $dow, 'starts_at' => '09:00', 'ends_at' => '17:00',
-                ]);
-            }
-        }
-
-        Client::query()->firstOrCreate(
-            ['organization_id' => $org->id, 'email' => 'klijent@example.com'],
-            ['first_name' => 'Test', 'last_name' => 'Klijent', 'phone' => '+38761123456']
-        );
+        // Demo persone (TODO iznad) i dalje čekaju kasnije taskove — namjerno prazno.
     }
 }

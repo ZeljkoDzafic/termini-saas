@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 
 /**
  * Telegram Bot API webhook — jedini nacin da nastane `patient_channel_identities` red za Telegram:
- * bot ne moze inicirati razgovor, klijent mora prvi poslati `/start <token>` (deep-link
+ * bot ne moze inicirati razgovor, pacijent mora prvi poslati `/start <token>` (deep-link
  * t.me/<bot>?start=<token> to radi umjesto njega — vidi ChannelOptInService).
  *
  * AUTENTIKACIJA: `X-Telegram-Bot-Api-Secret-Token` zaglavlje. Vrijednost se ZADAJE pri
@@ -58,7 +58,7 @@ final class TelegramWebhookController
         }
 
         $chatId = (string) $chatId;
-        $this->applyClientLocale(data_get($message, 'from.language_code'));
+        $this->applyPatientLocale(data_get($message, 'from.language_code'));
 
         if (preg_match('#^/start\s+([A-Za-z0-9_-]{8,64})$#', trim($text), $matches) === 1) {
             return $this->handleStart($chatId, $matches[1]);
@@ -70,7 +70,7 @@ final class TelegramWebhookController
             return $this->reply($chatId, __('ui.optin_stopped'));
         }
 
-        // /start bez tokena ili bilo koji drugi tekst: objasni da treba link od biznisa.
+        // /start bez tokena ili bilo koji drugi tekst: objasni da treba link od ordinacije.
         return $this->reply($chatId, __('ui.optin_link_invalid'));
     }
 
@@ -82,8 +82,8 @@ final class TelegramWebhookController
             return $this->reply($chatId, __('ui.optin_link_invalid'));
         }
 
-        // /start sa vazecim tokenom JESTE opt-in: klijent je svjesno kliknuo link koji je dobio
-        // od svoje biznisa/portala i pokrenuo razgovor — dokaziv, korisnicki iniciran cin.
+        // /start sa vazecim tokenom JESTE opt-in: pacijent je svjesno kliknuo link koji je dobio
+        // od svoje ordinacije/portala i pokrenuo razgovor — dokaziv, korisnicki iniciran cin.
         $this->optIn->recordOptIn($redeemed->patient_identity_id, NotificationChannel::Telegram, $chatId);
 
         return $this->reply($chatId, __('ui.optin_connected'));
@@ -102,10 +102,10 @@ final class TelegramWebhookController
     }
 
     /**
-     * Odgovor klijentu na njegovom jeziku kad je poznat (Telegram salje IETF language_code
+     * Odgovor pacijentu na njegovom jeziku kad je poznat (Telegram salje IETF language_code
      * korisnikove aplikacije), inace 'bs'. Ovdje nema SetUiLocale-a — webhook nije web ruta.
      */
-    private function applyClientLocale(mixed $languageCode): void
+    private function applyPatientLocale(mixed $languageCode): void
     {
         if (! is_string($languageCode)) {
             return;

@@ -3,116 +3,105 @@
 return [
 
     /*
-    |--------------------------------------------------------------------------
-    | Default Mailer
-    |--------------------------------------------------------------------------
+    |---------------------------------------------------------------------------
+    | Izbor provajdera
+    |---------------------------------------------------------------------------
+    | Jedna env varijabla bira provajdera, bez izmjene koda: MAIL_MAILER =
+    | smtp | mailgun | sendgrid | brevo | mailchimp | log | array
     |
-    | This option controls the default mailer that is used to send all email
-    | messages unless another mailer is explicitly specified when sending
-    | the message. All additional mailers can be configured within the
-    | "mailers" array. Examples of each type of mailer are provided.
-    |
+    | Nativno (Symfony/Laravel transport vec u vendor/): smtp, sendmail, log,
+    | array, ses, sesv2, failover, roundrobin.
+    | Kroz sopstveni HTTP-API transport (app/Mail/Transport/*, registrovan u
+    | App\Providers\MailTransportServiceProvider): mailgun, sendgrid, brevo,
+    | mailchimp. Mailgun je tu iako Laravel ima `mailgun` drajver — taj drajver
+    | trazi paket `symfony/mailgun-mailer` koji nije instaliran; detalji su u
+    | docblocku MailTransportServiceProvider.
     */
 
-    'default' => env('MAIL_MAILER', 'log'),
+    'default' => env('MAIL_MAILER', 'smtp'),
 
     /*
-    |--------------------------------------------------------------------------
-    | Mailer Configurations
-    |--------------------------------------------------------------------------
-    |
-    | Here you may configure all of the mailers used by your application plus
-    | their respective settings. Several examples have been configured for
-    | you and you are free to add your own as your application requires.
-    |
-    | Laravel supports a variety of mail "transport" drivers that can be used
-    | when delivering an email. You may specify which one you're using for
-    | your mailers below. You may also add additional mailers if needed.
-    |
-    | Supported: "smtp", "sendmail", "mailgun", "ses", "ses-v2",
-    |            "postmark", "resend", "log", "array",
-    |            "failover", "roundrobin"
-    |
+    | MAIL_API_TIMEOUT (sekunde) vazi samo za mailgun/sendgrid/brevo/mailchimp i
+    | zivi kao `timeout` kljuc unutar svakog od tih mailera (tako ga Laravel
+    | proslijedi u Mail::extend closure). Kratko namjerno: slanje OTP-a i
+    | podsjetnika ide kroz queue (Horizon), pa je bolje brzo pasti i ponoviti
+    | nego drzati worker zauzet minutu na jednoj poruci.
     */
 
     'mailers' => [
 
+        // Radi sa BILO CIJIM SMTP-om. Lokalno: Mailpit servis iz docker-compose.yml
+        // (host mailpit, port 1025, UI 8025). Produkcijski SMTP: postavi
+        // MAIL_HOST/MAIL_PORT/MAIL_USERNAME/MAIL_PASSWORD, po potrebi MAIL_SCHEME=smtps.
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
             'url' => env('MAIL_URL'),
-            'host' => env('MAIL_HOST', '127.0.0.1'),
-            'port' => env('MAIL_PORT', 2525),
+            'host' => env('MAIL_HOST', 'mailpit'),
+            'port' => env('MAIL_PORT', 1025),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
-            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
-        'ses' => [
-            'transport' => 'ses',
+        // App\Mail\Transport\MailgunApiTransport — Basic auth (api:MAILGUN_SECRET),
+        // POST {endpoint}/v3/{domain}/messages.mime.
+        // MAILGUN_ENDPOINT: api.eu.mailgun.net za EU nalog (preporuceno zbog GDPR-a),
+        // api.mailgun.net za US nalog.
+        'mailgun' => [
+            'transport' => 'mailgun',
+            'key' => env('MAILGUN_SECRET'),
+            'domain' => env('MAILGUN_DOMAIN'),
+            'endpoint' => env('MAILGUN_ENDPOINT', 'api.eu.mailgun.net'),
+            'timeout' => env('MAIL_API_TIMEOUT', 15),
         ],
 
-        'postmark' => [
-            'transport' => 'postmark',
-            // 'message_stream_id' => env('POSTMARK_MESSAGE_STREAM_ID'),
-            // 'client' => [
-            //     'timeout' => 5,
-            // ],
+        // App\Mail\Transport\SendGridApiTransport — Authorization: Bearer,
+        // POST {endpoint}/v3/mail/send.
+        'sendgrid' => [
+            'transport' => 'sendgrid',
+            'key' => env('SENDGRID_API_KEY'),
+            'endpoint' => env('SENDGRID_ENDPOINT', 'https://api.sendgrid.com'),
+            'timeout' => env('MAIL_API_TIMEOUT', 15),
         ],
 
-        'resend' => [
-            'transport' => 'resend',
+        // App\Mail\Transport\BrevoApiTransport — zaglavlje `api-key`,
+        // POST {endpoint}/v3/smtp/email.
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => env('BREVO_API_KEY'),
+            'endpoint' => env('BREVO_ENDPOINT', 'https://api.brevo.com'),
+            'timeout' => env('MAIL_API_TIMEOUT', 15),
         ],
 
-        'sendmail' => [
-            'transport' => 'sendmail',
-            'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
+        // App\Mail\Transport\MailchimpTransactionalApiTransport (Mandrill) — kljuc ide u
+        // TIJELU zahtjeva, POST {endpoint}/api/1.0/messages/send.json.
+        'mailchimp' => [
+            'transport' => 'mailchimp',
+            'key' => env('MAILCHIMP_TRANSACTIONAL_API_KEY'),
+            'endpoint' => env('MAILCHIMP_TRANSACTIONAL_ENDPOINT', 'https://mandrillapp.com'),
+            'timeout' => env('MAIL_API_TIMEOUT', 15),
         ],
 
+        // SAMO lokalno/test. `log` transport upisuje CIJELU poruku (subject + tijelo) u
+        // aplikacioni log, sto je u produkciji direktno krsenje AGENTS.md pravila 7
+        // (log ne smije sadrzati anamnezu, simptome, token). Nikad MAIL_MAILER=log u
+        // staging/produkciji — za pregled poruka lokalno koristi Mailpit (smtp).
         'log' => [
             'transport' => 'log',
             'channel' => env('MAIL_LOG_CHANNEL'),
         ],
 
+        // Za testove: poruke se drze u memoriji (Mail::fake() ga koristi implicitno).
         'array' => [
             'transport' => 'array',
         ],
 
-        'failover' => [
-            'transport' => 'failover',
-            'mailers' => [
-                'smtp',
-                'log',
-            ],
-            'retry_after' => 60,
-        ],
-
-        'roundrobin' => [
-            'transport' => 'roundrobin',
-            'mailers' => [
-                'ses',
-                'postmark',
-            ],
-            'retry_after' => 60,
-        ],
-
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Global "From" Address
-    |--------------------------------------------------------------------------
-    |
-    | You may wish for all emails sent by your application to be sent from
-    | the same address. Here you may specify a name and address that is
-    | used globally for all emails that are sent by your application.
-    |
-    */
-
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@dentalhub.test'),
+        'name' => env('MAIL_FROM_NAME', 'DentalHub'),
     ],
 
 ];

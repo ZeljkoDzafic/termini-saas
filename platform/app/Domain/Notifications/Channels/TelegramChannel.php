@@ -24,14 +24,14 @@ use Illuminate\Support\Facades\Http;
  * partnerskog/business odobrenja (za razliku od Vibera i WhatsApp-a).
  *
  * OGRANICENJE KOJE ODREDJUJE CIJELI DIZAJN (nije bug, nego kako Telegram radi): bot NE MOZE
- * inicirati razgovor. Klijent mora PRVI poslati `/start` botu; tek tada Telegram u webhook update-u
+ * inicirati razgovor. Pacijent mora PRVI poslati `/start` botu; tek tada Telegram u webhook update-u
  * posalje `chat_id` koji je jedini adresabilan identifikator. `chat_id` NIJE broj telefona i ne
  * moze se iz njega izvesti — cita se ISKLJUCIVO iz `patient_channel_identities`
  * (channel='telegram'), gdje ga upisuje webhook koji obradjuje `/start`.
  *
  * Ta prinuda je GDPR-POVOLJNA, ne prepreka: `/start` je dokaziv, korisnicki iniciran opt-in
  * (upisuje se u `patient_channel_identities.opt_in_at`), pa Telegram kanal po dizajnu ne moze
- * poslati poruku klijentu koji to nije zatrazio. Kod SMS-a taj dokaz mora nastati odvojeno.
+ * poslati poruku pacijentu koji to nije zatrazio. Kod SMS-a taj dokaz mora nastati odvojeno.
  *
  * `parse_mode` je konfigurabilan (HTML/MarkdownV2). Ako se ikad bude slao tekst sa korisnickim
  * sadrzajem, on MORA biti escapovan prije slanja — inace Telegram odbije poruku na neuparenom
@@ -97,7 +97,7 @@ final readonly class TelegramChannel implements MessagingChannel
         // Bot API vraca HTTP 200 i za logicke greske, sa `ok: false` — status kod nije dovoljan.
         // Namjerno se odbija SAMO eksplicitan `ok: false`: odgovor bez polja `ok` (npr. proxy koji
         // prepakuje tijelo) se tretira kao prihvacen, jer je poruka vjerovatno poslata i ponovni
-        // pokusaj kroz sljedeci kanal bi znacio duplu poruku klijentu.
+        // pokusaj kroz sljedeci kanal bi znacio duplu poruku pacijentu.
         if (ProviderResponse::boolAt($payload, ['ok']) === false) {
             throw ChannelDeliveryFailedException::forProviderRejection(
                 self::CHANNEL_KEY,
@@ -106,7 +106,7 @@ final readonly class TelegramChannel implements MessagingChannel
         }
 
         // Prihvaceno bez message_id: poruka JE poslata, pa se ne smije tretirati kao neuspjeh
-        // (kaskada bi otisla na sljedeci kanal i klijent bi dobio duplu poruku).
+        // (kaskada bi otisla na sljedeci kanal i pacijent bi dobio duplu poruku).
         $messageId = ProviderResponse::stringAt($payload, ['result', 'message_id'])
             ?? self::CHANNEL_KEY.'-accepted';
 

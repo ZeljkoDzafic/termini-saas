@@ -1,57 +1,44 @@
 <?php
 
-use App\Mail\BookingReminderMail;
-use App\Models\Booking;
-use App\Models\NotificationLog;
+use App\Domain\Platform\SystemStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('bookings:send-reminders', function () {
-    $from = now()->addHours(23);
-    $to = now()->addHours(25);
+// T306: podsjetnici za termine — komanda je idempotentna po pozivu (deduplikacija u
+// AppointmentReminderService), pa je hourly bezbjedan interval za 24h prozor.
+//
+// withoutOverlapping je OBAVEZAN dok je slanje sinhrono (bez queue/backoff — poznato
+// ogranicenje, vidi NOTIFICATIONS-SETUP.md): kaskada po pacijentu u najgorem slucaju trosi
+// ~40s (4 kanala × timeout 10s), pa ordinacija sa nekoliko desetina podsjetnika po prolazu
+// lako premasi sat vremena. Bez ovoga bi se sljedeci hourly prolaz pokrenuo NAD ISTIM
+// terminima dok prethodni jos salje — dedup u AppointmentReminderService radi nad vec
+// UPISANIM notification_log redom, pa dva paralelna prolaza mogu oba proci provjeru prije
+// nego ijedan upise i pacijent dobije duplu poruku. Lock se drzi najvise 2h (ako proces
+// pukne, lock istekne i sljedeci prolaz nastavi umjesto da stane zauvijek).
+Schedule::command('appointments:send-reminders')->hourly()->withoutOverlapping(120);
+// Zahvalnica i link za ocjenu poslije posjete (samo izmedju 9 i 20 h, da ne budi pacijente).
+Schedule::command('appointments:post-visit')->hourly()->between('9:00', '20:00')->withoutOverlapping(120);
 
-    $bookings = Booking::query()
-        ->with(['client', 'organization', 'service'])
-        ->whereIn('status', ['confirmed', 'requested'])
-        ->whereBetween('starts_at', [$from, $to])
-        ->get();
+// T110: upozorenja o skorom isteku licence — jednom dnevno je dovoljno (prozor je u danima),
+// komanda je idempotentna (dedup po licenci+datumu isteka u notification_log).
+Schedule::command('licenses:notify-expiring')->dailyAt('06:00')->withoutOverlapping(120);
 
-    $count = 0;
-    foreach ($bookings as $booking) {
-        if (! $booking->client?->email) {
-            continue;
-        }
+// Ustav §4 / DEPLOYMENT.md § Release gate: mjesecne particije access_audit_logs moraju
+// postojati UNAPRIJED (tekuci + sljedeci mjesec) — dnevno jer je idempotentna, a dnevni ritam
+// tolerise i visednevni ispad schedulera prije kraja mjeseca.
+Schedule::command('audit:ensure-partitions')->dailyAt('03:00');
 
-        $already = NotificationLog::query()
-            ->where('booking_id', $booking->id)
-            ->where('template_key', 'booking_reminder_24h')
-            ->whereIn('status', ['queued', 'sent', 'delivered'])
-            ->exists();
-        if ($already) {
-            continue;
-        }
+// Otkucaj schedulera za platformski pregled sistema (App\Domain\Platform\SystemStatus): ako
+// cron/scheduler kontejner stane, podsjetnici tiho prestaju — ovo to cini vidljivim.
+Schedule::call(fn () => Cache::forever(SystemStatus::HEARTBEAT_KEY, now()->toIso8601String()))
+    ->everyMinute()
+    ->name('platform-scheduler-heartbeat');
 
-        Mail::to($booking->client->email)->send(new BookingReminderMail($booking));
-
-        NotificationLog::create([
-            'organization_id' => $booking->organization_id,
-            'booking_id' => $booking->id,
-            'channel' => 'email',
-            'status' => 'sent',
-            'recipient_masked' => preg_replace('/(^.).*(@.*$)/', '$1***$2', (string) $booking->client->email),
-            'template_key' => 'booking_reminder_24h',
-            'sent_at' => now(),
-        ]);
-        $count++;
-    }
-
-    $this->info("Poslano podsjetnika: {$count}");
-})->purpose('Send 24h booking reminders');
-
-Schedule::command('bookings:send-reminders')->hourly();
+// Antivirus: dokumenti koji su ostali `pending` (skener bio nedostupan) idu ponovo na skeniranje.
+Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlapping(30);

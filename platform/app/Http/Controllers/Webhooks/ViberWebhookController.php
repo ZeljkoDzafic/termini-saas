@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 /**
  * Viber Business Messages webhook — jedini nacin da nastane `patient_channel_identities` red za
- * Viber: `receiver` na chatapi.viber.com/pa/* je subscriber ID koji postoji tek kad klijent sam
+ * Viber: `receiver` na chatapi.viber.com/pa/* je subscriber ID koji postoji tek kad pacijent sam
  * otvori razgovor (deep-link viber://pa?chatURI=...&context=<token> — `context` stigne u
  * conversation_started eventu; vidi ChannelOptInService).
  *
@@ -20,10 +20,10 @@ use Illuminate\Http\Request;
  * tokena endpoint je ISKLJUCEN (404), fail-closed. Verifikacija ide preko hash_equals (isti
  * obrazac kao PaymentCallbackController) i PRIJE ijedne izmjene stanja.
  *
- * ZASTO DVOSTEPENI OPT-IN (za razliku od Telegrama): conversation_started znaci "klijent je
+ * ZASTO DVOSTEPENI OPT-IN (za razliku od Telegrama): conversation_started znaci "pacijent je
  * otvorio razgovor", NE "pretplacen je" — a Viber dozvoljava slanje poruka samo pretplacenim
  * korisnicima. Zato: conversation_started sa subscribed=false upisuje identifikator BEZ opt-ina
- * (isSendable() false), a tek `subscribed` event (klijent pritisnuo "Prati") daje opt_in_at.
+ * (isSendable() false), a tek `subscribed` event (pacijent pritisnuo "Prati") daje opt_in_at.
  * conversation_started sa subscribed=true (vec pretplacen) daje opt-in odmah.
  *
  * Eventi se biraju pri registraciji webhooka (set_webhook, operativni korak u
@@ -80,7 +80,7 @@ final class ViberWebhookController
             return $this->welcome(__('ui.optin_connected'));
         }
 
-        // Identifikator je vezan za klijenta, ali opt-in stize tek kroz `subscribed` event.
+        // Identifikator je vezan za pacijenta, ali opt-in stize tek kroz `subscribed` event.
         $this->optIn->recordIdentity($redeemed->patient_identity_id, NotificationChannel::Viber, $subscriberId);
 
         return $this->welcome(__('ui.optin_viber_subscribe_prompt'));
