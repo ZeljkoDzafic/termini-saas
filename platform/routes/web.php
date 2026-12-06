@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $orgs = Organization::query()->where('status', 'active')->get(['name', 'slug']);
 
-    return view('welcome', compact('orgs'));
+    return view('landing', compact('orgs'));
 });
 
 Route::get('/b/{slug}', function (string $slug, Request $request, BookingService $bookingService) {

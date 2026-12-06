@@ -2,8 +2,10 @@
 
 namespace App\Domain\Scheduling;
 
+use App\Mail\BookingConfirmationMail;
 use App\Models\Booking;
 use App\Models\BookingEvent;
+use App\Models\NotificationLog;
 use App\Models\Organization;
 use App\Models\Service;
 use App\Models\StaffProfile;
@@ -11,6 +13,7 @@ use App\Models\StaffSchedule;
 use App\Models\TimeOff;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class BookingService
@@ -182,7 +185,68 @@ class BookingService
                 'created_at' => now(),
             ]);
 
+            $booking->loadMissing(['client', 'organization', 'service', 'staffProfile', 'location']);
+            if ($booking->client?->email) {
+                try {
+                    Mail::to($booking->client->email)->send(new BookingConfirmationMail($booking));
+                    NotificationLog::create([
+                        'organization_id' => $booking->organization_id,
+                        'booking_id' => $booking->id,
+                        'channel' => 'email',
+                        'status' => 'sent',
+                        'recipient_masked' => preg_replace('/(^.).*(@.*$)/', '$1***$2', (string) $booking->client->email),
+                        'template_key' => 'booking_confirmation',
+                        'sent_at' => now(),
+                    ]);
+                } catch (\Throwable $e) {
+                    NotificationLog::create([
+                        'organization_id' => $booking->organization_id,
+                        'booking_id' => $booking->id,
+                        'channel' => 'email',
+                        'status' => 'failed',
+                        'recipient_masked' => preg_replace('/(^.).*(@.*$)/', '$1***$2', (string) $booking->client->email),
+                        'template_key' => 'booking_confirmation',
+                        'error' => mb_substr($e->getMessage(), 0, 500),
+                    ]);
+                }
+            }
+
             return $booking;
         });
+    }
+
+    public function cancel(Booking $booking, ?int $actorUserId = null, ?string $reason = null, bool $enforcePolicy = false): Booking
+    {
+        if ($booking->status === 'cancelled') {
+            return $booking;
+        }
+
+        if ($enforcePolicy) {
+            $org = $booking->organization;
+            $minNotice = (int) ($org?->cancel_min_notice_minutes ?? 0);
+            if ($booking->starts_at && $booking->starts_at->lt(now()->addMinutes($minNotice))) {
+                throw ValidationException::withMessages(['booking' => 'Otkazivanje više nije moguće prema pravilima biznisa.']);
+            }
+        }
+
+        $old = $booking->status;
+        $booking->update([
+            'status' => 'cancelled',
+            'cancelled_at' => now(),
+            'cancelled_by' => $actorUserId,
+            'cancel_reason' => $reason,
+        ]);
+
+        BookingEvent::create([
+            'organization_id' => $booking->organization_id,
+            'booking_id' => $booking->id,
+            'actor_user_id' => $actorUserId,
+            'type' => 'cancelled',
+            'old_values' => ['status' => $old],
+            'new_values' => ['status' => 'cancelled', 'cancel_reason' => $reason],
+            'created_at' => now(),
+        ]);
+
+        return $booking->fresh();
     }
 }

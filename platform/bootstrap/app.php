@@ -1,5 +1,8 @@
 <?php
 
+// PHP 8.6 deprecations from framework internals should not crash local dev.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
