@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Clients\Schemas;
 
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
 class ClientForm

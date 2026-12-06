@@ -12,6 +12,7 @@ class CreateService extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['organization_id'] = $data['organization_id'] ?? auth()->user()?->current_organization_id;
+
         return $data;
     }
 }

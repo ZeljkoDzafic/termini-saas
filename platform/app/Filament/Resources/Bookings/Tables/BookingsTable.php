@@ -34,7 +34,7 @@ class BookingsTable
             ->defaultSort('starts_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options([
-                    'requested'=>'Requested','confirmed'=>'Confirmed','completed'=>'Completed','cancelled'=>'Cancelled','no_show'=>'No show'
+                    'requested' => 'Requested', 'confirmed' => 'Confirmed', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'no_show' => 'No show',
                 ]),
             ])
             ->recordActions([

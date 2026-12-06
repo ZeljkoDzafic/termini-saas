@@ -20,6 +20,7 @@ class BookingResource extends Resource
     protected static ?string $model = Booking::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
     protected static ?string $navigationLabel = 'Termini';
 
     public static function form(Schema $schema): Schema
@@ -36,6 +37,7 @@ class BookingResource extends Resource
     {
         $query = parent::getEloquentQuery();
         $orgId = auth()->user()?->current_organization_id;
+
         return $orgId ? $query->where('organization_id', $orgId) : $query->whereRaw('1=0');
     }
 

@@ -2,15 +2,15 @@
 
 namespace App\Filament\Resources\Bookings\Schemas;
 
+use App\Models\Client;
 use App\Models\Location;
 use App\Models\Service;
 use App\Models\StaffProfile;
-use App\Models\Client;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
 class BookingForm
@@ -40,7 +40,7 @@ class BookingForm
                         TextInput::make('email')->email(),
                     ])
                     ->createOptionUsing(function (array $data) use ($orgId) {
-                        return \App\Models\Client::create($data + ['organization_id' => $orgId])->id;
+                        return Client::create($data + ['organization_id' => $orgId])->id;
                     }),
                 Select::make('service_id')
                     ->label('Usluga')

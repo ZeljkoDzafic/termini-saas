@@ -47,36 +47,36 @@ class DatabaseSeeder extends Seeder
             'is_public' => true,
         ]);
 
-        foreach ([1,2,3,4,5,6] as $dow) {
+        foreach ([1, 2, 3, 4, 5, 6] as $dow) {
             LocationOpeningHour::create([
-                'organization_id'=>$org->id,'location_id'=>$location->id,'day_of_week'=>$dow,'opens_at'=>'09:00','closes_at'=>'17:00'
+                'organization_id' => $org->id, 'location_id' => $location->id, 'day_of_week' => $dow, 'opens_at' => '09:00', 'closes_at' => '17:00',
             ]);
         }
 
         $services = collect([
-            ['name'=>'Šišanje','category'=>'Frizer','duration_minutes'=>30,'price_cents'=>2500],
-            ['name'=>'Feniranje','category'=>'Frizer','duration_minutes'=>45,'price_cents'=>3000],
-            ['name'=>'Manikir','category'=>'Nokti','duration_minutes'=>60,'price_cents'=>3500],
-        ])->map(fn($s)=>Service::create($s + ['organization_id'=>$org->id,'currency'=>'BAM','is_active'=>true,'is_public'=>true]));
+            ['name' => 'Šišanje', 'category' => 'Frizer', 'duration_minutes' => 30, 'price_cents' => 2500],
+            ['name' => 'Feniranje', 'category' => 'Frizer', 'duration_minutes' => 45, 'price_cents' => 3000],
+            ['name' => 'Manikir', 'category' => 'Nokti', 'duration_minutes' => 60, 'price_cents' => 3500],
+        ])->map(fn ($s) => Service::create($s + ['organization_id' => $org->id, 'currency' => 'BAM', 'is_active' => true, 'is_public' => true]));
 
         $staff = collect([
-            ['display_name'=>'Amina','color'=>'#f59e0b'],
-            ['display_name'=>'Lejla','color'=>'#10b981'],
-        ])->map(fn($s)=>StaffProfile::create($s + ['organization_id'=>$org->id,'is_active'=>true,'is_bookable'=>true]));
+            ['display_name' => 'Amina', 'color' => '#f59e0b'],
+            ['display_name' => 'Lejla', 'color' => '#10b981'],
+        ])->map(fn ($s) => StaffProfile::create($s + ['organization_id' => $org->id, 'is_active' => true, 'is_bookable' => true]));
 
         foreach ($staff as $member) {
-            $member->locations()->attach($location->id, ['organization_id'=>$org->id]);
+            $member->locations()->attach($location->id, ['organization_id' => $org->id]);
             foreach ($services as $service) {
-                $member->services()->attach($service->id, ['organization_id'=>$org->id]);
+                $member->services()->attach($service->id, ['organization_id' => $org->id]);
             }
-            foreach ([1,2,3,4,5] as $dow) {
+            foreach ([1, 2, 3, 4, 5] as $dow) {
                 StaffSchedule::create([
-                    'organization_id'=>$org->id,'staff_profile_id'=>$member->id,'location_id'=>$location->id,
-                    'day_of_week'=>$dow,'starts_at'=>'09:00','ends_at'=>'17:00'
+                    'organization_id' => $org->id, 'staff_profile_id' => $member->id, 'location_id' => $location->id,
+                    'day_of_week' => $dow, 'starts_at' => '09:00', 'ends_at' => '17:00',
                 ]);
             }
         }
 
-        Client::create(['organization_id'=>$org->id,'first_name'=>'Test','last_name'=>'Klijent','phone'=>'+38761123456','email'=>'klijent@example.com']);
+        Client::create(['organization_id' => $org->id, 'first_name' => 'Test', 'last_name' => 'Klijent', 'phone' => '+38761123456', 'email' => 'klijent@example.com']);
     }
 }

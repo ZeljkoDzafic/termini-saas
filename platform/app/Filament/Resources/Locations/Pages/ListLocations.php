@@ -9,5 +9,9 @@ use Filament\Resources\Pages\ListRecords;
 class ListLocations extends ListRecords
 {
     protected static string $resource = LocationResource::class;
-    protected function getHeaderActions(): array { return [CreateAction::make()]; }
+
+    protected function getHeaderActions(): array
+    {
+        return [CreateAction::make()];
+    }
 }

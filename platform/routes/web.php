@@ -6,20 +6,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $orgs = Organization::query()->where('status','active')->get(['name','slug']);
+    $orgs = Organization::query()->where('status', 'active')->get(['name', 'slug']);
+
     return view('welcome', compact('orgs'));
 });
 
 Route::get('/b/{slug}', function (string $slug, Request $request, BookingService $bookingService) {
-    $org = Organization::query()->where('slug',$slug)->where('status','active')->firstOrFail();
-    $services = $org->services()->where('is_active',true)->where('is_public',true)->get();
-    $locations = $org->locations()->where('is_public',true)->get();
-    $staff = $org->staffProfiles()->where('is_active',true)->where('is_bookable',true)->get();
+    $org = Organization::query()->where('slug', $slug)->where('status', 'active')->firstOrFail();
+    $services = $org->services()->where('is_active', true)->where('is_public', true)->get();
+    $locations = $org->locations()->where('is_public', true)->get();
+    $staff = $org->staffProfiles()->where('is_active', true)->where('is_bookable', true)->get();
 
     $slots = [];
-    if ($request->filled(['service_id','location_id','date'])) {
-        $slots = $bookingService->availableSlots($org->id, (int)$request->integer('location_id'), (int)$request->integer('service_id'), $request->string('date')->toString(), $request->integer('staff_profile_id') ?: null);
+    if ($request->filled(['service_id', 'location_id', 'date'])) {
+        $slots = $bookingService->availableSlots($org->id, (int) $request->integer('location_id'), (int) $request->integer('service_id'), $request->string('date')->toString(), $request->integer('staff_profile_id') ?: null);
     }
 
-    return view('public-booking', compact('org','services','locations','staff','slots'));
+    return view('public-booking', compact('org', 'services', 'locations', 'staff', 'slots'));
 })->name('public.booking');

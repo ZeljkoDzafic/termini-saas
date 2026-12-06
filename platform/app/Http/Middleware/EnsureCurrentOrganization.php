@@ -17,6 +17,7 @@ class EnsureCurrentOrganization
                 $user->forceFill(['current_organization_id' => $orgId])->save();
             }
         }
+
         return $next($request);
     }
 }

@@ -17,11 +17,12 @@ class PublicBookingController extends Controller
     public function organization(string $slug)
     {
         $org = Organization::query()->where('slug', $slug)->where('status', 'active')->firstOrFail();
+
         return response()->json([
-            'organization' => $org->only(['id','name','slug','type','timezone']),
-            'locations' => Location::query()->where('organization_id',$org->id)->where('is_public',true)->get(['id','name','address','city','timezone']),
-            'services' => Service::query()->where('organization_id',$org->id)->where('is_active',true)->where('is_public',true)->get(['id','name','description','category','duration_minutes','price_cents','price_from_cents','currency']),
-            'staff' => StaffProfile::query()->where('organization_id',$org->id)->where('is_active',true)->where('is_bookable',true)->get(['id','display_name','color','bio']),
+            'organization' => $org->only(['id', 'name', 'slug', 'type', 'timezone']),
+            'locations' => Location::query()->where('organization_id', $org->id)->where('is_public', true)->get(['id', 'name', 'address', 'city', 'timezone']),
+            'services' => Service::query()->where('organization_id', $org->id)->where('is_active', true)->where('is_public', true)->get(['id', 'name', 'description', 'category', 'duration_minutes', 'price_cents', 'price_from_cents', 'currency']),
+            'staff' => StaffProfile::query()->where('organization_id', $org->id)->where('is_active', true)->where('is_bookable', true)->get(['id', 'display_name', 'color', 'bio']),
         ]);
     }
 
@@ -29,13 +30,14 @@ class PublicBookingController extends Controller
     {
         $org = Organization::query()->where('slug', $slug)->where('status', 'active')->firstOrFail();
         $data = $request->validate([
-            'location_id' => ['required','integer'],
-            'service_id' => ['required','integer'],
-            'date' => ['required','date'],
-            'staff_profile_id' => ['nullable','integer'],
+            'location_id' => ['required', 'integer'],
+            'service_id' => ['required', 'integer'],
+            'date' => ['required', 'date'],
+            'staff_profile_id' => ['nullable', 'integer'],
         ]);
 
-        $slots = $bookingService->availableSlots($org->id, (int)$data['location_id'], (int)$data['service_id'], $data['date'], isset($data['staff_profile_id']) ? (int)$data['staff_profile_id'] : null);
+        $slots = $bookingService->availableSlots($org->id, (int) $data['location_id'], (int) $data['service_id'], $data['date'], isset($data['staff_profile_id']) ? (int) $data['staff_profile_id'] : null);
+
         return response()->json(['slots' => $slots]);
     }
 
@@ -43,16 +45,16 @@ class PublicBookingController extends Controller
     {
         $org = Organization::query()->where('slug', $slug)->where('status', 'active')->firstOrFail();
         $data = $request->validate([
-            'location_id' => ['required','integer'],
-            'service_id' => ['required','integer'],
-            'staff_profile_id' => ['nullable','integer'],
-            'starts_at' => ['required','date'],
-            'client.first_name' => ['required','string','max:100'],
-            'client.last_name' => ['nullable','string','max:100'],
-            'client.phone' => ['nullable','string','max:50'],
-            'client.email' => ['nullable','email','max:150'],
-            'client_note' => ['nullable','string','max:1000'],
-            'idempotency_key' => ['nullable','string','max:100'],
+            'location_id' => ['required', 'integer'],
+            'service_id' => ['required', 'integer'],
+            'staff_profile_id' => ['nullable', 'integer'],
+            'starts_at' => ['required', 'date'],
+            'client.first_name' => ['required', 'string', 'max:100'],
+            'client.last_name' => ['nullable', 'string', 'max:100'],
+            'client.phone' => ['nullable', 'string', 'max:50'],
+            'client.email' => ['nullable', 'email', 'max:150'],
+            'client_note' => ['nullable', 'string', 'max:1000'],
+            'idempotency_key' => ['nullable', 'string', 'max:100'],
         ]);
 
         if (empty($data['client']['phone']) && empty($data['client']['email'])) {
@@ -85,7 +87,7 @@ class PublicBookingController extends Controller
         ]);
 
         return response()->json([
-            'booking' => $booking->only(['id','starts_at','ends_at','status']),
+            'booking' => $booking->only(['id', 'starts_at', 'ends_at', 'status']),
             'message' => 'Termin je uspješno rezervisan.',
         ], 201);
     }

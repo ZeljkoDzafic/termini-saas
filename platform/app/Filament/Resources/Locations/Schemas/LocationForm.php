@@ -12,6 +12,7 @@ class LocationForm
     public static function configure(Schema $schema): Schema
     {
         $orgId = auth()->user()?->current_organization_id;
+
         return $schema->components([
             Hidden::make('organization_id')->default($orgId)->required()->dehydrated(),
             TextInput::make('name')->label('Naziv')->required(),

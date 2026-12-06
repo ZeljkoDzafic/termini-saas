@@ -20,6 +20,7 @@ class ServiceResource extends Resource
     protected static ?string $model = Service::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
     protected static ?string $navigationLabel = 'Usluge';
 
     public static function form(Schema $schema): Schema
@@ -36,6 +37,7 @@ class ServiceResource extends Resource
     {
         $query = parent::getEloquentQuery();
         $orgId = auth()->user()?->current_organization_id;
+
         return $orgId ? $query->where('organization_id', $orgId) : $query->whereRaw('1=0');
     }
 

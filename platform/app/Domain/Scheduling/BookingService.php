@@ -29,10 +29,12 @@ class BookingService
             ->where('organization_id', $organizationId)
             ->where('is_active', true)
             ->where('is_bookable', true)
-            ->whereHas('services', fn($q) => $q->where('services.id', $serviceId))
-            ->whereHas('locations', fn($q) => $q->where('locations.id', $locationId));
+            ->whereHas('services', fn ($q) => $q->where('services.id', $serviceId))
+            ->whereHas('locations', fn ($q) => $q->where('locations.id', $locationId));
 
-        if ($staffProfileId) $staffQuery->where('id', $staffProfileId);
+        if ($staffProfileId) {
+            $staffQuery->where('id', $staffProfileId);
+        }
         $staffMembers = $staffQuery->get();
         $slots = [];
 
@@ -41,7 +43,9 @@ class BookingService
                 ->where('organization_id', $organizationId)
                 ->where('staff_profile_id', $staff->id)
                 ->where('day_of_week', $dow)
-                ->where(function($q) use ($locationId) { $q->whereNull('location_id')->orWhere('location_id', $locationId); })
+                ->where(function ($q) use ($locationId) {
+                    $q->whereNull('location_id')->orWhere('location_id', $locationId);
+                })
                 ->get();
 
             foreach ($schedules as $schedule) {
@@ -55,8 +59,16 @@ class BookingService
                     $blockStart = $cursor;
                     $blockEnd = $cursor->addMinutes($duration);
 
-                    if ($blockStart->lt(now()->addMinutes((int) ($org->booking_min_notice_minutes ?? 0)))) { $cursor = $cursor->addMinutes(15); continue; }
-                    if ($blockStart->gt(now()->addDays((int) ($org->booking_max_advance_days ?? 365)))) { $cursor = $cursor->addMinutes(15); continue; }
+                    if ($blockStart->lt(now()->addMinutes((int) ($org->booking_min_notice_minutes ?? 0)))) {
+                        $cursor = $cursor->addMinutes(15);
+
+                        continue;
+                    }
+                    if ($blockStart->gt(now()->addDays((int) ($org->booking_max_advance_days ?? 365)))) {
+                        $cursor = $cursor->addMinutes(15);
+
+                        continue;
+                    }
 
                     $conflict = Booking::query()
                         ->where('organization_id', $organizationId)
@@ -68,7 +80,9 @@ class BookingService
 
                     $timeOff = TimeOff::query()
                         ->where('organization_id', $organizationId)
-                        ->where(function($q) use ($staff) { $q->whereNull('staff_profile_id')->orWhere('staff_profile_id', $staff->id); })
+                        ->where(function ($q) use ($staff) {
+                            $q->whereNull('staff_profile_id')->orWhere('staff_profile_id', $staff->id);
+                        })
                         ->where('starts_at', '<', $blockEnd)
                         ->where('ends_at', '>', $blockStart)
                         ->exists();
@@ -86,7 +100,8 @@ class BookingService
             }
         }
 
-        usort($slots, fn($a,$b) => strcmp($a['starts_at'].$a['staff_profile_id'], $b['starts_at'].$b['staff_profile_id']));
+        usort($slots, fn ($a, $b) => strcmp($a['starts_at'].$a['staff_profile_id'], $b['starts_at'].$b['staff_profile_id']));
+
         return $slots;
     }
 
@@ -114,15 +129,17 @@ class BookingService
                 throw ValidationException::withMessages(['starts_at' => 'Termin je predaleko u budućnosti.']);
             }
 
-            if (!empty($data['idempotency_key'])) {
+            if (! empty($data['idempotency_key'])) {
                 $existing = Booking::query()
                     ->where('organization_id', $org->id)
                     ->where('idempotency_key', $data['idempotency_key'])
                     ->first();
-                if ($existing) return $existing;
+                if ($existing) {
+                    return $existing;
+                }
             }
 
-            if (!empty($data['staff_profile_id'])) {
+            if (! empty($data['staff_profile_id'])) {
                 $conflict = Booking::query()
                     ->where('organization_id', $org->id)
                     ->where('staff_profile_id', $data['staff_profile_id'])
@@ -161,7 +178,7 @@ class BookingService
                 'actor_user_id' => $actorUserId,
                 'type' => 'created',
                 'old_values' => null,
-                'new_values' => $booking->only(['status','starts_at','ends_at','staff_profile_id','service_id','client_id']),
+                'new_values' => $booking->only(['status', 'starts_at', 'ends_at', 'staff_profile_id', 'service_id', 'client_id']),
                 'created_at' => now(),
             ]);
 
