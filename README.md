@@ -14,36 +14,65 @@ Tehnički obrasci (monorepo, CI/CD, docker, notifikacijski adapteri): **dental-s
 - ✅ `BookingService` (slotovi + transakcijska kreacija termina)
 - ✅ Public API: `GET /api/public/{slug}`, `GET /api/public/{slug}/slots`, `POST /api/public/{slug}/bookings`
 - ✅ Javni booking page: `/b/{slug}`
-- ✅ Filament admin (`/admin`) resursi: usluge, zaposleni, klijenti, termini
+- ✅ Filament admin (`/admin`) resursi: usluge, zaposleni, klijenti, termini, lokacije, rasporedi, odsustva, lista čekanja
 - ✅ Seed demo podataka (`owner@example.com` / `password`, org `salon-demo`)
-- ✅ Feature test za public booking API (prolazi u Docker PHP 8.4)
+- ✅ Feature testovi za public booking flow (PHP 8.4)
 - ✅ Kopirani/starter adapteri za Telegram/Viber/WhatsApp/SMS (još nisu spojeni na booking flow)
 
-## Brzi start (lokalno, bez Docker app containera)
+## Brzi start (preporučeno: Docker / PHP 8.4)
 
-> Napomena: na lokalnoj mašini je PHP 8.6 i neki Laravel/Symfony dependencyi trenutno bacaju deprecation kroz `spl_object_hash()`; za stabilan test koristite PHP 8.4 (npr. Docker).
+> **Važno:** lokalni PHP 8.6 trenutno baca deprecation-e koji u Laravel debug modu mogu završiti kao 500 (`spl_object_hash` / session handler deprecations). Za lokalni run koristite **PHP 8.4** (ili Docker).
+
+### Opcija A — Docker (najlakše)
 
 ```bash
-cd platform
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-# u .env postavi DB_CONNECTION=sqlite i ukloni PG varijable po potrebi
-php artisan migrate --force
-php artisan db:seed --force
-php artisan serve
+cd /Users/zeljkodzafic/Documents/projekti/termini-saas
+docker compose up --build
 ```
 
-Otvori:
-- Landing: `http://127.0.0.1:8000/`
-- Public booking: `http://127.0.0.1:8000/b/salon-demo`
-- Admin: `http://127.0.0.1:8000/admin` (owner@example.com / password)
+App: `http://localhost:8090` (admin: `/admin`, demo booking: `/b/salon-demo`)
 
-## Test (preporučeno PHP 8.4)
+### Opcija B — Lokalno sa PHP 8.4
+
+```bash
+cd /Users/zeljkodzafic/Documents/projekti/termini-saas/platform
+cp .env.example .env
+# .env.example je već podešen za SQLite quickstart
+mkdir -p database && touch database/database.sqlite
+/opt/homebrew/opt/php@8.4/bin/php artisan key:generate   # ili php ako je 8.4 default
+/opt/homebrew/opt/php@8.4/bin/php artisan migrate --force
+/opt/homebrew/opt/php@8.4/bin/php artisan db:seed --force
+/opt/homebrew/opt/php@8.4/bin/php artisan serve
+```
+
+Ako nemaš PHP 8.4 lokalno:
+
+```bash
+brew install php@8.4
+```
+
+### Opcija C — Brzi run preko Docker PHP 8.4 (bez compose)
+
+```bash
+cd /Users/zeljkodzafic/Documents/projekti/termini-saas/platform
+cp .env.example .env
+mkdir -p database && touch database/database.sqlite
+docker run --rm -it -p 8000:8000 -v "$PWD":/app -w /app php:8.4-cli-alpine sh -lc \
+  "apk add --no-cache sqlite-dev oniguruma-dev icu-dev libzip-dev freetype-dev libpng-dev libjpeg-turbo-dev \$PHPIZE_DEPS && docker-php-ext-install pdo_sqlite mbstring intl zip gd bcmath >/dev/null && php artisan key:generate && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"
+```
+
+## Demo pristup
+
+- Admin: `http://127.0.0.1:8000/admin`
+- Email: `owner@example.com`
+- Lozinka: `password`
+- Public booking: `http://127.0.0.1:8000/b/salon-demo`
+
+## Test
 
 ```bash
 cd platform
-docker run --rm -v "$PWD":/app -w /app php:8.4-cli php artisan test --filter=PublicBookingApiTest
+docker run --rm -v "$PWD":/app -w /app php:8.4-cli php artisan test
 ```
 
 ## Paritet (sažetak)
@@ -69,4 +98,4 @@ Detalji: `docs/product/FEATURE-PARITY.md` i `.specify/specs/001-core-platform/*`
 
 ## Sljedeći koraci
 
-Vidi `.specify/specs/001-core-platform/tasks.md` (Faza 1+): kompletirati onboarding/rasporede UI, status tokove, email podsjetnike, waitlist, izvještaje, widget embed i Flutter app.
+Vidi `.specify/specs/001-core-platform/tasks.md`: onboarding/rasporedi UI polish, status tokovi, email podsjetnici, waitlist flow, izvještaji, widget embed i Flutter app.
