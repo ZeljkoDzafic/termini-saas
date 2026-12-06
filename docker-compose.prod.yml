@@ -1,0 +1,158 @@
+# Produkcijska topologija za Coolify/Hetzner (docs/operations/DEPLOYMENT.md).
+#
+# Namjerno RAZLICITO od docker-compose.yml (lokalni razvoj):
+#   - nema bind mount-a (`./:/app`) — slika nosi kod bakovan u sebi (Dockerfile finalni stage,
+#     vidi komentar "Produkcijski kod sloj" tamo). Bind mount bi u produkciji tiho izlozio host
+#     fajlove i onemogucio reproducibilan build.
+#   - nema postgres/redis/minio/mailpit servisa. Produkcija koristi ODVOJENO upravljane instance
+#     (Hetzner managed Postgres sa PITR-om, ili Coolify-ov sopstveni Postgres resurs) — vidi
+#     "Minimalna produkcijska topologija" u DEPLOYMENT.md. Ugradjivanje baze/keša u ISTI
+#     compose kao app znaci da se restart/redeploy app-a moze slucajno obrisati/restartovati i
+#     bazu, sto ovaj repo eksplicitno izbjegava. Poveži DB_HOST/REDIS_HOST/AWS_* env varijable na
+#     te odvojene servise.
+#   - nema `vite` servis — Node build je vec zavrsen u Dockerfile "assets" stage-u pri buildu
+#     slike, ne treba dev-server u produkciji.
+#
+# Migracije: jednokratni servis `migrate` (ispod) izvrsi `php artisan migrate --force` JEDNOM po
+# deployu, a app/worker/scheduler krecu tek kad on uspjesno zavrsi. Ranije je ovo bio rucno
+# podesen Coolify "post-deployment command"; kad ga nije bilo, produkcija je dobila novi kod bez
+# novih tabela (incident 2026-12-05: `relation "lab_orders" does not exist`). Ovako je
+# migracija i dalje kontrolisan release korak, ali ne moze se zaboraviti:
+#   - `restart: "no"`: nema restart petlje koja pokusava migraciju na svakom crash-u;
+#   - jedan servis: nema tri kontejnera koji migriraju paralelno;
+#   - ako migracija padne, novi app se ne podize i stari ostaje da servira (deploy stane glasno).
+#
+# U Coolify: Build Pack = Docker Compose, Base Directory = `/` (korijen repoa), Compose fajl =
+# `docker-compose.prod.yml`. Domen se dodjeljuje servisu `app`; Traefik labele i TLS Coolify
+# dodaje sam, pa ih ovdje namjerno nema i compose radi i van Coolify-ja.
+# Kompletan postupak: docs/operations/COOLIFY-RUNBOOK.md.
+services:
+  migrate:
+    build:
+      context: ./platform
+    restart: "no"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Preflight i cekanje baze iz entrypointa vaze i ovdje (bez njih bi migracija pala dok se
+      # baza tek budi).
+      APP_PRODUCTION_BOOT: "true"
+    command: php artisan migrate --force --no-interaction
+    volumes:
+      - app-storage:/app/storage
+
+  app:
+    build:
+      context: ./platform
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # BEZ OVOGA APLIKACIJA NEMA NIJEDNU ENV VARIJABLU. Coolify pokrece
+    # `docker compose --env-file /artifacts/.../.env`, ali taj flag u Dockeru sluzi SAMO za
+    # supstituciju varijabli U compose fajlu — NE ubacuje ih u kontejnere. Bez `env_file` sekcije
+    # app nema ni DB_HOST ni APP_KEY, entrypoint preflight puca i servis ostaje "unhealthy".
+    # Putanja je relativna na --project-directory (gdje Coolify pise .env);
+    # `required: false` da compose radi i lokalno bez tog fajla.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # FrankenPHP/Caddy slusa OBICAN HTTP na :80 — TLS terminira Coolify-ev Traefik ISPRED
+      # kontejnera. NIKAD ne stavljati https://domen ovdje: Caddy bi pokusao vlastitu ACME
+      # certifikaciju i 80->443 redirect, sto iza proxyja koji vec terminira TLS na 443 i
+      # prosljedjuje na :80 pravi beskonacnu redirect petlju. Laravelov APP_URL (za linkove,
+      # signed URL-ove) se postavlja kroz Coolify env varijable, ne ovdje.
+      SERVER_NAME: ":80"
+      # Preflight, cekanje baze, storage:link i cache-evi pri startu (platform/docker/entrypoint.sh).
+      APP_PRODUCTION_BOOT: "true"
+    volumes:
+      # Boot log entrypointa mora PREZIVJETI kontejner: kad boot padne, Coolify obrise kontejner
+      # prije nego stignes do `docker logs`, a named volume ostane. Bez ovoga se neuspio deploy
+      # dijagnostikuje pogadjanjem. Citanje kad kontejnera vise nema:
+      #   docker run --rm -v <projekat>_app-storage:/s alpine tail -40 /s/logs/boot.log
+      # Volume je ZAJEDNICKI za app/worker/scheduler — inace worker ne vidi fajlove koje je app
+      # upisao na lokalni disk (nebitno dok je FILESYSTEM_DISK=s3, bitno cim nije).
+      - app-storage:/app/storage
+    healthcheck:
+      # 127.0.0.1, NE "localhost". FrankenPHP/Caddy sa SERVER_NAME=":80" prihvata konekcije samo
+      # na IPv4 loopbacku — izmjereno: `curl http://127.0.0.1/up` -> 200, `curl http://[::1]/up`
+      # -> ne moze se povezati. Ako `/etc/hosts` u kontejneru ima i `::1 localhost` (Docker ga
+      # dodaje kad je IPv6 aktivan na daemonu), curl prvo proba IPv6, dobije odbijenu konekciju i
+      # healthcheck padne — dok aplikacija uredno servira. To se u logu vidi kao potpuno uspjesan
+      # boot i FrankenPHP "server running", a deploy svejedno stane na "container is unhealthy".
+      test: ["CMD", "curl", "-f", "http://127.0.0.1/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Prvi boot ceka bazu (do 120s) prije nego uopste podigne HTTP.
+      start_period: 150s
+    # Port se NE publish-uje direktno (`ports:`) — Coolify-ov Traefik/reverse proxy rutira ka
+    # kontejneru preko interne mreze i sam terminuje TLS. Ako se deployuje van Coolify-ja, dodaj
+    # `ports: ["8090:80"]` lokalno u override fajl, ne ovdje.
+    expose: ["80"]
+
+  worker:
+    build:
+      context: ./platform
+    restart: unless-stopped
+    # Vidi komentar uz `app` — bez ovoga worker nema kredencijale za bazu ni Redis.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_PRODUCTION_BOOT: "true"
+    depends_on:
+      # Worker ne smije krenuti prije nego app zavrsi boot (app sam ceka servis `migrate`).
+      app:
+        condition: service_healthy
+    command: php artisan horizon
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  scheduler:
+    build:
+      context: ./platform
+    restart: unless-stopped
+    # Vidi komentar uz `app`.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_PRODUCTION_BOOT: "true"
+    depends_on:
+      app:
+        condition: service_healthy
+    command: php artisan schedule:work
+    healthcheck:
+      # `schedule:work` ne izlaze nikakav port ni status komandu — jedini signal da je ziv je sam
+      # proces. Bez healthchecka tih pad schedulera znaci da podsjetnici prestanu ici i da se
+      # mjesecne audit particije prestanu kreirati, a orkestrator to nikad ne primijeti.
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # Antivirus za otpremljene dokumente (App\Jobs\ScanDocument, CLAMAV_HOST=mojzubar-clamav).
+  # Ime NIJE genericko (`clamav`): svi Coolify resursi dijele mrezu `coolify`, pa bi isto ime u
+  # drugoj aplikaciji na serveru moglo odgovoriti umjesto ovog. Potpisi se osvjezavaju sami
+  # (freshclam u kontejneru); prvi start traje par minuta i trazi ~1,5 GB RAM-a.
+  mojzubar-clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+
+volumes:
+  # Logovi i kes aplikacije (app i migrate ga dijele, vidi /app/storage).
+  app-storage:

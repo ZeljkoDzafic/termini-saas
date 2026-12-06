@@ -1,0 +1,45 @@
+name: Deploy
+
+# Pokrece se TEK nakon sto CI workflow (.github/workflows/ci.yml) zavrsi na "main" — nikad
+# direktno na push, da se izbjegne trka izmedju "push" i "workflow_run" eventa i da deploy nikad
+# ne krene ako i jedan CI job (quality/assets/database/secrets) padne. Docs/operations/
+# DEPLOYMENT.md § Release gate navodi pun spisak uslova koji CI vec provjerava prije ovoga.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  trigger-coolify:
+    name: Trigger Coolify deploy webhook
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      # Namjerno NE fail-uje build ako sekret jos nije podesen (repo moze biti kloniran/forkovan
+      # bez pristupa produkcijskom Coolify-ju) — umjesto toga preskace korak vidljivo u logu.
+      # Postavi COOLIFY_WEBHOOK_URL i COOLIFY_WEBHOOK_TOKEN u repo/environment secrets prije nego
+      # sto ovaj deploy stvarno treba da radi (Settings → Secrets and variables → Actions).
+      - name: Check Coolify webhook is configured
+        id: check
+        run: |
+          if [ -z "${{ secrets.COOLIFY_WEBHOOK_URL }}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::COOLIFY_WEBHOOK_URL nije podesen — deploy korak je preskocen. Vidi docs/operations/DEPLOYMENT.md."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Call Coolify deploy webhook
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          curl --fail --silent --show-error \
+            --request GET \
+            --header "Authorization: Bearer ${{ secrets.COOLIFY_WEBHOOK_TOKEN }}" \
+            "${{ secrets.COOLIFY_WEBHOOK_URL }}"
+
+      # Migracije su NAMJERNO odvojene od ovog webhook poziva (kontrolisan release korak, ne
+      # automatski dio svakog deploya) — Coolify-ova "Post-deployment command" opcija na samoj
+      # aplikaciji treba pokrenuti `php artisan migrate --force`, konfigurisano u Coolify UI-ju,
+      # ne ovdje. Ovaj workflow samo javlja Coolify-ju "nova slika je spremna", ne odlucuje KADA
+      # se migracija stvarno primjeni.

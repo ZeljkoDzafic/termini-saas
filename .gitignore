@@ -1,0 +1,38 @@
+# Monorepo (2026-08-08): Laravel je u platform/, Flutter klijent u mobile/ (ima svoj .gitignore).
+# Putanje ispod su root-anchored (`/platform/...`) da se pravilo ne primijeni slucajno na
+# istoimeni direktorij u drugom paketu.
+
+# Root .env drzi SAMO docker-compose interpolaciju (HOST_*_PORT) — vidi .env.example.
+/.env
+
+/platform/vendor/
+/platform/node_modules/
+/platform/.env
+/platform/storage/*.key
+# Izlazi detached verifikacionih runova (vidi AGENTS.md: nohup > storage/*.txt obrazac)
+/platform/storage/*.txt
+/platform/storage/*.sh
+/platform/storage/*.log
+# NE dodavati ovdje `storage/framework/{cache,sessions,views}` ni `storage/logs`: svaki od njih
+# ima vlastiti ugnijezdeni .gitignore (`*` + `!.gitignore`, Laravelov stock mehanizam) koji
+# ignorise sadrzaj ALI zadrzava sam direktorij u gitu. Root pravilo nad cijelim direktorijem
+# sprijecilo bi trackovanje tog ugnijezdenog fajla, pa svjez clone/deploy ne bi imao te
+# direktorije i aplikacija bi pukla pri prvom pisanju keša/loga.
+# `testing/` nema ugnijezdeni .gitignore (nastaje u runtime-u), pa ostaje ovdje:
+/platform/storage/framework/testing/
+/platform/public/storage
+/platform/public/hot
+/platform/public/build
+# `php artisan filament:assets` (Docker build ih pravi sam; lokalno se generisu po potrebi)
+/platform/public/css/
+/platform/public/fonts/
+/platform/public/js/
+/platform/.phpunit.result.cache
+
+# Debug ostaci starijih sesija — ne commitovati
+/.scratch_tmp/
+
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
