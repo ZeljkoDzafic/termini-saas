@@ -112,7 +112,7 @@ class BookingService
             $org = Organization::query()->findOrFail($data['organization_id']);
             $service = Service::query()->where('organization_id', $org->id)->findOrFail($data['service_id']);
             $start = CarbonImmutable::parse($data['starts_at']);
-            $end = isset($data['ends_at'])
+            $end = ! empty($data['ends_at'])
                 ? CarbonImmutable::parse($data['ends_at'])
                 : $start->addMinutes((int) $service->duration_minutes);
 
