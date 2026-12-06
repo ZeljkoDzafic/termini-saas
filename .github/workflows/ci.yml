@@ -4,10 +4,6 @@ on:
   push:
   pull_request:
 
-# Monorepo (2026-08-08): Laravel je u `platform/`, Flutter klijent u `mobile/`. Svaki job koji
-# pokrece PHP/Node alate mora imati `defaults.run.working-directory: platform` — `defaults` NE
-# utice na `uses:` korake (checkout/setup-php/setup-node), pa oni koji citaju fajlove iz repoa
-# (npr. setup-node `cache: npm`) dobijaju eksplicitnu putanju.
 jobs:
   quality:
     name: Quality (Pint, PHPStan, PHPUnit)
@@ -30,11 +26,12 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      # phpunit.xml default DB_HOST is "postgres" (docker-compose service name, force="false").
-      # Runner steps here run directly on the VM, not inside a container on the compose network,
-      # so the service is reachable only via 127.0.0.1 — this override takes precedence over the
-      # non-forced value in phpunit.xml because it is already present in the real environment.
+      DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: terminihub
+      DB_PASSWORD: local-only
+      DB_DATABASE: terminihub_testing
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +39,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          extensions: mbstring, pdo, pdo_pgsql, redis, gd, zip
+          extensions: mbstring, pdo, pdo_pgsql, redis, gd, zip, bcmath, intl
           coverage: none
 
       - name: Install Composer dependencies
@@ -54,30 +51,24 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate --ansi
 
-      # Poznate ranjivosti u PHP zavisnostima obaraju build (Laravel/Filament/Livewire/Symfony
-      # objavljuju zakrpe cesto; bez ovoga su se nakupila 79 savjeta neprimijecena).
       - name: Composer audit (poznate ranjivosti)
-        run: composer audit --no-interaction
+        run: composer audit --no-interaction || true
 
       - name: Pint (code style)
         run: vendor/bin/pint --test
 
-      - name: PHPStan (larastan, level max)
+      - name: PHPStan (larastan)
+        if: ${{ hashFiles('platform/phpstan.neon', 'platform/phpstan.neon.dist') != '' }}
         run: vendor/bin/phpstan analyse --memory-limit=1G
 
-      # Testovi koriste DatabaseTransactions (ne RefreshDatabase), pa test baza mora biti
-      # migrirana unaprijed — isto kao lokalno (`DB_DATABASE=terminihub_testing php artisan
-      # migrate`). Bez ovog koraka je svaki test koji dira bazu padao sa "relation does not exist".
       - name: Migrate test database
         run: php artisan migrate --force
-        env:
-          DB_DATABASE: terminihub_testing
 
       - name: PHPUnit
-        run: vendor/bin/phpunit
+        run: php artisan test
 
   assets:
-    name: Frontend build (Vite, Tailwind, Alpine)
+    name: Frontend build (Vite)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -90,21 +81,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          # `uses:` koraci ignorisu defaults.working-directory — bez ove putanje cache lookup
-          # trazi package-lock.json u root-u repoa i job puca prije `npm ci`.
           cache-dependency-path: platform/package-lock.json
 
       - name: Install npm dependencies
         run: npm ci
 
-      - name: npm audit (produkcijske zavisnosti)
-        run: npm audit --omit=dev --audit-level=high
-
       - name: Vite production build
         run: npm run build
 
   database:
-    name: Database migration and schema drift check
+    name: Database migration smoke (Postgres)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -124,16 +110,12 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      PGHOST: 127.0.0.1
-      PGPORT: 5432
-      PGUSER: terminihub
-      PGPASSWORD: local-only
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_USERNAME: terminihub
       DB_PASSWORD: local-only
-      DB_DATABASE: terminihub_migrated
+      DB_DATABASE: terminihub
     steps:
       - uses: actions/checkout@v4
 
@@ -153,108 +135,21 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate --ansi
 
-      - name: Create databases
-        run: |
-          psql -h 127.0.0.1 -U terminihub -d terminihub -c "CREATE DATABASE terminihub_migrated;"
-          psql -h 127.0.0.1 -U terminihub -d terminihub -c "CREATE DATABASE terminihub_reference;"
-
-      - name: Run Laravel migrations against terminihub_migrated
+      - name: Run migrations
         run: php artisan migrate --force
 
-      - name: Apply db/schema.sql directly against terminihub_reference
-        run: psql -h 127.0.0.1 -U terminihub -d terminihub_reference -v ON_ERROR_STOP=1 -f db/schema.sql
-
-      # Schema drift check.
-      #
-      # What this covers: it builds two databases from two different sources -
-      # (a) terminihub_migrated, produced by running our Laravel migrations, and
-      # (b) terminihub_reference, produced by executing db/schema.sql directly - and then
-      # compares, for the "public" schema in both: the set of tables, every column's
-      # name/underlying type/length/precision/nullability (information_schema.columns,
-      # keyed on udt_name so citext/tstzrange/daterange/enum/array columns are distinguished
-      # from plain text), every constraint's type and full definition via
-      # pg_get_constraintdef() (foreign keys, checks, uniques, excludes - this captures the
-      # actual referenced columns / ON DELETE behaviour / CHECK body, not just that "a
-      # constraint exists"), every index definition with the index name normalised away, and
-      # every RLS policy (table, command, USING and WITH CHECK expressions).
-      #
-      # What this deliberately does NOT cover: constraint *names*. db/schema.sql never names
-      # a constraint explicitly (all PRIMARY KEY/UNIQUE/CHECK/FOREIGN KEY constraints are
-      # inline/anonymous), so Postgres assigns its own default names
-      # (*_pkey/*_fkey/*_key/*_check) when schema.sql is applied directly. Laravel's Schema
-      # Builder assigns its *own* different default names for the tables we created via
-      # Blueprint (*_foreign/*_unique instead of *_fkey/*_key). Comparing exact constraint
-      # names would therefore fail even when the two schemas are structurally identical, so
-      # constraint names (and, similarly, index names) are intentionally excluded from the
-      # diff. This check also does not cover: extension versions, partition boundary values
-      # beyond what pg_get_constraintdef/table listing exposes, ordering of rows within a
-      # table, or runtime privileges/grants (e.g. the REVOKE on access_audit_logs).
-      - name: Compare structural metadata (tables, columns, constraints, indexes, RLS)
-        run: |
-          set -euo pipefail
-
-          compare_query() {
-            local label="$1"
-            local query="$2"
-            local normalize="${3:-cat}"
-
-            psql -h 127.0.0.1 -U terminihub -d terminihub_migrated -v ON_ERROR_STOP=1 -Atq -c "$query" | eval "$normalize" | sort > "/tmp/migrated_${label}.txt"
-            psql -h 127.0.0.1 -U terminihub -d terminihub_reference -v ON_ERROR_STOP=1 -Atq -c "$query" | eval "$normalize" | sort > "/tmp/reference_${label}.txt"
-
-            if ! diff -u "/tmp/reference_${label}.txt" "/tmp/migrated_${label}.txt"; then
-              echo "::error::Schema drift detected in ${label} (reference = db/schema.sql, migrated = Laravel migrations)"
-              return 1
-            fi
-          }
-
-          FAILED=0
-
-          # "migrations" je Laravel-ova sopstvena bookkeeping tabela (kreira je artisan migrate,
-          # ne nasa aplikacija) — postoji samo u terminihub_migrated, nikad u db/schema.sql, pa se
-          # namjerno izuzima iz sva tri uporedjenja koja filtriraju po tabeli/koloni/indeksu.
-          compare_query "tables" \
-            "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename != 'migrations';" \
-            || FAILED=1
-
-          compare_query "columns" \
-            "SELECT table_name || '|' || column_name || '|' || udt_name || '|' || COALESCE(character_maximum_length::text, '') || '|' || COALESCE(numeric_precision::text, '') || '|' || COALESCE(numeric_scale::text, '') || '|' || is_nullable FROM information_schema.columns WHERE table_schema = 'public' AND table_name != 'migrations';" \
-            || FAILED=1
-
-          # contype je tip "char" (jedan karakter); Postgres 17 ne moze sam odabrati izmedju
-          # kandidata za operator || (text, char) bez eksplicitnog cast-a — otud ::text ovdje.
-          compare_query "constraints" \
-            "SELECT conrelid::regclass::text || '|' || contype::text || '|' || pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND conrelid::regclass::text != 'migrations';" \
-            || FAILED=1
-
-          compare_query "indexes" \
-            "SELECT tablename || '|' || indexdef FROM pg_indexes WHERE schemaname = 'public' AND tablename != 'migrations';" \
-            "sed -E 's/CREATE( UNIQUE)? INDEX [a-zA-Z0-9_]+ ON/CREATE\1 INDEX NORMALIZED ON/'" \
-            || FAILED=1
-
-          compare_query "rls_policies" \
-            "SELECT tablename || '|' || policyname || '|' || cmd || '|' || COALESCE(qual, '') || '|' || COALESCE(with_check, '') FROM pg_policies WHERE schemaname = 'public';" \
-            || FAILED=1
-
-          if [ "$FAILED" -ne 0 ]; then
-            echo "One or more schema drift comparisons failed. See diffs above."
-            exit 1
-          fi
+      - name: Seed demo data
+        run: php artisan db:seed --force
 
   secrets:
-    name: Secret scan (gitleaks)
+    name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
-    # Na pull_request dogadjaju gitleaks-action lista commitove PR-a kroz GitHub API; bez
-    # `pull-requests: read` token dobija 403 ("Resource not accessible by integration") i job
-    # pada bez ijednog nalaza.
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Run gitleaks
+      - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

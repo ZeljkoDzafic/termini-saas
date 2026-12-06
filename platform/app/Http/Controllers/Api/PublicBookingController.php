@@ -52,6 +52,7 @@ class PublicBookingController extends Controller
             'client.phone' => ['nullable','string','max:50'],
             'client.email' => ['nullable','email','max:150'],
             'client_note' => ['nullable','string','max:1000'],
+            'idempotency_key' => ['nullable','string','max:100'],
         ]);
 
         if (empty($data['client']['phone']) && empty($data['client']['email'])) {
@@ -80,6 +81,7 @@ class PublicBookingController extends Controller
             'status' => 'confirmed',
             'source' => 'public_web',
             'client_note' => $data['client_note'] ?? null,
+            'idempotency_key' => $data['idempotency_key'] ?? null,
         ]);
 
         return response()->json([

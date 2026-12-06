@@ -4,6 +4,7 @@ namespace App\Domain\Scheduling;
 
 use App\Models\Booking;
 use App\Models\BookingEvent;
+use App\Models\Organization;
 use App\Models\Service;
 use App\Models\StaffProfile;
 use App\Models\StaffSchedule;
@@ -20,7 +21,8 @@ class BookingService
     public function availableSlots(int $organizationId, int $locationId, int $serviceId, string $date, ?int $staffProfileId = null): array
     {
         $service = Service::query()->where('organization_id', $organizationId)->findOrFail($serviceId);
-        $day = CarbonImmutable::parse($date);
+        $org = Organization::query()->findOrFail($organizationId);
+        $day = CarbonImmutable::parse($date, $org->timezone ?? config('app.timezone'));
         $dow = (int) $day->dayOfWeek; // 0 Sun
 
         $staffQuery = StaffProfile::query()
@@ -45,15 +47,16 @@ class BookingService
             foreach ($schedules as $schedule) {
                 $cursor = $day->setTimeFromTimeString($schedule->starts_at);
                 $endOfDay = $day->setTimeFromTimeString($schedule->ends_at);
-                $duration = $service->duration_minutes + $service->buffer_before_minutes + $service->buffer_after_minutes;
+                $duration = (int) $service->duration_minutes + (int) $service->buffer_before_minutes + (int) $service->buffer_after_minutes;
 
                 while ($cursor->addMinutes($duration)->lte($endOfDay)) {
-                    $start = $cursor->addMinutes($service->buffer_before_minutes);
-                    $end = $start->addMinutes($service->duration_minutes);
+                    $start = $cursor->addMinutes((int) $service->buffer_before_minutes);
+                    $end = $start->addMinutes((int) $service->duration_minutes);
                     $blockStart = $cursor;
                     $blockEnd = $cursor->addMinutes($duration);
 
-                    if ($blockStart->lt(now())) { $cursor = $cursor->addMinutes(15); continue; }
+                    if ($blockStart->lt(now()->addMinutes((int) ($org->booking_min_notice_minutes ?? 0)))) { $cursor = $cursor->addMinutes(15); continue; }
+                    if ($blockStart->gt(now()->addDays((int) ($org->booking_max_advance_days ?? 365)))) { $cursor = $cursor->addMinutes(15); continue; }
 
                     $conflict = Booking::query()
                         ->where('organization_id', $organizationId)
@@ -91,7 +94,8 @@ class BookingService
     public function create(array $data, ?int $actorUserId = null): Booking
     {
         return DB::transaction(function () use ($data, $actorUserId) {
-            $service = Service::query()->where('organization_id', $data['organization_id'])->findOrFail($data['service_id']);
+            $org = Organization::query()->findOrFail($data['organization_id']);
+            $service = Service::query()->where('organization_id', $org->id)->findOrFail($data['service_id']);
             $start = CarbonImmutable::parse($data['starts_at']);
             $end = isset($data['ends_at'])
                 ? CarbonImmutable::parse($data['ends_at'])
@@ -101,9 +105,26 @@ class BookingService
                 throw ValidationException::withMessages(['ends_at' => 'End time must be after start time.']);
             }
 
+            $minNotice = (int) ($org->booking_min_notice_minutes ?? 0);
+            $maxAdvance = (int) ($org->booking_max_advance_days ?? 365);
+            if ($start->lt(now()->addMinutes($minNotice))) {
+                throw ValidationException::withMessages(['starts_at' => 'Termin je preblizu trenutnom vremenu.']);
+            }
+            if ($start->gt(now()->addDays($maxAdvance))) {
+                throw ValidationException::withMessages(['starts_at' => 'Termin je predaleko u budućnosti.']);
+            }
+
+            if (!empty($data['idempotency_key'])) {
+                $existing = Booking::query()
+                    ->where('organization_id', $org->id)
+                    ->where('idempotency_key', $data['idempotency_key'])
+                    ->first();
+                if ($existing) return $existing;
+            }
+
             if (!empty($data['staff_profile_id'])) {
                 $conflict = Booking::query()
-                    ->where('organization_id', $data['organization_id'])
+                    ->where('organization_id', $org->id)
                     ->where('staff_profile_id', $data['staff_profile_id'])
                     ->blocking()
                     ->where('starts_at', '<', $end)
@@ -112,12 +133,12 @@ class BookingService
                     ->exists();
 
                 if ($conflict) {
-                    throw ValidationException::withMessages(['starts_at' => 'Selected slot is no longer available.']);
+                    throw ValidationException::withMessages(['starts_at' => 'Odabrani termin više nije slobodan.']);
                 }
             }
 
             $booking = Booking::create([
-                'organization_id' => $data['organization_id'],
+                'organization_id' => $org->id,
                 'location_id' => $data['location_id'],
                 'client_id' => $data['client_id'] ?? null,
                 'staff_profile_id' => $data['staff_profile_id'] ?? null,
@@ -126,6 +147,7 @@ class BookingService
                 'ends_at' => $end,
                 'status' => $data['status'] ?? 'confirmed',
                 'source' => $data['source'] ?? 'admin',
+                'idempotency_key' => $data['idempotency_key'] ?? null,
                 'price_cents_snapshot' => $service->price_cents ?? $service->price_from_cents,
                 'currency' => $service->currency ?? 'BAM',
                 'notes_internal' => $data['notes_internal'] ?? null,

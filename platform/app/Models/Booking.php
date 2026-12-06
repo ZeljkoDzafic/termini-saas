@@ -13,7 +13,7 @@ class Booking extends Model
 
     protected $fillable = [
         'organization_id','location_id','client_id','staff_profile_id','service_id',
-        'starts_at','ends_at','status','source','price_cents_snapshot','currency',
+        'starts_at','ends_at','status','source','idempotency_key','price_cents_snapshot','currency',
         'cancelled_at','cancelled_by','cancel_reason','notes_internal','client_note','created_by'
     ];
 
