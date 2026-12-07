@@ -31,7 +31,7 @@ class OrganizationResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return PracticeLang::t('platform.m_ordinacija');
+        return PracticeLang::t('platform.m_biznis');
     }
 
     public static function getPluralModelLabel(): string

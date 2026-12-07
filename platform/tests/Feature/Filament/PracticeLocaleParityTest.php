@@ -148,7 +148,7 @@ final class PracticeLocaleParityTest extends TestCase
         $this->assertSame('Распоред', PracticeNavigationGroup::Schedule->getLabel());
 
         App::setLocale('hr');
-        $this->assertSame('Pacijenti i karton', PracticeNavigationGroup::Patients->getLabel());
+        $this->assertSame('Klijenti i karton', PracticeNavigationGroup::Patients->getLabel());
     }
 
     public function test_appointment_count_uses_correct_plural_form_per_language(): void

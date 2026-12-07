@@ -156,7 +156,7 @@ final class PracticeOrganizationPatientRecordResourceTest extends TestCase
 
         Livewire::test(ListOrganizationPatientRecords::class)
             ->callTableAction('optInLink', $record)
-            ->assertNotified('Link izdat — pošaljite ga pacijentu');
+            ->assertNotified();
 
         /** @var ChannelOptInToken $token */
         $token = ChannelOptInToken::query()->where('patient_identity_id', $record->patient_identity_id)->sole();

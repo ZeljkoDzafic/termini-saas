@@ -12,6 +12,8 @@ declare(strict_types=1);
  */
 
 return [
+    'karton_pacijenta_' => 'Картон клијента',
+    'pacijent' => 'Клијент',
     'nav' => [
         'schedule' => 'Распоред',
         'patients' => 'Пацијенти и картон',
@@ -411,6 +413,9 @@ return [
         ],
     ],
     'ui' => [
+        'stomatolog' => 'Члан тима',
+        'pacijent' => 'Клијент',
+        'karton_pacijenta_143' => 'Картон клијента',
         'm_alergija' => 'алергија',
         'm_alergije' => 'алергије',
         'm_dijagnoza' => 'дијагноза',
