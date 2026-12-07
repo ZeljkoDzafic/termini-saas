@@ -18,14 +18,14 @@ return [
 
     'lottery' => [2, 100],
 
-    'cookie' => env('SESSION_COOKIE', 'dentalhub_session'),
+    'cookie' => env('SESSION_COOKIE', 'termini_session'),
 
     'path' => '/',
 
     'domain' => env('SESSION_DOMAIN'),
 
     /*
-     * Default je TRUE, ne null: bez Secure atributa browser salje `dentalhub_session` i preko
+     * Default je TRUE, ne null: bez Secure atributa browser salje `termini_session` i preko
      * cistog HTTP-a, pa napadac na istoj mrezi (hotelski/kafanski Wi-Fi) preuzme sesiju
      * stomatologa jednim `<img src="http://...">` na bilo kojoj plaintext stranici — http_only i
      * same_site tu ne pomazu. Zdravstveni podaci ne smiju visiti o tome da li je neko postavio

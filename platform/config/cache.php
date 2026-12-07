@@ -26,6 +26,6 @@ return [
 
     ],
 
-    'prefix' => env('CACHE_PREFIX', 'dentalhub_cache_'),
+    'prefix' => env('CACHE_PREFIX', 'termini_cache_'),
 
 ];

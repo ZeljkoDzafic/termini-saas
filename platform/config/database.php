@@ -13,8 +13,8 @@ return [
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'dentalhub'),
-            'username' => env('DB_USERNAME', 'dentalhub'),
+            'database' => env('DB_DATABASE', 'termini'),
+            'username' => env('DB_USERNAME', 'termini'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
             // Multi-tenant RLS politike (db/schema.sql sekcija 13) rade nad
@@ -36,7 +36,7 @@ return [
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => Str::slug(env('APP_NAME', 'dentalhub'), '_').'_database_',
+            'prefix' => Str::slug(env('APP_NAME', 'termini'), '_').'_database_',
         ],
 
         'default' => [

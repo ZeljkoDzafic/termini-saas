@@ -5,7 +5,7 @@ use Illuminate\Support\Str;
 return [
 
     // Horizon koristi zaseban Redis prefiks da se ne bi mijesao sa cache/queue kljucevima.
-    'prefix' => env('HORIZON_PREFIX', Str::slug(env('APP_NAME', 'dentalhub'), '_').'_horizon:'),
+    'prefix' => env('HORIZON_PREFIX', Str::slug(env('APP_NAME', 'termini'), '_').'_horizon:'),
 
     'use' => 'default',
 

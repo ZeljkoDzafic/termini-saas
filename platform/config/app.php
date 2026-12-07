@@ -2,7 +2,7 @@
 
 return [
 
-    'name' => env('APP_NAME', 'DentalHub'),
+    'name' => env('APP_NAME', 'Termini'),
 
     'env' => env('APP_ENV', 'production'),
 
