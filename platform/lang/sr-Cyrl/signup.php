@@ -1,6 +1,6 @@
 <?php
 
-// Registracija ordinacije i pacijenta, pozivnice u tim (SignupService, StaffInvitationService).
+// Registracija biznise i klijenta, pozivnice u tim (SignupService, StaffInvitationService).
 return [
     'practice_title' => 'Региструјте ординацију',
     'practice_intro' => 'Старт пакет је 30 дана бесплатан са једним доктором. Без картице и без обавезе.',
@@ -33,7 +33,7 @@ return [
     'verify_failed_title' => 'Линк није важећи',
     'verify_invalid' => 'Линк је истекао или је већ искориштен. Региструјте се поново.',
     'verify_exists' => 'Налог са овим емаилом већ постоји. Пријавите се.',
-    'mail_subject' => 'Потврдите регистрацију на Moj Zubar',
+    'mail_subject' => 'Потврдите регистрацију на Termini',
     'mail_practice_intro' => 'Хвала што сте регистровали ординацију. Потврдите емаил да отворимо ваш налог.',
     'mail_patient_intro' => 'Хвала на регистрацији. Потврдите емаил да отворимо ваш налог пацијента.',
     'mail_confirm' => 'Потврди емаил',

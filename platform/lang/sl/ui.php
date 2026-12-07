@@ -11,38 +11,38 @@ declare(strict_types=1);
 return [
     // Layout — traka za hitne slucajeve, navigacija, footer
     'emergency_banner_question' => 'Nujna zobozdravstvena pomoč — potrebujete nujen pregled?',
-    'emergency_banner_link' => 'Oglejte si dežurne ordinacije →',
+    'emergency_banner_link' => 'Oglejte si dežurne biznise →',
     'nav_what_we_offer' => 'Kaj ponujamo',
     'nav_find_practice' => 'Poišči ordinacijo',
     'nav_emergency' => 'Nujna pomoč',
     'nav_patient_login' => 'Prijava za paciente',
-    'nav_practice_login' => 'Prijava za ordinacije',
+    'nav_practice_login' => 'Prijava za biznise',
     'nav_find_appointment' => 'Poišči termin',
-    'footer_tagline' => 'Regionalna platforma, ki povezuje paciente in zobozdravstvene ordinacije v BiH in regiji.',
+    'footer_tagline' => 'Regionalna platforma, ki povezuje paciente in zobozdravstvene biznise v BiH in regiji.',
     'footer_for_patients' => 'Za paciente',
-    'footer_for_practices' => 'Za ordinacije',
+    'footer_for_practices' => 'Za biznise',
     'footer_staff_login' => 'Prijava osebja',
     'footer_emergency_title' => 'Nujen primer?',
     'footer_emergency_note' => 'Ob življenjsko ogrožajočem stanju vedno najprej pokličite nujno pomoč.',
     'footer_ai_disclaimer' => 'AI izpis na tej platformi nikoli ne nadomešča diagnoze licenciranega zobozdravnika.',
 
     // Landing
-    'landing_cta_search' => 'Preišči ordinacije',
-    'landing_cta_emergency' => 'Nujna pomoč — dežurne ordinacije',
+    'landing_cta_search' => 'Preišči biznise',
+    'landing_cta_emergency' => 'Nujna pomoč — dežurne biznise',
     'landing_run_practice' => 'Vodite ordinacijo?',
-    'landing_staff_login_cta' => 'Prijava za osebje ordinacije',
+    'landing_staff_login_cta' => 'Prijava za osebje biznise',
 
-    // Landing — hero, kartice i poziv ordinacijama; :brand je APP_NAME
+    // Landing — hero, kartice i poziv biznisma; :brand je APP_NAME
     'meta_description' => ':brand — poiščite zobozdravnika v BiH in regiji, preverite razpoložljivost in se naročite.',
     'landing_region_badge' => 'BiH · Srbija · Hrvaška · Črna gora · Severna Makedonija · Slovenija',
     'landing_hero_title' => 'Poiščite zobozdravnika, ki mu zaupate',
     'landing_hero_title_accent' => 'v vašem mestu, v vašem jeziku.',
-    'landing_hero_body' => ':brand povezuje paciente s preverjenimi ordinacijami v regiji: iščite po storitvi, mestu in jeziku, poglejte dejansko razpoložljivost in se naročite brez telefonskih klicev.',
-    'landing_offer_subtitle' => 'Vse, kar je potrebno, da se pacienti in ordinacije najdejo — brez izgubljenih klicev in praznih čakalnic.',
+    'landing_hero_body' => ':brand povezuje paciente s preverjenimi biznismi v regiji: iščite po storitvi, mestu in jeziku, poglejte dejansko razpoložljivost in se naročite brez telefonskih klicev.',
+    'landing_offer_subtitle' => 'Vse, kar je potrebno, da se pacienti in biznise najdejo — brez izgubljenih klicev in praznih čakalnic.',
     'landing_feature_search_title' => 'Iskanje po storitvi, mestu in jeziku',
-    'landing_feature_search_body' => 'Filtrirajte ordinacije po vrsti storitve, oddaljenosti, jeziku osebja in razpoložljivosti — rezultat je vedno dejanski, ne zastarel oglas.',
+    'landing_feature_search_body' => 'Filtrirajte biznise po vrsti storitve, oddaljenosti, jeziku osebja in razpoložljivosti — rezultat je vedno dejanski, ne zastarel oglas.',
     'landing_feature_availability_title' => 'Dejanska razpoložljivost terminov',
-    'landing_feature_availability_body' => 'Vidite, kdaj je ordinacija odprta in kateri zobozdravnik sprejema nove paciente, ter se naročite neposredno — brez čakanja na povratni klic.',
+    'landing_feature_availability_body' => 'Vidite, kdaj je biznis odprta in kateri zobozdravnik sprejema nove paciente, ter se naročite neposredno — brez čakanja na povratni klic.',
     'landing_feature_verified_title' => 'Preverjeni profili zobozdravnikov',
     'landing_feature_verified_body' => 'Življenjepis, izobrazba, jeziki in licence so preverjeni pred objavo — nikoli samooklicana trditev brez dokaza.',
     'landing_feature_reviews_title' => 'Mnenja potrjenih obiskov',
@@ -53,7 +53,7 @@ return [
     'landing_feature_emergency_body' => 'Telefon za nujne primere je vedno viden prvi — brez računa in brez enega samega koraka naročanja pred njim.',
     'landing_feature_region_title' => 'Regionalna pokritost',
     'landing_feature_region_body' => 'Ena platforma za BiH, Srbijo, Hrvaško, Črno goro, Severno Makedonijo in Slovenijo — v šestih jezikih.',
-    'landing_practice_body' => 'Upravljajte koledar, osebje in profil ordinacije iz enega panela — objavite se v imeniku, ko boste pripravljeni.',
+    'landing_practice_body' => 'Upravljajte koledar, osebje in profil biznise iz enega panela — objavite se v imeniku, ko boste pripravljeni.',
 
     // Landing — tri koraka u hero sekciji
     'landing_step_1_title' => 'Poiščite',
@@ -64,10 +64,10 @@ return [
     'landing_step_3_body' => 'Potrditev takoj, brez telefonskega klica.',
 
     // PWA manifest (App\Http\Controllers\Public\WebManifestController)
-    'manifest_practice_suffix' => 'ordinacija',
+    'manifest_practice_suffix' => 'biznis',
     'manifest_platform_suffix' => 'platforma',
-    'manifest_practice_short' => 'Ordinacija',
-    'manifest_practice_description' => 'Panel za osebje ordinacije: koledar, pacienti in termini.',
+    'manifest_practice_short' => 'Biznis',
+    'manifest_practice_description' => 'Panel za osebje biznise: koledar, pacienti in termini.',
 
     // Prekidac jezika (components/locale-switcher.blade.php)
     'locale_switch_label' => 'Jezik',
@@ -89,7 +89,7 @@ return [
     'sort_relevance' => 'Ustreznosti',
     'sort_distance' => 'Oddaljenosti',
     'sort_rating' => 'Oceni',
-    'directory_empty_prompt' => 'Vnesite mesto ali uporabite svojo lokacijo, da vidite razpoložljive ordinacije.',
+    'directory_empty_prompt' => 'Vnesite mesto ali uporabite svojo lokacijo, da vidite razpoložljive biznise.',
     'directory_no_results' => 'Ni rezultatov za izbrane filtre. Poskusite razširiti iskanje.',
     'result_singular' => 'rezultat',
     'result_plural' => 'rezultatov',
@@ -99,19 +99,19 @@ return [
     'no_reviews' => 'Brez mnenj',
     'view_profile' => 'Poglej profil →',
 
-    // Nujna pomoc — dezurne ordinacije
+    // Nujna pomoc — dezurne biznise
     'emergency_call_first_note' => 'Ob življenjsko ogrožajočem stanju pokličite takoj, ne glede na spodnje rezultate.',
-    'emergency_title' => 'Dežurne ordinacije v bližini',
-    'emergency_subtitle' => 'Vnesite mesto ali uporabite svojo lokacijo, da vidite dežurne ordinacije, ki trenutno sprejemajo paciente.',
+    'emergency_title' => 'Dežurne biznise v bližini',
+    'emergency_subtitle' => 'Vnesite mesto ali uporabite svojo lokacijo, da vidite dežurne biznise, ki trenutno sprejemajo paciente.',
     'emergency_city_placeholder' => 'Mesto, npr. Ljubljana',
-    'emergency_enter_city' => 'Vnesite mesto ali lokacijo, da vidimo, katere dežurne ordinacije so najbližje.',
-    'emergency_none_nearby' => 'V tem trenutku v širši okolici ni dežurne ordinacije — pokličite številko zgoraj.',
+    'emergency_enter_city' => 'Vnesite mesto ali lokacijo, da vidimo, katere dežurne biznise so najbližje.',
+    'emergency_none_nearby' => 'V tem trenutku v širši okolici ni dežurne biznise — pokličite številko zgoraj.',
     'emergency_radius_expanded' => 'Iskanje je razširjeno do :km km, da bi našli rezultat.',
     'on_duty_until' => 'Dežurstvo do',
     'walk_in_only' => 'brez naročanja',
     'call_action' => 'Pokliči',
 
-    // Javni profil ordinacije
+    // Javni profil biznise
     'closed_now' => 'Zdaj zaprto',
     'dentists' => 'Zobozdravniki',
     'services' => 'Storitve',
@@ -135,7 +135,7 @@ return [
     // Messaging opt-in (Telegram/Viber webhook odgovori — vidi App\Http\Controllers\Webhooks)
     'optin_connected' => 'Uspešno ste povezani. Opomniki o terminih bodo prihajali sem.',
     'optin_link_invalid' => 'Povezava ni veljavna ali je potekla. Zahtevajte novo pri svoji ordinaciji.',
-    'optin_stopped' => 'Opomniki so izklopljeni. Znova jih lahko vklopite z novo povezavo ordinacije.',
+    'optin_stopped' => 'Opomniki so izklopljeni. Znova jih lahko vklopite z novo povezavo biznise.',
     'optin_viber_subscribe_prompt' => 'Pritisnite »Sledi« (Follow), da boste prejemali opomnike o terminih.',
 
     // Legal povezave v nogi
@@ -144,7 +144,7 @@ return [
     'legal_cookies' => 'Piškotki',
     'legal_impressum' => 'Impresum',
 
-    // Pacijentski portal
+    // Klijentski portal
     'portal_login_title' => 'Prijava za paciente',
     'portal_login_subtitle' => 'Dostopajte do svojih terminov, privolitev in pregleda dostopov do vaših podatkov.',
     'portal_email' => 'E-poštni naslov',
@@ -156,14 +156,14 @@ return [
     'portal_otp_code' => 'Enkratna koda',
     'portal_otp_submit' => 'Potrdi kodo',
     'portal_otp_failed' => 'Napačna ali potekla koda.',
-    'portal_emergency_link' => 'Nujen primer? Poglejte dežurne ordinacije brez prijave →',
+    'portal_emergency_link' => 'Nujen primer? Poglejte dežurne biznise brez prijave →',
     'portal_title' => 'Moj portal',
     'portal_no_patient_record' => 'Ta račun ni povezan s pacientovim kartonom. Obrnite se na svojo ordinacijo.',
     'portal_tab_appointments' => 'Moji termini',
     'portal_tab_consents' => 'Privolitve',
     'portal_tab_access' => 'Dostop do mojih podatkov',
     'portal_no_appointments' => 'Nimate evidentiranih terminov.',
-    'portal_consents_intro' => 'Tu vidite, katerim ordinacijam ste dovolili vpogled v svoj karton. Privolitev lahko kadar koli prekličete.',
+    'portal_consents_intro' => 'Tu vidite, katerim biznism ste dovolili vpogled v svoj karton. Privolitev lahko kadar koli prekličete.',
     'portal_consent_purpose' => 'Namen',
     'portal_consent_revoke' => 'Prekliči privolitev',
     'portal_consent_revoke_confirm' => 'Ste prepričani, da želite preklicati to privolitev?',
@@ -181,15 +181,15 @@ return [
     'landing_stat_practices' => 'ordinacij v imeniku',
     'landing_stat_dentists' => 'zobozdravnikov',
     'landing_stat_cities' => 'mest',
-    'landing_featured_title' => 'Ordinacije na platformi',
+    'landing_featured_title' => 'Biznise na platformi',
     'landing_featured_subtitle' => 'Preverjeni profili, dejanski delovni čas in jeziki osebja na enem mestu.',
-    'landing_featured_all' => 'Vse ordinacije',
+    'landing_featured_all' => 'Vse biznise',
     'landing_dentists_count' => ':count zobozdravnik|:count zobozdravnika|:count zobozdravniki|:count zobozdravnikov',
     'landing_bento_title' => 'Vse, kar potrebujete. Nič odvečnega.',
     'landing_bento_slots_label' => 'Naslednji prosti termini',
     'landing_bento_privacy_title' => 'Vaši podatki, vaša pravila',
-    'landing_bento_privacy_body' => 'Druga ordinacija vidi vašo zgodovino le z vašim soglasjem, vsak dostop pa se beleži.',
-    'landing_practice_eyebrow' => 'Za ordinacije',
+    'landing_bento_privacy_body' => 'Druga biznis vidi vašo zgodovino le z vašim soglasjem, vsak dostop pa se beleži.',
+    'landing_practice_eyebrow' => 'Za biznise',
     'landing_practice_point_1' => 'Koledar po zobozdravniku in stolu',
     'landing_practice_point_2' => 'Opomniki pacientom prek SMS, Vibra in Telegrama',
     'landing_practice_point_3' => 'Kartoteka, odontogram in načrt zdravljenja',
@@ -207,13 +207,13 @@ return [
     'respond_unavailable' => 'Tega termina ni več mogoče potrditi ali odpovedati prek povezave. Za spremembe pokličite ordinacijo.',
     'respond_already' => 'Prihod ste že potrdili.',
 
-    // Stranica za ordinacije /za-ordinacije (spec 002 PX-10)
-    'nav_for_practices' => 'Za ordinacije',
+    // Stranica za biznise /za-biznise (spec 002 PX-10)
+    'nav_for_practices' => 'Za biznise',
     'b2b_title' => 'Program za zobozdravstveno ordinacijo',
-    'b2b_eyebrow' => 'Za ordinacije',
-    'b2b_hero_title' => 'Ordinacija, ki',
+    'b2b_eyebrow' => 'Za biznise',
+    'b2b_hero_title' => 'Biznis, ki',
     'b2b_hero_accent' => 'teče kot ura.',
-    'b2b_hero_body' => 'Koledar, čakalnica, kartoteka, obračun in opomniki v enem programu, vaša ordinacija pa v imeniku, ki ga pacienti res uporabljajo.',
+    'b2b_hero_body' => 'Koledar, čakalnica, kartoteka, obračun in opomniki v enem programu, vaša biznis pa v imeniku, ki ga pacienti res uporabljajo.',
     'b2b_cta_primary' => 'Prijava za osebje',
     'b2b_cta_secondary' => 'Poglejte, kako deluje',
     'b2b_check_1' => 'Deluje v brskalniku, brez namestitve',
@@ -230,7 +230,7 @@ return [
     'b2b_network_2_title' => 'Nujna pomoč in dežurstva',
     'b2b_network_2_body' => 'Objavite dežurstvo in pacient z bolečino takoj dobi vašo številko, brez prijave.',
     'b2b_network_3_title' => 'Zgodovina s soglasjem pacienta',
-    'b2b_network_3_body' => 'Nov pacient lahko deli zgodovino iz druge ordinacije. Brez kopiranja papirjev in ugibanja.',
+    'b2b_network_3_body' => 'Nov pacient lahko deli zgodovino iz druge biznise. Brez kopiranja papirjev in ugibanja.',
     'b2b_features_eyebrow' => 'Vsak dan v ordinaciji',
     'b2b_feature_calendar_title' => 'Koledar po zobozdravniku in stolu',
     'b2b_feature_calendar_body' => 'Sistem ponudi le termine, ko sta prosta zobozdravnik in stol. Dvojna rezervacija ni mogoča, to zagotavlja baza, ne dobra volja.',
@@ -263,7 +263,7 @@ return [
     'b2b_final_body' => 'Prijavite se in nastavite ordinacijo: lokacije, zobozdravnike, stole in cenik.',
     'b2b_contact' => 'Kontakt',
 
-    // Online zakazivanje /ordinacije/{slug}/zakazi (spec 002 PX-06)
+    // Online zakazivanje /biznise/{slug}/zakazi (spec 002 PX-06)
     'book_cta' => 'Rezerviraj termin',
     'book_title' => 'Rezervirajte termin',
     'book_step_service' => 'Kaj potrebujete?',
@@ -271,29 +271,29 @@ return [
     'book_step_details' => 'Potrditev',
     'book_minutes' => ':minutes min',
     'book_no_slots' => 'Ta dan ni prostih terminov. Izberite drug dan.',
-    'book_no_services' => 'Ta ordinacija še ne sprejema spletnih zahtev. Pokličite jo.',
+    'book_no_services' => 'Ta biznis še ne sprejema spletnih zahtev. Pokličite jo.',
     'book_emergency' => 'Huda bolečina, oteklina ali krvavitev? Ne čakajte na termin.',
     'book_contact' => 'Imate vprašanje pred rezervacijo? Pokličite nas.',
     'book_emergency_cta' => 'Nujna pomoč',
     'book_name' => 'Ime in priimek',
     'book_phone' => 'Telefonska številka',
-    'book_privacy' => 'Ordinacija sme uporabiti moje ime in telefonsko številko, da me kontaktira glede tega termina.',
+    'book_privacy' => 'Biznis sme uporabiti moje ime in telefonsko številko, da me kontaktira glede tega termina.',
     'book_privacy_link' => 'Zasebnost',
-    'book_guest_note' => 'Brez računa pošljete zahtevo, ordinacija pa vas pokliče za potrditev.',
+    'book_guest_note' => 'Brez računa pošljete zahtevo, biznis pa vas pokliče za potrditev.',
     'book_have_account' => 'Imate račun? Prijavite se',
     'book_patient_direct_note' => 'Termin je potrjen takoj in ga vidite med svojimi termini.',
-    'book_patient_request_note' => 'Za to storitev ordinacija potrdi termin po vaši zahtevi.',
+    'book_patient_request_note' => 'Za to storitev biznis potrdi termin po vaši zahtevi.',
     'book_submit_confirm' => 'Potrdi termin',
     'book_submit_request' => 'Pošlji zahtevo',
     'book_done_confirmed_title' => 'Termin je potrjen',
     'book_done_confirmed_body' => 'Vidimo se :time v ordinaciji :practice. Opomnik prejmete dan prej.',
     'book_done_requested_title' => 'Zahteva je poslana',
-    'book_done_requested_body' => 'Ordinacija :practice vas bo kontaktirala za potrditev termina :time.',
+    'book_done_requested_body' => 'Biznis :practice vas bo kontaktirala za potrditev termina :time.',
     'book_slot_taken' => 'Ta termin je pravkar zaseden. Izberite drugega.',
     'book_too_many' => 'Preveč poskusov. Poskusite pozneje ali pokličite ordinacijo.',
     'book_portal_link' => 'Moji termini',
 
-    // Portal pacijenta: termini (spec 002 PX-07)
+    // Portal klijenta: termini (spec 002 PX-07)
     'portal_upcoming' => 'Prihodnji termini',
     'portal_past' => 'Prej',
     'portal_no_upcoming' => 'Nimate rezerviranih terminov.',
@@ -302,7 +302,7 @@ return [
     'portal_cancel_confirm' => 'Res želite odpovedati ta termin?',
     'portal_cancel_until' => 'Spletna odpoved je možna do :time.',
     'portal_cancel_call' => 'Za odpoved pokličite ordinacijo.',
-    'portal_appointment_cancelled' => 'Termin je odpovedan. Ordinacija je obveščena.',
+    'portal_appointment_cancelled' => 'Termin je odpovedan. Biznis je obveščena.',
     'portal_appointment_cancel_late' => 'Rok za spletno odpoved je potekel. Pokličite ordinacijo.',
     'portal_ics_summary' => 'Zobozdravnik: :practice',
     'portal_status_requested' => 'Čaka na potrditev',
@@ -321,12 +321,12 @@ return [
     'email_confirmed_respond_cta' => 'Potrdi ali odpovej',
     'email_emergency_footer' => 'Huda bolečina, oteklina ali krvavitev? Ne čakajte na termin, pokličite ordinacijo ali nujno pomoč.',
 
-    // Widget za sajt ordinacije (spec 002 PX-19)
+    // Widget za sajt biznise (spec 002 PX-19)
     'widget_title' => 'Rezervirajte na spletu',
     'widget_more_times' => 'Več terminov',
     'widget_no_times' => 'Ta teden ni prostih terminov.',
 
-    // Samoprijava novog pacijenta preko QR koda (spec 002 PX-16)
+    // Samoprijava novog klijenta preko QR koda (spec 002 PX-16)
     'intake_title' => 'Prijava novega pacienta',
     'intake_intro' => 'Izpolnite, medtem ko čakate. Podatki gredo neposredno ordinaciji in so šifrirani.',
     'intake_about_you' => 'O vas',
@@ -349,17 +349,17 @@ return [
     'intake_condition_bisphosphonates' => 'Zdravila za kosti (bisfosfonati)',
     'intake_pregnant' => 'Sem noseča ali dojim',
     'intake_notes' => 'Še kaj, kar mora zobozdravnik vedeti',
-    'intake_privacy' => 'Ordinacija sme te podatke uporabiti za moje zdravljenje.',
+    'intake_privacy' => 'Biznis sme te podatke uporabiti za moje zdravljenje.',
     'intake_submit' => 'Pošlji ordinaciji',
     'intake_done_title' => 'Hvala, podatki so poslani',
     'intake_done_body' => 'Recepcija vas bo poklicala, ko boste na vrsti.',
     'intake_again' => 'Prijava za drugo osebo',
 
-    // Imenik ordinacija /ordinacije (redizajn)
+    // Imenik biznis /biznise (redizajn)
     'directory_lead' => 'Izberite mesto ali uporabite svojo lokacijo. Vidite, kdo dela zdaj, kdo sprejema nujne primere, in takoj rezervirajte.',
     'directory_choose_city' => 'Izberite mesto',
-    'directory_cities_heading' => 'Mesta z ordinacijami',
-    'directory_practices_count' => ':count ordinacija|:count ordinaciji|:count ordinacije|:count ordinacij',
+    'directory_cities_heading' => 'Mesta z biznismi',
+    'directory_practices_count' => ':count biznis|:count ordinaciji|:count biznise|:count ordinacij',
     'directory_all_cities' => 'Vsa mesta',
     'directory_change' => 'Spremeni',
 
@@ -379,7 +379,7 @@ return [
     'portal_teeth_history' => 'Kaj je bilo narejeno',
     'portal_teeth_empty' => 'Še ni vpisanih izvidov.',
 
-    // /za-ordinacije: odontogram
+    // /za-biznise: odontogram
     'b2b_teeth_title' => 'Odontogram, ki se izpolni s klikom.',
     'b2b_teeth_body' => 'Kliknite zob, izberite izvid in ploskve (M, O, D, B, L). Karies, zalivka, krona, kanal in implantat so takoj vidni, z zgodovino vsakega zoba in avtorjem. Pacient enako vidi v svojem portalu.',
 
@@ -392,7 +392,7 @@ return [
     'review_submit' => 'Pošlji oceno',
     'review_note' => 'Oceno objavimo po preverjanju, brez vašega imena.',
     'review_thanks' => 'Hvala za oceno!',
-    'review_thanks_body' => 'Vaše mnenje pomaga drugim pacientom pri izbiri ordinacije.',
+    'review_thanks_body' => 'Vaše mnenje pomaga drugim pacientom pri izbiri biznise.',
     'review_google' => 'Delite tudi na Googlu',
     'review_aftercare' => 'Navodila po posegu',
     'portal_rate' => 'Oceni',
@@ -403,7 +403,7 @@ return [
     'portal_plan_accept' => 'Sprejemam načrt',
     'portal_plan_accept_confirm' => 'Sprejeti načrt zdravljenja in predračun?',
     'portal_plan_note' => 'Predračun je okviren; končni račun je odvisen od dejansko opravljenega.',
-    'portal_plan_accepted' => 'Načrt je sprejet. Ordinacija vas bo kontaktirala glede terminov.',
+    'portal_plan_accepted' => 'Načrt je sprejet. Biznis vas bo kontaktirala glede terminov.',
     'portal_plan_not_found' => 'Načrt ni več na voljo za sprejem.',
 
     // Potpis saglasnosti (spec 002 PX-17)
@@ -426,7 +426,7 @@ return [
     'lab_price' => 'Cena',
     'lab_note' => 'Opomba za ordinacijo (neobvezno)',
     'lab_save' => 'Shrani',
-    'lab_saved' => 'Shranjeno. Ordinacija vidi spremembo.',
+    'lab_saved' => 'Shranjeno. Biznis vidi spremembo.',
     'lab_closed' => 'Nalog je zaprt.',
     'lab_privacy' => 'Podatki o pacientu so namenoma skriti; laboratorij vidi le, kar je potrebno za izdelavo.',
     'b2b_pricing_eyebrow' => 'Cene',
@@ -434,10 +434,10 @@ return [
     'b2b_pricing_body' => 'Vsak paket vsebuje vse funkcije programa. Razlika je le v številu zobozdravnikov in lokacij.',
     'b2b_plan_start' => 'Start',
     'b2b_plan_start_for' => 'Lastnik, ki dela sam ali z enim zobozdravnikom',
-    'b2b_plan_practice' => 'Ordinacija',
-    'b2b_plan_practice_for' => 'Ordinacija z več zobozdravniki',
+    'b2b_plan_practice' => 'Biznis',
+    'b2b_plan_practice_for' => 'Biznis z več zobozdravniki',
     'b2b_plan_clinic' => 'Klinika',
-    'b2b_plan_clinic_for' => 'Klinike in ordinacije z več lokacijami',
+    'b2b_plan_clinic_for' => 'Klinike in biznise z več lokacijami',
     'b2b_plan_per_month' => 'mesečno',
     'b2b_plan_doctors' => 'Do :count zobozdravnikov',
     'b2b_plan_doctors_unlimited' => 'Neomejeno število zobozdravnikov',
@@ -451,7 +451,7 @@ return [
     'b2b_pricing_f3' => 'Kartoteka, odontogram in soglasja',
     'b2b_pricing_f4' => 'Obračun in obroki',
     'b2b_pricing_f5' => 'Opomniki za paciente',
-    'b2b_pricing_f6' => 'Profil ordinacije v imeniku in aplikaciji',
+    'b2b_pricing_f6' => 'Profil biznise v imeniku in aplikaciji',
     'b2b_pricing_note' => 'Cene so mesečne, na ordinacijo.',
     'b2b_nav_pricing' => 'Cene',
     'b2b_trial_badge' => '30 dni brezplačno',
@@ -462,6 +462,9 @@ return [
     'b2b_signup_cta' => 'Preizkusite 30 dni brezplačno',
     'signup_patient_question' => 'Nimate računa?',
     'signup_patient_link' => 'Ustvarite račun',
+    'about_business' => 'O nas',
+    'business_gallery' => 'Galerija',
+    'team' => 'Ekipa',
     'about_practice' => 'O ordinaciji',
     'practice_gallery' => 'Galerija',
     'practice_team' => 'Naša ekipa',
@@ -470,7 +473,7 @@ return [
     'team_role_hygienist' => 'Higienik',
     'team_role_dental_technician' => 'Zobni tehnik',
     'team_role_reception' => 'Recepcija',
-    'team_role_manager' => 'Vodja ordinacije',
+    'team_role_manager' => 'Vodja biznise',
     'team_role_other' => 'Ekipa',
     'service_category_general' => 'Pregled in posvet',
     'service_category_diagnostics' => 'Diagnostika in slikanje',
@@ -485,10 +488,10 @@ return [
     'service_category_pediatric' => 'Otroško zobozdravstvo',
     'service_category_cosmetic' => 'Estetsko zobozdravstvo',
     'service_category_emergency' => 'Nujna pomoč',
-    'emergency_banner_short' => 'Nujno? Dežurne ordinacije →',
+    'emergency_banner_short' => 'Nujno? Dežurne biznise →',
     'portal_share_title' => 'Deli kartoteko z zobozdravnikom',
-    'portal_share_intro' => 'Novi zobozdravnik lahko vidi, kaj je bilo narejeno v ordinacijah, kjer ste se zdravili. Vi izberete komu, kaj in kako dolgo.',
-    'portal_share_practice' => 'Ordinacija',
+    'portal_share_intro' => 'Novi zobozdravnik lahko vidi, kaj je bilo narejeno v biznish, kjer ste se zdravili. Vi izberete komu, kaj in kako dolgo.',
+    'portal_share_practice' => 'Biznis',
     'portal_share_choose' => 'Izberite ordinacijo',
     'portal_share_what' => 'Kaj delite',
     'portal_scope_allergies' => 'Alergije',
@@ -502,6 +505,6 @@ return [
     'portal_share_duration_revoke' => 'Dokler ne prekličem',
     'portal_share_note' => 'Privolitev lahko kadar koli prekličete tukaj. Vsak dostop vidite v zavihku „Kdo je dostopal“.',
     'portal_share_submit' => 'Deli kartoteko',
-    'portal_share_done' => 'Kartoteka je deljena. Ordinacija zdaj lahko vidi izbrane podatke.',
+    'portal_share_done' => 'Kartoteka je deljena. Biznis zdaj lahko vidi izbrane podatke.',
     'portal_share_invalid' => 'Izberite ordinacijo in vsaj eno postavko.',
 ];

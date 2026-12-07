@@ -9,16 +9,16 @@
         <div class="space-y-8 text-stone-700 leading-relaxed text-[0.95rem]">
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">1. Šta je {{ config('app.name') }}</h2>
-                <p>Javni direktorijum stomatoloških ordinacija, pretraga termina, zakazivanje i pacijentski
+                <p>Javni direktorijum stomatoloških biznis, pretraga termina, zakazivanje i pacijentski
                 portal kojim upravlja {{ config('legal.company.legal_name') }}, {{ config('legal.company.country') }}. Korištenjem prihvatate
                 ove uslove.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">2. {{ config('app.name') }} nije zdravstvena ustanova</h2>
-                <p>Ne pružamo zdravstvene usluge, dijagnoze ni savjete — to čini ordinacija koju izaberete.
+                <p>Ne pružamo zdravstvene usluge, dijagnoze ni savjete — to čini biznis koju izaberete.
                 Provjera simptoma je informativna pomoć za usmjeravanje i <strong>nije dijagnoza</strong>.
                 Kod ozbiljnih simptoma ne čekajte — kontaktirajte hitnu pomoć ili dežurnu ordinaciju;
-                telefoni dežurnih ordinacija dostupni su bez prijave.</p>
+                telefoni dežurnih biznis dostupni su bez prijave.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">3. Nalog i tačnost podataka</h2>
@@ -28,13 +28,13 @@
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">4. Zakazivanje i otkazivanje</h2>
-                <p>Termin je zaključen tek kad ga ordinacija potvrdi (osim gdje je označeno trenutno
-                potvrđivanje). Otkazivanje i nedolazak regulišu pravila ordinacije prikazana pri
-                zakazivanju. {{ config('app.name') }} nije strana ugovora o liječenju između vas i ordinacije.</p>
+                <p>Termin je zaključen tek kad ga biznis potvrdi (osim gdje je označeno trenutno
+                potvrđivanje). Otkazivanje i nedolazak regulišu pravila biznise prikazana pri
+                zakazivanju. {{ config('app.name') }} nije strana ugovora o liječenju između vas i biznise.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">5. Vaš karton i saglasnosti</h2>
-                <p>Klinički karton vodi ordinacija. Kroz portal možete vidjeti svoje zapise, dati i povući
+                <p>Klinički karton vodi biznis. Kroz portal možete vidjeti svoje zapise, dati i povući
                 granularnu saglasnost za dijeljenje kartona sa drugom ordinacijom, izvesti svoje podatke i
                 vidjeti ko je pristupao vašim podacima. Detalji obrade su u
                 <a href="{{ route('legal.privatnost') }}" class="text-brand-700 underline">Politici privatnosti</a>.</p>
@@ -54,8 +54,8 @@
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">8. Odgovornost</h2>
-                <p>Ne odgovaramo za kvalitet zdravstvene usluge ordinacije, za tačnost podataka koje
-                ordinacije objavljuju o sebi, ni za štetu nastalu nepoštivanjem uputa zdravstvenog radnika.
+                <p>Ne odgovaramo za kvalitet zdravstvene usluge biznise, za tačnost podataka koje
+                biznise objavljuju o sebi, ni za štetu nastalu nepoštivanjem uputa zdravstvenog radnika.
                 Platforma se pruža „kakva jeste"; ne garantujemo neprekidnu dostupnost.</p>
             </div>
             <div>

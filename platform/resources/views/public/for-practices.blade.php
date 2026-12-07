@@ -1,5 +1,5 @@
 @php
-    // Stranica za ordinacije (spec 002 PX-10). Svi snimci ekrana su PRAVI ekrani programa sa
+    // Stranica za biznise (spec 002 PX-10). Svi snimci ekrana su PRAVI ekrani programa sa
     // sintetickim demo podacima (DemoSeeder/DemoScheduleSeeder), u public/images/product/.
     // Cijene i proba dolaze iz config/pricing.php (odluka vlasnika proizvoda 2026-12-05).
     $img = fn (string $name): string => asset('images/product/'.$name);

@@ -53,7 +53,7 @@ final class BookingWidgetTest extends TestCase
 
         $time = $response->json('services.0.times.0.url');
         $this->assertIsString($time);
-        $this->assertStringContainsString('/ordinacije/'.$practice['location']->public_slug.'/zakazi?', $time);
+        $this->assertStringContainsString('/biznisi/'.$practice['location']->public_slug.'/zakazi?', $time);
     }
 
     public function test_unregistered_site_gets_no_cors_permission(): void

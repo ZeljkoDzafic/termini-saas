@@ -36,7 +36,7 @@ return [
     'landing_run_practice' => 'Водите ординацију?',
     'landing_staff_login_cta' => 'Пријава за особље ординације',
 
-    // Landing — hero, kartice i poziv ordinacijama; :brand je APP_NAME
+    // Landing — hero, kartice i poziv biznisma; :brand je APP_NAME
     'meta_description' => ':brand — пронађите стоматолога у БиХ и региону, провјерите доступност и закажите термин.',
     'landing_region_badge' => 'БиХ · Србија · Хрватска · Црна Гора · Сјеверна Македонија · Словенија',
     'landing_hero_title' => 'Пронађите стоматолога којем вјерујете',
@@ -103,7 +103,7 @@ return [
     'no_reviews' => 'Без рецензија',
     'view_profile' => 'Погледај профил →',
 
-    // Hitna pomoc — dezurne ordinacije
+    // Hitna pomoc — dezurne biznise
     'emergency_call_first_note' => 'За животно угрожавајуће стање позовите одмах, без обзира на резултате испод.',
     'emergency_title' => 'Дежурне ординације у близини',
     'emergency_subtitle' => 'Унесите град или користите Вашу локацију да видите дежурне ординације које тренутно примају пацијенте.',
@@ -115,7 +115,7 @@ return [
     'walk_in_only' => 'без заказивања',
     'call_action' => 'Позови',
 
-    // Javni profil ordinacije
+    // Javni profil biznise
     'closed_now' => 'Затворено сада',
     'dentists' => 'Стоматолози',
     'services' => 'Услуге',
@@ -148,7 +148,7 @@ return [
     'legal_cookies' => 'Колачићи',
     'legal_impressum' => 'Импресум',
 
-    // Pacijentski portal
+    // Klijentski portal
     'portal_login_title' => 'Пријава за пацијенте',
     'portal_login_subtitle' => 'Приступите својим терминима, сагласностима и прегледу приступа вашим подацима.',
     'portal_email' => 'Е-мејл адреса',
@@ -211,7 +211,7 @@ return [
     'respond_unavailable' => 'Овај термин се више не може потврдити ни отказати преко линка. За промјене позовите ординацију.',
     'respond_already' => 'Долазак сте већ потврдили.',
 
-    // Stranica za ordinacije /za-ordinacije (spec 002 PX-10)
+    // Stranica za biznise /za-biznise (spec 002 PX-10)
     'nav_for_practices' => 'За ординације',
     'b2b_title' => 'Програм за стоматолошку ординацију',
     'b2b_eyebrow' => 'За ординације',
@@ -267,7 +267,7 @@ return [
     'b2b_final_body' => 'Пријавите се и поставите ординацију: локације, стоматологе, столице и цјеновник.',
     'b2b_contact' => 'Контакт',
 
-    // Online zakazivanje /ordinacije/{slug}/zakazi (spec 002 PX-06)
+    // Online zakazivanje /biznise/{slug}/zakazi (spec 002 PX-06)
     'book_cta' => 'Закажи термин',
     'book_title' => 'Закажите термин',
     'book_step_service' => 'Шта вам треба?',
@@ -297,7 +297,7 @@ return [
     'book_too_many' => 'Превише покушаја. Покушајте поново касније или позовите ординацију.',
     'book_portal_link' => 'Моји термини',
 
-    // Portal pacijenta: termini (spec 002 PX-07)
+    // Portal klijenta: termini (spec 002 PX-07)
     'portal_upcoming' => 'Надолазећи термини',
     'portal_past' => 'Раније',
     'portal_no_upcoming' => 'Немате заказаних термина.',
@@ -325,12 +325,12 @@ return [
     'email_confirmed_respond_cta' => 'Потврди или откажи',
     'email_emergency_footer' => 'Јака бол, оток или крварење? Не чекајте термин, позовите ординацију или хитну помоћ.',
 
-    // Widget za sajt ordinacije (spec 002 PX-19)
+    // Widget za sajt biznise (spec 002 PX-19)
     'widget_title' => 'Закажите онлајн',
     'widget_more_times' => 'Више термина',
     'widget_no_times' => 'Ове седмице нема слободних термина.',
 
-    // Samoprijava novog pacijenta preko QR koda (spec 002 PX-16)
+    // Samoprijava novog klijenta preko QR koda (spec 002 PX-16)
     'intake_title' => 'Пријава новог пацијента',
     'intake_intro' => 'Попуните док чекате. Подаци иду директно ординацији и шифровани су.',
     'intake_about_you' => 'О вама',
@@ -359,7 +359,7 @@ return [
     'intake_done_body' => 'Рецепција ће вас позвати кад буде ваш ред.',
     'intake_again' => 'Пријава за другу особу',
 
-    // Imenik ordinacija /ordinacije (redizajn)
+    // Imenik biznis /biznise (redizajn)
     'directory_lead' => 'Изаберите град или користите своју локацију. Видите ко ради сада, ко прима хитне и закажите одмах.',
     'directory_choose_city' => 'Изаберите град',
     'directory_cities_heading' => 'Градови са ординацијама',
@@ -383,7 +383,7 @@ return [
     'portal_teeth_history' => 'Шта је рађено',
     'portal_teeth_empty' => 'Још нема уписаних налаза.',
 
-    // /za-ordinacije: odontogram
+    // /za-biznise: odontogram
     'b2b_teeth_title' => 'Одонтограм који се пуни кликом.',
     'b2b_teeth_body' => 'Кликните зуб, изаберите налаз и површине (M, O, D, B, L). Каријес, пломба, круница, канал и имплантат су одмах видљиви, са историјом сваког зуба и аутором. Пацијент исто види у свом порталу.',
 
@@ -466,6 +466,9 @@ return [
     'b2b_signup_cta' => 'Испробајте 30 дана бесплатно',
     'signup_patient_question' => 'Немате налог?',
     'signup_patient_link' => 'Направите налог',
+    'about_business' => 'О нама',
+    'business_gallery' => 'Галерија',
+    'team' => 'Тим',
     'about_practice' => 'О ординацији',
     'practice_gallery' => 'Галерија',
     'practice_team' => 'Наш тим',

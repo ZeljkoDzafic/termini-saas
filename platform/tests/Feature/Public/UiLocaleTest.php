@@ -118,7 +118,7 @@ final class UiLocaleTest extends TestCase
     {
         $user = new User(['locale' => 'sl']);
 
-        $request = Request::create('/ordinacije');
+        $request = Request::create('/biznisi');
         $request->setUserResolver(static fn (): User => $user);
 
         $this->runMiddleware($request);
@@ -131,7 +131,7 @@ final class UiLocaleTest extends TestCase
         $session = new Store('testing', new ArraySessionHandler(60));
         $session->put('ui_locale', 'sr-Cyrl');
 
-        $request = Request::create('/ordinacije');
+        $request = Request::create('/biznisi');
         $request->setLaravelSession($session);
 
         $this->runMiddleware($request);
@@ -141,7 +141,7 @@ final class UiLocaleTest extends TestCase
 
     public function test_middleware_uses_accept_language_for_guests(): void
     {
-        $request = Request::create('/ordinacije');
+        $request = Request::create('/biznisi');
         $request->headers->set('Accept-Language', 'mk-MK,mk;q=0.9,en;q=0.5');
 
         $this->runMiddleware($request);
@@ -154,12 +154,12 @@ final class UiLocaleTest extends TestCase
         // 'de' je validan jezik USLUGE (provider_languages/location_languages, ADR-0012),
         // ali NIJE UI locale — Accept-Language sa samo 'de' pada na osnovni jezik, a 'de' ispred
         // 'hr' se preskace u korist prvog PODRZANOG jezika.
-        $onlyGerman = Request::create('/ordinacije');
+        $onlyGerman = Request::create('/biznisi');
         $onlyGerman->headers->set('Accept-Language', 'de-DE,de;q=0.9');
         $this->runMiddleware($onlyGerman);
         $this->assertSame('sr', app()->getLocale());
 
-        $germanThenCroatian = Request::create('/ordinacije');
+        $germanThenCroatian = Request::create('/biznisi');
         $germanThenCroatian->headers->set('Accept-Language', 'de-DE,de;q=0.9,hr;q=0.8');
         $this->runMiddleware($germanThenCroatian);
         $this->assertSame('hr', app()->getLocale());
@@ -169,7 +169,7 @@ final class UiLocaleTest extends TestCase
     {
         // Request::create() podrazumijevano ubacuje 'Accept-Language: en-us,en;q=0.5' —
         // za scenario "bez ikakvog signala" (curl, botovi) header se mora ukloniti.
-        $request = Request::create('/ordinacije');
+        $request = Request::create('/biznisi');
         $request->headers->remove('Accept-Language');
 
         $this->runMiddleware($request);

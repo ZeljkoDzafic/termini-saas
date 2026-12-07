@@ -1,6 +1,6 @@
 <?php
 
-// Registracija ordinacije i pacijenta, pozivnice u tim (SignupService, StaffInvitationService).
+// Registracija biznise i klijenta, pozivnice u tim (SignupService, StaffInvitationService).
 return [
     'practice_title' => 'Register your practice',
     'practice_intro' => 'The Start plan is free for 30 days with one dentist. No card, no commitment.',
@@ -33,7 +33,7 @@ return [
     'verify_failed_title' => 'This link is not valid',
     'verify_invalid' => 'The link has expired or was already used. Please register again.',
     'verify_exists' => 'An account with this email already exists. Please sign in.',
-    'mail_subject' => 'Confirm your Moj Zubar registration',
+    'mail_subject' => 'Confirm your Termini registration',
     'mail_practice_intro' => 'Thank you for registering your practice. Confirm your email so we can open your account.',
     'mail_patient_intro' => 'Thank you for registering. Confirm your email so we can open your patient account.',
     'mail_confirm' => 'Confirm email',

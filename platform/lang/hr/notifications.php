@@ -10,7 +10,7 @@ return [
     // Link za potvrdu/otkaz u podsjetniku (spec 002 PX-14)
     'appointment_respond' => 'Potvrdite ili otkažite: :url',
 
-    // Poziv na kontrolu (spec 002 PX-20): samo ordinacija i link na javni profil, bez klinickih podataka.
+    // Poziv na kontrolu (spec 002 PX-20): samo biznis i link na javni profil, bez klinickih podataka.
     'recall_invite' => 'Vrijeme je za kontrolu u ordinaciji :practice. Naručite se: :url',
     // Poslije posjete: zahvalnica i link za ocjenu (bez vrste zahvata, pravilo 7).
     'post_visit' => 'Hvala što ste bili u ordinaciji :practice. Kako je prošlo? Ocjena za 10 sekundi: :url',

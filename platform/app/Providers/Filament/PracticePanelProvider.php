@@ -35,12 +35,12 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
- * T005: panel za osoblje ordinacije. Tenant-scoping NE koristi Filament-ov ugrađeni ->tenant()
+ * T005: panel za osoblje biznisa. Tenant-scoping NE koristi Filament-ov ugrađeni ->tenant()
  * mehanizam (koji bi uveo drugi, konkurentan način rezolucije tenanta preko URL slug-a) — umjesto
  * toga se oslanja na POSTOJEĆI `App\Domain\Tenancy\TenantResolver` (ruta → header → subdomena →
  * sesija), isti koji koristi i budući javni/portal HTTP sloj. `SelectActiveOrganizationOnLogin`
  * puni sesiju nakon prijave, pa je "sesija" faktički jedini put koji ovaj panel koristi dok ne
- * postoji UI za promjenu aktivne ordinacije (dokumentovano ograničenje, tasks.md T005).
+ * postoji UI za promjenu aktivne biznisa (dokumentovano ograničenje, tasks.md T005).
  */
 final class PracticePanelProvider extends PanelProvider
 {
@@ -67,7 +67,7 @@ final class PracticePanelProvider extends PanelProvider
             // Profil: korisnik sam ukljucuje/iskljucuje kod na e-mail (App\Filament\Shared\Pages\Profile).
             ->profile(Profile::class, isSimple: false)
             // ADR-0018 međukorak: panel je instalabilan na home screen telefona/tableta (PWA).
-            // Ovo NIJE zamjena za aplikaciju za stomatologa nego jeftin put do najveće stvarne
+            // Ovo NIJE zamjena za aplikaciju za člana tima nego jeftin put do najveće stvarne
             // koristi — ikonica na ekranu i kamera kroz `<input capture>` u upload poljima.
             // Namjerno BEZ service workera: klinički podaci se ne smiju servirati iz keša, a bez
             // keširanja SW ovdje ne bi radio ništa osim što bi dodao još jedan sloj koji može

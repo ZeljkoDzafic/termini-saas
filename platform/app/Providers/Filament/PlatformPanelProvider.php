@@ -56,8 +56,8 @@ final class PlatformPanelProvider extends PanelProvider
             // Ista brend paleta kao practice panel i javni web (ranije Filament Indigo).
             //
             // PAZI: dva panela se sada NE razlikuju po boji. Razlikuju se po imenu u zaglavlju
-            // ("— platforma" vs "— ordinacija") i po putanji. Ako neko ikad pocne da se oslanja
-            // na boju da zna gdje je — a platform panel vidi PREKO svih ordinacija — taj signal
+            // ("— platforma" vs "— biznis") i po putanji. Ako neko ikad pocne da se oslanja
+            // na boju da zna gdje je — a platform panel vidi PREKO svih biznis — taj signal
             // treba vratiti namjerno i eksplicitno, ne slucajnim Filament defaultom.
             ->colors([
                 'primary' => BrandPalette::ink(),

@@ -8,11 +8,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 
 /**
- * PWA manifest za javni web i za panel ordinacije.
+ * PWA manifest za javni web i za panel biznisa.
  *
  * Ranije su ovo bila dva staticka fajla u `public/` sa zakucanim imenom "DentalHub". Posljedica:
  * promjena `APP_NAME` je mijenjala sve OSIM imena pod kojim se aplikacija instalira na telefon —
- * korisnik instalira "Moj Zubar", a na home screenu mu stoji staro ime. Manifest je jedino mjesto
+ * korisnik instalira "Termini", a na home screenu mu stoji staro ime. Manifest je jedino mjesto
  * gdje se to ne vidi dok neko stvarno ne instalira PWA, pa je i najduze prezivljavalo.
  *
  * Sada se generise iz `config('app.name')`, kao i sve ostalo sto posjetilac vidi. Staticki fajlovi

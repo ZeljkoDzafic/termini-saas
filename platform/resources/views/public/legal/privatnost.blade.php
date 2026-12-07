@@ -16,7 +16,7 @@
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">2. Dvije uloge — pročitajte ovo prvo</h2>
                 <p>Za podatke javnog direktorijuma, naloga i zakazivanja mi odlučujemo o obradi. Za
                 <strong>klinički karton</strong> (nalazi, terapije, snimci) odgovorna je vaša stomatološka
-                ordinacija — mi ga obrađujemo po njenom nalogu i ugovoru o obradi podataka. Zahtjeve o
+                biznis — mi ga obrađujemo po njenom nalogu i ugovoru o obradi podataka. Zahtjeve o
                 kliničkom kartonu upućujete ordinaciji; mi joj tehnički omogućavamo da ih izvrši.</p>
             </div>
             <div>
@@ -24,7 +24,7 @@
                 <ul class="list-disc pl-5 space-y-1">
                     <li>identifikacione i kontakt podatke — za nalog, zakazivanje i komunikaciju;</li>
                     <li>podatke o terminima — za zakazivanje i podsjetnike;</li>
-                    <li>zdravstvene podatke u kartonu — isključivo po nalogu vaše ordinacije;</li>
+                    <li>zdravstvene podatke u kartonu — isključivo po nalogu vaše biznise;</li>
                     <li>odgovore u provjeri simptoma — uz vašu izričitu saglasnost, radi usmjeravanja;</li>
                     <li>messaging identifikatore (Telegram/Viber) — samo uz vaš pristanak (opt-in);</li>
                     <li>referencu plaćanja — <strong>nikad broj kartice</strong> (plaćanje ide direktno kroz platnog provajdera);</li>
@@ -41,8 +41,8 @@
                 </ul>
             </div>
             <div>
-                <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">5. Dijeljenje kartona između ordinacija</h2>
-                <p>Vaš zapis kod jedne ordinacije nije automatski vidljiv drugoj — samo uz vašu izričitu,
+                <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">5. Dijeljenje kartona između biznis</h2>
+                <p>Vaš zapis kod jedne biznise nije automatski vidljiv drugoj — samo uz vašu izričitu,
                 granularnu saglasnost koju dajete i povlačite u portalu. Svaki takav pristup se bilježi u
                 revizijski trag koji možete zatražiti.</p>
             </div>

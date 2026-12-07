@@ -32,6 +32,12 @@ Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');
 Route::get('/biznisi/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
 Route::get('/biznisi/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
 
+// Legacy links (old dental naming) -> new Termin naming
+Route::get('/za-ordinacije', fn () => redirect('/za-biznise', 301));
+Route::get('/ordinacije', fn () => redirect('/biznisi', 301));
+Route::get('/ordinacije/{slug}', fn (string $slug) => redirect('/biznisi/'.$slug, 301));
+Route::get('/ordinacije/{slug}/zakazi', fn (string $slug) => redirect('/biznisi/'.$slug.'/zakazi', 301));
+
 // Backward-compatible public booking links
 Route::get('/b/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.booking');
 Route::get('/b/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.booking.book');
@@ -111,7 +117,8 @@ Route::get('/slike/{media}', PracticeMediaController::class)->whereUuid('media')
 // GET (stranica) + POST (akcija), da skeneri linkova u mailu ne potrose token.
 Route::get('/registracija-biznisa', PracticeSignup::class)->middleware('throttle:public')->name('signup.practice');
 Route::get('/registracija-ordinacije', fn () => redirect('/registracija-biznisa'));
-Route::get('/pacijent/registracija', PatientSignup::class)->middleware('throttle:public')->name('signup.patient');
+Route::get('/klijent/registracija', PatientSignup::class)->middleware('throttle:public')->name('signup.patient');
+Route::get('/pacijent/registracija', fn () => redirect('/klijent/registracija', 301));
 Route::get('/registracija/potvrda/{token}', [SignupVerifyController::class, 'show'])->middleware('throttle:public')->name('signup.verify');
 Route::post('/registracija/potvrda/{token}', [SignupVerifyController::class, 'store'])->middleware('throttle:public')->name('signup.complete');
 Route::get('/pozivnica/{organization}/{token}', AcceptStaffInvitation::class)
@@ -119,13 +126,16 @@ Route::get('/pozivnica/{organization}/{token}', AcceptStaffInvitation::class)
     ->middleware('throttle:public')
     ->name('staff-invitation.show');
 
-Route::get('/pacijent/termini/{appointment}.ics', AppointmentCalendarController::class)
+Route::get('/klijent/termini/{appointment}.ics', AppointmentCalendarController::class)
     ->middleware('auth')
     ->name('patient.appointment.ics');
 
-Route::post('/pacijent/odjava', [PatientAuthController::class, 'logout'])
+Route::post('/klijent/odjava', [PatientAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('patient.logout');
+
+Route::get('/pacijent/termini/{appointment}.ics', function (\Illuminate\Http\Request $r, $appointment) { return redirect('/klijent/termini/'.$appointment.'.ics', 301); });
+Route::post('/pacijent/odjava', function () { return redirect('/klijent/odjava', 307); });
 
 Route::post('/patient/login', [PatientAuthController::class, 'login'])
     ->middleware('throttle:patient-login')

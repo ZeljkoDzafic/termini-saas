@@ -2,8 +2,8 @@
     use App\Filament\Practice\Support\PracticeLang;
 
     // Sav tekst ide kroz __('ui.*') (7 jezika, UiLocaleTest). Brend iz APP_NAME, ne iz prevoda.
-    // Brojke i ordinacije su STVARNE (LandingShowcase, isti uslov vidljivosti kao imenik); sekcija
-    // bez podataka se ne prikazuje, nikad "0 ordinacija" ni izmisljeni primjer.
+    // Brojke i biznise su STVARNE (LandingShowcase, isti uslov vidljivosti kao imenik); sekcija
+    // bez podataka se ne prikazuje, nikad "0 biznis" ni izmisljeni primjer.
     $brand = (string) config('app.name');
     /** @var array{practices: int, dentists: int, cities: int, featured: list<array<string, mixed>>, popular_cities: list<array{city: string, count: int}>} $showcase */
     $hasPractices = $showcase['practices'] > 0;
@@ -27,7 +27,7 @@
             </p>
 
             {{-- Pretraga direktno iz heroja: isti parametar kao imenik (`?city=`). --}}
-            <form action="{{ url('/ordinacije') }}" method="get" class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_12px_40px_-12px_rgba(13,26,49,.25)] transition focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_12px_40px_-12px_rgba(13,26,49,.25)]">
+            <form action="{{ url('/biznisi') }}" method="get" class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_12px_40px_-12px_rgba(13,26,49,.25)] transition focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_12px_40px_-12px_rgba(13,26,49,.25)]">
                 <label for="hero-city" class="sr-only">{{ __('ui.filter_city') }}</label>
                 <svg class="ml-3 h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input id="hero-city" name="city" type="text" autocomplete="address-level2"
@@ -42,7 +42,7 @@
                 <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
                     <span class="text-stone-400">{{ __('ui.landing_popular_cities') }}</span>
                     @foreach ($showcase['popular_cities'] as $city)
-                        <a href="{{ url('/ordinacije').'?city='.urlencode($city['city']) }}"
+                        <a href="{{ url('/biznisi').'?city='.urlencode($city['city']) }}"
                            class="rounded-full bg-stone-100 px-3.5 py-1.5 font-medium text-stone-700 transition hover:bg-stone-200">{{ $city['city'] }}</a>
                     @endforeach
                 </div>
@@ -75,12 +75,12 @@
                         <h2 class="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-brand-950">{{ __('ui.landing_featured_title') }}</h2>
                         <p class="mt-3 text-lg text-stone-500">{{ __('ui.landing_featured_subtitle') }}</p>
                     </div>
-                    <a href="{{ url('/ordinacije') }}" class="text-base font-semibold text-brand-600 hover:text-brand-700">{{ __('ui.landing_featured_all') }} →</a>
+                    <a href="{{ url('/biznisi') }}" class="text-base font-semibold text-brand-600 hover:text-brand-700">{{ __('ui.landing_featured_all') }} →</a>
                 </div>
 
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($showcase['featured'] as $practice)
-                        <a href="{{ url('/ordinacije/'.$practice['slug']) }}"
+                        <a href="{{ url('/biznise/'.$practice['slug']) }}"
                            class="group flex flex-col rounded-3xl bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(0,0,0,.04),0_20px_40px_-20px_rgba(13,26,49,.25)]">
                             <div class="flex items-start gap-4">
                                 <span aria-hidden="true" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-base font-semibold text-white shadow-sm">{{ $practice['initials'] }}</span>
@@ -96,9 +96,6 @@
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ __('ui.open_now') }}</span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1 text-stone-500"><span class="h-1.5 w-1.5 rounded-full bg-stone-400"></span>{{ __('ui.closed_now') }}</span>
-                                @endif
-                                @if ($practice['emergency'])
-                                    <span class="rounded-full bg-red-50 px-2.5 py-1 text-red-700">{{ __('ui.accepts_emergencies') }}</span>
                                 @endif
                             </div>
 
@@ -223,7 +220,7 @@
         </div>
     </section>
 
-    {{-- ─── Za ordinacije ─────────────────────────────────────────────────────────────────── --}}
+    {{-- ─── Za biznise ─────────────────────────────────────────────────────────────────── --}}
     <section class="relative overflow-hidden bg-brand-950">
         <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-brand-600/30 blur-3xl"></div>
         <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:grid-cols-2">
@@ -242,7 +239,7 @@
                     @endforeach
                 </ul>
                 <div class="mt-10 flex flex-wrap gap-3">
-                    <a href="{{ url('/za-ordinacije') }}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 text-base font-semibold text-brand-950 transition hover:bg-brand-50 active:scale-[.98]">
+                    <a href="{{ url('/za-biznise') }}" class="inline-flex items-center rounded-xl bg-white px-6 py-3.5 text-base font-semibold text-brand-950 transition hover:bg-brand-50 active:scale-[.98]">
                         {{ __('ui.nav_for_practices') }} →
                     </a>
                     <a href="{{ url('/practice/login') }}" class="inline-flex items-center rounded-xl px-6 py-3.5 text-base font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/10">

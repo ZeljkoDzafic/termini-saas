@@ -1,4 +1,4 @@
-<x-layouts.public :title="$profile['name']" :description="'Profil ordinacije '.$profile['name'].' u gradu '.($profile['city'] ?? '')">
+<x-layouts.public :title="$profile['name']" :description="'Profil biznisa '.$profile['name'].' u gradu '.($profile['city'] ?? '')">
 
     <div class="border-b border-black/[.05] bg-white">
         @if (! empty($profile['cover_url']))
@@ -54,10 +54,10 @@
 
         <div class="lg:col-span-2 space-y-12">
 
-            {{-- O ordinaciji --}}
+            {{-- O nama --}}
             @if (! empty($profile['description']))
                 <section>
-                    <h2 class="mb-4 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.about_practice') }}</h2>
+                    <h2 class="mb-4 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.about_business') }}</h2>
                     <p class="whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{{ $profile['description'] }}</p>
                 </section>
             @endif
@@ -65,7 +65,7 @@
             {{-- Galerija --}}
             @if (! empty($profile['gallery']))
                 <section x-data="{ open: null }">
-                    <h2 class="mb-4 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.practice_gallery') }}</h2>
+                    <h2 class="mb-4 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.business_gallery') }}</h2>
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($profile['gallery'] as $i => $photo)
                             <button type="button" x-on:click="open = {{ $i }}" class="group overflow-hidden rounded-2xl bg-stone-100 focus:outline-none focus:ring-2 focus:ring-brand-600">
@@ -85,7 +85,7 @@
             {{-- Stomatolozi --}}
             @if (! empty($profile['providers']))
                 <section>
-                    <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.dentists') }}</h2>
+                    <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.team') }}</h2>
                     <div class="space-y-6">
                         @foreach ($profile['providers'] as $providerIndex => $provider)
                             @php $portraitUrl = $profile['provider_portraits'][$providerIndex] ?? null; @endphp
@@ -229,7 +229,7 @@
                 </div>
             @endif
 
-            <a href="{{ url('/ordinacije') }}" class="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-brand-700 ring-1 ring-black/[.06] transition hover:bg-stone-50">
+            <a href="{{ url('/biznisi') }}" class="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-brand-700 ring-1 ring-black/[.06] transition hover:bg-stone-50">
                 {{ __('ui.back_to_search') }}
             </a>
         </div>

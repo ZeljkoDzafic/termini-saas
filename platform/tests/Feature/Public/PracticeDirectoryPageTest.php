@@ -17,7 +17,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Javna Livewire stranica za pretragu direktorijuma (routes/web.php "/ordinacije",
+ * Javna Livewire stranica za pretragu direktorijuma (routes/web.php "/biznisi",
  * App\Livewire\Public\PracticeDirectory). Poziva isti App\Domain\Directory\Search\
  * PracticeSearchService kao Tests\Feature\Public\PracticeSearchEndpointTest (JSON API) — ovaj
  * test dokazuje da HTML/Livewire put ima isto ponašanje (grad bez GPS-a, public_listed gate),
@@ -36,7 +36,7 @@ final class PracticeDirectoryPageTest extends TestCase
 
     public function test_directory_page_is_reachable_anonymously(): void
     {
-        $response = $this->get('/ordinacije');
+        $response = $this->get('/biznisi');
 
         $response->assertOk();
     }

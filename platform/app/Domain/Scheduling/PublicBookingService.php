@@ -82,7 +82,7 @@ final class PublicBookingService
                 $engagement = $this->engagement($providerId, $location, $start);
 
                 if (! $engagement instanceof ProviderEngagement) {
-                    throw new SlotNoLongerAvailableException('Stomatolog ne prima termine u tom periodu.');
+                    throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
                 }
 
                 return $this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE);
@@ -116,7 +116,7 @@ final class PublicBookingService
         // Klijent moze poslati proizvoljno vrijeme; engine ne iskljucuje proslost, pa to radi
         // server (isto pravilo kao prikaz: najranije 30 minuta od sada). Nalaz Codex review-a #9.
         if ($start->lessThan(CarbonImmutable::now()->addMinutes(30))) {
-            throw new SlotNoLongerAvailableException('Termin je u proslosti ili prerano.');
+            throw new SlotNoLongerAvailableException('Termin je u prošlosti ili preblizu trenutnom vremenu.');
         }
 
         // Mreza slotova krece od pocetka prozora + bafer prije usluge (AvailabilityEngine::

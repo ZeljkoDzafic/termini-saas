@@ -74,7 +74,7 @@
 
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10" wire:loading.class="opacity-60">
         @if (is_null($resultPage))
-            {{-- Bez izabranog grada: gradovi sa ordinacijama, po drzavama --}}
+            {{-- Bez izabranog grada: gradovi sa biznisma, po drzavama --}}
             @if ($popular !== [])
                 <h2 class="text-xl font-semibold tracking-tight text-brand-950">{{ __('ui.directory_cities_heading') }}</h2>
                 <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

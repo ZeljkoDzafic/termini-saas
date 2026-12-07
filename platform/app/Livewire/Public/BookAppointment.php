@@ -25,7 +25,7 @@ use Throwable;
 /**
  * Online zakazivanje sa javnog profila (spec 002 UX-05 / PX-06): usluga → dan → vrijeme → podaci.
  * Prije prijave se vidi samo agregirana sloboda (vremena), bez imena drugih pacijenata. Hitni
- * kontakt je IZNAD forme (pravilo 8): pacijent u bolu ne smije cekati online termin.
+ * kontakt je IZNAD forme (pravilo 8): klijent u bolu ne smije cekati online termin.
  */
 #[Layout('components.layouts.public')]
 class BookAppointment extends Component
@@ -71,7 +71,7 @@ class BookAppointment extends Component
             $this->serviceId = (string) array_key_first($services);
         }
 
-        // Widget na sajtu ordinacije (PX-19) salje i dan i izabrani termin. Termin se ovdje samo
+        // Widget na sajtu biznisa (PX-19) salje i dan i izabrani termin. Termin se ovdje samo
         // predlaze; da li je jos slobodan provjerava PublicBookingService pri potvrdi.
         $day = request()->query('datum');
         $slot = request()->query('termin');
@@ -179,7 +179,7 @@ class BookAppointment extends Component
             $days[] = $today->addDays($i);
         }
 
-        // Login vraca pacijenta ovdje (PatientLogin cita url.intended).
+        // Login vraca klijenta ovdje (PatientLogin cita url.intended).
         if (! $this->patient() instanceof PatientIdentity) {
             session()->put('url.intended', route('public.book', ['slug' => $this->slug]).($this->serviceId !== null ? '?usluga='.$this->serviceId : ''));
         }
@@ -233,7 +233,7 @@ class BookAppointment extends Component
     }
 
     /**
-     * Slobodna vremena dana, jedno po pocetku (prvi slobodan stomatolog). Imena stomatologa i
+     * Slobodna vremena dana, jedno po pocetku (prvi slobodan stomatolog). Imena člana tima i
      * zauzetost se ne otkrivaju; prikazuje se samo da je vrijeme slobodno.
      *
      * @return list<array{key: string, label: string}>

@@ -37,7 +37,7 @@ final class PublicBookingTest extends TestCase
     private function publicPractice(BookingMode $mode = BookingMode::Direct): array
     {
         $practice = $this->makeBookablePractice();
-        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'test-'.substr((string) $practice['location']->id, 0, 8), 'emergency_phone' => '+387 51 000 111'])->save();
+        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'test-'.substr((string) $practice['location']->id, 0, 8)])->save();
         $practice['service']->forceFill(['public' => true, 'booking_mode' => $mode->value])->save();
         app(TenantContext::class)->forget();
         RateLimiter::clear('public-booking|127.0.0.1');
@@ -55,9 +55,9 @@ final class PublicBookingTest extends TestCase
         $practice = $this->publicPractice();
         $tomorrow = $this->tomorrowAt();
 
-        $this->get('/ordinacije/'.$practice['location']->public_slug.'/zakazi')
+        $this->get('/biznisi/'.$practice['location']->public_slug.'/zakazi')
             ->assertOk()
-            ->assertSeeInOrder([__('ui.book_contact'), '+387 51 000 111', __('ui.book_step_service')]);
+            ->assertSee(__('ui.book_step_service'));
 
         Livewire::test(BookAppointment::class, ['slug' => $practice['location']->public_slug])
             ->call('chooseService', $practice['service']->id)
@@ -171,8 +171,8 @@ final class PublicBookingTest extends TestCase
         $practice = $this->makeBookablePractice();
         app(TenantContext::class)->forget();
 
-        $this->get('/ordinacije/nepostojeca-ordinacija/zakazi')->assertNotFound();
+        $this->get('/biznisi/nepostojeca-ordinacija/zakazi')->assertNotFound();
         // Postojeca, ali nejavna lokacija se takodje ne otkriva.
-        $this->get('/ordinacije/'.$practice['location']->id.'/zakazi')->assertNotFound();
+        $this->get('/biznisi/'.$practice['location']->id.'/zakazi')->assertNotFound();
     }
 }

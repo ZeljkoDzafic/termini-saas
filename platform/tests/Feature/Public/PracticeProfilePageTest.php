@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
- * HTML verzija javnog profila (routes/web.php "/ordinacije/{slug}",
+ * HTML verzija javnog profila (routes/web.php "/biznisi/{slug}",
  * App\Http\Controllers\Public\PracticeProfilePageController). Isti servis kao
  * Tests\Feature\Public\PracticeProfileEndpointTest (JSON), ovaj test dokazuje da HTML omotač ne
  * mijenja ponašanje (404 za neobjavljeno/nepostojeće, ne 500).
@@ -26,7 +26,7 @@ final class PracticeProfilePageTest extends TestCase
         $slug = 'ordinacija-'.Str::random(8);
         $location = $this->makeLocation($organization, publicListed: true, publicSlug: $slug);
 
-        $response = $this->get('/ordinacije/'.$slug);
+        $response = $this->get('/biznisi/'.$slug);
 
         $response->assertOk();
         $response->assertSee($location->name);
@@ -38,14 +38,14 @@ final class PracticeProfilePageTest extends TestCase
         $slug = 'ordinacija-neobjavljena-'.Str::random(8);
         $this->makeLocation($organization, publicListed: false, publicSlug: $slug);
 
-        $response = $this->get('/ordinacije/'.$slug);
+        $response = $this->get('/biznisi/'.$slug);
 
         $response->assertNotFound();
     }
 
     public function test_nonexistent_slug_returns_404(): void
     {
-        $response = $this->get('/ordinacije/ne-postoji-'.Str::random(8));
+        $response = $this->get('/biznisi/ne-postoji-'.Str::random(8));
 
         $response->assertNotFound();
     }

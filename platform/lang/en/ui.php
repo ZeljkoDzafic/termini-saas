@@ -33,7 +33,7 @@ return [
     'landing_run_practice' => 'Do you run a practice?',
     'landing_staff_login_cta' => 'Practice staff sign-in',
 
-    // Landing — hero, kartice i poziv ordinacijama; :brand je APP_NAME
+    // Landing — hero, kartice i poziv biznisma; :brand je APP_NAME
     'meta_description' => ':brand — find a dentist in Bosnia and the wider region, check real availability and book an appointment.',
     'landing_region_badge' => 'Bosnia and Herzegovina · Serbia · Croatia · Montenegro · North Macedonia · Slovenia',
     'landing_hero_title' => 'Find a dentist you can trust',
@@ -208,7 +208,7 @@ return [
     'respond_unavailable' => 'This appointment can no longer be confirmed or cancelled online. Please call the practice.',
     'respond_already' => 'You have already confirmed.',
 
-    // Stranica za ordinacije /za-ordinacije (spec 002 PX-10)
+    // Stranica za biznise /za-biznise (spec 002 PX-10)
     'nav_for_practices' => 'For practices',
     'b2b_title' => 'Dental practice software',
     'b2b_eyebrow' => 'For dental practices',
@@ -264,7 +264,7 @@ return [
     'b2b_final_body' => 'Sign in and set up your practice: locations, dentists, chairs and price list.',
     'b2b_contact' => 'Contact',
 
-    // Online zakazivanje /ordinacije/{slug}/zakazi (spec 002 PX-06)
+    // Online zakazivanje /biznise/{slug}/zakazi (spec 002 PX-06)
     'book_cta' => 'Book an appointment',
     'book_title' => 'Book an appointment',
     'book_step_service' => 'What do you need?',
@@ -294,7 +294,7 @@ return [
     'book_too_many' => 'Too many attempts. Try again later or call the practice.',
     'book_portal_link' => 'My appointments',
 
-    // Portal pacijenta: termini (spec 002 PX-07)
+    // Portal klijenta: termini (spec 002 PX-07)
     'portal_upcoming' => 'Upcoming appointments',
     'portal_past' => 'Past',
     'portal_no_upcoming' => 'You have no upcoming appointments.',
@@ -322,12 +322,12 @@ return [
     'email_confirmed_respond_cta' => 'Confirm or cancel',
     'email_emergency_footer' => 'Severe pain, swelling or bleeding? Don’t wait: call the practice or emergency services.',
 
-    // Widget za sajt ordinacije (spec 002 PX-19)
+    // Widget za sajt biznise (spec 002 PX-19)
     'widget_title' => 'Book online',
     'widget_more_times' => 'More times',
     'widget_no_times' => 'No free times this week.',
 
-    // Samoprijava novog pacijenta preko QR koda (spec 002 PX-16)
+    // Samoprijava novog klijenta preko QR koda (spec 002 PX-16)
     'intake_title' => 'New patient form',
     'intake_intro' => 'Fill this in while you wait. It goes straight to the practice and is encrypted.',
     'intake_about_you' => 'About you',
@@ -356,7 +356,7 @@ return [
     'intake_done_body' => 'Reception will call you when it is your turn.',
     'intake_again' => 'Fill in for someone else',
 
-    // Imenik ordinacija /ordinacije (redizajn)
+    // Imenik biznis /biznise (redizajn)
     'directory_lead' => 'Pick a city or use your location. See who is open now, who takes emergencies, and book right away.',
     'directory_choose_city' => 'Choose a city',
     'directory_cities_heading' => 'Cities with practices',
@@ -380,7 +380,7 @@ return [
     'portal_teeth_history' => 'Treatment history',
     'portal_teeth_empty' => 'No findings recorded yet.',
 
-    // /za-ordinacije: odontogram
+    // /za-biznise: odontogram
     'b2b_teeth_title' => 'A tooth chart you fill in with a click.',
     'b2b_teeth_body' => 'Click a tooth, pick the finding and surfaces (M, O, D, B, L). Caries, fillings, crowns, root canals and implants show instantly, with each tooth’s history and author. Patients see the same in their portal.',
 
@@ -463,6 +463,9 @@ return [
     'b2b_signup_cta' => 'Try free for 30 days',
     'signup_patient_question' => 'No account yet?',
     'signup_patient_link' => 'Create one',
+    'about_business' => 'About',
+    'business_gallery' => 'Gallery',
+    'team' => 'Team',
     'about_practice' => 'About the practice',
     'practice_gallery' => 'Gallery',
     'practice_team' => 'Our team',

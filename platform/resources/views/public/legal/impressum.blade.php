@@ -21,7 +21,7 @@
             <p>{{ config('app.name') }} je proizvod firme {{ config('legal.company.legal_name') }}</p>
 
             <p><strong>Napomena:</strong> {{ config('app.name') }} je tehnološka platforma i nije zdravstvena ustanova.
-            Zdravstvene usluge pružaju registrovane ordinacije navedene u direktorijumu, svaka pod svojom
+            Zdravstvene usluge pružaju registrovane biznise navedene u direktorijumu, svaka pod svojom
             licencom i odgovornošću.</p>
         </div>
     </section>
