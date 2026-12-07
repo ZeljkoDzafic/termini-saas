@@ -27,7 +27,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, Service> $services
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, OrganizationPatientRecord> $patientRecords
- * @property-read Collection<int, Encounter> $encounters
  * @property-read Collection<int, Subscription> $subscriptions
  * @property-read Collection<int, ConsentGrant> $consentGrantsReceived
  */
@@ -105,14 +104,6 @@ class Organization extends Model
     public function patientRecords(): HasMany
     {
         return $this->hasMany(OrganizationPatientRecord::class);
-    }
-
-    /**
-     * @return HasMany<Encounter, $this>
-     */
-    public function encounters(): HasMany
-    {
-        return $this->hasMany(Encounter::class);
     }
 
     /**

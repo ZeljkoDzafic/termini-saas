@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Authorization;
 
-use App\Models\Encounter;
 use App\Models\Location;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
+use App\Models\OrganizationPatientRecord;
 use App\Models\User;
 use App\Support\Tenancy\BelongsToTenant;
 use App\Support\Tenancy\TenantContext;
@@ -161,10 +161,10 @@ final class TenantIsolationTest extends TestCase
         $organizationB = $this->makeOrganization();
 
         $factory = new TenantOwnedRowFactory;
-        $rowA = $factory->create(Encounter::class, $organizationA->id);
-        $rowB = $factory->create(Encounter::class, $organizationB->id);
+        $rowA = $factory->create(OrganizationPatientRecord::class, $organizationA->id);
+        $rowB = $factory->create(OrganizationPatientRecord::class, $organizationB->id);
 
-        $ids = Encounter::withoutTenantScope()->pluck('id');
+        $ids = OrganizationPatientRecord::withoutTenantScope()->pluck('id');
 
         $this->assertTrue($ids->contains($rowA->getKey()));
         $this->assertTrue($ids->contains($rowB->getKey()));

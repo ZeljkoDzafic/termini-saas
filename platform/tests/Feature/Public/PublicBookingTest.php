@@ -37,7 +37,7 @@ final class PublicBookingTest extends TestCase
     private function publicPractice(BookingMode $mode = BookingMode::Direct): array
     {
         $practice = $this->makeBookablePractice();
-        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'test-'.substr((string) $practice['location']->id, 0, 8)])->save();
+        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'test-'.substr((string) $practice['location']->id, 0, 8), 'emergency_phone' => '+387 51 000 111'])->save();
         $practice['service']->forceFill(['public' => true, 'booking_mode' => $mode->value])->save();
         app(TenantContext::class)->forget();
         RateLimiter::clear('public-booking|127.0.0.1');
@@ -50,14 +50,14 @@ final class PublicBookingTest extends TestCase
         return $providerId.'|'.$start->utc()->toIso8601String();
     }
 
-    public function test_page_shows_emergency_contact_above_form_and_free_times(): void
+    public function test_page_shows_business_phone_above_form_and_free_times(): void
     {
         $practice = $this->publicPractice();
         $tomorrow = $this->tomorrowAt();
 
         $this->get('/ordinacije/'.$practice['location']->public_slug.'/zakazi')
             ->assertOk()
-            ->assertSeeInOrder([__('ui.book_emergency'), __('ui.book_step_service')]);
+            ->assertSeeInOrder([__('ui.book_contact'), '+387 51 000 111', __('ui.book_step_service')]);
 
         Livewire::test(BookAppointment::class, ['slug' => $practice['location']->public_slug])
             ->call('chooseService', $practice['service']->id)

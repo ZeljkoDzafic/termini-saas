@@ -35,9 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read Collection<int, ProviderLanguage> $languages
  * @property-read Collection<int, ProviderAbsence> $absences
  * @property-read Collection<int, ProviderBusyInterval> $busyIntervals
- * @property-read Collection<int, Encounter> $encounters
  * @property-read Collection<int, Appointment> $appointments
- * @property-read Collection<int, EmergencyDutyShift> $emergencyDutyShifts
  */
 class Provider extends Model
 {
@@ -143,26 +141,10 @@ class Provider extends Model
     }
 
     /**
-     * @return HasMany<Encounter, $this>
-     */
-    public function encounters(): HasMany
-    {
-        return $this->hasMany(Encounter::class);
-    }
-
-    /**
      * @return HasMany<Appointment, $this>
      */
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
-    }
-
-    /**
-     * @return HasMany<EmergencyDutyShift, $this>
-     */
-    public function emergencyDutyShifts(): HasMany
-    {
-        return $this->hasMany(EmergencyDutyShift::class);
     }
 }

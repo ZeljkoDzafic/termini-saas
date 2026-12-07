@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Production;
 
-use App\Domain\Clinical\Record\ClinicalNoteService;
 use App\Domain\Documents\SignedDownloadUrlIssuer;
 use App\Models\Document;
 use App\Models\Organization;
@@ -32,29 +31,6 @@ final class LogRedactionTest extends TestCase
 {
     use BookingFixtures;
     use DatabaseTransactions;
-
-    public function test_clinical_note_content_is_never_written_to_application_log(): void
-    {
-        $organization = $this->makeOrganization();
-        $provider = $this->makeProvider();
-        app(TenantContext::class)->set($organization->id);
-
-        $patientIdentity = PatientIdentity::create([]);
-
-        // Namjerno neobicna, lako prepoznatljiva vrijednost — svako eventualno curenje u log se
-        // lako uoci pretragom podstringa (isti princip kao CoordinatePrivacyTest).
-        $secretAnamnesis = 'ANAMNEZA-TAJNA-'.Str::random(12).'-jak bol u gornjem lijevom molaru';
-
-        $this->assertLogFileUnchangedContains(function () use ($organization, $patientIdentity, $provider, $secretAnamnesis): void {
-            (new ClinicalNoteService)->draft(
-                organizationId: $organization->id,
-                patientIdentityId: $patientIdentity->id,
-                authorProviderId: $provider->id,
-                noteType: 'progress',
-                content: $secretAnamnesis,
-            );
-        }, $secretAnamnesis);
-    }
 
     public function test_signed_download_url_is_never_written_to_application_log(): void
     {
@@ -99,25 +75,6 @@ final class LogRedactionTest extends TestCase
             $capturedUrl,
             $newContent,
             'Signed URL se pojavio u novo-upisanom dijelu aplikacionog loga.',
-        );
-    }
-
-    /**
-     * @param  callable(): void  $action
-     */
-    private function assertLogFileUnchangedContains(callable $action, string $forbiddenNeedle): void
-    {
-        $logPath = storage_path('logs/laravel.log');
-        $sizeBefore = is_file($logPath) ? filesize($logPath) : 0;
-
-        $action();
-
-        $newContent = $this->newlyWrittenLogContent($logPath, $sizeBefore !== false ? $sizeBefore : 0);
-
-        $this->assertStringNotContainsString(
-            $forbiddenNeedle,
-            $newContent,
-            'Zabranjen sadrzaj se pojavio u novo-upisanom dijelu aplikacionog loga.',
         );
     }
 

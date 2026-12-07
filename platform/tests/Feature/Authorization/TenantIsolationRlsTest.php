@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Authorization;
 
-use App\Models\Encounter;
 use App\Models\Organization;
+use App\Models\OrganizationPatientRecord;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +58,6 @@ final class TenantIsolationRlsTest extends TestCase
 
         // Podaci su commit-ovani (bez DatabaseTransactions), pa se ciste eksplicitno.
         foreach ($this->createdOrganizationIds as $organizationId) {
-            DB::delete('DELETE FROM encounters WHERE organization_id = ?', [$organizationId]);
             DB::delete('DELETE FROM organization_patient_records WHERE organization_id = ?', [$organizationId]);
             DB::delete('DELETE FROM locations WHERE organization_id = ?', [$organizationId]);
             DB::delete('DELETE FROM organizations WHERE id = ?', [$organizationId]);
@@ -92,7 +91,7 @@ final class TenantIsolationRlsTest extends TestCase
 
     public function test_rls_hides_other_tenant_rows_in_raw_sql(): void
     {
-        [$organizationA, $organizationB, $encounterA, $encounterB] = $this->seedTwoTenants();
+        [$organizationA, $organizationB, $recordA, $recordB] = $this->seedTwoTenants();
 
         $connection = DB::connection(self::CONNECTION);
 
@@ -102,12 +101,12 @@ final class TenantIsolationRlsTest extends TestCase
         $connection->select('SELECT set_config(?, ?, false)', ['dentalhub.organization_id', $organizationA->id]);
 
         /** @var list<object{id: string}> $rows */
-        $rows = $connection->select('SELECT id FROM encounters');
+        $rows = $connection->select('SELECT id FROM organization_patient_records');
         $ids = array_map(static fn (object $row): string => (string) $row->id, $rows);
 
-        $this->assertContains($encounterA->id, $ids, 'RLS je sakrio sopstveni red tenanta A.');
+        $this->assertContains($recordA->id, $ids, 'RLS je sakrio sopstveni red tenanta A.');
         $this->assertNotContains(
-            $encounterB->id,
+            $recordB->id,
             $ids,
             'Red tenanta B je vidljiv pod RLS kontekstom tenanta A — Ustav §3 povreda.'
         );
@@ -127,7 +126,7 @@ final class TenantIsolationRlsTest extends TestCase
         $freshConnection = DB::connection(self::CONNECTION);
 
         /** @var list<object> $neverSetRows */
-        $neverSetRows = $freshConnection->select('SELECT id FROM encounters');
+        $neverSetRows = $freshConnection->select('SELECT id FROM organization_patient_records');
 
         $this->assertCount(
             0,
@@ -141,7 +140,7 @@ final class TenantIsolationRlsTest extends TestCase
         $freshConnection->select('SELECT set_config(?, ?, false)', ['dentalhub.organization_id', '']);
 
         /** @var list<object> $resetRows */
-        $resetRows = $freshConnection->select('SELECT id FROM encounters');
+        $resetRows = $freshConnection->select('SELECT id FROM organization_patient_records');
 
         $this->assertCount(
             0,
@@ -161,14 +160,14 @@ final class TenantIsolationRlsTest extends TestCase
         $this->expectException(QueryException::class);
 
         $connection->insert(
-            'INSERT INTO encounters (organization_id, patient_identity_id, provider_id, started_at)
-             SELECT ?, patient_identity_id, provider_id, now() FROM encounters LIMIT 1',
+            'INSERT INTO organization_patient_records (organization_id, patient_identity_id)
+             SELECT ?, patient_identity_id FROM organization_patient_records LIMIT 1',
             [$organizationB->id]
         );
     }
 
     /**
-     * @return array{0: Organization, 1: Organization, 2: Encounter, 3: Encounter}
+     * @return array{0: Organization, 1: Organization, 2: OrganizationPatientRecord, 3: OrganizationPatientRecord}
      */
     private function seedTwoTenants(): array
     {
@@ -177,16 +176,16 @@ final class TenantIsolationRlsTest extends TestCase
         $organizationA = $this->makeOrganization();
         $organizationB = $this->makeOrganization();
 
-        $encounterA = $factory->create(Encounter::class, $organizationA->id);
-        $encounterB = $factory->create(Encounter::class, $organizationB->id);
+        $recordA = $factory->create(OrganizationPatientRecord::class, $organizationA->id);
+        $recordB = $factory->create(OrganizationPatientRecord::class, $organizationB->id);
         // TenantOwnedRowFactory::create() vraca generican Model — ovdje je poznato da je
-        // konkretan tip uvijek Encounter (proslijedjen Encounter::class).
-        assert($encounterA instanceof Encounter);
-        assert($encounterB instanceof Encounter);
+        // konkretan tip uvijek OrganizationPatientRecord (proslijedjen OrganizationPatientRecord::class).
+        assert($recordA instanceof OrganizationPatientRecord);
+        assert($recordB instanceof OrganizationPatientRecord);
 
         app(TenantContext::class)->forget();
 
-        return [$organizationA, $organizationB, $encounterA, $encounterB];
+        return [$organizationA, $organizationB, $recordA, $recordB];
     }
 
     private function makeOrganization(): Organization

@@ -29,17 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, OrganizationPatientRecord> $organizationRecords
  * @property-read Collection<int, Guardianship> $guardianshipsAsWard
  * @property-read Collection<int, Guardianship> $guardianshipsAsGuardian
- * @property-read Collection<int, Encounter> $encounters
- * @property-read Collection<int, ClinicalNote> $clinicalNotes
- * @property-read Collection<int, Allergy> $allergies
- * @property-read Collection<int, Medication> $medications
- * @property-read Collection<int, Condition> $conditions
- * @property-read Collection<int, Observation> $observations
- * @property-read Collection<int, ToothEvent> $toothEvents
- * @property-read Collection<int, TreatmentPlan> $treatmentPlans
- * @property-read Collection<int, Procedure> $procedures
  * @property-read Collection<int, Appointment> $appointments
- * @property-read Collection<int, TriageAssessment> $triageAssessments
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
  * @property-read Collection<int, PracticeRelationship> $practiceRelationships
  * @property-read Collection<int, ConsentGrant> $consentGrants
@@ -107,91 +97,11 @@ class PatientIdentity extends Model
     }
 
     /**
-     * @return HasMany<Encounter, $this>
-     */
-    public function encounters(): HasMany
-    {
-        return $this->hasMany(Encounter::class);
-    }
-
-    /**
-     * @return HasMany<ClinicalNote, $this>
-     */
-    public function clinicalNotes(): HasMany
-    {
-        return $this->hasMany(ClinicalNote::class);
-    }
-
-    /**
-     * @return HasMany<Allergy, $this>
-     */
-    public function allergies(): HasMany
-    {
-        return $this->hasMany(Allergy::class);
-    }
-
-    /**
-     * @return HasMany<Medication, $this>
-     */
-    public function medications(): HasMany
-    {
-        return $this->hasMany(Medication::class);
-    }
-
-    /**
-     * @return HasMany<Condition, $this>
-     */
-    public function conditions(): HasMany
-    {
-        return $this->hasMany(Condition::class);
-    }
-
-    /**
-     * @return HasMany<Observation, $this>
-     */
-    public function observations(): HasMany
-    {
-        return $this->hasMany(Observation::class);
-    }
-
-    /**
-     * @return HasMany<ToothEvent, $this>
-     */
-    public function toothEvents(): HasMany
-    {
-        return $this->hasMany(ToothEvent::class);
-    }
-
-    /**
-     * @return HasMany<TreatmentPlan, $this>
-     */
-    public function treatmentPlans(): HasMany
-    {
-        return $this->hasMany(TreatmentPlan::class);
-    }
-
-    /**
-     * @return HasMany<Procedure, $this>
-     */
-    public function procedures(): HasMany
-    {
-        return $this->hasMany(Procedure::class);
-    }
-
-    /**
      * @return HasMany<Appointment, $this>
      */
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
-    }
-
-    /**
-     * @return HasMany<TriageAssessment, $this>
-     */
-    public function triageAssessments(): HasMany
-    {
-        return $this->hasMany(TriageAssessment::class);
     }
 
     /**

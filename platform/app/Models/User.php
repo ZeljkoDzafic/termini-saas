@@ -41,7 +41,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read Collection<int, ProviderLicense> $verifiedProviderLicenses
  * @property-read Collection<int, LocationClosure> $createdLocationClosures
  * @property-read Collection<int, ResourceBlock> $createdResourceBlocks
- * @property-read Collection<int, TriageAssessment> $reviewedTriageAssessments
  * @property-read Collection<int, Document> $uploadedDocuments
  * @property-read Collection<int, Guardianship> $guardianshipsAsGuardian
  * @property-read Collection<int, AccessAuditLog> $actedAccessAuditLogs
@@ -260,14 +259,6 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     public function createdResourceBlocks(): HasMany
     {
         return $this->hasMany(ResourceBlock::class, 'created_by');
-    }
-
-    /**
-     * @return HasMany<TriageAssessment, $this>
-     */
-    public function reviewedTriageAssessments(): HasMany
-    {
-        return $this->hasMany(TriageAssessment::class, 'reviewed_by');
     }
 
     /**

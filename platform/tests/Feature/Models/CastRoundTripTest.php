@@ -10,7 +10,6 @@ use App\Models\LocationClosure;
 use App\Models\LocationOpeningHour;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
-use App\Models\ToothEvent;
 use App\Support\Database\Values\DateRange;
 use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\TenantContext;
@@ -122,31 +121,5 @@ final class CastRoundTripTest extends TestCase
 
         $this->assertSame($scopes, $fresh->scopes);
         $this->assertSame([], $fresh->source_organization_ids);
-    }
-
-    public function test_array_of_strings_round_trips_through_tooth_events_surfaces(): void
-    {
-        $organization = Organization::create([
-            'legal_name' => 'Ordinacija d.o.o.',
-            'public_name' => 'Ordinacija',
-            'country_code' => 'BA',
-        ]);
-        $patientIdentity = PatientIdentity::create([]);
-
-        $surfaces = ['mesial', 'distal', 'occlusal'];
-
-        $toothEvent = ToothEvent::create([
-            'organization_id' => $organization->id,
-            'patient_identity_id' => $patientIdentity->id,
-            'dentition' => 'permanent',
-            'tooth_code' => '11',
-            'surfaces' => $surfaces,
-            'event_type' => 'caries',
-        ]);
-
-        app(TenantContext::class)->set($organization->id);
-        $fresh = ToothEvent::query()->findOrFail($toothEvent->id);
-
-        $this->assertSame($surfaces, $fresh->surfaces);
     }
 }

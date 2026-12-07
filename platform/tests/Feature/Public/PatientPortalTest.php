@@ -34,14 +34,12 @@ final class PatientPortalTest extends TestCase
         $this->get(route('patient.portal'))->assertRedirect();
     }
 
-    public function test_login_page_is_reachable_anonymously_and_offers_emergency_without_signing_in(): void
+    public function test_login_page_is_reachable_anonymously(): void
     {
         $response = $this->get(route('patient.login-page'));
 
         $response->assertOk();
         $response->assertSee(__('ui.portal_login_title'));
-        // Ustav §1 / pravilo 8: hitni kontakt dostupan i sa ekrana za prijavu.
-        $response->assertSee(route('public.emergency'), false);
     }
 
     public function test_patient_sees_own_consents_but_never_another_patients(): void

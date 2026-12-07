@@ -24,12 +24,11 @@ final class LandingPageTest extends TestCase
         $response->assertSee('Pronađi ordinaciju');
     }
 
-    public function test_landing_page_links_to_directory_and_emergency(): void
+    public function test_landing_page_links_to_directory(): void
     {
         $response = $this->get('/');
 
         $response->assertOk();
         $response->assertSee('/ordinacije', false);
-        $response->assertSee('/hitna-intervencija', false);
     }
 }

@@ -4,20 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Consent;
 
-use App\Domain\Clinical\Odontogram\FdiToothCode;
-use App\Domain\Clinical\Odontogram\ToothEventRecorder;
-use App\Domain\Clinical\Odontogram\ToothEventStatus;
-use App\Domain\Clinical\Odontogram\ToothEventType;
-use App\Domain\Clinical\Odontogram\ToothScope;
-use App\Domain\Clinical\TreatmentPlan\PatientPlanAcceptance;
-use App\Domain\Clinical\TreatmentPlan\TreatmentPlanService;
 use App\Enums\AppointmentStatus;
-use App\Enums\ClinicalRecordStatus;
-use App\Enums\TreatmentPlanStatus;
 use App\Livewire\Patient\PatientPortal;
 use App\Models\Appointment;
 use App\Models\PatientIdentity;
-use App\Models\TreatmentPlan;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -113,74 +103,5 @@ final class PatientPortalAppointmentsTest extends TestCase
         $this->assertStringContainsString('BEGIN:VEVENT', $body);
         $this->assertStringContainsString('UID:'.$mine->id, $body);
         $this->assertStringStartsWith('text/calendar', (string) $response->headers->get('Content-Type'));
-    }
-
-    public function test_patient_sees_own_teeth_chart_and_history(): void
-    {
-        [$user, $patient, $mine] = $this->patientWithAppointments();
-        app(TenantContext::class)->set($mine->organization_id);
-        app(ToothEventRecorder::class)->record(
-            $mine->organization_id,
-            $patient->id,
-            (string) $mine->provider_id,
-            ToothScope::tooth(FdiToothCode::fromString('26')),
-            ToothEventType::Procedure,
-            ToothEventStatus::Completed,
-            clinicalCode: 'crown',
-        );
-        app(TenantContext::class)->forget();
-
-        $this->actingAs($user);
-        $portal = Livewire::test(PatientPortal::class);
-        $portal->call('setTab', 'teeth');
-        $portal->assertSeeHtml('data-odontogram-v2');
-        $portal->assertSee(__('practice.odontogram.findings.crown'));
-    }
-
-    public function test_patient_accepts_proposed_plan_with_estimate(): void
-    {
-        [$user, $patient, $mine] = $this->patientWithAppointments();
-        app(TenantContext::class)->set($mine->organization_id);
-        $plan = app(TreatmentPlanService::class)->propose(
-            organizationId: $mine->organization_id,
-            patientIdentityId: $patient->id,
-            authorProviderId: (string) $mine->provider_id,
-            title: 'Sanacija donje vilice',
-            description: ['note' => null, 'estimate' => '450.00'],
-        );
-        app(TenantContext::class)->forget();
-
-        $this->actingAs($user);
-        $portal = Livewire::test(PatientPortal::class);
-        $portal->call('setTab', 'teeth');
-        $portal->assertSee('Sanacija donje vilice');
-        $portal->assertSee('450,00');
-        $portal->call('acceptPlan', $plan->id);
-        $portal->assertSet('notice', __('ui.portal_plan_accepted'));
-
-        $fresh = TreatmentPlan::withoutTenantScope()->findOrFail($plan->id);
-        $this->assertSame(TreatmentPlanStatus::Accepted, $fresh->status);
-        $this->assertNotNull($fresh->patient_accepted_at);
-    }
-
-    public function test_corrected_plan_version_is_neither_offered_nor_acceptable(): void
-    {
-        [, $patient, $mine] = $this->patientWithAppointments();
-        app(TenantContext::class)->set($mine->organization_id);
-        $plan = app(TreatmentPlanService::class)->propose(
-            organizationId: $mine->organization_id,
-            patientIdentityId: $patient->id,
-            authorProviderId: (string) $mine->provider_id,
-            title: 'Stara verzija',
-            description: ['note' => null, 'estimate' => '100.00'],
-        );
-        $plan->forceFill(['record_status' => ClinicalRecordStatus::Corrected])->save();
-        app(TenantContext::class)->forget();
-
-        $service = app(PatientPlanAcceptance::class);
-        $this->assertSame([], $service->proposed($patient));
-
-        $this->expectException(\RuntimeException::class);
-        $service->accept($patient, $plan->id);
     }
 }

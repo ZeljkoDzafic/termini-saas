@@ -6,12 +6,10 @@ namespace Tests\Feature\Authorization;
 
 use App\Enums\ConsentStatus;
 use App\Models\ConsentGrant;
-use App\Models\Encounter;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
-use App\Models\Provider;
 use App\Models\User;
 use App\Support\Authorization\AccessEvaluator;
 use App\Support\Authorization\Permission;
@@ -20,7 +18,6 @@ use App\Support\Authorization\RecordScope;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 /**
@@ -240,71 +237,6 @@ final class AccessEvaluatorTest extends TestCase
         $this->assertStringContainsString('record_scope', $decision->reason);
     }
 
-    /**
-     * Zatvara krug izmedju "formula je ispravna" i "stvarno je ozicena na Gate" — isti poziv koji
-     * bi napravio kontroler/Filament resurs (Gate::forUser($user)->allows('view', $encounter)),
-     * ne AccessEvaluator direktno. EncounterPolicy::view() delegira preko
-     * Policies\Concerns\EvaluatesAccess::decide() koji cita TRENUTNI TenantContext, ne
-     * $encounter->organization_id — zato se kontekst mora eksplicitno postaviti.
-     */
-    public function test_encounter_policy_view_allows_when_formula_passes(): void
-    {
-        $organization = $this->makeOrganization();
-        $user = $this->makeUser();
-        $this->makeMembership($organization, $user, 'dentist');
-
-        $patient = $this->makePatient();
-        $this->makePracticeRelationship($organization, $patient);
-        $encounter = $this->makeEncounter($organization, $patient, $this->makeProvider());
-
-        app(TenantContext::class)->set($organization->id);
-
-        $this->assertTrue(Gate::forUser($user)->allows('view', $encounter));
-    }
-
-    /**
-     * T404 kroz stvaran Gate poziv: acting organizacija (TenantContext) je organizacija B, koja
-     * NEMA sopstveni practice_relationship niti consent_grant za ovog pacijenta — iako korisnik
-     * ima aktivnu dentist ulogu bas u organizaciji B. Ordinacija B ne smije vidjeti zapis
-     * ordinacije A.
-     */
-    public function test_encounter_policy_view_denies_cross_tenant_access_without_consent(): void
-    {
-        $organizationA = $this->makeOrganization();
-        $organizationB = $this->makeOrganization();
-
-        $user = $this->makeUser();
-        $this->makeMembership($organizationB, $user, 'dentist');
-
-        $patient = $this->makePatient();
-        $this->makePracticeRelationship($organizationA, $patient);
-        $encounter = $this->makeEncounter($organizationA, $patient, $this->makeProvider());
-
-        app(TenantContext::class)->set($organizationB->id);
-
-        $this->assertFalse(Gate::forUser($user)->allows('view', $encounter));
-        $this->assertTrue(Gate::forUser($user)->denies('view', $encounter));
-    }
-
-    /**
-     * role_permission faktor kroz Gate: reception nema ClinicalRead (RolePermissionMapTest),
-     * pa ni u sopstvenoj organizaciji, sa vazecim care_relationship, ne smije vidjeti encounter.
-     */
-    public function test_encounter_policy_view_denies_role_without_clinical_read(): void
-    {
-        $organization = $this->makeOrganization();
-        $user = $this->makeUser();
-        $this->makeMembership($organization, $user, 'reception');
-
-        $patient = $this->makePatient();
-        $this->makePracticeRelationship($organization, $patient);
-        $encounter = $this->makeEncounter($organization, $patient, $this->makeProvider());
-
-        app(TenantContext::class)->set($organization->id);
-
-        $this->assertFalse(Gate::forUser($user)->allows('view', $encounter));
-    }
-
     private function makeOrganization(): Organization
     {
         return Organization::create([
@@ -361,21 +293,6 @@ final class AccessEvaluatorTest extends TestCase
             'valid_from' => $validFrom,
             'valid_until' => $validUntil,
             'notice_version' => 'v1',
-        ]);
-    }
-
-    private function makeProvider(): Provider
-    {
-        return Provider::create(['display_name' => 'Dr. Test '.uniqid()]);
-    }
-
-    private function makeEncounter(Organization $organization, PatientIdentity $patient, Provider $provider): Encounter
-    {
-        return Encounter::create([
-            'organization_id' => $organization->id,
-            'patient_identity_id' => $patient->id,
-            'provider_id' => $provider->id,
-            'started_at' => CarbonImmutable::now(),
         ]);
     }
 }

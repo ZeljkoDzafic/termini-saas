@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Languages;
 
 use App\Domain\Directory\Languages\LocalizedField;
-use App\Models\ClinicalNote;
-use LogicException;
 use Tests\TestCase;
 
 /**
@@ -66,13 +64,5 @@ final class LocalizedFieldFallbackTest extends TestCase
 
         // Polje sa iskljucivo praznim stringovima je semanticki prazno — takodje null.
         $this->assertNull(LocalizedField::resolve(['bs' => '', 'en' => ''], 'bs'));
-    }
-
-    public function test_clinical_models_are_rejected_by_the_guard(): void
-    {
-        // Ustav §1: klinicki sadrzaj se NE prevodi ovim mehanizmom — guard mora baciti izuzetak.
-        $this->expectException(LogicException::class);
-
-        LocalizedField::assertNotClinicalModel(new ClinicalNote);
     }
 }

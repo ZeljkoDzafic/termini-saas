@@ -44,7 +44,7 @@ final class DeployCheckTest extends TestCase
             FROM pg_class c
             JOIN pg_namespace n ON n.oid = c.relnamespace
             WHERE n.nspname = current_schema()
-              AND c.relname IN ('clinical_notes', 'encounters', 'appointments')
+              AND c.relname IN ('organization_patient_records', 'documents', 'appointments')
         ");
 
         $this->assertCount(3, $rows);

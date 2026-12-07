@@ -13,13 +13,11 @@ use App\Domain\Scheduling\AppointmentLifecycleService;
 use App\Domain\Scheduling\NoShowService;
 use App\Filament\Practice\Pages\Reports;
 use App\Filament\Practice\Resources\Invoices\Tables\InvoiceActions;
-use App\Models\Condition;
 use App\Models\PatientIdentity;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
 
@@ -76,32 +74,5 @@ final class PracticeReportsTest extends TestCase
 
             $this->assertSame($allowed, Reports::canAccess(), $role->value);
         }
-    }
-
-    public function test_diagnoses_by_icd10_are_aggregated_for_clinical_roles_only(): void
-    {
-        Filament::setCurrentPanel(Filament::getPanel('practice'));
-        $practice = $this->makeBookablePractice(Role::OwnerAdmin);
-        $this->actAs($practice);
-        foreach (['Prvi', 'Drugi'] as $name) {
-            Condition::query()->create([
-                'organization_id' => $practice['organization']->id,
-                'patient_identity_id' => $this->makePatient($practice['organization'], $name)->id,
-                'author_provider_id' => $practice['provider']->id,
-                'condition_code' => 'K02.1',
-                'condition_text' => 'Karijes dentina',
-            ]);
-        }
-
-        $rows = app(PracticeReport::class)->diagnoses(now()->subDay()->toImmutable(), now()->addDay()->toImmutable());
-        $this->assertSame('K02.1', $rows[0]['code']);
-        $this->assertSame(2, $rows[0]['count']);
-        $this->assertSame(2, $rows[0]['patients']);
-
-        Livewire::test(Reports::class)->assertSee('K02.1');
-
-        $finance = $this->makeBookablePractice(Role::Finance);
-        $this->actAs($finance);
-        $this->assertFalse((new Reports)->canSeeDiagnoses());
     }
 }

@@ -50,8 +50,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, \App\Models\Resource> $resources
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
- * @property-read Collection<int, EmergencyDutyShift> $emergencyDutyShifts
- * @property-read Collection<int, EmergencyRoutingLog> $emergencyRoutingLogsServed
  * @property-read Collection<int, PublicProfile> $publicProfiles
  * @property-read Collection<int, SponsoredCampaign> $sponsoredCampaigns
  * @property-read Organization|null $organization
@@ -215,22 +213,6 @@ class Location extends Model
     public function waitlistEntries(): HasMany
     {
         return $this->hasMany(WaitlistEntry::class);
-    }
-
-    /**
-     * @return HasMany<EmergencyDutyShift, $this>
-     */
-    public function emergencyDutyShifts(): HasMany
-    {
-        return $this->hasMany(EmergencyDutyShift::class);
-    }
-
-    /**
-     * @return HasMany<EmergencyRoutingLog, $this>
-     */
-    public function emergencyRoutingLogsServed(): HasMany
-    {
-        return $this->hasMany(EmergencyRoutingLog::class, 'served_location_id');
     }
 
     /**

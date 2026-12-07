@@ -33,18 +33,11 @@ final class PracticeLocaleParityTest extends TestCase
      * @var list<string>
      */
     private const array LEGACY_ALLOWLIST = [
-        'app/Filament/Practice/Resources/Allergies/',
-        'app/Filament/Practice/Resources/ClinicalNotes/',
-        'app/Filament/Practice/Resources/Conditions/',
-        'app/Filament/Practice/Resources/EmergencyDutyShifts/',
-        'app/Filament/Practice/Resources/Encounters/',
         'app/Filament/Practice/Resources/LocationClosures/',
         'app/Filament/Practice/Resources/LocationLanguages/',
         'app/Filament/Practice/Resources/LocationOpeningHours/',
         'app/Filament/Practice/Resources/Locations/',
-        'app/Filament/Practice/Resources/Medications/',
         'app/Filament/Practice/Resources/OrganizationPatientRecords/',
-        'app/Filament/Practice/Resources/Procedures/',
         'app/Filament/Practice/Resources/ProviderAbsences/',
         'app/Filament/Practice/Resources/ProviderCredentials/',
         'app/Filament/Practice/Resources/ProviderEducation/',
@@ -53,9 +46,6 @@ final class PracticeLocaleParityTest extends TestCase
         'app/Filament/Practice/Resources/ProviderProfiles/',
         'app/Filament/Practice/Resources/Resources/',
         'app/Filament/Practice/Resources/Services/',
-        'app/Filament/Practice/Resources/TreatmentPlans/',
-        'app/Filament/Practice/Resources/TriageAssessments/',
-        'resources/views/filament/practice/resources/organization-patient-records/',
     ];
 
     /**

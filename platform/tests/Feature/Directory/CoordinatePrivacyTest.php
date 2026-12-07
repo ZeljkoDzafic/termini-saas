@@ -54,7 +54,6 @@ final class CoordinatePrivacyTest extends TestCase
             ->all();
 
         $this->assertNotEmpty($tables, 'information_schema nije vratio nijednu tabelu — provjeri konekciju.');
-        $this->assertContains('emergency_routing_logs', $tables);
         $this->assertContains('access_audit_logs', $tables);
 
         foreach ($tables as $table) {

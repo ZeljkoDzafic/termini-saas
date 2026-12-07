@@ -22,7 +22,6 @@ final class PublicEndpointCachingTest extends TestCase
         parent::setUp();
 
         RateLimiter::clear('public:127.0.0.1');
-        RateLimiter::clear('public-emergency:127.0.0.1');
     }
 
     public function test_practice_search_response_carries_public_max_age_60(): void
@@ -41,19 +40,6 @@ final class PublicEndpointCachingTest extends TestCase
         $this->assertCacheControlHasDirectives($response, ['public', 'max-age=60']);
     }
 
-    public function test_emergency_response_carries_explicit_no_store(): void
-    {
-        $response = $this->getJson('/public/emergency/nearby');
-
-        // Symfony\Component\HttpFoundation\ResponseHeaderBag::computeCacheControlValue() sam
-        // dodaje ", private" na svaki Cache-Control koji eksplicitno ne navede "public"/"private"
-        // (konzervativan podrazumijevani izbor) — "no-store, private" je funkcionalno identicno
-        // "no-store" (nikad se ne kesira, ma gdje), pa se ovdje provjerava sadrzaj, ne tacan string.
-        $cacheControl = $response->headers->get('Cache-Control');
-        $this->assertNotNull($cacheControl);
-        $this->assertStringContainsString('no-store', $cacheControl);
-    }
-
     public function test_practice_search_is_rate_limited_after_60_requests_per_minute(): void
     {
         for ($i = 0; $i < 60; $i++) {
@@ -61,16 +47,6 @@ final class PublicEndpointCachingTest extends TestCase
         }
 
         $this->getJson('/public/practices?city=Sarajevo')->assertStatus(429);
-    }
-
-    public function test_emergency_endpoint_has_a_more_lenient_rate_limit_than_the_general_public_limit(): void
-    {
-        // Blazi limit (120/min) znaci da 61 uzastopnih zahtjeva — sto vec blokira /public/practices
-        // iznad — na hitnom putu i dalje prolazi. Ne testiramo puni prag od 120 (sporo, i nije
-        // poenta ovog testa) nego samo da je ocigledno blazi od opsteg javnog limita.
-        for ($i = 0; $i < 61; $i++) {
-            $this->getJson('/public/emergency/nearby')->assertOk();
-        }
     }
 
     /**

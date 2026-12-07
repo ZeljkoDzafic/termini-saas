@@ -8,13 +8,11 @@ use App\Domain\Availability\AbsenceService;
 use App\Domain\Availability\AvailabilityEngine;
 use App\Domain\Availability\ClosureImpactAnalyzer;
 use App\Domain\Availability\ClosureService;
-use App\Domain\Availability\IntervalSet;
 use App\Domain\Availability\OpeningHoursResolver;
 use App\Domain\Availability\UnresolvedAppointmentImpactException;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentResource;
-use App\Models\EmergencyDutyShift;
 use App\Models\LocationClosure;
 use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\TenantContext;
@@ -33,38 +31,6 @@ final class IntervalPropertyTest extends TestCase
 {
     use BookingFixtures;
     use DatabaseTransactions;
-
-    /**
-     * Dezurna smjena 22:00-02:00 (ADR-0010) mora se u bazi cuvati/citati kao JEDAN neprekinut
-     * tstzrange koji prelazi datumsku granicu — "otvoreno"/pokriveno u 01:00 mora biti true.
-     */
-    public function test_duty_shift_spanning_midnight_is_a_single_continuous_interval_after_db_roundtrip(): void
-    {
-        $organization = $this->makeOrganization();
-        $location = $this->makeLocation($organization, ['emergency_capable' => true]);
-
-        app(TenantContext::class)->set($organization->id);
-
-        $start = CarbonImmutable::parse('2026-03-10 22:00:00', 'Europe/Sarajevo');
-        $end = CarbonImmutable::parse('2026-03-11 02:00:00', 'Europe/Sarajevo');
-
-        $shift = EmergencyDutyShift::create([
-            'organization_id' => $organization->id,
-            'location_id' => $location->id,
-            'slot' => new TimeRange($start, $end),
-            'walk_in_only' => false,
-            'published' => true,
-        ]);
-
-        $fresh = EmergencyDutyShift::query()->findOrFail($shift->id);
-        $midnightPlusOneHour = CarbonImmutable::parse('2026-03-11 01:00:00', 'Europe/Sarajevo');
-
-        $this->assertTrue(
-            IntervalSet::of($fresh->slot)->containsInstant($midnightPlusOneHour),
-            'Dezurna smjena preko ponoci mora nakon DB round-trip-a i dalje pokrivati trenutak 01:00 sljedeceg dana.',
-        );
-        $this->assertCount(1, IntervalSet::of($fresh->slot)->ranges(), 'Smjena preko ponoci je JEDAN interval, ne dva odvojena dana.');
-    }
 
     /**
      * Prelaz na ljetnje racunanje vremena (Europe/Sarajevo, zadnja nedjelja marta): 02:00-03:00
