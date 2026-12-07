@@ -35,7 +35,6 @@ final class PracticeProfileEndpointTest extends TestCase
             'name',
             'public_slug',
             'city',
-            'emergency_capable',
             'opening_hours',
             'languages',
             'accepting_new_patients',

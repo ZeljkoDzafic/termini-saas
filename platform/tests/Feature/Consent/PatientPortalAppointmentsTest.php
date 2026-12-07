@@ -90,14 +90,14 @@ final class PatientPortalAppointmentsTest extends TestCase
             ->assertSet('notice', __('ui.portal_appointment_cancel_late'));
 
         $this->assertSame(AppointmentStatus::Confirmed, Appointment::withoutTenantScope()->findOrFail($other->id)->status);
-        $this->actingAs($user)->get('/pacijent/termini/'.$other->id.'.ics')->assertNotFound();
+        $this->actingAs($user)->get('/klijent/termini/'.$other->id.'.ics')->assertNotFound();
     }
 
     public function test_ics_contains_time_and_practice_but_no_service(): void
     {
         [$user, , $mine] = $this->patientWithAppointments();
 
-        $response = $this->actingAs($user)->get('/pacijent/termini/'.$mine->id.'.ics')->assertOk();
+        $response = $this->actingAs($user)->get('/klijent/termini/'.$mine->id.'.ics')->assertOk();
         $body = (string) $response->getContent();
 
         $this->assertStringContainsString('BEGIN:VEVENT', $body);

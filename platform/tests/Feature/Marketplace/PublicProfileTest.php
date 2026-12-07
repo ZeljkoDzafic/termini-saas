@@ -213,7 +213,7 @@ final class PublicProfileTest extends TestCase
 
         $this->assertNotEmpty($entries);
 
-        $allowedKeys = ['location_id', 'name', 'city', 'public_slug', 'emergency_capable', 'headline', 'description', 'language_codes'];
+        $allowedKeys = ['location_id', 'name', 'city', 'public_slug', 'headline', 'description', 'language_codes'];
 
         foreach ($entries as $entry) {
             $this->assertEmpty(array_diff(array_keys($entry), $allowedKeys), 'Indeksni zapis sadrzi neocekivano polje van bijele liste javnih polja.');

@@ -20,7 +20,7 @@ class SponsoredCampaignsTable
         return $table
             ->columns([
                 TextColumn::make('organization.public_name')
-                    ->label(PracticeLang::t('platform.ordinacija'))
+                    ->label(PracticeLang::t('platform.biznis'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('location.name')

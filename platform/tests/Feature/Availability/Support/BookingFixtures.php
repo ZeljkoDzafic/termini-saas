@@ -47,7 +47,6 @@ trait BookingFixtures
             'name' => 'Test lokacija',
             'timezone' => 'Europe/Sarajevo',
             'country_code' => 'BA',
-            'emergency_capable' => false,
             'public_listed' => false,
             'geocode_status' => 'pending',
             ...$attributes,

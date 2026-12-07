@@ -60,7 +60,7 @@ class NotificationLogResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label(PracticeLang::t('platform.vrijeme'))->dateTime('d.m.Y H:i', 'Europe/Sarajevo')->sortable(),
-                TextColumn::make('organization.public_name')->label(PracticeLang::t('platform.ordinacija'))->searchable(),
+                TextColumn::make('organization.public_name')->label(PracticeLang::t('platform.biznis'))->searchable(),
                 TextColumn::make('channel')
                     ->label(PracticeLang::t('platform.kanal'))
                     ->formatStateUsing(fn (NotificationChannel $state): string => PracticeLang::t(sprintf('platform.ch_%s', $state->value)))
@@ -100,7 +100,7 @@ class NotificationLogResource extends Resource
                         'failed' => PracticeLang::t('platform.status_failed'),
                     ]),
                 SelectFilter::make('organization_id')
-                    ->label(PracticeLang::t('platform.ordinacija'))
+                    ->label(PracticeLang::t('platform.biznis'))
                     ->relationship('organization', 'public_name')
                     ->searchable(),
                 Filter::make('last_24h')

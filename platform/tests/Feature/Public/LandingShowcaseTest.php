@@ -48,7 +48,7 @@ final class LandingShowcaseTest extends TestCase
             ->assertOk()
             ->assertSee('Vidljiva Ordinacija')
             ->assertDontSee('Bez Radnog Vremena')
-            ->assertSee('/ordinacije?city=Mostar', false);
+            ->assertSee('/biznisi?city=Mostar', false);
     }
 
     public function test_landing_hides_practice_sections_when_directory_is_empty(): void

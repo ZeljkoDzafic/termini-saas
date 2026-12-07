@@ -26,7 +26,7 @@ class OrganizationForm
     {
         return $schema
             ->components([
-                Section::make(PracticeLang::t('platform.ordinacija'))
+                Section::make(PracticeLang::t('platform.biznis'))
                     ->columns(2)
                     ->schema([
                         TextInput::make('legal_name')

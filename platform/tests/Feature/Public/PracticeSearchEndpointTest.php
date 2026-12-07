@@ -86,7 +86,7 @@ final class PracticeSearchEndpointTest extends TestCase
         $this->assertEqualsCanonicalizing(
             [
                 'organization_id', 'location_id', 'public_slug', 'name', 'city', 'distance_km',
-                'open_now', 'languages', 'emergency_capable', 'accepting_new_patients', 'rating',
+                'open_now', 'languages', 'accepting_new_patients', 'rating',
                 'review_count', 'sponsored', 'next_available_slot',
             ],
             array_keys($item),

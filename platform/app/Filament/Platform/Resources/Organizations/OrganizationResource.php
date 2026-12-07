@@ -26,7 +26,7 @@ class OrganizationResource extends Resource
 {
     public static function getNavigationLabel(): string
     {
-        return PracticeLang::t('platform.ordinacije');
+        return PracticeLang::t('platform.biznisi');
     }
 
     public static function getModelLabel(): string
@@ -36,7 +36,7 @@ class OrganizationResource extends Resource
 
     public static function getPluralModelLabel(): string
     {
-        return PracticeLang::t('platform.m_ordinacije');
+        return PracticeLang::t('platform.m_biznisi');
     }
 
     protected static ?string $model = Organization::class;

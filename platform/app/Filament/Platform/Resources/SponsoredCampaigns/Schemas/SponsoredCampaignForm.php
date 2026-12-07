@@ -32,7 +32,7 @@ class SponsoredCampaignForm
                     ->columns(2)
                     ->schema([
                         Select::make('organization_id')
-                            ->label(PracticeLang::t('platform.ordinacija'))
+                            ->label(PracticeLang::t('platform.biznis'))
                             ->options(fn (): array => Organization::query()->orderBy('public_name')->pluck('public_name', 'id')->all())
                             ->searchable()
                             ->required()
