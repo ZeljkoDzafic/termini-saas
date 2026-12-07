@@ -34,8 +34,8 @@ return new class extends Migration
         DB::statement('ALTER TABLE patient_intakes FORCE ROW LEVEL SECURITY');
         DB::statement(<<<'SQL'
             CREATE POLICY tenant_isolation ON patient_intakes
-              USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-              WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
+              USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+              WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
             SQL);
     }
 

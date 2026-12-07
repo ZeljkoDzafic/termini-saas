@@ -154,7 +154,7 @@ final class DeployCheck extends Command
     /**
      * Ziv dokaz da je izolacija fail-closed, ne samo da su politike prisutne.
      *
-     * Cita zasticenu tabelu BEZ postavljenog `dentalhub.organization_id`. Ako se vrati bilo koji
+     * Cita zasticenu tabelu BEZ postavljenog `termini.organization_id`. Ako se vrati bilo koji
      * red, RLS ne vazi za rolu pod kojom aplikacija stvarno radi — bez obzira sto metapodaci
      * kazu da su politike na mjestu.
      */
@@ -166,7 +166,7 @@ final class DeployCheck extends Command
             // RESET (ne SET na prazan string) da provjera ne zavisi od stanja prethodne sesije;
             // politika koristi NULLIF(..., '') pa su oba slucaja fail-closed, ali RESET je ono
             // sto stvarno oponasa svjezu konekciju bez tenant konteksta.
-            DB::statement('RESET dentalhub.organization_id');
+            DB::statement('RESET termini.organization_id');
 
             /** @var object{count: int}|null $result */
             $result = DB::selectOne('SELECT count(*) AS count FROM organization_patient_records');

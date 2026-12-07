@@ -45,7 +45,6 @@ final class PracticeDirectory extends Component
     public bool $openNow = false;
 
     #[Url(except: false)]
-    public bool $emergency = false;
 
     public string $sort = 'relevance';
 
@@ -233,7 +232,7 @@ final class PracticeDirectory extends Component
             service: trim($this->service) !== '' ? trim($this->service) : null,
             language: $this->language !== '' ? $this->language : null,
             openNow: $this->openNow ? true : null,
-            emergency: $this->emergency ? true : null,
+            emergency: null,
             sort: PracticeSearchSort::tryFrom($this->sort) ?? PracticeSearchSort::Relevance,
             page: $this->page,
             perPage: 12,

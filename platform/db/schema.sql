@@ -1082,12 +1082,12 @@ CREATE INDEX idx_subscriptions_org ON subscriptions(organization_id);
 -- 13 Row Level Security
 -- ============================================================
 
--- Kontrakt: aplikacija mora izvršiti `SET LOCAL dentalhub.organization_id = '<uuid>'` na početku
+-- Kontrakt: aplikacija mora izvršiti `SET LOCAL termini.organization_id = '<uuid>'` na početku
 -- SVAKE tenant transakcije (Laravel middleware, prije bilo kog upita nad tabelama ispod). Laravel
 -- global scope nad organization_id je pomoć za ergonomiju upita, NIJE zamjena za RLS — global
 -- scope se lako zaobiđe (raw query, zaboravljen scope, drugi kontekst), RLS ne.
 --
--- Politika je default-deny: ako `dentalhub.organization_id` nije postavljen, current_setting
+-- Politika je default-deny: ako `termini.organization_id` nije postavljen, current_setting
 -- vraća NULL, poređenje organization_id = NULL je NULL (nije TRUE), pa red nije vidljiv.
 --
 -- RLS namjerno NE pokriva cross-tenant čitanje kroz consent_grants (ordinacija B koja čita
@@ -1099,68 +1099,68 @@ CREATE INDEX idx_subscriptions_org ON subscriptions(organization_id);
 ALTER TABLE practice_notices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE practice_notices FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON practice_notices
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE invoice_installments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE invoice_installments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON invoice_installments
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE staff_invitations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE staff_invitations FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON staff_invitations
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE practice_team_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE practice_team_members FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON practice_team_members
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE practice_media ENABLE ROW LEVEL SECURITY;
 ALTER TABLE practice_media FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON practice_media
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE inventory_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventory_items FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON inventory_items
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE inventory_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventory_movements FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON inventory_movements
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE patient_intakes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patient_intakes FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON patient_intakes
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE organization_patient_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE organization_patient_records FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON organization_patient_records
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE documents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON documents
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 ALTER TABLE appointments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE appointments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON appointments
-  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid);
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 
 -- ============================================================

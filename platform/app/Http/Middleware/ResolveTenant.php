@@ -38,7 +38,7 @@ use Symfony\Component\HttpFoundation\Response;
  * za cross-tenant curenje.
  *
  * Rješenje: cijeli ostatak zahtjeva (sve rute/kontroleri iza ovog middleware-a) se omotava u
- * DB::transaction(). Time je `dentalhub.organization_id` garantovano vidljiv SVIM upitima unutar
+ * DB::transaction(). Time je `termini.organization_id` garantovano vidljiv SVIM upitima unutar
  * zahtjeva bez obzira na njihov broj, a pisanja se commituju atomarno na kraju zahtjeva ili
  * potpuno poništavaju ako zahtjev baci izuzetak (npr. policy odbije akciju usred obrade).
  * Alternativa (`set_config(..., false)` — sesijski) je odbačena jer bi zahtijevala disciplinovano

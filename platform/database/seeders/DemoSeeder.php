@@ -53,7 +53,7 @@ use Illuminate\Support\Str;
  *    postoji jer je `mojzubar.app` trenutno prezentacioni sajt, gdje demo JESTE svrha.
  *
  * 3. Klinicki podaci (kartoni, dijagnoze, terapije) se NAMJERNO ne seeduju. Te tabele su pod RLS
- *    politikama koje traze `dentalhub.organization_id` u DB sesiji (vidi
+ *    politikama koje traze `termini.organization_id` u DB sesiji (vidi
  *    App\Support\Tenancy\SetsPostgresTenantVariable), a seeder ne prolazi kroz tenant middleware.
  *    Vaznije: prazan karton je posten demo — izmisljena anamneza na ekranu ume da se procita kao
  *    stvarni podatak. Sve sto je ovdje su podaci ORGANIZACIJE, ne pacijenta.

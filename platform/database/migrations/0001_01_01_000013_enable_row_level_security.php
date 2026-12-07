@@ -5,13 +5,13 @@ use Illuminate\Support\Facades\DB;
 
 // db/schema.sql sekcija 13 "Row Level Security".
 //
-// Kontrakt: aplikacija mora izvrsiti `SET LOCAL dentalhub.organization_id = '<uuid>'` na
+// Kontrakt: aplikacija mora izvrsiti `SET LOCAL termini.organization_id = '<uuid>'` na
 // pocetku SVAKE tenant transakcije (Laravel middleware, prije bilo kog upita nad tabelama
 // ispod). Laravel global scope nad organization_id je pomoc za ergonomiju upita, NIJE
 // zamjena za RLS - global scope se lako zaobidje (raw query, zaboravljen scope, drugi
 // kontekst), RLS ne.
 //
-// Politika je default-deny: ako `dentalhub.organization_id` nije postavljen,
+// Politika je default-deny: ako `termini.organization_id` nije postavljen,
 // NULLIF(..., '') je obavezan, ne kozmetika: current_setting(x, true) vraca NULL samo ako
 // varijabla NIKAD nije postavljena u sesiji, a PRAZAN STRING ako je postavljena pa resetovana.
 // Bez NULLIF-a, ''::uuid baca "invalid input syntax for type uuid" i svaki upit nad zasticenom
@@ -47,8 +47,8 @@ return new class extends Migration
             DB::statement("ALTER TABLE {$table} FORCE ROW LEVEL SECURITY");
             DB::statement("
                 CREATE POLICY tenant_isolation ON {$table}
-                  USING (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
-                  WITH CHECK (organization_id = NULLIF(current_setting('dentalhub.organization_id', true), '')::uuid)
+                  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+                  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
             ");
         }
     }

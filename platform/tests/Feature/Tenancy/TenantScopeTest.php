@@ -97,7 +97,7 @@ final class TenantScopeTest extends TestCase
         DB::transaction(function () use ($organization): void {
             (new SetsPostgresTenantVariable)->set($organization->id);
 
-            $row = (array) DB::selectOne("SELECT current_setting('dentalhub.organization_id', true) AS value");
+            $row = (array) DB::selectOne("SELECT current_setting('termini.organization_id', true) AS value");
 
             $this->assertSame($organization->id, $row['value']);
         });

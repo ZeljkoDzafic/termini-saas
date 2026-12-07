@@ -16,8 +16,8 @@ services:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_DATABASE: terminihub
-      DB_USERNAME: terminihub
+      DB_DATABASE: termini
+      DB_USERNAME: termini
       DB_PASSWORD: local-only
       REDIS_HOST: redis
       MAIL_MAILER: smtp
@@ -41,8 +41,8 @@ services:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_DATABASE: terminihub
-      DB_USERNAME: terminihub
+      DB_DATABASE: termini
+      DB_USERNAME: termini
       DB_PASSWORD: local-only
       REDIS_HOST: redis
 
@@ -60,16 +60,16 @@ services:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_DATABASE: terminihub
-      DB_USERNAME: terminihub
+      DB_DATABASE: termini
+      DB_USERNAME: termini
       DB_PASSWORD: local-only
       REDIS_HOST: redis
 
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: terminihub
-      POSTGRES_USER: terminihub
+      POSTGRES_DB: termini
+      POSTGRES_USER: termini
       POSTGRES_PASSWORD: local-only
     volumes:
       - pgdata:/var/lib/postgresql/data

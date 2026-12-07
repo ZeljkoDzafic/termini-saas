@@ -43,7 +43,7 @@
 --
 -- Rola JESTE vlasnik tabela i JESTE ta pod kojom aplikacija radi — to je svjesna odluka. RLS na
 -- vlasnika svejedno važi zahvaljujući `FORCE ROW LEVEL SECURITY` iz migracije
--- 0001_01_01_000013 (izmjereno na PostgreSQL 17: upit bez `dentalhub.organization_id` vraća 0
+-- 0001_01_01_000013 (izmjereno na PostgreSQL 17: upit bez `termini.organization_id` vraća 0
 -- redova i kad rola posjeduje tabelu). Cijena te odluke je zapisana u
 -- docs/operations/DEPLOYMENT.md § Jedna aplikaciona rola.
 SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE', :'app_role')

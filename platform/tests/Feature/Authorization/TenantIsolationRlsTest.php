@@ -98,7 +98,7 @@ final class TenantIsolationRlsTest extends TestCase
         // set_config(..., false) = session-scoped, sto je ovdje ispravno jer test drzi jednu
         // konekciju i sam je zatvara. ResolveTenant u aplikaciji koristi transakcijski scope —
         // vidi tests/Feature/Authorization/TenantIsolationTest za taj put.
-        $connection->select('SELECT set_config(?, ?, false)', ['dentalhub.organization_id', $organizationA->id]);
+        $connection->select('SELECT set_config(?, ?, false)', ['termini.organization_id', $organizationA->id]);
 
         /** @var list<object{id: string}> $rows */
         $rows = $connection->select('SELECT id FROM organization_patient_records');
@@ -137,7 +137,7 @@ final class TenantIsolationRlsTest extends TestCase
         // Slucaj 2: varijabla je postavljena pa resetovana na prazan string — current_setting
         // vraca '' (ne NULL). Bez NULLIF-a u politici ovo bi bacilo
         // "invalid input syntax for type uuid" i vratilo 500 umjesto praznog rezultata.
-        $freshConnection->select('SELECT set_config(?, ?, false)', ['dentalhub.organization_id', '']);
+        $freshConnection->select('SELECT set_config(?, ?, false)', ['termini.organization_id', '']);
 
         /** @var list<object> $resetRows */
         $resetRows = $freshConnection->select('SELECT id FROM organization_patient_records');
@@ -154,7 +154,7 @@ final class TenantIsolationRlsTest extends TestCase
         [$organizationA, $organizationB] = $this->seedTwoTenants();
 
         $connection = DB::connection(self::CONNECTION);
-        $connection->select('SELECT set_config(?, ?, false)', ['dentalhub.organization_id', $organizationA->id]);
+        $connection->select('SELECT set_config(?, ?, false)', ['termini.organization_id', $organizationA->id]);
 
         // WITH CHECK dio politike mora odbiti upis u tudji tenant.
         $this->expectException(QueryException::class);

@@ -1,6 +1,9 @@
 #!/usr/bin/env php
 <?php
 
+// PHP 8.6+ emits deprecations for some framework internals (e.g. spl_object_hash).
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));

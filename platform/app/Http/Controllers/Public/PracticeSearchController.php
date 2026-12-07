@@ -210,7 +210,6 @@ final class PracticeSearchController extends Controller
                 'distance_km' => $result->distanceKm,
                 'open_now' => $result->openNow,
                 'languages' => $result->languageCodes,
-                'emergency_capable' => $result->emergencyCapable,
                 'accepting_new_patients' => $result->acceptingNewPatients,
                 'rating' => $result->ratingAverage,
                 'review_count' => $result->reviewsCount,

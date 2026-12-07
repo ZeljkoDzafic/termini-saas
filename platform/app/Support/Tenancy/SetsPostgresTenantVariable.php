@@ -7,13 +7,13 @@ namespace App\Support\Tenancy;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Postavlja PostgreSQL sesijsku promjenljivu `dentalhub.organization_id` koju RLS politike
+ * Postavlja PostgreSQL sesijsku promjenljivu `termini.organization_id` koju RLS politike
  * citaju (migracija 0001_01_01_000013, db/schema.sql sekcija 13):
  *
- *   current_setting('dentalhub.organization_id', true)::uuid
+ *   current_setting('termini.organization_id', true)::uuid
  *
  * Koristimo `SELECT set_config(name, value, is_local)` umjesto doslovnog
- * `SET LOCAL "dentalhub.organization_id" = ?` jer PostgreSQL SET naredba ne prihvata bind
+ * `SET LOCAL "termini.organization_id" = ?` jer PostgreSQL SET naredba ne prihvata bind
  * parametre — set_config sa is_local=true je funkcionalno identican SET LOCAL (vazi samo do
  * kraja tekuce transakcije) uz bezbjedno parametrizovano prosljedjivanje vrijednosti.
  *
@@ -29,7 +29,7 @@ final class SetsPostgresTenantVariable
     {
         DB::connection($this->connection)->statement(
             'SELECT set_config(?, ?, true)',
-            ['dentalhub.organization_id', $organizationId],
+            ['termini.organization_id', $organizationId],
         );
     }
 }

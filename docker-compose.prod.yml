@@ -139,11 +139,11 @@ services:
       retries: 3
       start_period: 60s
 
-  # Antivirus za otpremljene dokumente (App\Jobs\ScanDocument, CLAMAV_HOST=mojzubar-clamav).
+  # Antivirus za otpremljene dokumente (App\Jobs\ScanDocument, CLAMAV_HOST=termini-clamav).
   # Ime NIJE genericko (`clamav`): svi Coolify resursi dijele mrezu `coolify`, pa bi isto ime u
   # drugoj aplikaciji na serveru moglo odgovoriti umjesto ovog. Potpisi se osvjezavaju sami
   # (freshclam u kontejneru); prvi start traje par minuta i trazi ~1,5 GB RAM-a.
-  mojzubar-clamav:
+  termini-clamav:
     image: clamav/clamav:stable
     restart: unless-stopped
     healthcheck:

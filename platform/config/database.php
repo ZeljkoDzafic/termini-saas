@@ -18,7 +18,7 @@ return [
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
             // Multi-tenant RLS politike (db/schema.sql sekcija 13) rade nad
-            // current_setting('dentalhub.organization_id', ...) unutar public sheme.
+            // current_setting('termini.organization_id', ...) unutar public sheme.
             'search_path' => env('DB_SEARCH_PATH', 'public'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],

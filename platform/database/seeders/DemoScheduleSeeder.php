@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\DB;
  *  3. Termini idu kroz BookingService/IndirectBookingService, kao i stvarni — demo nikad ne
  *     upisuje termin mimo rezervacije resursa (Ustav §5).
  *  4. `appointments` ima FORCE ROW LEVEL SECURITY: svaki upis je u transakciji koja prvo postavi
- *     `dentalhub.organization_id` (isto sto radi ResolveTenant za HTTP zahtjev).
+ *     `termini.organization_id` (isto sto radi ResolveTenant za HTTP zahtjev).
  *  5. Idempotentan na nivou cijelog seta: ako demo ordinacija vec ima buduce termine, ne radi nista.
  */
 class DemoScheduleSeeder extends Seeder

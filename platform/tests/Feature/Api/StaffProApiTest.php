@@ -67,7 +67,7 @@ final class StaffProApiTest extends TestCase
         $request->setUserResolver(fn () => $practice['user']);
 
         $response = app(ResolveApiTenant::class)->handle($request, function (): Response {
-            $row = DB::selectOne("SELECT current_setting('dentalhub.organization_id', true) AS v");
+            $row = DB::selectOne("SELECT current_setting('termini.organization_id', true) AS v");
 
             return response(is_object($row) && is_string($row->v ?? null) ? $row->v : '');
         });

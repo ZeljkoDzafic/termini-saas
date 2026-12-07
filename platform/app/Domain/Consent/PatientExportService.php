@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  * MissingTenantContextException ako TenantContext nije postavljen. Patient-facing rute (ova
  * usluga) NAMJERNO ne prolaze kroz "tenant"/"tenant.required" middleware jer pacijent nije clan
  * nijedne tenant organizacije (isto obrazlozenje kao ConsentGrant — vidi taj model), pa ni
- * aplikacioni TenantContext ni PostgreSQL `dentalhub.organization_id` nisu vec postavljeni kao u
+ * aplikacioni TenantContext ni PostgreSQL `termini.organization_id` nisu vec postavljeni kao u
  * ordinacijskom toku.
  *
  * Ovo NIJE zaobilazenje tenant izolacije nego LEGITIMAN agregat PREKO organizacija na zahtjev
