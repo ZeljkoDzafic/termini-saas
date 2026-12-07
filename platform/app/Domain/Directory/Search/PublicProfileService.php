@@ -79,8 +79,6 @@ final readonly class PublicProfileService
             // pin SU javni za lokaciju (za razliku od licne adrese stomatologa).
             'latitude' => $location->latitude !== null ? (float) $location->latitude : null,
             'longitude' => $location->longitude !== null ? (float) $location->longitude : null,
-            'emergency_capable' => $location->emergency_capable,
-            'emergency_phone' => $location->emergency_phone,
             'open_now' => $this->openNowResolver->isOpenNow($location),
             'opening_hours' => $this->presentOpeningHours($location),
             'languages' => $this->presentLanguages($location),

@@ -144,16 +144,6 @@ class LocationForm
                             ->maxValue(168)
                             ->default(24)
                             ->required(),
-                        Toggle::make('emergency_capable')
-                            ->label(PracticeLang::t('practice.ui.prima_hitne_slucajeve'))
-                            ->live()
-                            ->default(false),
-                        TextInput::make('emergency_phone')
-                            ->label(PracticeLang::t('practice.ui.telefon_za_hitne_slucajeve'))
-                            ->tel()
-                            ->maxLength(50)
-                            ->visible(fn (callable $get): bool => (bool) $get('emergency_capable'))
-                            ->required(fn (callable $get): bool => (bool) $get('emergency_capable')),
                     ]),
             ]);
     }

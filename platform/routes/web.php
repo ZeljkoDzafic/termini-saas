@@ -27,10 +27,14 @@ use Illuminate\Support\Facades\Route;
 // "/public/*" JSON API (routes/api.php): mora biti dostupan anonimno, bez izuzetka.
 Route::get('/', LandingPageController::class)->name('home');
 
-Route::view('/za-ordinacije', 'public.for-practices')->name('public.for-practices');
-Route::get('/ordinacije', PracticeDirectory::class)->name('public.directory');
-Route::get('/ordinacije/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
-Route::get('/ordinacije/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
+Route::view('/za-biznise', 'public.for-practices')->name('public.for-practices');
+Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');
+Route::get('/biznisi/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
+Route::get('/biznisi/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
+
+// Backward-compatible public booking links
+Route::get('/b/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.booking');
+Route::get('/b/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.booking.book');
 
 // Legal stranice — javne, staticne, bez auth-a. Sadrzaj su NACRTI (vidljiv banner na stranici)
 // dok advokat ne odobri tekstove iz docs/legal/*; tada se azuriraju ISKLJUCIVO iz tih fajlova
@@ -53,7 +57,7 @@ Route::get('/cekaonica/{location}', WaitingRoomScreenController::class)
 // Spec 002 PX-14: potvrda/otkaz termina iz podsjetnika. Potpisane rute (organizacija + termin +
 // rok = pocetak termina), bez prijave. Stranica ne prikazuje ime pacijenta ni uslugu.
 // Spec 002 PX-16: QR na recepciji vodi na samoprijavu. Potpis bez isteka (QR je odstampan);
-// bez potpisa niko ne moze slati zahtjeve u ime ordinacije.
+// bez potpisa niko ne moze slati zahtjeve u ime biznisa.
 Route::get('/prijava/{location}', PatientIntakeForm::class)
     ->middleware(['signed', 'throttle:public'])
     ->name('public.intake');
@@ -105,7 +109,8 @@ Route::get('/slike/{media}', PracticeMediaController::class)->whereUuid('media')
 
 // Samostalna registracija: nalog nastaje tek po potvrdi emaila (SignupService). Potvrda je
 // GET (stranica) + POST (akcija), da skeneri linkova u mailu ne potrose token.
-Route::get('/registracija-ordinacije', PracticeSignup::class)->middleware('throttle:public')->name('signup.practice');
+Route::get('/registracija-biznisa', PracticeSignup::class)->middleware('throttle:public')->name('signup.practice');
+Route::get('/registracija-ordinacije', fn () => redirect('/registracija-biznisa'));
 Route::get('/pacijent/registracija', PatientSignup::class)->middleware('throttle:public')->name('signup.patient');
 Route::get('/registracija/potvrda/{token}', [SignupVerifyController::class, 'show'])->middleware('throttle:public')->name('signup.verify');
 Route::post('/registracija/potvrda/{token}', [SignupVerifyController::class, 'store'])->middleware('throttle:public')->name('signup.complete');

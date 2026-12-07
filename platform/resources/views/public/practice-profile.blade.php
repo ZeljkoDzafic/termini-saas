@@ -44,14 +44,6 @@
                 @if (! empty($profile['services']))
                     <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="inline-flex items-center justify-center rounded-2xl bg-brand-950 px-7 py-3.5 text-base font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,26,49,.7)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.book_cta') }}</a>
                 @endif
-                @if ($profile['emergency_capable'])
-                    <div class="shrink-0 rounded-2xl bg-red-50 px-5 py-3.5 text-center ring-1 ring-inset ring-red-100">
-                        <p class="text-xs font-semibold text-red-700">{{ __('ui.accepts_emergencies') }}</p>
-                        @if ($profile['emergency_phone'])
-                            <a href="tel:{{ $profile['emergency_phone'] }}" class="mt-0.5 block text-lg font-semibold tabular-nums tracking-tight text-red-800 hover:underline">{{ $profile['emergency_phone'] }}</a>
-                        @endif
-                    </div>
-                @endif
                 </div>
             </div>
         </div>

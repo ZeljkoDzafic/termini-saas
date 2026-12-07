@@ -31,7 +31,6 @@ use Illuminate\Support\Facades\DB;
  *     public_slug: string|null,
  *     city: string|null,
  *     timezone: string,
- *     emergency_capable: bool,
  *     distance_km: float|null,
  *     rating_avg: string,
  *     reviews_count: int,
@@ -130,10 +129,6 @@ final readonly class PracticeSearchService
             $bindings[] = trim($cityTerm);
         }
 
-        if ($query->emergency === true) {
-            $wheres[] = 'l.emergency_capable = true';
-        }
-
         if ($query->language !== null) {
             $wheres[] = 'EXISTS (SELECT 1 FROM location_languages ll WHERE ll.location_id = l.id AND ll.language_code = ?)';
             $bindings[] = $query->language;
@@ -165,7 +160,6 @@ final readonly class PracticeSearchService
                 l.public_slug,
                 l.city,
                 l.timezone,
-                l.emergency_capable,
                 {$distanceSelect},
                 COALESCE(r.rating_avg, 0) AS rating_avg,
                 COALESCE(r.reviews_count, 0) AS reviews_count,
@@ -228,7 +222,6 @@ final readonly class PracticeSearchService
             ratingAverage: (float) $row->rating_avg,
             reviewsCount: (int) $row->reviews_count,
             acceptingNewPatients: (bool) $row->accepting_new_patients,
-            emergencyCapable: (bool) $row->emergency_capable,
             openNow: $this->openNowResolver->isOpenNow($locationStub),
             languageCodes: $languageCodes,
             sponsored: $row->sponsored_disclosure_label !== null,

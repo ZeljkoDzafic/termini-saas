@@ -22,7 +22,6 @@ final readonly class PracticeSearchResult
         public float $ratingAverage,
         public int $reviewsCount,
         public bool $acceptingNewPatients,
-        public bool $emergencyCapable,
         public bool $openNow,
         public array $languageCodes,
         public bool $sponsored,

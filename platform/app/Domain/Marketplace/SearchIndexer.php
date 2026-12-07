@@ -81,7 +81,6 @@ final readonly class SearchIndexer
             'name' => $location->name,
             'city' => $location->city,
             'public_slug' => $location->public_slug,
-            'emergency_capable' => $location->emergency_capable,
             // $profile je stvarno nullable (?PublicProfile parametar) — PHPStan-ov
             // "nullsafe.neverNull" ovdje je poznati lazno-pozitivan obrazac za `?->x ?? default`
             // koji se javlja bez obzira na stvarnu nullability lijeve strane (isti obrazac u

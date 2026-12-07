@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * Kesira se kratko (60 s): pocetna je najposjecenija stranica, a "otvoreno sada" ne smije biti
  * zastarjelo vise od minute. Kes sadrzi samo javne podatke organizacija, nikad podatke pacijenata.
  *
- * @phpstan-type FeaturedPractice array{name: string, slug: string, city: string, open_now: bool, emergency: bool, languages: list<string>, dentists: int, initials: string}
+ * @phpstan-type FeaturedPractice array{name: string, slug: string, city: string, open_now: bool, languages: list<string>, dentists: int, initials: string}
  * @phpstan-type Showcase array{practices: int, dentists: int, cities: int, featured: list<FeaturedPractice>, popular_cities: list<array{city: string, count: int}>}
  */
 final class LandingShowcase
@@ -73,9 +73,8 @@ final class LandingShowcase
             ->all();
 
         $rows = (clone $visible)
-            ->select('l.id', 'l.name', 'l.public_slug', 'l.city', 'l.emergency_capable')
+            ->select('l.id', 'l.name', 'l.public_slug', 'l.city')
             ->whereNotNull('l.public_slug')
-            ->orderByDesc('l.emergency_capable')
             ->orderBy('l.city')
             ->limit(6)
             ->get();
@@ -109,7 +108,6 @@ final class LandingShowcase
                 'slug' => self::str($row->public_slug ?? null),
                 'city' => self::str($row->city ?? null),
                 'open_now' => $location instanceof Location && $this->openNow->isOpenNow($location),
-                'emergency' => (bool) $row->emergency_capable,
                 'languages' => array_values(array_map(
                     fn (object $lang): string => self::str($lang->language_code ?? null),
                     $languages->get($id)?->all() ?? [],

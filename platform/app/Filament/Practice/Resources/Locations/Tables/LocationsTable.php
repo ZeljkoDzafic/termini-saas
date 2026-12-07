@@ -32,9 +32,6 @@ class LocationsTable
                 IconColumn::make('active')
                     ->label(PracticeLang::t('practice.ui.aktivna'))
                     ->boolean(),
-                IconColumn::make('emergency_capable')
-                    ->label(PracticeLang::t('practice.ui.hitni_slucajevi'))
-                    ->boolean(),
                 IconColumn::make('public_listed')
                     ->label(PracticeLang::t('practice.ui.javno_vidljiva'))
                     ->boolean(),

@@ -34,8 +34,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $street
  * @property GeocodeStatus $geocode_status
  * @property CarbonImmutable|null $geocoded_at
- * @property bool $emergency_capable
- * @property string|null $emergency_phone
  * @property string|null $public_slug
  * @property bool $public_listed
  * @property int $patient_cancel_notice_hours
@@ -118,8 +116,6 @@ class Location extends Model
         'street',
         'geocode_status',
         'geocoded_at',
-        'emergency_capable',
-        'emergency_phone',
         'public_slug',
         'public_listed',
         'patient_cancel_notice_hours',
@@ -136,7 +132,6 @@ class Location extends Model
             'longitude' => 'decimal:6',
             'geocode_status' => GeocodeStatus::class,
             'geocoded_at' => 'immutable_datetime',
-            'emergency_capable' => 'boolean',
             'public_listed' => 'boolean',
             'patient_cancel_notice_hours' => 'integer',
             'widget_origins' => 'array',

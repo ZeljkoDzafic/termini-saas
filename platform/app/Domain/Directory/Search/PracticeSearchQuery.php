@@ -27,7 +27,6 @@ final readonly class PracticeSearchQuery
 
     public ?bool $openNow;
 
-    public ?bool $emergency;
 
     public ?bool $acceptingNewPatients;
 
@@ -48,7 +47,6 @@ final readonly class PracticeSearchQuery
         ?string $service = null,
         ?string $language = null,
         ?bool $openNow = null,
-        ?bool $emergency = null,
         ?bool $acceptingNewPatients = null,
         ?float $priceMin = null,
         ?float $priceMax = null,
@@ -70,7 +68,6 @@ final readonly class PracticeSearchQuery
         $this->service = $service;
         $this->language = $language;
         $this->openNow = $openNow;
-        $this->emergency = $emergency;
         $this->acceptingNewPatients = $acceptingNewPatients;
         $this->priceMin = $priceMin;
         $this->priceMax = $priceMax;

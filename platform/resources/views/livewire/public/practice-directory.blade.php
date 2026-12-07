@@ -45,19 +45,13 @@
             </div>
 
             <div class="mt-4 flex flex-wrap items-center gap-2">
-                @foreach (['openNow' => __('ui.open_now'), 'emergency' => __('ui.accepts_emergencies')] as $prop => $label)
-                    <button type="button" wire:click="$toggle('{{ $prop }}')" aria-pressed="{{ $this->{$prop} ? 'true' : 'false' }}"
-                            @class(['inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition',
-                                'bg-brand-950 text-white ring-brand-950' => $this->{$prop},
-                                'bg-white text-stone-700 ring-black/10 hover:ring-black/20' => ! $this->{$prop}])>
-                        @if ($prop === 'emergency')
-                            <svg @class(['h-4 w-4', 'text-red-600' => ! $this->{$prop}]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-4.6a5 5 0 0 1 10 0V18"/><path d="M5 18h14M12 3.2v2M4.6 6.4l1.5 1.4M19.4 6.4l-1.5 1.4"/></svg>
-                        @else
-                            <svg @class(['h-4 w-4', 'text-emerald-600' => ! $this->{$prop}]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                        @endif
-                        {{ $label }}
-                    </button>
-                @endforeach
+                <button type="button" wire:click="$toggle('openNow')" aria-pressed="{{ $this->openNow ? 'true' : 'false' }}"
+                        @class(['inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition',
+                            'bg-brand-950 text-white ring-brand-950' => $this->openNow,
+                            'bg-white text-stone-700 ring-black/10 hover:ring-black/20' => ! $this->openNow])>
+                    <svg @class(['h-4 w-4', 'text-emerald-600' => ! $this->openNow]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    {{ __('ui.open_now') }}
+                </button>
                 <select wire:model.live="language" aria-label="{{ __('ui.all_languages') }}" class="dh-select min-h-11 rounded-full border-0 bg-white py-2 pl-4 pr-9 text-sm font-semibold text-stone-700 ring-1 ring-black/10 hover:ring-black/20 focus:ring-brand-400">
                     <option value="">{{ __('ui.all_languages') }}</option>
                     @foreach (\App\Support\Languages\LanguageLabel::options() as $code => $label)
@@ -147,7 +141,6 @@
 
                         <div class="mt-4 flex flex-wrap gap-1.5 text-xs">
                             @if ($result->openNow)<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ __('ui.open_now') }}</span>@endif
-                            @if ($result->emergencyCapable)<span class="rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-700">{{ __('ui.emergency_badge') }}</span>@endif
                             @if ($result->acceptingNewPatients)<span class="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-800">{{ __('ui.accepting_new_patients') }}</span>@endif
                         </div>
 

@@ -192,7 +192,7 @@ class BookAppointment extends Component
             'days' => $days,
             'times' => $service instanceof Service && $this->date !== null ? $this->times($location, $service, $this->date) : [],
             'patient' => $this->patient(),
-            'contactPhone' => $location->emergency_phone,
+            'contactPhone' => null,
             'selected' => $this->decodedSlot()[1]?->setTimezone($location->timezone),
         ]);
 

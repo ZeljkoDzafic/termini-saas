@@ -47,7 +47,6 @@ final readonly class DirectoryCache
             $query->service ?? '-',
             $query->language ?? '-',
             self::flag($query->openNow),
-            self::flag($query->emergency),
             self::flag($query->acceptingNewPatients),
             $query->priceMin ?? '-',
             $query->priceMax ?? '-',
