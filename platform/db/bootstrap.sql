@@ -9,7 +9,7 @@
 -- Pokretanje (Coolify → PostgreSQL resurs → Terminal), kao superuser te instance:
 --
 --   psql -U "$POSTGRES_USER" -d <BAZA> \
---        -v app_role=dentalhub_app -v app_password="'JAKA-LOZINKA'" \
+--        -v app_role=termini_app -v app_password="'JAKA-LOZINKA'" \
 --        -f db/bootstrap.sql
 --
 -- `app_role` i `app_password` moraju odgovarati DB_USERNAME/DB_PASSWORD iz Coolify env-a. Ako
@@ -17,7 +17,7 @@
 -- atribute — vidi sekciju 1. Lozinka ide kroz -v (sa jednostrukim navodnicima UNUTAR vrijednosti,
 -- kao gore) da ne završi u fajlu ni u gitu.
 --
--- Ime baze NIJE pretpostavljeno: Coolify generiše svoje (npr. `mojzubar_db`), pa `-d` mora biti
+-- Ime baze NIJE pretpostavljeno: Coolify generiše svoje (npr. `termini_db`), pa `-d` mora biti
 -- tačno ona baza na koju pokazuje DB_DATABASE — ekstenzije se kreiraju PO BAZI, ne po instanci.
 
 \set ON_ERROR_STOP on
@@ -25,7 +25,7 @@
 -- Default za `app_role` ako nije proslijeđen kroz -v.
 \if :{?app_role}
 \else
-  \set app_role dentalhub_app
+  \set app_role termini_app
 \endif
 
 -- ------------------------------------------------------------
@@ -67,7 +67,7 @@ ALTER SCHEMA public OWNER TO :"app_role";
 --
 -- Migracija 0001_01_01_000001 radi `CREATE EXTENSION IF NOT EXISTS` za svih pet, pa ih ovdje
 -- samo pretiče. Bez ovoga prvi `migrate` pada: `CREATE EXTENSION` za NETRUSTED ekstenziju traži
--- superusera, a `dentalhub_app` to namjerno nije.
+-- superusera, a `termini_app` to namjerno nije.
 --
 -- Provjereno na PostgreSQL 17 (`pg_available_extension_versions.trusted`):
 --   pgcrypto, btree_gist, citext, cube -> trusted (rola bi ih mogla i sama)

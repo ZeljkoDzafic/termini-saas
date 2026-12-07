@@ -101,7 +101,7 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'noreply@termini.local'),
-        'name' => env('MAIL_FROM_NAME', 'DentalHub'),
+        'name' => env('MAIL_FROM_NAME', 'Termini'),
     ],
 
 ];

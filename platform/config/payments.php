@@ -29,7 +29,7 @@ return [
      * `recipient_description`). Nikad ne smije sadržavati naziv usluge, dijagnozu ni bilo šta
      * kliničko — samo brend i referenca plaćanja (Ustav §7).
      */
-    'brand_name' => env('PAYMENTS_BRAND_NAME', 'DentalHub'),
+    'brand_name' => env('PAYMENTS_BRAND_NAME', 'Termini'),
 
     'urls' => [
 
