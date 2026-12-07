@@ -20,7 +20,7 @@ final class LandingPageTest extends TestCase
         $response->assertOk();
         // Brend dolazi iz APP_NAME (commit "Brend iz APP_NAME"), ne zakucan "DentalHub".
         $response->assertSee(Config::string('app.name'));
-        $response->assertSee(__('ui.landing_what_we_offer'));
+        $response->assertSee(__('ui.landing_eyebrow'));
         $response->assertSee('/biznisi', false);
     }
 
