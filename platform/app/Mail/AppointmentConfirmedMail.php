@@ -22,6 +22,7 @@ final class AppointmentConfirmedMail extends Mailable
         public readonly string $time,
         public readonly ?string $respondUrl,
         string $locale,
+        public readonly ?string $meetingUrl = null,
     ) {
         $this->locale($locale);
     }
@@ -38,6 +39,7 @@ final class AppointmentConfirmedMail extends Mailable
             'address' => $this->address,
             'time' => $this->time,
             'respondUrl' => $this->respondUrl,
+            'meetingUrl' => $this->meetingUrl,
             'portalUrl' => route('patient.portal'),
         ]);
     }

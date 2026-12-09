@@ -190,4 +190,23 @@ return [
             'removed' => 'Removed',
         ],
     ],
+    'meeting' => [
+        'section' => 'Online meeting (video)',
+        'hint' => 'For online services: the link is sent to the client in the confirmation, reminder and calendar.',
+        'provider' => 'Platform',
+        'none' => 'Not an online service',
+        'url' => 'Meeting link',
+        'url_hint' => 'A permanent room (https). For Jitsi you can leave it empty: a separate room is created for every appointment.',
+        'url_invalid' => 'The link does not match the chosen platform (an https link from its domain is required).',
+        'providers' => [
+            'zoom' => 'Zoom',
+            'meet' => 'Google Meet',
+            'jitsi' => 'Jitsi',
+            'teams' => 'Microsoft Teams',
+            'other' => 'Other',
+        ],
+        'join' => 'Join the online meeting',
+        'email_intro' => 'This is an online appointment. Join at the scheduled time:',
+        'reminder' => 'Online meeting: :url',
+    ],
 ];

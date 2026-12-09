@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Services\Schemas;
 
+use App\Domain\OnlineMeetings\MeetingUrlValidator;
 use App\Enums\BookingMode;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Support\Catalog\ServiceCategory;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 /**
@@ -99,6 +102,31 @@ class ServiceForm
                             ->integer()
                             ->minValue(1)
                             ->maxValue(730),
+                    ]),
+                Section::make(PracticeLang::t('growth.meeting.section'))
+                    ->description(PracticeLang::t('growth.meeting.hint'))
+                    ->columns(2)
+                    ->schema([
+                        Select::make('online_meeting_provider')
+                            ->label(PracticeLang::t('growth.meeting.provider'))
+                            ->options(array_combine(MeetingUrlValidator::PROVIDERS, array_map(fn (string $p): string => PracticeLang::t('growth.meeting.providers.'.$p), MeetingUrlValidator::PROVIDERS)))
+                            ->placeholder(PracticeLang::t('growth.meeting.none'))
+                            ->live()
+                            ->native(false),
+                        TextInput::make('online_meeting_url')
+                            ->label(PracticeLang::t('growth.meeting.url'))
+                            ->helperText(PracticeLang::t('growth.meeting.url_hint'))
+                            ->url()
+                            ->maxLength(500)
+                            ->visible(fn (Get $get): bool => $get('online_meeting_provider') !== null && $get('online_meeting_provider') !== '')
+                            ->required(fn (Get $get): bool => in_array($get('online_meeting_provider'), ['zoom', 'meet', 'teams', 'other'], true))
+                            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                $provider = $get('online_meeting_provider');
+
+                                if (is_string($value) && $value !== '' && is_string($provider) && ! MeetingUrlValidator::isValid($provider, $value)) {
+                                    $fail(PracticeLang::t('growth.meeting.url_invalid'));
+                                }
+                            }),
                     ]),
                 Section::make(PracticeLang::t('practice.service.aftercare'))
                     ->description(PracticeLang::t('practice.service.aftercare_hint'))

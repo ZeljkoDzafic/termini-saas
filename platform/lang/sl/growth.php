@@ -190,4 +190,23 @@ return [
             'removed' => 'Odstranjeno',
         ],
     ],
+    'meeting' => [
+        'section' => 'Spletni sestanek (video)',
+        'hint' => 'Za spletne storitve: povezava se pošlje stranki v potrdilu, opomniku in koledarju.',
+        'provider' => 'Platforma',
+        'none' => 'Ni spletna storitev',
+        'url' => 'Povezava do sestanka',
+        'url_hint' => 'Stalna soba (https). Pri Jitsiju lahko pustite prazno: za vsak termin se ustvari ločena soba.',
+        'url_invalid' => 'Povezava ne ustreza izbrani platformi (potrebna je https povezava z njene domene).',
+        'providers' => [
+            'zoom' => 'Zoom',
+            'meet' => 'Google Meet',
+            'jitsi' => 'Jitsi',
+            'teams' => 'Microsoft Teams',
+            'other' => 'Drugo',
+        ],
+        'join' => 'Pridruži se spletnemu sestanku',
+        'email_intro' => 'To je spletni termin. Pridružite se ob dogovorjeni uri:',
+        'reminder' => 'Spletni sestanek: :url',
+    ],
 ];

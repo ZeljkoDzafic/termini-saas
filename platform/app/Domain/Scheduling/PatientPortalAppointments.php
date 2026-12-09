@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Location;
@@ -147,6 +148,7 @@ final class PatientPortalAppointments
             'DTEND:'.$format($end),
             'SUMMARY:'.$escape(__('ui.portal_ics_summary', ['practice' => $practice])),
             'LOCATION:'.$escape($address),
+            ...(($meeting = app(MeetingLinkResolver::class)->urlFor($appointment)) !== null ? ['URL:'.$meeting] : []),
             'BEGIN:VALARM',
             'TRIGGER:-PT2H',
             'ACTION:DISPLAY',

@@ -469,7 +469,11 @@ CREATE TABLE services (
   min_notice_minutes integer,
   CONSTRAINT services_min_notice_minutes_check CHECK (min_notice_minutes IS NULL OR min_notice_minutes BETWEEN 0 AND 10080),
   max_advance_days integer,
-  CONSTRAINT services_max_advance_days_check CHECK (max_advance_days IS NULL OR max_advance_days BETWEEN 1 AND 730)
+  CONSTRAINT services_max_advance_days_check CHECK (max_advance_days IS NULL OR max_advance_days BETWEEN 1 AND 730),
+  -- Migracija 0001_01_01_000048: video-sastanak online usluge (salje se u potvrdi termina).
+  online_meeting_provider text CHECK (online_meeting_provider IS NULL OR online_meeting_provider IN ('zoom', 'meet', 'jitsi', 'teams', 'other')),
+  online_meeting_url text CHECK (online_meeting_url IS NULL OR (online_meeting_url ~ '^https://' AND char_length(online_meeting_url) <= 500)),
+  CONSTRAINT services_online_meeting_consistency_check CHECK (online_meeting_url IS NULL OR online_meeting_provider IS NOT NULL)
 );
 
 

@@ -190,4 +190,23 @@ return [
             'removed' => 'Uklonjeno',
         ],
     ],
+    'meeting' => [
+        'section' => 'Online sastanak (video)',
+        'hint' => 'Za online usluge: link se šalje klijentu u potvrdi, podsjetniku i kalendaru.',
+        'provider' => 'Platforma',
+        'none' => 'Nije online usluga',
+        'url' => 'Link sastanka',
+        'url_hint' => 'Stalna soba (https). Za Jitsi možete ostaviti prazno: za svaki termin se pravi posebna soba.',
+        'url_invalid' => 'Link ne odgovara odabranoj platformi (potreban je https link sa njenog domena).',
+        'providers' => [
+            'zoom' => 'Zoom',
+            'meet' => 'Google Meet',
+            'jitsi' => 'Jitsi',
+            'teams' => 'Microsoft Teams',
+            'other' => 'Drugo',
+        ],
+        'join' => 'Pridruži se online sastanku',
+        'email_intro' => 'Ovo je online termin. Pridružite se u zakazano vrijeme:',
+        'reminder' => 'Online sastanak: :url',
+    ],
 ];

@@ -24,6 +24,10 @@
                     @endif
                 </div>
 
+                @if (! empty($meetingUrl))
+                    <a href="{{ $meetingUrl }}" rel="noopener" class="mt-6 block w-full rounded-2xl bg-blue-600 px-5 py-4 text-center text-base font-semibold text-white transition hover:bg-blue-700 active:scale-[.98]">{{ __('growth.meeting.join') }}</a>
+                @endif
+
                 @if ($state === 'rescheduled')
                     <div class="mt-6 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{{ __('growth.respond.rescheduled') }}</div>
                 @endif

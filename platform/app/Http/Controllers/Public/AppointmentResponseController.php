@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Domain\Scheduling\AppointmentCannotBeRescheduledException;
 use App\Domain\Scheduling\PatientResponseService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
@@ -38,6 +39,7 @@ final class AppointmentResponseController
             'canRespond' => PatientResponseService::canRespond($a),
             'canCancel' => PatientResponseService::canCancel($a),
             'rescheduleUrl' => $this->responses->rescheduleLink($a),
+            'meetingUrl' => PatientResponseService::canRespond($a) ? app(MeetingLinkResolver::class)->urlFor($a) : null,
             'state' => session('response_state'),
         ]));
     }

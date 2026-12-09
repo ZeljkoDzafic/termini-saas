@@ -14,6 +14,11 @@
                     <p style="margin:4px 0 0;font-size:14px;color:#78716c;">{{ $address }}</p>
                 @endif
 
+                @if (! empty($meetingUrl))
+                    <p style="margin:24px 0 8px;font-size:15px;color:#44403c;">{{ __('growth.meeting.email_intro') }}</p>
+                    <a href="{{ $meetingUrl }}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;">{{ __('growth.meeting.join') }}</a>
+                @endif
+
                 @if ($respondUrl)
                     <p style="margin:28px 0 12px;font-size:15px;color:#44403c;">{{ __('ui.email_confirmed_respond') }}</p>
                     <a href="{{ $respondUrl }}" style="display:inline-block;background:#0d1a31;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;">{{ __('ui.email_confirmed_respond_cta') }}</a>

@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $max_bookings_per_day
  * @property int|null $min_notice_minutes
  * @property int|null $max_advance_days
+ * @property string|null $online_meeting_provider
+ * @property string|null $online_meeting_url
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
@@ -62,6 +64,8 @@ class Service extends Model
         'max_bookings_per_day',
         'min_notice_minutes',
         'max_advance_days',
+        'online_meeting_provider',
+        'online_meeting_url',
     ];
 
     protected function casts(): array
