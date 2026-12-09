@@ -12,7 +12,7 @@ use Tests\TestCase;
  * terminal, nakon deploya).
  *
  * Test okruzenje je NAMJERNO okruzenje u kojem gate mora PASTI: `phpunit.xml` vozi APP_ENV=testing,
- * CACHE_STORE=array, QUEUE_CONNECTION=sync, a DB korisnik (`dentalhub`) je superuser — dakle tacno
+ * CACHE_STORE=array, QUEUE_CONNECTION=sync, a DB korisnik (`termini`) je superuser — dakle tacno
  * onaj slucaj koji DEPLOYMENT.md § Jedna aplikaciona rola opisuje kao produkcijski blocker.
  * Gate koji bi ovdje prosao ne bi provjeravao nista.
  */

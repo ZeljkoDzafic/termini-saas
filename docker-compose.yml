@@ -11,6 +11,9 @@ services:
       - redis
       - mailpit
     environment:
+      # Entrypoint (platform/docker/entrypoint.sh): lokalno bez produkcijskog boota
+      # (preflight, config cache); vidi docs/operations/DEPLOYMENT.md.
+      APP_PRODUCTION_BOOT: "false"
       APP_ENV: local
       APP_DEBUG: "true"
       DB_CONNECTION: pgsql
@@ -38,6 +41,9 @@ services:
       - postgres
       - redis
     environment:
+      # Entrypoint (platform/docker/entrypoint.sh): lokalno bez produkcijskog boota
+      # (preflight, config cache); vidi docs/operations/DEPLOYMENT.md.
+      APP_PRODUCTION_BOOT: "false"
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
@@ -57,6 +63,9 @@ services:
       - postgres
       - redis
     environment:
+      # Entrypoint (platform/docker/entrypoint.sh): lokalno bez produkcijskog boota
+      # (preflight, config cache); vidi docs/operations/DEPLOYMENT.md.
+      APP_PRODUCTION_BOOT: "false"
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
