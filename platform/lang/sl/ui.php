@@ -219,7 +219,7 @@ return [
     'b2b_check_1' => 'Deluje v brskalniku, brez namestitve',
     'b2b_check_2' => '7 jezikov',
     'b2b_check_3' => 'Podatki na strežnikih v EU',
-    'b2b_float_confirmed' => 'Pacient je potrdil prihod',
+    'b2b_float_confirmed' => 'Stranka je potrdila prihod',
     'b2b_float_confirmed_sub' => 'iz opomnika Viber · jutri 09:30',
     'b2b_float_paid' => 'Plačilo vneseno',
     'b2b_float_waiting' => 'Čakalnica',
@@ -241,7 +241,7 @@ return [
     'b2b_feature_reports_title' => 'Številke, ki jih lastnik res gleda',
     'b2b_feature_reports_body' => 'Prihodek po članu ekipe in storitvi, izguba zaradi neprišelih, nove stranke in izvoz v Excel za računovodjo.',
     'b2b_reminders_title' => 'Opomniki, ki prispejo',
-    'b2b_reminders_body' => 'Telegram, Viber, WhatsApp ali SMS, v vrstnem redu, ki ga pacient sprejme. Pacient potrdi ali odpove z enim dotikom, sproščen termin pa gre prvemu v čakalni vrsti.',
+    'b2b_reminders_body' => 'Telegram, Viber, WhatsApp ali SMS, v vrstnem redu, ki ga stranka sprejme. Stranka potrdi ali odpove z enim dotikom, sproščen termin pa gre prvemu v čakalni vrsti.',
     'b2b_security_eyebrow' => 'Varnost',
     'b2b_security_title' => 'Podatki strank, ustrezno zaščiteni.',
     'b2b_security_1' => 'Izolacija podjetij na ravni podatkovne baze',
@@ -254,7 +254,7 @@ return [
     'b2b_faq_1_q' => 'Moram kaj namestiti?',
     'b2b_faq_1_a' => 'Ne. Program deluje v brskalniku na računalniku, tablici in telefonu, na telefonu ga lahko dodate na začetni zaslon.',
     'b2b_faq_2_q' => 'Delamo v zvezku ali Excelu. Kako preidemo?',
-    'b2b_faq_2_a' => 'Paciente uvozite iz datoteke CSV (izvoz iz Excela ali starega programa) s poskusnim zagonom in preverjanjem dvojnikov, standardni cenik pa naložite z enim klikom.',
+    'b2b_faq_2_a' => 'Stranke uvozite iz datoteke CSV (izvoz iz Excela ali starega programa) s poskusnim zagonom in preverjanjem dvojnikov, standardni cenik pa naložite z enim klikom.',
     'b2b_faq_3_q' => 'Kdo vidi cene in podatke strank?',
     'b2b_faq_3_a' => 'Vsak vidi le to, kar mu dovoljuje vloga: recepcija termine, ekipa kartice strank, finance obračune. Lastnik vidi tudi zgodovino sprememb.',
     'b2b_faq_4_q' => 'Deluje v Srbiji, na Hrvaškem in v Severni Makedoniji?',
@@ -362,26 +362,6 @@ return [
     'directory_practices_count' => ':count podjetje|:count podjetji|:count podjetja|:count podjetij',
     'directory_all_cities' => 'Vsa mesta',
     'directory_change' => 'Spremeni',
-
-    // Naslovna: odontogram u ponudi
-    'landing_teeth_badge' => 'Zgodovina storitev na enem mestu',
-    'landing_teeth_title' => 'Poglejte, kaj je bilo opravljeno in kaj sledi.',
-    'landing_teeth_body' => 'Vsaka storitev, datum in opomba ostanejo zabeleženi. Stranka isto vidi v svojem portalu, z načrtom naslednjih korakov.',
-    'landing_teeth_timeline' => 'Kaj je bilo opravljeno',
-    'landing_teeth_implant' => 'Nega obraza',
-    'landing_teeth_crown' => 'Nega in oblikovanje',
-    'landing_teeth_filling' => 'Krajši tretma',
-    'landing_teeth_crown_planned' => 'Naslednji termin, načrtovano',
-
-    // Portal: Moji zubi (odontogram)
-    'portal_tab_teeth' => 'Moja zgodovina',
-    'portal_teeth_intro' => 'Vaša zgodovina storitev, kot jo je vneslo podjetje. Črtkano je načrtovano.',
-    'portal_teeth_history' => 'Kaj je bilo opravljeno',
-    'portal_teeth_empty' => 'Vnesenih storitev še ni.',
-
-    // /za-biznise: odontogram
-    'b2b_teeth_title' => 'Zgodovina storitev, ki se izpolni s klikom.',
-    'b2b_teeth_body' => 'Izberite storitev, datum in opombo. Vse je takoj vidno, z zgodovino in avtorjem. Stranka isto vidi v svojem portalu.',
 
     // Poslije posjete: ocjena (spec 002)
     'review_title' => 'Kako je potekel obisk?',

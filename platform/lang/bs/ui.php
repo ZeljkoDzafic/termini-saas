@@ -369,26 +369,6 @@ return [
     'directory_all_cities' => 'Svi gradovi',
     'directory_change' => 'Promijeni',
 
-    // Naslovna: odontogram u ponudi
-    'landing_teeth_badge' => 'Historija usluga na jednom mjestu',
-    'landing_teeth_title' => 'Vidite šta je rađeno i šta slijedi.',
-    'landing_teeth_body' => 'Svaka usluga, datum i napomena ostaju zabilježeni. Klijent isto vidi u svom portalu, sa planom šta slijedi.',
-    'landing_teeth_timeline' => 'Šta je urađeno',
-    'landing_teeth_implant' => 'Tretman lica',
-    'landing_teeth_crown' => 'Njega i styling',
-    'landing_teeth_filling' => 'Kratki tretman',
-    'landing_teeth_crown_planned' => 'Sljedeći termin, planirano',
-
-    // Portal: Moji zubi (odontogram)
-    'portal_tab_teeth' => 'Moja historija',
-    'portal_teeth_intro' => 'Vaša historija usluga kako ju je upisao biznis. Isprekidano je planirano.',
-    'portal_teeth_history' => 'Šta je rađeno',
-    'portal_teeth_empty' => 'Još nema upisanih usluga.',
-
-    // /za-biznise: odontogram
-    'b2b_teeth_title' => 'Historija usluga koja se puni klikom.',
-    'b2b_teeth_body' => 'Odaberite uslugu, datum i napomenu. Sve je odmah vidljivo, sa historijom i autorom. Klijent isto vidi u svom portalu.',
-
     // Poslije posjete: ocjena (spec 002)
     'review_title' => 'Kako je prošla posjeta?',
     'review_visit_on' => 'Posjeta :date',

@@ -29,7 +29,7 @@ final class HelpCenterTest extends TestCase
 
         $this->assertNotEmpty($results);
         $this->assertSame('kalendar', $results[0]['slug']);
-        $this->assertNotEmpty(app(HelpCenter::class)->search('sablon saglasnosti potpis'));
+        $this->assertNotEmpty(app(HelpCenter::class)->search('cjenovnik racun uplata'));
     }
 
     public function test_without_api_key_page_is_search_only(): void
@@ -40,8 +40,8 @@ final class HelpCenterTest extends TestCase
 
         $this->assertFalse(HelpAssistant::enabled());
         $page = Livewire::test(Help::class);
-        $page->set('q', 'odontogram');
-        $page->assertSee('Odontogram');
+        $page->set('q', 'cjenovnik');
+        $page->assertSee('Naplata i računi');
         $page->call('ask');
         $page->assertSet('answer', null);
     }

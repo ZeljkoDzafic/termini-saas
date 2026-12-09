@@ -220,7 +220,7 @@ return [
     'b2b_check_1' => 'Runs in the browser, nothing to install',
     'b2b_check_2' => '7 languages',
     'b2b_check_3' => 'Data hosted in the EU',
-    'b2b_float_confirmed' => 'Patient confirmed',
+    'b2b_float_confirmed' => 'Client confirmed',
     'b2b_float_confirmed_sub' => 'from a Viber reminder · tomorrow 09:30',
     'b2b_float_paid' => 'Payment recorded',
     'b2b_float_waiting' => 'Waiting room',
@@ -242,7 +242,7 @@ return [
     'b2b_feature_reports_title' => 'The numbers owners actually check',
     'b2b_feature_reports_body' => 'Revenue by team member and service, no-show losses, new clients and Excel export for your accountant.',
     'b2b_reminders_title' => 'Reminders that arrive',
-    'b2b_reminders_body' => 'Telegram, Viber, WhatsApp or SMS, in whatever order the patient accepts. Patients confirm or cancel with one tap, and a freed slot goes to the first person on the waitlist.',
+    'b2b_reminders_body' => 'Telegram, Viber, WhatsApp or SMS, in whatever order the client accepts. Clients confirm or cancel with one tap, and a freed slot goes to the first person on the waitlist.',
     'b2b_security_eyebrow' => 'Security',
     'b2b_security_title' => 'Client data, protected properly.',
     'b2b_security_1' => 'Business isolation at the database level',
@@ -255,7 +255,7 @@ return [
     'b2b_faq_1_q' => 'Do I need to install anything?',
     'b2b_faq_1_a' => 'No. It runs in the browser on computers, tablets and phones, and you can add it to your phone home screen.',
     'b2b_faq_2_q' => 'We use a notebook or Excel. How do we switch?',
-    'b2b_faq_2_a' => 'Import patients from a CSV file (exported from Excel or your old software) with a dry run and duplicate check, and load a standard price list in one click.',
+    'b2b_faq_2_a' => 'Import clients from a CSV file (exported from Excel or your old software) with a dry run and duplicate check, and load a standard price list in one click.',
     'b2b_faq_3_q' => 'Who can see prices and client data?',
     'b2b_faq_3_a' => 'Everyone sees only what their role allows: reception sees appointments, the team sees client profiles, finance sees billing. The owner also sees the change history.',
     'b2b_faq_4_q' => 'Does it work in Serbia, Croatia and North Macedonia?',
@@ -363,26 +363,6 @@ return [
     'directory_practices_count' => ':count business|:count businesses',
     'directory_all_cities' => 'All cities',
     'directory_change' => 'Change',
-
-    // Naslovna: odontogram u ponudi
-    'landing_teeth_badge' => 'Service history in one place',
-    'landing_teeth_title' => 'See what was done and what comes next.',
-    'landing_teeth_body' => 'Every service, date and note stays recorded. The client sees the same in their portal, with a plan for what comes next.',
-    'landing_teeth_timeline' => 'What was done',
-    'landing_teeth_implant' => 'Facial treatment',
-    'landing_teeth_crown' => 'Care and styling',
-    'landing_teeth_filling' => 'Short treatment',
-    'landing_teeth_crown_planned' => 'Next appointment, planned',
-
-    // Portal: Moji zubi (odontogram)
-    'portal_tab_teeth' => 'My history',
-    'portal_teeth_intro' => 'Your service history as recorded by the business. Dashed entries are planned.',
-    'portal_teeth_history' => 'What was done',
-    'portal_teeth_empty' => 'No services recorded yet.',
-
-    // /za-biznise: odontogram
-    'b2b_teeth_title' => 'Service history that fills in with a click.',
-    'b2b_teeth_body' => 'Pick a service, date and note. Everything is visible immediately, with history and author. The client sees the same in their portal.',
 
     // Poslije posjete: ocjena (spec 002)
     'review_title' => 'How was your visit?',
