@@ -125,7 +125,7 @@ class LocationForm
                             ->placeholder(PracticeLang::t('practice.ui.https'))
                             ->nestedRecursiveRules(['regex:#^https://[a-z0-9.-]+(:[0-9]+)?$#i'])
                             ->helperText(fn (mixed $record): string => $record instanceof Location && is_string($record->public_slug) && $record->public_slug !== ''
-                                ? PracticeLang::t('practice.location.helpers.widget_code', ['code' => '<script src="'.url('/widget.js').'" data-dentalhub="'.$record->public_slug.'" async></script>'])
+                                ? PracticeLang::t('practice.location.helpers.widget_code', ['code' => '<script src="'.url('/widget.js').'" data-termini="'.$record->public_slug.'" async></script>'])
                                 : PracticeLang::t('practice.location.helpers.widget_no_slug'))
                             ->columnSpanFull(),
                         TextInput::make('google_review_url')

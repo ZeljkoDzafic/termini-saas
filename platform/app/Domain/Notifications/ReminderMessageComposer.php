@@ -104,7 +104,7 @@ final readonly class ReminderMessageComposer
         if ($hasPractice) {
             $parameters[] = trim((string) $practice);
         } elseif ($withLink) {
-            $parameters[] = NotificationConfig::string('app.name', 'DentalHub');
+            $parameters[] = NotificationConfig::string('app.name', 'Termini');
         }
 
         if ($withLink) {
@@ -124,7 +124,7 @@ final readonly class ReminderMessageComposer
     private function practiceNotice(Appointment $appointment, ?string $practice, string $noticeId): OutboundMessage
     {
         $notice = PracticeNotice::query()->find($noticeId);
-        $name = $practice !== null && trim($practice) !== '' ? trim($practice) : NotificationConfig::string('app.name', 'DentalHub');
+        $name = $practice !== null && trim($practice) !== '' ? trim($practice) : NotificationConfig::string('app.name', 'Termini');
         $body = $notice instanceof PracticeNotice ? $notice->body : '';
 
         return new OutboundMessage(
@@ -138,7 +138,7 @@ final readonly class ReminderMessageComposer
     {
         $locale = $this->localeResolver->resolve($appointment);
         $url = app(PostVisitService::class)->link($appointment);
-        $name = $practice !== null && trim($practice) !== '' ? trim($practice) : NotificationConfig::string('app.name', 'DentalHub');
+        $name = $practice !== null && trim($practice) !== '' ? trim($practice) : NotificationConfig::string('app.name', 'Termini');
 
         $text = trans('notifications.post_visit', ['practice' => $name, 'url' => $url], $locale);
 
@@ -158,7 +158,7 @@ final readonly class ReminderMessageComposer
         $locale = $this->localeResolver->resolve($appointment);
         $slug = $appointment->location?->public_slug;
         $url = $slug !== null && $slug !== '' ? route('public.practice-profile', ['slug' => $slug]) : url('/');
-        $name = $practice !== null && trim($practice) !== '' ? trim($practice) : NotificationConfig::string('app.name', 'DentalHub');
+        $name = $practice !== null && trim($practice) !== '' ? trim($practice) : NotificationConfig::string('app.name', 'Termini');
 
         $text = trans('notifications.recall_invite', ['practice' => $name, 'url' => $url], $locale);
 
