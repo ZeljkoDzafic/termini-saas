@@ -70,7 +70,7 @@ final readonly class MonriGateway implements PaymentGateway
         private string $callbackUrl,
         private string $language = 'bs',
         private string $transactionType = 'purchase',
-        private string $orderInfoPrefix = 'DentalHub',
+        private string $orderInfoPrefix = 'Termini',
     ) {}
 
     public function identifier(): string

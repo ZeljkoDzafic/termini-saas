@@ -10,7 +10,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Foundation\Vite;
 
 /**
- * Zajednicki vizuelni sloj oba Filament panela (Practice, Platform): DentalHub dizajn sistem
+ * Zajednicki vizuelni sloj oba Filament panela (Practice, Platform): Termini dizajn sistem
  * (docs/design/DESIGN-SYSTEM.md, resources/css/filament/panel.css), lokalni font i lokalni avatar.
  *
  * Nista od ovoga ne salje zahtjev trecoj strani: font je self-hosted Inter (Vite), a avatar je

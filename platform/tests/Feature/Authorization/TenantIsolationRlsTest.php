@@ -23,10 +23,10 @@ use Tests\TestCase;
  *      konekcije, pa se podaci moraju stvarno commit-ovati i rucno pospremiti u tearDown().
  *
  *   2. Koristi ZASEBNU DB ROLU. Ovo je sustinski dio testa, ne tehnikalija:
- *      `docker-compose.yml` kreira `dentalhub` kao POSTGRES_USER, sto ga cini SUPERUSEROM sa
+ *      `docker-compose.yml` kreira `termini` kao POSTGRES_USER, sto ga cini SUPERUSEROM sa
  *      `rolbypassrls = true`. Superuser i svaka rola sa BYPASSRLS zaobilaze RLS u potpunosti —
  *      cak i uz `FORCE ROW LEVEL SECURITY` (koji rjesava samo slucaj vlasnika tabele). Test koji
- *      bi RLS provjeravao kao `dentalhub` uvijek bi "prosao" tako da vidi SVE redove, i time
+ *      bi RLS provjeravao kao `termini` uvijek bi "prosao" tako da vidi SVE redove, i time
  *      lazno potvrdio zastitu koje nema.
  *
  *      Zato test kreira ne-privilegovanu rolu (NOSUPERUSER, NOBYPASSRLS), povezuje se kao ona i
@@ -35,7 +35,7 @@ use Tests\TestCase;
  */
 final class TenantIsolationRlsTest extends TestCase
 {
-    private const ROLE = 'dentalhub_rls_test';
+    private const ROLE = 'termini_rls_test';
 
     private const ROLE_PASSWORD = 'rls-test-only';
 

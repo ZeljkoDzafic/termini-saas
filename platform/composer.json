@@ -1,8 +1,8 @@
 {
-    "name": "dentalhub/platform",
+    "name": "termini/platform",
     "type": "project",
-    "description": "DentalHub - regionalna multi-tenant platforma za stomatoloske ordinacije, stomatologe i pacijente.",
-    "keywords": ["laravel", "dental", "saas", "multi-tenant"],
+    "description": "Termini - regionalna multi-tenant platforma za online zakazivanje termina u uslužnim djelatnostima.",
+    "keywords": ["laravel", "booking", "saas", "multi-tenant"],
     "license": "proprietary",
     "require": {
         "php": "^8.4",

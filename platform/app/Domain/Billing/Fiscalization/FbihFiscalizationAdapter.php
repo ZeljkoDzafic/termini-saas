@@ -30,7 +30,7 @@ use Carbon\CarbonImmutable;
  * u realnom vremenu kao Srbija. Racun se stampa i fiskalizuje na uredjaju; prenos podataka poreskoj
  * upravi je periodican (terminalni/GPRS prenos), ne per-racun HTTP poziv na drzavni servis. Zato je
  * `endpoint` ovdje LOKALNI fiskalni servis/uredjaj (npr. middleware ovlastenog servisera na LAN-u
- * ordinacije ili lokalni HTTP posrednik uz uredjaj), nikad javni internet endpoint drzave.
+ * biznisa ili lokalni HTTP posrednik uz uredjaj), nikad javni internet endpoint drzave.
  *
  * OTVORENA PITANJA za ovlastenog servisera (svjesno neodgovorena u kodu):
  *  - TODO: Koji je tacan transportni protokol lokalnog uredjaja/middlewarea — HTTP/JSON, XML,
@@ -42,8 +42,9 @@ use Carbon\CarbonImmutable;
  *    — brojac uredjaja, dnevni broj, ili kombinacija (uredjaj + brojac)?
  *  - TODO: Kako se stornira/ispravlja vec fiskalizovan racun? (Ovaj adapter to NE implementira —
  *    vidi InvoiceAlreadyFiscalizedException.)
- *  - TODO: Da li je zdravstvena usluga u FBiH oslobodjena PDV-a i koja se oznaka poreske stope
- *    salje? Pogresna oznaka je poreski, ne aplikativni problem.
+ *  - TODO: Koja se oznaka poreske stope/oslobodjenja salje u FBiH za konkretnu djelatnost biznisa?
+ *    Vrijednost bira konfiguracija, a MORA je potvrditi ovlasteni serviser; pogresna oznaka je
+ *    poreski, ne aplikativni problem.
  *
  * Ustav §7: salje se iznos, valuta, vrijeme i ID fakture. NIKAD naziv stavke cjenovnika, dijagnoza,
  * anamneza ni bilo koji podatak o pacijentu — vidi HttpFiscalizationAdapter::fiscalSafeInvoiceFields().
@@ -82,8 +83,8 @@ final class FbihFiscalizationAdapter extends HttpFiscalizationAdapter
                 'total_amount' => $fields['total_amount'],
                 'currency' => $fields['currency'],
                 'issued_at' => $fields['issued_at'],
-                // TODO (ovlasteni serviser): oznaka poreske stope / oslobodjenja za zdravstvenu
-                // uslugu u FBiH nije potvrdjena — zato dolazi iz konfiguracije, ne iz koda.
+                // TODO (ovlasteni serviser): oznaka poreske stope / oslobodjenja u FBiH nije
+                // potvrdjena — zato dolazi iz konfiguracije, ne iz koda.
                 'tax_label' => $settings->required('tax_label'),
             ],
             headers: array_filter(['X-Api-Key' => $settings->optional('api_key')]),

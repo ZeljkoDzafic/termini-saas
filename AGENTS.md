@@ -1,10 +1,12 @@
 # AGENTS.md
 
-Ovo je jedini kanonski izvor pravila za AI agente u ovom repou. `CLAUDE.md`, `.cursor/rules/dentalhub.mdc` i `.github/copilot-instructions.md` su pointeri i ne sadrže pravila.
+Ovo je jedini kanonski izvor pravila za AI agente u ovom repou. `CLAUDE.md` i `.github/copilot-instructions.md` su pointeri i ne sadrže pravila.
 
 ## Šta je ovaj projekat
 
 TerminiHub je regionalna, multi-tenant SaaS platforma za uslužne djelatnosti koje rade na termine (frizeri, saloni ljepote, barberi, kozmetičari, masažeri, treninzi i sl.). Tri proizvoda: Business OS (kalendar, klijenti, usluge, osoblje, resursi), klijentski portal (rezervacije, podsjetnici, historija) i javni direktorijum/listing sa online bookingom. Stack (zaključan, ne mijenjati bez novog ADR-a): **backend** Laravel 12 (PHP 8.4) modularni monolit + **Filament 4** za oba admin panela, PostgreSQL 17, Redis, S3-kompatibilan storage, Docker/FrankenPHP, Horizon; **klijenti** javni web (Blade + Alpine) + **PWA** i **Flutter** mobilna aplikacija — oba, nad istim javnim API-jem (ADR-0016).
+
+Projekat je izgrađen na jezgru `dental-saas` iz kojeg je klinički domen uklonjen (spec 003, migracija `0001_01_01_000040_drop_clinical_domain`). Neki interni nazivi iz jezgra su ostali jer je preimenovanje rizično (uloga `dentist`, `OwnerAsDentistService`, enum vrijednosti `team_role_dental_*`, `portal_scope_dental_history`, `resource_type = chair`, namespace `App\Domain\Clinical` koji sada nosi samo dijeljene klase za klijente/uvoz). Korisnički vidljivi tekstovi moraju biti neutralni za uslužne djelatnosti; ne uvodi nove stomatološke ni zdravstvene pojmove u UI, prevode, seedere ni dokumentaciju.
 
 Najvažnija arhitekturna činjenica: klijent može imati globalni identitet, ali podaci o terminima, bilješkama i historiji usluga su vlasništvo poslovnog tenant-a (`organizations`). Cross-tenant pristup tuđim podacima je zabranjen osim eksplicitnog, auditovanog mehanizma dijeljenja koji se uvede kasnije (nije MVP default).
 
@@ -24,20 +26,18 @@ Dvije stvari koje se lako previde pri radu iz root-a:
 
 | Putanja | Sadržaj |
 |---|---|
-| `mobile/` | Flutter pacijentska aplikacija (direktorijum + hitna pomoć nad javnim `/public/*` API-jem). Vlastiti `README.md`; platformske foldere generiše `flutter create .`, nisu u repou. Vidi `docs/product/MOBILE-STRATEGY.md`. |
-| `app/Domain/*` | Domenski moduli sa servisnim kodom i testovima: Identity, Tenancy, Clinical, Scheduling, Marketplace, Documents, Directory, Emergency, Availability, Billing (+ `Fiscalization`/`Gateway`), Notifications (+ `Channels`/`OptIn`), Consent. Tačan status po tasku: `.specify/specs/001-core-platform/tasks.md` Mapa grupa. `app/Support/Authorization/*` (AccessEvaluator — role/permission/purpose formula) i `app/Policies/*` nose pristupnu logiku koja bi inače bila u Consent domenu (care_relationship preko `practice_relationships`/`consent_grants`); `app/Support/Audit/*` automatski auditira čitanje osjetljivih modela. |
-| `app/Filament/{Platform,Practice}/*` | Preko 20 Filament 4 resursa — cijeli klinički karton (patient record, alergije/lijekovi/dijagnoze, encounter/klinička bilješka sa sign/correct tokom, SVG odontogram, plan terapije), provider/lokacija administracija, platform panel. Testirani kroz stvaran HTTP/Livewire put. |
-| `app/Http/Controllers/*` | Javni JSON endpointi (`Public/*`), pacijentski portal (auth/OTP, consent, export), platni callback i messaging opt-in webhookovi (`Webhooks/*`), ICS kalendarski feed. |
-| `database/migrations/` | Izvor istine za šemu baze (ADR-0013). 13 migracija: ekstenzije/tipovi, identitet/tenancy, availability, resursi, pacijent/klinički, scheduling/emergency, sharing/consent, direktorijum/marketplace, komercijalno, notifikacije/dokumenti, audit (particionisano), indeksi, RLS. |
-| `db/schema.sql` | Pregledni DDL snapshot istog stanja, u 13 numerisanih sekcija; nikad izvor istine, uvijek mijenjan zajedno sa migracijom. |
+| `mobile/` | Flutter klijent (planirano, direktorij još ne postoji u repou; spec 003 zadatak D06). |
+| `app/Domain/*` | Domenski moduli sa servisnim kodom i testovima: Identity, Tenancy, Onboarding, Scheduling, Availability, Marketplace, Directory, Documents, Inventory, Billing (+ `Fiscalization`/`Gateway`), Notifications (+ `Channels`/`OptIn`), Consent, Help, Platform, te `Clinical` (samo ostaci: klijent/uvoz/dijeljeni tipovi, bez kliničkog kartona). Stanje po zadatku: `.specify/specs/003-termini-na-dental-jezgru/tasks.md` (sekcija Stanje) i `.specify/specs/001-core-platform/tasks.md`. `app/Support/Authorization/*` (AccessEvaluator — role/permission/purpose formula) i `app/Policies/*` nose pristupnu logiku koja bi inače bila u Consent domenu (care_relationship preko `practice_relationships`/`consent_grants`); `app/Support/Audit/*` automatski auditira čitanje osjetljivih modela. |
+| `app/Filament/{Platform,Practice}/*` | Filament 4 paneli: Practice (`/practice`: kalendar, termini, Moj dan, čekaonica, klijenti, usluge, cjenovnik i računi, tim, javni profil, lokacije, izvještaji, uputstva) i Platform (`/platform`: biznisi, korisnici, licence, recenzije, kampanje, logovi obavještenja). Testirani kroz stvaran HTTP/Livewire put. |
+| `app/Http/Controllers/*` | Javni JSON endpointi (`Public/*`), klijentski portal (auth/OTP, consent, export), platni callback i messaging opt-in webhookovi (`Webhooks/*`), ICS kalendarski feed. |
+| `database/migrations/` | Izvor istine za šemu baze (ADR-0013). Trenutno 41 migracija (zadnja `000041_add_booking_rules_to_locations`); klinički domen uklanja `000040`. |
+| `db/schema.sql` | Pregledni DDL snapshot istog stanja; nikad izvor istine, uvijek mijenjan zajedno sa migracijom (CI job `database` provjerava drift). `db/bootstrap.sql` kreira aplikacionu DB rolu (vidi `docs/operations/DEPLOYMENT.md`). |
 | `.specify/specs/001-core-platform/` | `spec.md` (zahtjevi), `plan.md`, `data-model.md`, `tasks.md` (backlog), `contracts/openapi.yaml`, `quickstart.md`. |
-| `.specify/specs/002-practice-experience/` | Korisničko iskustvo ordinacije i pacijenta (kalendar, termini, dashboard, naplata UI, online booking, portal, **prevodivost panela**). `plan.md` § "Paralelni rad više agenata" je obavezni protokol kad više alata/agenata radi istovremeno; `tasks.md` su kartice PX-*. |
+| `.specify/specs/003-termini-na-dental-jezgru/` | Termini v2 na jezgru dental-saas: `spec.md`, `tasks.md` (faze A-E i sekcija "Stanje" sa trenutnim statusom). Spec 002 (korisničko iskustvo biznisa i klijenta, prevodivost panela) i protokol "Paralelni rad više agenata" nisu dio ovog repoa (ostali u `dental-saas`); ako ih referenciraš, provjeri da fajl postoji. |
 | `.specify/memory/constitution.md` | 8 ustavnih principa — normativni, nadglasavaju sve ostalo. |
-| `docs/product/` | Vizija, roadmap, profili stomatologa, dežurstva/zatvaranja, direktorijum/geo, jezici. |
-| `docs/architecture/adr/` | Architecture Decision Records — zašto je sistem oblikovan baš tako; prihvaćen ADR se ne mijenja, samo zamjenjuje. |
-| `docs/security/SECURITY-PRIVACY.md` | Model pristupa, consent, audit, retention, AI sigurnost. |
-| `docs/agents/RECIPES.md` | Kopiraj-zalijepi obrasci za repetitivne poslove (migracija, policy, Filament resurs, javni endpoint, vremenski interval, audit event, schema sync). |
-| `docs/TESTING.md` | Obavezan test minimum po vrsti koda, tenant-isolation gate, property-based testovi intervala, CI gate tabela. Pročitaj prije pisanja testa. |
+| `docs/product/` | `PLAN-DO-PRODUKCIJE.md`, `FEATURE-PARITY.md`, `SPEC-EXTRACTION.md`, `ANALIZA-2026-12-06.md` (zastarjela, vidi napomenu na vrhu). |
+| `docs/operations/` | `DEPLOYMENT.md` (topologija, DB rola, release gate, Coolify), `PRODUCTION.md` (go-live checklist), `NOTIFICATIONS.md`. |
+| `docs/architecture/adr/`, `docs/security/`, `docs/agents/RECIPES.md`, `docs/TESTING.md` | NISU preneseni iz `dental-saas` (direktoriji ne postoje u ovom repou); reference na ADR-ove i ove dokumente u kodu i komentarima važe za `dental-saas`. Prenos je otvoren zadatak. Prihvaćen ADR se ne mijenja, samo zamjenjuje. |
 | `tests/Unit/`, `tests/Feature/` | PHPUnit test suites (`phpunit.xml`); ovdje ide i obavezan tenant-isolation suite (`tasks.md` T105). |
 | `routes/api.php`, `routes/web.php` | HTTP ulazne tačke; javni `/public/*` endpointi nemaju auth middleware po dizajnu. |
 
@@ -45,14 +45,14 @@ Dvije stvari koje se lako previde pri radu iz root-a:
 
 1. AI/automatizacija može predložiti termin/uslugu, ali nikad ne smije donositi odluke koje zahtijevaju ljudsku potvrdu biznisa (npr. medicinske/pravne tvrdnje). Za booking: sistem predlaže, osoblje ili pravila biznisa potvrđuju.
 2. Svaki tenant-scoped upit mora imati `organization_id`; Laravel global scope NIJE zamjena za policy ni za RLS — global scope se lako zaobiđe (raw query, zaboravljen scope), RLS ne (ADR-0007, migracija `0001_01_01_000013`).
-3. Nikad ne piši `UPDATE` ili `DELETE` nad `access_audit_logs` — append-only je ustavna obaveza (§4), i baza to blokira `BEFORE UPDATE OR DELETE` trigerom (migracija `0001_01_01_000021`, `db/schema.sql` sekcija 11). Sam `REVOKE ... FROM PUBLIC` nije dovoljan: ne važi za vlasnika tabele, a aplikaciona rola to jeste (`DEPLOYMENT.md` § Jedna aplikaciona rola).
+3. Nikad ne piši `UPDATE` ili `DELETE` nad `access_audit_logs` — append-only je ustavna obaveza (§4), i baza to blokira `BEFORE UPDATE OR DELETE` trigerom (migracija `0001_01_01_000021`, `db/schema.sql` sekcija 11). Sam `REVOKE ... FROM PUBLIC` nije dovoljan: ne važi za vlasnika tabele, a aplikaciona rola to jeste (`docs/operations/DEPLOYMENT.md` § Jedna aplikaciona rola).
 4. Kritični poslovni zapisi (završeni termin, naplata, otkazivanje sa razlogom) se ne brišu fizički bez traga; izmjene idu verzionisano/auditovano gdje je primjenjivo.
-5. Termin se ne potvrđuje bez provjere dostupnosti svih obaveznih resursa (osoblje, prostor/stolica/stanica, oprema po potrebi) — bez dvostrukog bookinga (Ustav §5).
-6. Koordinate pacijenta se ne persistuju i ne loguju — ni u bazu, ni u log, ni u trace atribute (ADR-0009, Ustav §7).
+5. Termin se ne potvrđuje bez provjere dostupnosti svih obaveznih resursa (osoblje, prostor/radno mjesto/stanica, oprema po potrebi) — bez dvostrukog bookinga (Ustav §5).
+6. Koordinate klijenta se ne persistuju i ne loguju — ni u bazu, ni u log, ni u trace atribute (ADR-0009, Ustav §7).
 7. Logovi ne smiju sadržavati osjetljive lične napomene, tokene ni signed URL-ove — audit log nije isto što i aplikacioni log.
 8. Javni booking i kontakt moraju biti dostupni bez nepotrebne prijave; telefonski kontakt biznisa je vidljiv prije kompleksnog toka gdje je to relevantno.
-9. Zatvaranje ordinacije nikad tiho ne otkazuje potvrđene termine — pogođeni termini traže eksplicitnu akciju, ne silent cancel (domen Availability, `docs/product/AVAILABILITY-CLOSURES.md`).
-10. Samo sintetički podaci u razvoju i stagingu — nikad produkcijski podaci pacijenata (`ARCHITECTURE.md` deployment topologija, `quickstart.md`).
+9. Zatvaranje biznisa/lokacije nikad tiho ne otkazuje potvrđene termine — pogođeni termini traže eksplicitnu akciju, ne silent cancel (domen Availability, `docs/product/AVAILABILITY-CLOSURES.md`).
+10. Samo sintetički podaci u razvoju i stagingu — nikad produkcijski podaci klijenata (`ARCHITECTURE.md` deployment topologija, `quickstart.md`).
 11. Nema treninga modela na privatnim podacima klijenata bez zasebne pravne osnove i eksplicitnog programa (Ustav §7).
 12. Migracije su izvor istine; `db/schema.sql` je snapshot i mijenja se zajedno sa migracijom, jer CI (job `database`) upoređuje oba i puca na drift (ADR-0013).
 
@@ -77,7 +77,7 @@ Sve komande koje treba PHP/Composer/artisan runtime izvršavaju se kroz `docker 
 
 | Komanda | Šta radi |
 |---|---|
-| `docker compose up -d` | Podiže `app`, `worker` (Horizon), `scheduler`, `postgres`, `redis`, `minio`, `mailpit`, `clamav`. |
+| `docker compose up -d` | Podiže `app`, `queue`, `scheduler`, `postgres`, `redis`, `mailpit` (lokalni `docker-compose.yml`). Produkcijski `docker-compose.prod.yml` ima `migrate`, `app`, `worker` (Horizon), `scheduler`, `termini-clamav`; baza, Redis i storage su odvojeni servisi. |
 | `docker compose exec app composer install` | Instalira PHP zavisnosti. |
 | `docker compose exec app php artisan key:generate` | Generiše `APP_KEY`. |
 | `docker compose exec app php artisan migrate` | Pokreće migracije (`--seed` za demo podatke). |
@@ -86,8 +86,8 @@ Sve komande koje treba PHP/Composer/artisan runtime izvršavaju se kroz `docker 
 | `docker compose exec app vendor/bin/phpstan analyse` | Statička analiza, Larastan level max (`phpstan.neon`). |
 | `docker compose exec app php artisan test` | Puni test suite (`phpunit.xml`, Unit + Feature). |
 | `docker compose exec app php artisan test --filter=NazivTesta` | Pojedinačan test ili grupa testova. |
-| `docker compose exec app php artisan horizon` | Queue worker sa Horizon dashboardom (isto što `worker` servis pokreće automatski). |
-| `php artisan deploy:check` | **Produkcija.** Release gate: DB rola bez SUPERUSER/BYPASSRLS, RLS na svih 13 tabela (uz živu fail-closed provjeru), audit particije, Redis, APP_* konfiguracija. |
+| `docker compose exec app php artisan horizon` | Queue worker sa Horizon dashboardom (u produkciji ga pokreće servis `worker`). |
+| `php artisan deploy:check` | **Produkcija.** Release gate: DB rola bez SUPERUSER/BYPASSRLS, RLS na tabelama iz `DeployCheck::RLS_TABLES` (uz živu fail-closed provjeru), audit particije, Redis, APP_* konfiguracija. |
 
 ## Model routing — koji posao ide na koji model
 
@@ -106,7 +106,6 @@ Ovo nije pitanje troška nego sigurnosti. Tiho cross-tenant curenje je klasa gre
 | tenant izolacija i RLS politike | jak | ustav §3, nepromjenjiv zahtjev |
 | booking transakcija i exclusion constraint logika | jak | race condition, ustav §5 |
 | consent grant/revoke i purpose check | jak | ustav §2, pravna posljedica |
-| AI trijaža, red-flag pravila, hitno rutiranje | jak | ustav §1, sigurnost pacijenta |
 | sve što dira `access_audit_logs` | jak | ustav §4, append-only |
 | izmjena bilo kojeg ADR-a ili `constitution.md` | jak | normativni dokumenti |
 
@@ -135,4 +134,4 @@ Ovo nije pitanje troška nego sigurnosti. Tiho cross-tenant curenje je klasa gre
 
 ## Jezik
 
-Dokumentacija je na bosanskom jeziku (latinica). Kod, identifikatori, nazivi klasa/tabela/kolona su na engleskom. Korisnički tekstovi (UI, notifikacije, javni sadržaj) su lokalizovani: bs, sr, hr, sl, mk, en.
+Dokumentacija je na bosanskom jeziku (latinica). Kod, identifikatori, nazivi klasa/tabela/kolona su na engleskom. Korisnički tekstovi (UI, notifikacije, javni sadržaj) su lokalizovani: bs, sr, sr-Cyrl, hr, sl, mk, en; skup ključeva mora biti identičan u svih 7 jezika (`PracticeLocaleParityTest`).

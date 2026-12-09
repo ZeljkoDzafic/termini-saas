@@ -49,10 +49,9 @@ use Carbon\CarbonImmutable;
  *    za verziju PFR-a koja se stvarno koristi.
  *  - TODO: Tacne vrijednosti `invoiceType` i `transactionType` (npr. Normal/Sale) i njihove
  *    dozvoljene kombinacije.
- *  - TODO: Tacna oznaka poreske stope za stomatolosku uslugu. Zdravstvene usluge su u Srbiji u
- *    principu PDV-oslobodjene, ali KOJA se oznaka salje i pod kojim uslovom je poresko pitanje —
- *    zato je `vat_label` OBAVEZNA konfiguracija bez default vrijednosti (fail-closed), a ne
- *    pogodjena konstanta.
+ *  - TODO: Tacna oznaka poreske stope. KOJA se oznaka salje zavisi od djelatnosti i poreskog statusa
+ *    obveznika i poresko je pitanje koje mora potvrditi ovlasteni serviser — zato je `vat_label`
+ *    OBAVEZNA konfiguracija bez default vrijednosti (fail-closed), a ne pogodjena konstanta.
  *  - TODO: Mapiranje nasih metoda placanja (App\Enums\PaymentMethod: card/cash/bank_transfer/
  *    insurance/wallet) na PFR `paymentType` kodove NIJE implementirano — trenutno se salje jedna
  *    konfigurisana vrijednost (`payment_type`). Ovo je PRIJAVLJENA RUPA: pogresan tip placanja je
@@ -62,14 +61,13 @@ use Carbon\CarbonImmutable;
  *
  * USTAV §7 — NAJVAZNIJA NAPOMENA OVOG ADAPTERA:
  * Srbijanski fiskalni racun po modelu zahtijeva STAVKE (`items` sa nazivom, kolicinom i cijenom).
- * Naziv stavke cjenovnika u ovom sistemu MOZE nositi klinicki opis (npr. "Endodontsko lijecenje —
- * apikalni parodontitis"), a fiskalni racun ide u drzavni sistem gdje za klinicki podatak NEMA
- * pravne osnove. Zato ovaj adapter salje JEDNU, GENERICKU stavku ("Stomatoloska usluga" iz
- * konfiguracije) sa ukupnim iznosom fakture — nikad naziv stavke cjenovnika, nikad naziv usluge.
+ * Naziv stavke cjenovnika u ovom sistemu MOZE nositi opis koji otkriva osjetljive podatke o klijentu,
+ * a fiskalni racun ide u drzavni sistem gdje za takav podatak NEMA pravne osnove. Zato ovaj
+ * adapter salje JEDNU, GENERICKU stavku ("Usluga", podesivo `generic_item_name`) sa ukupnim iznosom fakture — nikad naziv stavke cjenovnika, nikad naziv usluge.
  *  - TODO (pravno, ne tehnicki): da li poreski propis zahtijeva itemizaciju po stvarnoj usluzi na
  *    fiskalnom racunu? Ako da, postoji stvaran sukob izmedju poreskog zahtjeva i §7, koji se rjesava
- *    pravnom analizom i eventualno neklinickim nazivima stavki cjenovnika za naplatu — NE tihim
- *    slanjem klinickog naziva u SUF. Do te odluke ostaje genericka stavka.
+ *    pravnom analizom i eventualno neutralnim nazivima stavki cjenovnika za naplatu — NE tihim
+ *    slanjem osjetljivog naziva u SUF. Do te odluke ostaje genericka stavka.
  */
 final class SerbiaFiscalizationAdapter extends HttpFiscalizationAdapter
 {

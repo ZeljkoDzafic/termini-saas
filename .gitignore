@@ -8,6 +8,9 @@
 /platform/vendor/
 /platform/node_modules/
 /platform/.env
+# SQLite fajlovi (lokalni quickstart ostatak); aplikacija i testovi rade samo na PostgreSQL-u.
+/platform/database/*.sqlite
+/platform/database/*.sqlite-journal
 /platform/storage/*.key
 # Izlazi detached verifikacionih runova (vidi AGENTS.md: nohup > storage/*.txt obrazac)
 /platform/storage/*.txt

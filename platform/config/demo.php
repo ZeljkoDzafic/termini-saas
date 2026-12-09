@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Podesavanja za Database\Seeders\DemoSeeder (demo ordinacija, osoblje i pacijent).
+// Podesavanja za Database\Seeders\DemoSeeder (demo biznis, osoblje i klijent).
 //
 // Zasto zaseban config a ne `env()` direktno u seederu: `config:cache` — koji produkcijski
 // entrypoint pokrece pri svakom startu kontejnera — iskljucuje ucitavanje `.env` fajla, pa
@@ -16,8 +16,8 @@ return [
     | Dozvola u produkciji
     |---------------------------------------------------------------------------
     |
-    | Demo ordinacija je javno vidljiva u imeniku i pravi pet naloga sa poznatim
-    | email adresama. Na produkciji sa stvarnim ordinacijama to je i smece u
+    | Demo biznis je javno vidljiva u imeniku i pravi pet naloga sa poznatim
+    | email adresama. Na produkciji sa stvarnim biznisima to je i smece u
     | imeniku i nalozi koje niko ne ocekuje, pa seeder tamo podrazumijevano
     | odbija da radi.
     |

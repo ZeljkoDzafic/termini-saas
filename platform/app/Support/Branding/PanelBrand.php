@@ -15,7 +15,7 @@ use Illuminate\Support\HtmlString;
  * Tri stvari koje ovdje NISU proizvoljne:
  *
  * 1. Vraca se `Htmlable`, ne string. Filament string tretira kao URL slike i umota ga u
- *    `<img src="...">`, pa se umjesto znaka vidio samo alt tekst ("Moj Zubar — ordinacija logo").
+ *    `<img src="...">`, pa se umjesto znaka vidio samo alt tekst ("Termini — biznis logo").
  *    Za `Htmlable` isti sablon ispisuje sadrzaj kao inline HTML.
  *
  * 2. Boja i velicina idu kroz `style`, ne kroz Tailwind klase. Panel ucitava ISKLJUCIVO Filamentov

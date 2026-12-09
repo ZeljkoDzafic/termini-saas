@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Token za aplikaciju osoblja ("Moj Zubar Pro", ADR-0018). Isti tok kao PatientTokenController
+ * Token za aplikaciju osoblja ("Termini Staff", ADR-0018). Isti tok kao PatientTokenController
  * (lozinka, pa OTP kad nalog trazi drugi faktor), ali:
  *  - token nosi SAMO sposobnost `staff`, nikad `patient`;
  *  - izdaje se samo korisniku sa bar jednim AKTIVNIM clanstvom u ordinaciji. Nalog bez clanstva
@@ -52,7 +52,7 @@ final class StaffTokenController
             return response()->json(['status' => 'otp_required', 'login_token' => $user->id]);
         }
 
-        return $this->issued($user, $data['device_name'] ?? 'Moj Zubar Pro');
+        return $this->issued($user, $data['device_name'] ?? 'Termini Staff');
     }
 
     public function verify(Request $request): JsonResponse
@@ -70,7 +70,7 @@ final class StaffTokenController
             return response()->json(['message' => 'Pogresan ili istekao kod.'], 401);
         }
 
-        return $this->issued($user, $data['device_name'] ?? 'Moj Zubar Pro');
+        return $this->issued($user, $data['device_name'] ?? 'Termini Staff');
     }
 
     public function destroy(Request $request): JsonResponse

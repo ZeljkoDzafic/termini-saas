@@ -164,7 +164,7 @@ final class GatewaySelector
                 callbackUrl: $this->callbackUrlFor($identifier),
                 language: self::stringValue($gatewayConfig, 'language', 'bs'),
                 transactionType: self::stringValue($gatewayConfig, 'transaction_type', 'purchase'),
-                orderInfoPrefix: self::stringValue($this->config, 'brand_name', 'DentalHub'),
+                orderInfoPrefix: self::stringValue($this->config, 'brand_name', 'Termini'),
             ),
             SkrillGateway::IDENTIFIER => new SkrillGateway(
                 payToEmail: self::stringValue($gatewayConfig, 'pay_to_email', ''),
@@ -175,7 +175,7 @@ final class GatewaySelector
                 cancelUrl: $this->url('cancel'),
                 callbackUrl: $this->callbackUrlFor($identifier),
                 language: self::stringValue($gatewayConfig, 'language', 'EN'),
-                recipientDescription: self::stringValue($this->config, 'brand_name', 'DentalHub'),
+                recipientDescription: self::stringValue($this->config, 'brand_name', 'Termini'),
             ),
             default => new NullPaymentGateway,
         };

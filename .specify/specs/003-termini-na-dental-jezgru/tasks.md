@@ -47,16 +47,21 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 ## Stanje 2026-12-09
 
 - [x] A01–A03 prenos jezgra i uklanjanje kliničkog domena (main).
-- [~] A04–A05 rebrand: rute i panel gotovi; ostaci u prevodima → P1-01.
+- [~] A04–A05 rebrand: rute i panel gotovi. Branch `chore/termini-p0-cleanup`: korisnički vidljivi tekstovi u svih 7 jezika (bs, hr, sr, sr-Cyrl, sl, mk, en) očišćeni od stomatoloških pojmova, uklonjeni dental članci uputstava (odontogram, laboratorija, saglasnosti), uklonjeni neiskorišteni odontogram ključevi. Ostaje: interni nazivi (uloga `dentist`, `team_role_dental_*`, `portal_scope_dental_history`, `OwnerAsDentistService`, `resource_type=chair`, kodovi kategorija usluga, `Clinical` namespace, komentari u kodu), "ordinacija/Practice" u nazivima ruta panela, preostali `practice`/MKB-10/dijagnoze izvještaji, `me` jezik (nije dodan).
 - [x] B01 pravila rezervacije (minimalna najava, najviše dana unaprijed) — migracija 000041.
 - [x] B02 idempotentnost: postoji (PublicBookingService vraća isti termin za dupli zahtjev + exclusion constraint).
 - [x] B04 lista čekanja: postoji u jezgru.
+- [x] A07 (djelimično) demo seeder: frizerski salon (glavni demo) + 4 dodatna biznisa sa katalozima frizer/kozmetika/fizioterapija (`DemoSeeder`); `DemoScheduleSeeder` ispravljen da koristi demo-salon-glow (ranije je tražio nepostojeći slug).
+- [x] Fiskalizacija: `generic_item_name` neutralan (`Usluga`), poreske oznake isključivo iz konfiguracije i uz potvrdu ovlaštenog servisera; nijedna jurisdikcija nije uključena.
+- [x] CI: Postgres servis usklađen s `phpunit.xml` (`termini` / `termini_testing`); Pint zelen.
+- [x] `docs/operations/DEPLOYMENT.md` napisan (referenciran iz CI/deploy komentara).
+- [ ] A06 puni zeleni CI: lokalno su pokrenuti Pint i PHPStan; PHPUnit rezultat vidi izvještaj; `db/schema.sql` drift job i `deploy:check` nisu pokrenuti.
 
 ## Plan do produkcije (detalji: docs/product/PLAN-DO-PRODUKCIJE.md)
 
 ### Faza 1 — testiranje
-- [ ] P1-01 ukloniti stomatološki tekst iz prevoda i view-ova
-- [ ] P1-02 demo seeder: salon, kozmetika, fizioterapija
+- [~] P1-01 ukloniti stomatološki tekst iz prevoda i view-ova (prevodi i uputstva gotovi; ostaci su interni nazivi, vidi Stanje)
+- [x] P1-02 demo seeder: salon, kozmetika, fizioterapija
 - [ ] P1-03 Coolify projekat termini + baza + backup + GlitchTip + Kuma
 - [ ] P1-04 deploy:check zelen na serveru
 - [ ] P1-05 smoke test kroz preglednik sa snimcima

@@ -3,9 +3,9 @@
 // Registracija biznise i klijenta, pozivnice u tim (SignupService, StaffInvitationService).
 return [
     'practice_title' => 'Registrirajte biznis',
-    'practice_intro' => 'Start paket je 30 dana besplatan s jednim liječnikom. Bez kartice i bez obveze.',
+    'practice_intro' => 'Start paket je 30 dana besplatan s jednim pružaocem usluge. Bez kartice i bez obveze.',
     'practice_point_1' => 'Kalendar, klijenti, podsjetnici i naplata odmah po potvrdi e-maila',
-    'practice_point_2' => 'Pozovite liječnike i osoblje e-mailom, svakoga s njegovom ulogom',
+    'practice_point_2' => 'Pozovite pružaoce usluge i osoblje e-mailom, svakoga s njegovom ulogom',
     'practice_point_3' => 'Javni profil u imeniku uključujemo nakon kratke provjere biznise',
     'practice_point_4' => 'Podaci u EU, biznise odvojene u samoj bazi',
     'practice_name' => 'Naziv biznise',
@@ -61,7 +61,7 @@ return [
     'roles' => [
         'owner_admin' => 'Vlasnik / administrator',
         'dentist' => 'Pružalac usluge',
-        'hygienist_assistant' => 'Dentalna asistentica / asistent',
+        'hygienist_assistant' => 'Asistent',
         'reception' => 'Recepcija',
         'finance' => 'Financije',
         'external_specialist' => 'Vanjski specijalist',
