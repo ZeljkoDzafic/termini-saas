@@ -45,3 +45,6 @@ Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlappi
 
 // P2-03: istekao probni period -> Free plan (idempotentno, jednom dnevno je dovoljno).
 Schedule::command('subscriptions:expire-trials')->dailyAt('02:30')->withoutOverlapping(60);
+
+// T-10: termin koji ceka depozit se oslobadja kad istekne rok za uplatu (idempotentno).
+Schedule::command('deposits:expire-unpaid')->everyFiveMinutes()->withoutOverlapping(10);

@@ -6,6 +6,7 @@ namespace Tests\Feature\Authorization\Support;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\Appointment;
+use App\Models\AppointmentDeposit;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
@@ -71,6 +72,13 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'location_id' => $this->location($organizationId)->id,
                 'slot' => $this->slot(),
+            ]),
+            AppointmentDeposit::class => AppointmentDeposit::create([
+                'organization_id' => $organizationId,
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'invoice_id' => $this->invoice($organizationId)->id,
+                'amount' => '20.00',
+                'expires_at' => CarbonImmutable::now()->addHour(),
             ]),
             Document::class => $this->document($organizationId),
             DocumentLink::class => DocumentLink::create([

@@ -489,4 +489,9 @@ return [
     'portal_share_done' => 'Историја је подијељена. Бизнис сада може видјети изабране податке.',
     'portal_share_invalid' => 'Изаберите бизнис и бар једну ставку.',
     'book_unavailable' => 'Online zakazivanje kod ovog biznisa trenutno nije dostupno. Pozovite biznis.',
+    'book_deposit_note' => 'Za ovu uslugu traži se depozit od :amount. Termin se potvrđuje nakon uplate.',
+    'book_deposit_title' => 'Još jedan korak: uplatite depozit',
+    'book_deposit_body' => 'Termin :time je rezervisan do :until. Uplatite depozit od :amount da biste ga potvrdili.',
+    'book_deposit_pay' => 'Uplati depozit',
+    'book_deposit_policy' => 'Depozit se vraća ako otkažete najmanje :hours h prije termina.',
 ];

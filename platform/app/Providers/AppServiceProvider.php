@@ -22,6 +22,7 @@ use App\Http\Middleware\ResolveTenantForLivewireUpdate;
 use App\Listeners\SelectActiveOrganizationOnLogin;
 use App\Models\AccessAuditLog;
 use App\Models\Appointment;
+use App\Models\AppointmentDeposit;
 use App\Models\ConsentGrant;
 use App\Models\Document;
 use App\Models\Guardianship;
@@ -48,6 +49,7 @@ use App\Models\SponsoredCampaign;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Policies\AccessAuditLogPolicy;
+use App\Policies\AppointmentDepositPolicy;
 use App\Policies\AppointmentPolicy;
 use App\Policies\ConsentGrantPolicy;
 use App\Policies\DocumentPolicy;
@@ -270,6 +272,9 @@ class AppServiceProvider extends ServiceProvider
 
         // P2-03: ogranicenja plana (clanovi tima, lokacije, termini/mjesec) su tvrda granica na
         // kreiranju, pa je ne moze zaobici nijedan ulaz (panel, javno zakazivanje, API, servisi).
+        // T-10: svaka promjena depozita (uplata, povrat, zadrzavanje, istek) se audituje.
+        AppointmentDeposit::observe(ChangeAuditObserver::class);
+
         Location::observe(EnforcePlanLimits::class);
         ProviderEngagement::observe(EnforcePlanLimits::class);
         Appointment::observe(EnforcePlanLimits::class);
@@ -295,6 +300,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(SponsoredCampaign::class, SponsoredCampaignPolicy::class);
         Gate::policy(Subscription::class, SubscriptionPolicy::class);
+        Gate::policy(AppointmentDeposit::class, AppointmentDepositPolicy::class);
         Gate::policy(ProviderEngagement::class, ProviderEngagementPolicy::class);
         Gate::policy(ProviderProfile::class, ProviderProfilePolicy::class);
         Gate::policy(ProviderLanguage::class, ProviderLanguagePolicy::class);

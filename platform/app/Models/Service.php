@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BookingMode;
+use App\Enums\DepositType;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $public
  * @property bool $emergency
  * @property int $emergency_reserve_slots_per_day
+ * @property DepositType $deposit_type
+ * @property string $deposit_value
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
@@ -56,6 +59,8 @@ class Service extends Model
         'emergency',
         'emergency_reserve_slots_per_day',
         'aftercare_instructions',
+        'deposit_type',
+        'deposit_value',
     ];
 
     protected function casts(): array
@@ -69,6 +74,8 @@ class Service extends Model
             'public' => 'boolean',
             'emergency' => 'boolean',
             'emergency_reserve_slots_per_day' => 'integer',
+            'deposit_type' => DepositType::class,
+            'deposit_value' => 'decimal:2',
         ];
     }
 

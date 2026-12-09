@@ -89,6 +89,9 @@ CREATE TABLE locations (
   CONSTRAINT locations_booking_min_notice_minutes_check CHECK (booking_min_notice_minutes BETWEEN 0 AND 10080),
   booking_max_advance_days integer NOT NULL DEFAULT 90,
   CONSTRAINT locations_booking_max_advance_days_check CHECK (booking_max_advance_days BETWEEN 1 AND 730),
+  -- Migracija 0001_01_01_000042: koliko minuta termin ceka uplatu depozita prije nego se oslobodi.
+  deposit_hold_minutes integer NOT NULL DEFAULT 30,
+  CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 1440),
   -- Migracija 0001_01_01_000026 (spec 002 PX-19): origin-i sajta ordinacije za widget (CORS).
   widget_origins jsonb NOT NULL DEFAULT '[]',
   CONSTRAINT locations_widget_origins_array_check CHECK (jsonb_typeof(widget_origins) = 'array'),
@@ -439,7 +442,16 @@ CREATE TABLE services (
   emergency_reserve_slots_per_day smallint NOT NULL DEFAULT 0
     CHECK (emergency_reserve_slots_per_day >= 0),
   -- Migracija 0001_01_01_000028: upute nakon zahvata, samo iza potpisanog linka (pravilo 7).
-  aftercare_instructions text
+  aftercare_instructions text,
+  -- Migracija 0001_01_01_000042: depozit pri online rezervaciji (fiksni iznos ili posto cijene).
+  deposit_type text NOT NULL DEFAULT 'none',
+  CONSTRAINT services_deposit_type_check CHECK (deposit_type IN ('none', 'fixed', 'percent')),
+  deposit_value numeric(10,2) NOT NULL DEFAULT 0,
+  CONSTRAINT services_deposit_value_check CHECK (
+    (deposit_type = 'none' AND deposit_value = 0)
+    OR (deposit_type = 'fixed' AND deposit_value > 0)
+    OR (deposit_type = 'percent' AND deposit_value > 0 AND deposit_value <= 100)
+  )
 );
 
 
@@ -757,6 +769,29 @@ CREATE TRIGGER inventory_movements_append_only BEFORE UPDATE OR DELETE ON invent
 CREATE UNIQUE INDEX idx_payments_provider_reference
   ON payments (provider_reference)
   WHERE provider_reference IS NOT NULL;
+
+-- Migracija 0001_01_01_000042 (spec 003 T-10): depozit pri online rezervaciji. Jedan depozit po
+-- terminu; uplata ide na sopstveni racun (invoice_id), a kad se izda racun za zavrseni termin
+-- prebacuje se na njega (applied_invoice_id). pending -> paid -> applied | refund_pending ->
+-- refunded | forfeited; pending -> expired.
+CREATE TABLE appointment_deposits (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  appointment_id uuid NOT NULL UNIQUE REFERENCES appointments(id),
+  invoice_id uuid NOT NULL REFERENCES invoices(id),
+  payment_id uuid REFERENCES payments(id),
+  applied_invoice_id uuid REFERENCES invoices(id),
+  amount numeric(10,2) NOT NULL CHECK (amount > 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'applied', 'refund_pending', 'refunded', 'forfeited', 'expired')),
+  resolution text,
+  expires_at timestamptz NOT NULL,
+  paid_at timestamptz,
+  resolved_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX appointment_deposits_org_status_idx ON appointment_deposits (organization_id, status, expires_at);
+CREATE INDEX appointment_deposits_invoice_idx ON appointment_deposits (invoice_id);
 
 
 CREATE TABLE subscriptions (
@@ -1140,6 +1175,12 @@ CREATE POLICY tenant_isolation ON inventory_items
 ALTER TABLE inventory_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventory_movements FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON inventory_movements
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE appointment_deposits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE appointment_deposits FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON appointment_deposits
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

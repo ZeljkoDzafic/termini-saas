@@ -52,7 +52,13 @@ class InvoiceResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = Invoice::query()->whereIn('status', [InvoiceStatus::Issued->value, InvoiceStatus::Overdue->value])->count();
+        $count = Invoice::query()
+            ->whereIn('status', [InvoiceStatus::Issued->value, InvoiceStatus::Overdue->value])
+            // Racun depozita koji ceka ishod nije dug klijenta.
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('appointment_deposits')
+                ->whereColumn('appointment_deposits.invoice_id', 'invoices.id')
+                ->whereIn('appointment_deposits.status', ['pending', 'paid', 'refund_pending']))
+            ->count();
 
         return $count > 0 ? (string) $count : null;
     }
