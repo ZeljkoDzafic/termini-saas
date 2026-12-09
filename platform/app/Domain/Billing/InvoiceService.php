@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing;
 
+use App\Domain\Billing\Deposits\DepositService;
 use App\Domain\Billing\Exceptions\IndeterminatePriceItemException;
 use App\Domain\Billing\Exceptions\InvalidInvoiceTransitionException;
 use App\Enums\InvoiceStatus;
@@ -70,6 +71,38 @@ final class InvoiceService
             // default nakon insert-a), sto je PaymentService::record() prenosio dalje u
             // payments.currency (NOT NULL) i pucalo QueryException-om.
             'currency' => 'BAM',
+        ]);
+
+        $invoice = $this->transition($invoice, InvoiceStatus::Issued, ['issued_at' => CarbonImmutable::now()]);
+
+        // Termin sa uplacenim depozitom: uplata depozita se prebacuje na ovaj racun (T-10).
+        if ($appointment instanceof Appointment) {
+            app(DepositService::class)->applyToInvoice($invoice);
+        }
+
+        return $invoice;
+    }
+
+    /**
+     * Racun na jedan iznos bez stavki cjenovnika (npr. depozit pri rezervaciji). Isto kao issue():
+     * nastaje u `draft`, odmah prelazi u `issued`.
+     *
+     * @param  numeric-string  $amount
+     */
+    public function issueAmount(
+        Organization $organization,
+        PatientIdentity $patient,
+        ?Appointment $appointment,
+        string $amount,
+        string $currency,
+    ): Invoice {
+        $invoice = Invoice::create([
+            'organization_id' => $organization->id,
+            'patient_identity_id' => $patient->id,
+            'appointment_id' => $appointment?->id,
+            'status' => InvoiceStatus::Draft,
+            'total_amount' => $amount,
+            'currency' => $currency,
         ]);
 
         return $this->transition($invoice, InvoiceStatus::Issued, ['issued_at' => CarbonImmutable::now()]);

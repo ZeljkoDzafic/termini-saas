@@ -27,14 +27,14 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] C04 T-06 vidžet + QR.
 - [ ] C05 T-07 CRM klijenata.
 - [ ] C06 T-08 prepiska.
-- [ ] C07 T-11 SaaS planovi, probni period, limiti.
+- [x] C07 T-11 SaaS planovi, probni period, limiti.
 
 ## Faza D — Diferencijatori
 
 - [ ] D01 T-04 segmentirane usluge (jak model: booking transakcija).
 - [ ] D02 T-05 varijante i upitnik.
-- [ ] D03 T-09 paketi i bonovi.
-- [ ] D04 T-10 depozit.
+- [x] D03 T-09 paketi i bonovi.
+- [x] D04 T-10 depozit.
 - [ ] D05 T-12 Google Calendar sync.
 - [ ] D06 Mobilna app (Flutter) za klijente i vlasnika nad istim API-jem.
 
@@ -56,6 +56,20 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] CI: Postgres servis usklađen s `phpunit.xml` (`termini` / `termini_testing`); Pint zelen.
 - [x] `docs/operations/DEPLOYMENT.md` napisan (referenciran iz CI/deploy komentara).
 - [ ] A06 puni zeleni CI: lokalno su pokrenuti Pint i PHPStan; PHPUnit rezultat vidi izvještaj; `db/schema.sql` drift job i `deploy:check` nisu pokrenuti.
+- [x] T-11 / P2-03 planovi (`config/plans.php`: free, start, pro, business; limiti osoblja i lokacija se čitaju iz
+  `config/pricing.php`), probni period 30 dana, limiti (osoblje, lokacije, termini mjesečno, poruke podsjetnika i
+  kanali), funkcije po planu (depozit, bonovi, paketi). `EntitlementService` je fail-closed na Free (istekao probni
+  period, otkazana ili nepoznata pretplata, biznis bez pretplate). Tvrda granica je Eloquent observer na
+  kreiranju; panel pokazuje poruku prije snimanja. Stranica "Plan i potrošnja" + platform panel "Pretplate".
+  Nema prave naplate pretplate: bez konfigurisanog gateway-a plan dodjeljuje platform admin. Odluka o cijenama
+  ostaje vlasniku (`config/pricing.php`).
+- [x] T-10 / P4-02 depozit (migracija 000042): po usluzi fiksni iznos ili %, status `held` do uplate (rok
+  `locations.deposit_hold_minutes`, najviše 15 min), plaćanje kroz postojeći gateway sloj, povrat po
+  `patient_cancel_notice_hours`, uplata se prebacuje na račun završenog termina. Radi samo uz podešen gateway i plan
+  sa funkcijom. Monri/Skrill integracije nemaju refund pa je povrat `refund_pending` dok osoblje ne potvrdi isplatu.
+- [x] T-09 / P4-03 paketi i poklon-bonovi (migracija 000043): ponuda paketa, prodaja klijentu, bon sa kodom i saldom,
+  istek, iskorištenje pri naplati računa (`payments.method` voucher/package), dnevnici samo za dopisivanje.
+  Otvoreno: paket se troši pri naplati računa, ne automatski pri rezervaciji (spec T-09 acceptance).
 
 ## Plan do produkcije (detalji: docs/product/PLAN-DO-PRODUKCIJE.md)
 
@@ -69,7 +83,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 ### Faza 2 — light produkcija
 - [ ] P2-01 e-mail i SMS nalog, Telegram/Viber bot
 - [ ] P2-02 domen, HTTPS, pravni tekstovi
-- [ ] P2-03 planovi, probni period 30 dana, limiti
+- [x] P2-03 planovi, probni period 30 dana, limiti
 - [ ] P2-04 onboarding po djelatnosti (T-01)
 - [ ] P2-05 marketing stranica /za-biznise sa poređenjem i cijenama
 
@@ -81,7 +95,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 ### Faza 4 — diferencijatori
 - [ ] P4-01 segmentirane usluge (jak model)
-- [ ] P4-02 depozit na online rezervaciji
-- [ ] P4-03 paketi i poklon-bonovi
+- [x] P4-02 depozit na online rezervaciji
+- [x] P4-03 paketi i poklon-bonovi
 - [ ] P4-04 Google Calendar sync
 - [ ] P4-05 mobilna app (Flutter)

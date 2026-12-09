@@ -6,6 +6,7 @@ namespace App\Domain\Billing\Gateway;
 
 use App\Domain\Billing\PaymentService;
 use App\Enums\PaymentStatus;
+use App\Events\PaymentCompleted;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Support\Tenancy\TenantContext;
@@ -153,6 +154,10 @@ final readonly class OnlinePaymentService
 
         return $this->tenantContext->runFor($payment->organization_id, function () use ($payment): SettlementOutcome {
             $this->paymentService->markCompleted($payment);
+
+            // Pretplatnici dogadjaja (npr. potvrda depozita) rade u istoj transakciji; ako pukne, cijeli
+            // callback se vraca i provajder ga ponavlja (idempotentno, vidi settle()).
+            event(new PaymentCompleted($payment->id, $payment->organization_id));
 
             return SettlementOutcome::Completed;
         });

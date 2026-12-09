@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $patient_cancel_notice_hours
  * @property int $booking_min_notice_minutes
  * @property int $booking_max_advance_days
+ * @property int $deposit_hold_minutes
  * @property list<string> $widget_origins
  * @property string|null $google_review_url
  * @property-read Collection<int, LocationLanguage> $languages
@@ -123,6 +124,7 @@ class Location extends Model
         'patient_cancel_notice_hours',
         'booking_min_notice_minutes',
         'booking_max_advance_days',
+        'deposit_hold_minutes',
         'widget_origins',
         'google_review_url',
     ];
@@ -140,6 +142,7 @@ class Location extends Model
             'patient_cancel_notice_hours' => 'integer',
             'booking_min_notice_minutes' => 'integer',
             'booking_max_advance_days' => 'integer',
+            'deposit_hold_minutes' => 'integer',
             'widget_origins' => 'array',
         ];
     }

@@ -489,4 +489,10 @@ return [
     'portal_share_submit' => 'Podijeli povijest',
     'portal_share_done' => 'Povijest je podijeljena. Tvrtka sada može vidjeti odabrane podatke.',
     'portal_share_invalid' => 'Odaberite tvrtku i barem jednu stavku.',
+    'book_unavailable' => 'Online zakazivanje kod ove tvrtke trenutačno nije dostupno. Nazovite tvrtku.',
+    'book_deposit_note' => 'Za ovu uslugu traži se depozit od :amount. Termin se potvrđuje nakon uplate.',
+    'book_deposit_title' => 'Još jedan korak: uplatite depozit',
+    'book_deposit_body' => 'Termin :time je rezerviran do :until. Uplatite depozit od :amount da biste ga potvrdili.',
+    'book_deposit_pay' => 'Uplati depozit',
+    'book_deposit_policy' => 'Depozit se vraća ako otkažete najmanje :hours h prije termina.',
 ];

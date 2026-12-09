@@ -42,3 +42,12 @@ Schedule::call(fn () => Cache::forever(SystemStatus::HEARTBEAT_KEY, now()->toIso
 
 // Antivirus: dokumenti koji su ostali `pending` (skener bio nedostupan) idu ponovo na skeniranje.
 Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlapping(30);
+
+// P2-03: istekao probni period -> Free plan (idempotentno, jednom dnevno je dovoljno).
+Schedule::command('subscriptions:expire-trials')->dailyAt('02:30')->withoutOverlapping(60);
+
+// T-10: termin koji ceka depozit se oslobadja kad istekne rok za uplatu (idempotentno).
+Schedule::command('deposits:expire-unpaid')->everyFiveMinutes()->withoutOverlapping(10);
+
+// T-09: bonovi i paketi kojima je istekao rok prelaze u `expired` (idempotentno).
+Schedule::command('billing:expire-vouchers-and-packages')->dailyAt('03:30')->withoutOverlapping(60);

@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Billing\Deposits\DepositCheckout;
+use App\Domain\Billing\Deposits\DepositNotPayableException;
+use App\Domain\Billing\Deposits\DepositRequirement;
+use App\Domain\Billing\Deposits\DepositService;
+use App\Domain\Billing\Gateway\GatewayCustomer;
 use App\Domain\Clinical\Patient\PatientRegistrar;
+use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
+use App\Enums\DepositStatus;
 use App\Models\Appointment;
+use App\Models\AppointmentDeposit;
 use App\Models\Location;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
@@ -40,6 +48,7 @@ final class PublicBookingService
         private readonly TenantContext $tenant,
         private readonly SetsPostgresTenantVariable $variable,
         private readonly PatientRegistrar $registrar,
+        private readonly DepositService $deposits,
     ) {}
 
     /**
@@ -85,10 +94,65 @@ final class PublicBookingService
                     throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
                 }
 
+                // T-10: usluga sa depozitom se NE potvrdjuje odmah: termin se drzi (`held`) do uplate
+                // depozita ili isteka roka. Bez upotrebljivog platnog provajdera/plana depozita nema.
+                $requirement = $this->deposits->requirementFor($service, $location);
+
+                if ($requirement instanceof DepositRequirement) {
+                    return $this->deposits->hold($service, $location, $engagement, $start, $end, $patient, $requirement, self::SOURCE)->appointment ?? throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
+                }
+
                 return $this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE);
             }
 
             return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+        });
+    }
+
+    /**
+     * Uplata depozita za termin koji ceka depozit (`held`): hostovana forma provajdera, ili null kad
+     * termin ne ceka depozit. Ide u tenant transakciji jer je javni zahtjev bez tenant konteksta.
+     *
+     * @throws DepositNotPayableException kad se depozit vise ne moze platiti (pozivalac oslobadja termin)
+     */
+    public function depositCheckout(Appointment $appointment, PatientIdentity $patient, ?string $email): ?DepositCheckout
+    {
+        $location = Location::withoutTenantScope()->find($appointment->location_id);
+
+        if (! $location instanceof Location || $appointment->status !== AppointmentStatus::Held) {
+            return null;
+        }
+
+        return $this->within($location, function () use ($appointment, $patient, $email, $location): ?DepositCheckout {
+            $deposit = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->first();
+
+            if (! $deposit instanceof AppointmentDeposit || $deposit->status !== DepositStatus::Pending) {
+                return null;
+            }
+
+            $name = EncryptedBinary::decrypt($patient->legal_name_enc);
+
+            return $this->deposits->checkout($deposit, new GatewayCustomer($name !== null && $name !== '' ? $name : 'Klijent', $email), $location->patient_cancel_notice_hours);
+        });
+    }
+
+    /**
+     * Klijent je odustao od uplate (ili platni provajder nije dostupan): termin se oslobadja odmah.
+     */
+    public function releaseDeposit(Appointment $appointment): void
+    {
+        $location = Location::withoutTenantScope()->find($appointment->location_id);
+
+        if (! $location instanceof Location) {
+            return;
+        }
+
+        $this->within($location, function () use ($appointment): void {
+            $deposit = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->first();
+
+            if ($deposit instanceof AppointmentDeposit) {
+                $this->deposits->release($deposit, 'abandoned');
+            }
         });
     }
 
@@ -136,11 +200,14 @@ final class PublicBookingService
     }
 
     /**
-     * @param  \Closure(): Appointment  $callback
+     * @template TResult
+     *
+     * @param  \Closure(): TResult  $callback
+     * @return TResult
      */
-    private function within(Location $location, \Closure $callback): Appointment
+    private function within(Location $location, \Closure $callback): mixed
     {
-        return DB::transaction(function () use ($location, $callback): Appointment {
+        return DB::transaction(function () use ($location, $callback): mixed {
             $this->variable->set($location->organization_id);
 
             return $this->tenant->runFor($location->organization_id, $callback);
@@ -152,7 +219,7 @@ final class PublicBookingService
         return Appointment::query()
             ->where('location_id', $location->id)
             ->where('patient_identity_id', $patient->id)
-            ->whereIn('status', [AppointmentStatus::Requested->value, AppointmentStatus::Confirmed->value])
+            ->whereIn('status', [AppointmentStatus::Requested->value, AppointmentStatus::Confirmed->value, AppointmentStatus::Held->value])
             ->whereRaw('lower(slot) = ?', [$start->utc()->toIso8601String()])
             ->first();
     }

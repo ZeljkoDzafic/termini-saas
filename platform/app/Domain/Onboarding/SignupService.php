@@ -17,10 +17,8 @@ use App\Models\User;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\Role;
-use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -42,8 +40,6 @@ use Illuminate\Support\Str;
 final class SignupService
 {
     public const int TTL_HOURS = 48;
-
-    public const int TRIAL_DAYS = 30;
 
     /** Najvise zahtjeva po emailu na sat (uz route throttle po IP-u). */
     private const int MAX_PER_HOUR = 3;
@@ -202,6 +198,10 @@ final class SignupService
                 'active_from' => now()->toDateString(),
             ]);
 
+            // Pretplata (probni period iz config/plans.php) prije prve lokacije i osoblja: ogranicenja
+            // plana vaze od prvog reda (EnforcePlanLimits).
+            $this->subscriptions->startTrial($organization);
+
             $location = Location::create([
                 'organization_id' => $organization->id,
                 'name' => $name,
@@ -210,9 +210,6 @@ final class SignupService
                 'timezone' => self::COUNTRIES[$country]['timezone'],
                 'public_listed' => false,
             ]);
-
-            $subscription = $this->subscriptions->start($organization, 'start');
-            $subscription->forceFill(['current_period' => new TimeRange(CarbonImmutable::now(), CarbonImmutable::now()->addDays(self::TRIAL_DAYS))])->save();
 
             if (($p['is_dentist'] ?? false) === true) {
                 $this->ownerAsDentist->enable($user, $location, is_string($p['owner_name'] ?? null) ? $p['owner_name'] : $name);

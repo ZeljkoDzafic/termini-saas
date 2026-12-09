@@ -488,4 +488,10 @@ return [
     'portal_share_submit' => 'Share history',
     'portal_share_done' => 'History shared. The business can now see the selected data.',
     'portal_share_invalid' => 'Choose a business and at least one item.',
+    'book_unavailable' => 'Online booking is currently unavailable for this business. Please call them.',
+    'book_deposit_note' => 'This service requires a deposit of :amount. The appointment is confirmed after payment.',
+    'book_deposit_title' => 'One more step: pay the deposit',
+    'book_deposit_body' => 'Your appointment :time is held until :until. Pay the deposit of :amount to confirm it.',
+    'book_deposit_pay' => 'Pay deposit',
+    'book_deposit_policy' => 'The deposit is refunded if you cancel at least :hours h before the appointment.',
 ];

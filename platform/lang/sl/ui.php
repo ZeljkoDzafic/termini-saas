@@ -487,4 +487,10 @@ return [
     'portal_share_submit' => 'Deli zgodovino',
     'portal_share_done' => 'Zgodovina je deljena. Podjetje lahko zdaj vidi izbrane podatke.',
     'portal_share_invalid' => 'Izberite podjetje in vsaj eno postavko.',
+    'book_unavailable' => 'Spletno naročanje pri tem podjetju trenutno ni na voljo. Pokličite podjetje.',
+    'book_deposit_note' => 'Za to storitev je potreben polog v višini :amount. Termin je potrjen po plačilu.',
+    'book_deposit_title' => 'Še en korak: plačajte polog',
+    'book_deposit_body' => 'Termin :time je rezerviran do :until. Plačajte polog v višini :amount, da ga potrdite.',
+    'book_deposit_pay' => 'Plačaj polog',
+    'book_deposit_policy' => 'Polog se vrne, če odpoveste vsaj :hours h pred terminom.',
 ];

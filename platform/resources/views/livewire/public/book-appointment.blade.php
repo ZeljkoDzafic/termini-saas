@@ -12,7 +12,20 @@
             </div>
         @endif
 
-        @if ($done !== null)
+        @if ($done !== null && isset($done['deposit']))
+            {{-- Depozit: termin se drzi do uplate; kartica se unosi na hostovanoj formi provajdera --}}
+            <div class="mt-8 rounded-3xl bg-white p-8 sm:p-10 text-center shadow-sm ring-1 ring-black/[.04]" role="status">
+                <h2 class="text-2xl font-bold tracking-tight text-brand-950">{{ __('ui.book_deposit_title') }}</h2>
+                <p class="mx-auto mt-3 max-w-md text-stone-600">{{ __('ui.book_deposit_body', ['time' => $done['time'], 'until' => $done['deposit']['until'], 'amount' => $done['deposit']['amount']]) }}</p>
+                <p class="mx-auto mt-2 max-w-md text-sm text-stone-500">{{ __('ui.book_deposit_policy', ['hours' => $done['deposit']['hours']]) }}</p>
+                <form method="{{ $done['deposit']['method'] }}" action="{{ $done['deposit']['url'] }}" class="mt-8">
+                    @foreach ($done['deposit']['fields'] as $name => $value)
+                        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                    @endforeach
+                    <button type="submit" class="rounded-xl bg-brand-950 px-6 py-3 text-sm font-semibold text-white">{{ __('ui.book_deposit_pay') }}</button>
+                </form>
+            </div>
+        @elseif ($done !== null)
             <div class="mt-8 rounded-3xl bg-white p-8 sm:p-10 text-center shadow-sm ring-1 ring-black/[.04]" role="status">
                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full {{ $done['status'] === 'confirmed' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600' }}">
                     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
@@ -43,6 +56,9 @@
                                     aria-pressed="{{ $serviceId === $id ? 'true' : 'false' }}">
                                 <span class="block font-semibold">{{ $item['name'] }}</span>
                                 <span @class(['mt-0.5 block text-xs', 'text-white/70' => $serviceId === $id, 'text-stone-500' => $serviceId !== $id])>{{ __('ui.book_minutes', ['minutes' => $item['duration']]) }}</span>
+                                @if ($item['deposit'])
+                                    <span @class(['mt-0.5 block text-xs', 'text-white/70' => $serviceId === $id, 'text-stone-500' => $serviceId !== $id])>{{ __('ui.book_deposit_note', ['amount' => $item['deposit']]) }}</span>
+                                @endif
                             </button>
                         @endforeach
                     </div>

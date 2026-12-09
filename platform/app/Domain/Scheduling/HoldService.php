@@ -16,6 +16,7 @@ use App\Models\ProviderEngagement;
 use App\Models\Service;
 use App\Support\Database\Values\TimeRange;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +48,7 @@ final class HoldService
         CarbonImmutable $start,
         CarbonImmutable $end,
         ?string $patientIdentityId = null,
+        string $source = 'patient_portal',
     ): Appointment {
         // buffer_before_min/buffer_after_min DB default je 0, ali Eloquent::create() ne osvjezava
         // model tim defaultom u memoriji — ?? 0 pokriva Service kreiran bez eksplicitnih vrijednosti.
@@ -55,7 +57,7 @@ final class HoldService
         // model tim defaultom u memoriji — ?? [] pokriva Service kreiran bez eksplicitne vrijednosti.
         $requiredCapabilities = array_values(array_unique(['chair', ...($service->required_capabilities ?? [])]));
 
-        return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $blockedWindow, $requiredCapabilities): Appointment {
+        return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow, $requiredCapabilities): Appointment {
             if (! $this->providerAvailability->isAvailable($engagement, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)) {
                 throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
             }
@@ -83,7 +85,7 @@ final class HoldService
                     'service_id' => $service->id,
                     'slot' => new TimeRange($start, $end),
                     'status' => AppointmentStatus::Held,
-                    'source' => 'patient_portal',
+                    'source' => $source,
                 ]);
 
                 ProviderBusyInterval::create([
@@ -158,6 +160,8 @@ final class HoldService
             ->where('organization_id', $organizationId)
             ->where('status', AppointmentStatus::Held)
             ->where('created_at', '<', $expiredBefore)
+            // Termin koji ceka uplatu depozita ima vlastiti rok (DepositService::expireDue), ne 10 minuta.
+            ->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')->from('appointment_deposits')->whereColumn('appointment_deposits.appointment_id', 'appointments.id'))
             ->get();
 
         foreach ($holds as $hold) {

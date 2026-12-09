@@ -162,6 +162,15 @@ class LocationForm
                             ->maxValue(730)
                             ->default(90)
                             ->required(),
+                        TextInput::make('deposit_hold_minutes')
+                            ->label(PracticeLang::t('practice.deposits.fields.hold_minutes'))
+                            ->helperText(PracticeLang::t('practice.deposits.hints.hold_minutes'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(5)
+                            ->maxValue(15)
+                            ->default(15)
+                            ->required(),
                     ]),
             ]);
     }

@@ -18,6 +18,11 @@ class ViewInvoice extends ViewRecord
     {
         return [
             InvoiceActions::recordPayment(),
+            ActionGroup::make([InvoiceActions::redeemVoucher(), InvoiceActions::redeemPackage()])
+                ->label(PracticeLang::t('practice.vouchers.actions.redeem_group'))
+                ->icon('heroicon-o-gift')
+                ->color('gray')
+                ->button(),
             ActionGroup::make([InvoiceActions::installmentPlan(), InvoiceActions::clearInstallmentPlan()])
                 ->label(PracticeLang::t('practice.billing.installments.title'))
                 ->icon('heroicon-o-calendar-days')

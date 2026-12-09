@@ -10,8 +10,14 @@ use App\Domain\Billing\Exceptions\InvalidInvoiceTransitionException;
 use App\Domain\Billing\Installments\InstallmentPlanService;
 use App\Domain\Billing\InvoiceHasPaymentsException;
 use App\Domain\Billing\InvoiceService;
+use App\Domain\Billing\Packages\PackageException;
+use App\Domain\Billing\Packages\PackageService;
 use App\Domain\Billing\PaymentExceedsBalanceException;
+use App\Domain\Billing\Plans\FeatureNotInPlanException;
+use App\Domain\Billing\Vouchers\VoucherException;
+use App\Domain\Billing\Vouchers\VoucherService;
 use App\Enums\AppointmentStatus;
+use App\Enums\ClientPackageStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
 use App\Filament\Practice\Resources\Invoices\InvoiceResource;
@@ -19,10 +25,12 @@ use App\Filament\Practice\Resources\Invoices\Schemas\InvoiceForm;
 use App\Filament\Practice\Support\BillingPresenter;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Models\Appointment;
+use App\Models\ClientPackage;
 use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\User;
+use App\Models\Voucher;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -153,6 +161,129 @@ final class InvoiceActions
                     ->success()
                     ->send();
             });
+    }
+
+    /**
+     * Iskoristenje poklon bona na racunu (T-09): kod sa bona, iznos nije obavezan (koliko stane).
+     */
+    public static function redeemVoucher(): Action
+    {
+        return Action::make('redeemVoucher')
+            ->label(PracticeLang::t('practice.vouchers.actions.redeem'))
+            ->icon('heroicon-o-gift')
+            ->color('gray')
+            ->visible(fn (Invoice $record): bool => self::payable($record))
+            ->authorize('update')
+            ->schema([
+                TextInput::make('code')
+                    ->label(PracticeLang::t('practice.vouchers.fields.code'))
+                    ->helperText(PracticeLang::t('practice.vouchers.hints.code'))
+                    ->required()
+                    ->maxLength(40),
+                TextInput::make('amount')
+                    ->label(PracticeLang::t('practice.vouchers.fields.use_amount'))
+                    ->numeric()
+                    ->minValue(0.01)
+                    ->step('0.01'),
+            ])
+            ->action(function (Invoice $record, array $data): void {
+                $vouchers = app(VoucherService::class);
+                $voucher = is_string($data['code'] ?? null) ? $vouchers->findByCode($data['code']) : null;
+
+                try {
+                    if (! $voucher instanceof Voucher) {
+                        throw VoucherException::because(VoucherException::NOT_FOUND);
+                    }
+
+                    $amount = is_numeric($data['amount'] ?? null) ? number_format((float) $data['amount'], 2, '.', '') : null;
+                    $result = $vouchers->redeem($voucher, $record, $amount);
+                } catch (FeatureNotInPlanException $e) {
+                    self::fail($e->getMessage());
+                } catch (VoucherException $e) {
+                    Notification::make()->title(PracticeLang::t('practice.vouchers.notifications.failed'))->body(PracticeLang::t('practice.vouchers.errors.'.$e->reason))->danger()->send();
+
+                    throw new Halt;
+                } catch (PaymentExceedsBalanceException|InvalidInvoiceTransitionException|InvalidArgumentException) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.failed'));
+                }
+
+                self::notifyRedeemed(PracticeLang::t('practice.vouchers.notifications.redeemed'), $result['paid_in_full'], $result['fiscalized']);
+            });
+    }
+
+    /**
+     * Iskoristenje jednog termina iz paketa klijenta na racunu (T-09).
+     */
+    public static function redeemPackage(): Action
+    {
+        return Action::make('redeemPackage')
+            ->label(PracticeLang::t('practice.packages.actions.redeem'))
+            ->icon('heroicon-o-ticket')
+            ->color('gray')
+            ->visible(fn (Invoice $record): bool => self::payable($record) && self::clientPackages($record) !== [])
+            ->authorize('update')
+            ->schema(fn (Invoice $record): array => [
+                Select::make('client_package_id')
+                    ->label(PracticeLang::t('practice.packages.fields.package'))
+                    ->options(self::clientPackages($record))
+                    ->required(),
+            ])
+            ->action(function (Invoice $record, array $data): void {
+                $package = is_string($data['client_package_id'] ?? null) ? ClientPackage::query()->find($data['client_package_id']) : null;
+
+                try {
+                    if (! $package instanceof ClientPackage) {
+                        throw PackageException::because(PackageException::NOT_ACTIVE);
+                    }
+
+                    $result = app(PackageService::class)->redeem($package, $record);
+                } catch (FeatureNotInPlanException $e) {
+                    self::fail($e->getMessage());
+                } catch (PackageException $e) {
+                    Notification::make()->title(PracticeLang::t('practice.packages.notifications.failed'))->body(PracticeLang::t('practice.packages.errors.'.$e->reason))->danger()->send();
+
+                    throw new Halt;
+                } catch (PaymentExceedsBalanceException|InvalidInvoiceTransitionException|InvalidArgumentException) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.failed'));
+                }
+
+                self::notifyRedeemed(PracticeLang::t('practice.packages.notifications.redeemed'), $result['paid_in_full'], $result['fiscalized']);
+            });
+    }
+
+    private static function payable(Invoice $invoice): bool
+    {
+        return in_array($invoice->status, [InvoiceStatus::Issued, InvoiceStatus::Overdue], true)
+            && bccomp(CollectPaymentService::balance($invoice), '0', 2) > 0;
+    }
+
+    /**
+     * Aktivni paketi klijenta sa racuna (neistekli, sa preostalim terminima), kao opcije za izbor.
+     *
+     * @return array<string, string>
+     */
+    private static function clientPackages(Invoice $invoice): array
+    {
+        return ClientPackage::query()
+            ->where('patient_identity_id', $invoice->patient_identity_id)
+            ->where('status', ClientPackageStatus::Active->value)
+            ->where('sessions_remaining', '>', 0)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->orderBy('created_at')
+            ->get()
+            ->mapWithKeys(fn (ClientPackage $p): array => [(string) $p->id => $p->name.' ('.$p->sessions_remaining.'/'.$p->sessions_total.')'])
+            ->all();
+    }
+
+    private static function notifyRedeemed(string $title, bool $paidInFull, bool $fiscalized): void
+    {
+        if ($paidInFull && ! $fiscalized) {
+            Notification::make()->title($title)->body(PracticeLang::t('practice.billing.notifications.fiscal_failed'))->warning()->persistent()->send();
+
+            return;
+        }
+
+        Notification::make()->title($title)->success()->send();
     }
 
     /**
