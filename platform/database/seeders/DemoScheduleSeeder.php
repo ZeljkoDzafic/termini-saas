@@ -24,23 +24,23 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * OPCIONI demo termini za kalendar (spec 002): sinteticki pacijenti i termini za danas i
- * narednih 5 radnih dana u demo ordinaciji iz DemoSeeder-a.
+ * OPCIONI demo termini za kalendar (spec 002): sinteticki klijenti i termini za danas i
+ * narednih 5 radnih dana u demo biznisu (Salon Glow) iz DemoSeeder-a.
  *
  *     php artisan db:seed --class=DemoSeeder
  *     php artisan db:seed --class=DemoScheduleSeeder
  *
  * Odvojeno od DemoSeeder-a namjerno: DemoSeeder pravi SAMO podatke organizacije (njegova tacka 3).
- * Ovdje postoje pacijenti, pa:
+ * Ovdje postoje klijenti, pa:
  *
  *  1. SVI PODACI SU SINTETICKI (Ustav §7, AGENTS.md pravilo 10) — izmisljena imena, bez kontakta,
- *     bez ijednog klinickog zapisa (nema anamneze, kartona ni triage_summary).
+ *     bez ijednog osjetljivog zapisa (nema napomena, kartona ni triage_summary).
  *  2. U produkciji odbija da radi BEZ IZUZETKA (nema prekidaca kao kod DemoSeeder-a).
  *  3. Termini idu kroz BookingService/IndirectBookingService, kao i stvarni — demo nikad ne
  *     upisuje termin mimo rezervacije resursa (Ustav §5).
  *  4. `appointments` ima FORCE ROW LEVEL SECURITY: svaki upis je u transakciji koja prvo postavi
  *     `termini.organization_id` (isto sto radi ResolveTenant za HTTP zahtjev).
- *  5. Idempotentan na nivou cijelog seta: ako demo ordinacija vec ima buduce termine, ne radi nista.
+ *  5. Idempotentan na nivou cijelog seta: ako demo biznis vec ima buduce termine, ne radi nista.
  */
 class DemoScheduleSeeder extends Seeder
 {
@@ -51,7 +51,7 @@ class DemoScheduleSeeder extends Seeder
     ];
 
     /**
-     * Dnevni obrazac po stomatologu: [vrijeme, indeks usluge (direktne), indeks pacijenta].
+     * Dnevni obrazac po clanu tima: [vrijeme, indeks usluge (direktne), indeks klijenta].
      *
      * @var list<list<array{0: string, 1: int, 2: int}>>
      */
@@ -63,15 +63,15 @@ class DemoScheduleSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment('production')) {
-            $this->command->error('DemoScheduleSeeder ne radi u produkciji (sinteticki pacijenti).');
+            $this->command->error('DemoScheduleSeeder ne radi u produkciji (sinteticki klijenti).');
 
             return;
         }
 
-        $organization = Organization::query()->where('legal_name', 'Demo Osmijeh d.o.o.')->first();
+        $organization = Organization::query()->where('legal_name', 'Demo Salon Glow d.o.o.')->first();
 
         if (! $organization instanceof Organization) {
-            $this->command->error('Prvo pokreni DemoSeeder (demo ordinacija ne postoji).');
+            $this->command->error('Prvo pokreni DemoSeeder (demo biznis ne postoji).');
 
             return;
         }
@@ -83,7 +83,7 @@ class DemoScheduleSeeder extends Seeder
 
     private function seed(Organization $organization): void
     {
-        $location = Location::query()->where('public_slug', 'demo-ordinacija-osmijeh')->first();
+        $location = Location::query()->where('public_slug', 'demo-salon-glow')->first();
 
         if (! $location instanceof Location) {
             $this->command->error('Demo lokacija ne postoji — pokreni DemoSeeder.');
@@ -95,7 +95,7 @@ class DemoScheduleSeeder extends Seeder
         $today = CarbonImmutable::now($tz)->startOfDay();
 
         if ($this->inTenantTransaction($organization, fn (): bool => Appointment::query()->whereRaw('lower(slot) >= ?', [$today->utc()])->exists())) {
-            $this->command->info('Demo ordinacija vec ima buduce termine — preskacem.');
+            $this->command->info('Demo biznis vec ima buduce termine — preskacem.');
 
             return;
         }
@@ -106,7 +106,7 @@ class DemoScheduleSeeder extends Seeder
         $indirect = Service::query()->where('booking_mode', 'indirect')->first();
 
         if ($engagements->isEmpty() || $direct->isEmpty()) {
-            $this->command->error('Demo ordinacija nema stomatologe ili usluge — pokreni ponovo DemoSeeder.');
+            $this->command->error('Demo biznis nema clanove tima ili usluge — pokreni ponovo DemoSeeder.');
 
             return;
         }
