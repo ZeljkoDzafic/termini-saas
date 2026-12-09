@@ -43,3 +43,40 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] E01 Coolify projekat "termini" (app, worker, scheduler, migrate, clamav), baza na DB serveru, backup, GlitchTip, Uptime Kuma.
 - [ ] E02 Domen, e-mail (SMTP/Brevo), SMS (Infobip), Telegram/Viber bot.
 - [ ] E03 Pravni tekstovi (impressum, privatnost, uslovi) sa podacima Technetis s.p.
+
+## Stanje 2026-12-09
+
+- [x] A01–A03 prenos jezgra i uklanjanje kliničkog domena (main).
+- [~] A04–A05 rebrand: rute i panel gotovi; ostaci u prevodima → P1-01.
+- [x] B01 pravila rezervacije (minimalna najava, najviše dana unaprijed) — migracija 000041.
+- [x] B02 idempotentnost: postoji (PublicBookingService vraća isti termin za dupli zahtjev + exclusion constraint).
+- [x] B04 lista čekanja: postoji u jezgru.
+
+## Plan do produkcije (detalji: docs/product/PLAN-DO-PRODUKCIJE.md)
+
+### Faza 1 — testiranje
+- [ ] P1-01 ukloniti stomatološki tekst iz prevoda i view-ova
+- [ ] P1-02 demo seeder: salon, kozmetika, fizioterapija
+- [ ] P1-03 Coolify projekat termini + baza + backup + GlitchTip + Kuma
+- [ ] P1-04 deploy:check zelen na serveru
+- [ ] P1-05 smoke test kroz preglednik sa snimcima
+
+### Faza 2 — light produkcija
+- [ ] P2-01 e-mail i SMS nalog, Telegram/Viber bot
+- [ ] P2-02 domen, HTTPS, pravni tekstovi
+- [ ] P2-03 planovi, probni period 30 dana, limiti
+- [ ] P2-04 onboarding po djelatnosti (T-01)
+- [ ] P2-05 marketing stranica /za-biznise sa poređenjem i cijenama
+
+### Faza 3 — male funkcije iznad konkurencije
+- [ ] P3-01 QR kod i kratki link
+- [ ] P3-02 CRM: oznake, rođendan, posjete, potrošnja
+- [ ] P3-03 limit rezervacija po danu
+- [ ] P3-04 prepiska uz termin
+
+### Faza 4 — diferencijatori
+- [ ] P4-01 segmentirane usluge (jak model)
+- [ ] P4-02 depozit na online rezervaciji
+- [ ] P4-03 paketi i poklon-bonovi
+- [ ] P4-04 Google Calendar sync
+- [ ] P4-05 mobilna app (Flutter)
