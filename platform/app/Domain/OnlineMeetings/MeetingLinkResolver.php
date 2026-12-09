@@ -22,7 +22,10 @@ final class MeetingLinkResolver
             return null;
         }
 
-        $service = $appointment->relationLoaded('service') ? $appointment->service : Service::query()->find($appointment->service_id);
+        // Bez tenant konteksta (portal klijenta, javne stranice): eksplicitan filter po organizaciji termina.
+        $service = $appointment->relationLoaded('service')
+            ? $appointment->service
+            : Service::withoutTenantScope()->where('organization_id', $appointment->organization_id)->whereKey($appointment->service_id)->first();
 
         return $service instanceof Service ? $this->urlForService($service, $appointment->id) : null;
     }

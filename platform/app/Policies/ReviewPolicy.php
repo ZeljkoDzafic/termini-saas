@@ -29,17 +29,17 @@ final class ReviewPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->is_platform_admin === true || $this->has($user, self::VIEW);
+        return $this->isPlatformAdmin($user) || $this->has($user, self::VIEW);
     }
 
     public function view(User $user, Review $review): bool
     {
-        return $user->is_platform_admin === true || $this->has($user, self::VIEW, $review->organization_id);
+        return $this->isPlatformAdmin($user) || $this->has($user, self::VIEW, $review->organization_id);
     }
 
     public function update(User $user, Review $review): bool
     {
-        return $user->is_platform_admin === true;
+        return $this->isPlatformAdmin($user);
     }
 
     /** Javni odgovor biznisa na recenziju (vlasnik, recepcija). */
@@ -52,5 +52,15 @@ final class ReviewPolicy
     public function flag(User $user, Review $review): bool
     {
         return $this->has($user, [Role::OwnerAdmin, Role::Reception], $review->organization_id);
+    }
+
+    /**
+     * Korisnik ucitan bez kolone (ili tek kreiran) nije platform admin — fail-closed, bez izuzetka
+     * zbog nedostajuceg atributa (ova policy se sada pita i iz Practice panela, ne samo Platform).
+     */
+    private function isPlatformAdmin(User $user): bool
+    {
+        // Sirova vrijednost iz atributa modela (kast bi bacio izuzetak za atribut koji nije ucitan).
+        return filter_var($user->getAttributes()['is_platform_admin'] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 }
