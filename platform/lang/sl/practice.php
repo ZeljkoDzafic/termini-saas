@@ -985,7 +985,7 @@ return [
         ],
         'hints' => [
             'deposit_value' => 'Za odstotek vnesite 1–100; izračuna se od fiksne cene storitve iz cenika. Polog deluje samo, če je spletno plačevanje nastavljeno in ga paket vključuje; sicer se rezervacija potrdi brez pologa.',
-            'hold_minutes' => 'Koliko minut termin čaka na plačilo pologa, preden se sprosti (5–1440).',
+            'hold_minutes' => 'Koliko minut termin čaka na plačilo pologa, preden se sprosti (5–15).',
         ],
         'actions' => [
             'refund' => 'Vrni polog',

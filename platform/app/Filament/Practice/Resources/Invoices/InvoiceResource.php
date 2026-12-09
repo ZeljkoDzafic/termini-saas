@@ -19,6 +19,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use UnitEnum;
 
 /**
@@ -55,7 +56,7 @@ class InvoiceResource extends Resource
         $count = Invoice::query()
             ->whereIn('status', [InvoiceStatus::Issued->value, InvoiceStatus::Overdue->value])
             // Racun depozita koji ceka ishod nije dug klijenta.
-            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('appointment_deposits')
+            ->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')->from('appointment_deposits')
                 ->whereColumn('appointment_deposits.invoice_id', 'invoices.id')
                 ->whereIn('appointment_deposits.status', ['pending', 'paid', 'refund_pending']))
             ->count();

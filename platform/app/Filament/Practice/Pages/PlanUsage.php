@@ -61,12 +61,20 @@ class PlanUsage extends Page
     {
         $organizationId = app(TenantContext::class)->id();
         $entitlements = app(EntitlementService::class);
-        $state = $organizationId !== null ? $entitlements->state($organizationId) : null;
-        $currency = is_string(config('pricing.default_currency.'.app()->getLocale())) ? (string) config('pricing.default_currency.'.app()->getLocale()) : 'BAM';
+        $state = null;
+        $rows = [];
+
+        if ($organizationId !== null) {
+            $state = $entitlements->state($organizationId);
+            $rows = $this->usageRows($entitlements, $organizationId, $state->plan);
+        }
+
+        $localeCurrency = config('pricing.default_currency.'.app()->getLocale());
+        $currency = is_string($localeCurrency) ? $localeCurrency : 'BAM';
 
         return [
             'state' => $state,
-            'rows' => $state instanceof EntitlementState && $organizationId !== null ? $this->usageRows($entitlements, $organizationId, $state->plan) : [],
+            'rows' => $rows,
             'features' => $state instanceof EntitlementState ? $this->featureRows($state->plan) : [],
             'plans' => $this->planRows($entitlements, $currency),
             'currency' => $currency,

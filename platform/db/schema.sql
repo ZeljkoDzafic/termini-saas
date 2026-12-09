@@ -89,9 +89,9 @@ CREATE TABLE locations (
   CONSTRAINT locations_booking_min_notice_minutes_check CHECK (booking_min_notice_minutes BETWEEN 0 AND 10080),
   booking_max_advance_days integer NOT NULL DEFAULT 90,
   CONSTRAINT locations_booking_max_advance_days_check CHECK (booking_max_advance_days BETWEEN 1 AND 730),
-  -- Migracija 0001_01_01_000042: koliko minuta termin ceka uplatu depozita prije nego se oslobodi.
-  deposit_hold_minutes integer NOT NULL DEFAULT 30,
-  CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 1440),
+  -- Migracija 0001_01_01_000042: koliko minuta termin ceka uplatu depozita prije nego se oslobodi (najvise 15, spec 003 T-10).
+  deposit_hold_minutes integer NOT NULL DEFAULT 15,
+  CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 15),
   -- Migracija 0001_01_01_000026 (spec 002 PX-19): origin-i sajta ordinacije za widget (CORS).
   widget_origins jsonb NOT NULL DEFAULT '[]',
   CONSTRAINT locations_widget_origins_array_check CHECK (jsonb_typeof(widget_origins) = 'array'),

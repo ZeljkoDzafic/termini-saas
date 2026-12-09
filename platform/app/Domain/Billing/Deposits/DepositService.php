@@ -109,7 +109,7 @@ final class DepositService
         return new DepositRequirement(
             $amount,
             $price['currency'] ?? $this->defaultCurrency($location),
-            max(5, $location->deposit_hold_minutes ?? 30),
+            min(15, max(5, $location->deposit_hold_minutes ?? 15)),
             max(0, $location->patient_cancel_notice_hours ?? 24),
         );
     }
@@ -402,7 +402,7 @@ final class DepositService
             if ($locked->status !== DepositStatus::Paid
                 || $target->currency !== $locked->currency
                 || ! in_array($target->status, [InvoiceStatus::Issued, InvoiceStatus::Overdue], true)
-                || bccomp((string) $locked->amount, CollectPaymentService::balance($target), 2) > 0) {
+                || bccomp(CollectPaymentService::numeric($locked->amount), CollectPaymentService::balance($target), 2) > 0) {
                 return null;
             }
 

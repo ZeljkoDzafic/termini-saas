@@ -95,7 +95,7 @@ final class SubscriptionService
         $end = $subscription->current_period?->end;
         $base = $end !== null && $end->greaterThan($now) ? $end : $now;
 
-        $subscription->forceFill(['current_period' => new TimeRange($subscription->current_period?->start ?? $now, $base->addDays(max(1, $days)))])->save();
+        $subscription->forceFill(['current_period' => new TimeRange($subscription->current_period->start ?? $now, $base->addDays(max(1, $days)))])->save();
 
         return $subscription;
     }

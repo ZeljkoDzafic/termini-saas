@@ -985,7 +985,7 @@ return [
         ],
         'hints' => [
             'deposit_value' => 'For a percentage enter 1–100; it is taken from the fixed price of the service in the price list. Deposits only apply when online payment is configured and your plan includes them; otherwise the booking is confirmed without one.',
-            'hold_minutes' => 'How many minutes the appointment waits for the deposit before it is released (5–1440).',
+            'hold_minutes' => 'How many minutes the appointment waits for the deposit before it is released (5–15).',
         ],
         'actions' => [
             'refund' => 'Refund deposit',

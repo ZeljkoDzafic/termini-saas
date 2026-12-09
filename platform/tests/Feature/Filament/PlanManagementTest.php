@@ -67,9 +67,9 @@ final class PlanManagementTest extends TestCase
         app(SubscriptionService::class)->downgradeToFree($subscription);
         $this->actAs($practice);
 
-        Livewire::test(PlanUsage::class)
-            ->assertSee(PracticeLang::t('practice.plans.names.free'))
-            ->assertDontSee(PracticeLang::t('practice.plans.degraded_notice'), 'Free plan nakon downgrade-a nije "degradiran" status, samo plan');
+        $page = Livewire::test(PlanUsage::class);
+        $page->assertSee(PracticeLang::t('practice.plans.names.free'));
+        $page->assertDontSee(PracticeLang::t('practice.plans.degraded_notice'));
     }
 
     public function test_creating_a_second_location_on_start_plan_shows_clear_message_and_creates_nothing(): void

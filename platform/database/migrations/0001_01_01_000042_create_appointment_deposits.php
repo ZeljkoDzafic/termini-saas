@@ -28,8 +28,8 @@ return new class extends Migration
             OR (deposit_type = 'percent' AND deposit_value > 0 AND deposit_value <= 100)
         )");
 
-        DB::statement('ALTER TABLE locations ADD COLUMN deposit_hold_minutes integer NOT NULL DEFAULT 30');
-        DB::statement('ALTER TABLE locations ADD CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 1440)');
+        DB::statement('ALTER TABLE locations ADD COLUMN deposit_hold_minutes integer NOT NULL DEFAULT 15');
+        DB::statement('ALTER TABLE locations ADD CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 15)');
 
         DB::statement(<<<'SQL'
             CREATE TABLE appointment_deposits (

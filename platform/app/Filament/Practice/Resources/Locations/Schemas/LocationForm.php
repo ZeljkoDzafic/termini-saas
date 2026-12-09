@@ -168,8 +168,8 @@ class LocationForm
                             ->numeric()
                             ->integer()
                             ->minValue(5)
-                            ->maxValue(1440)
-                            ->default(30)
+                            ->maxValue(15)
+                            ->default(15)
                             ->required(),
                     ]),
             ]);

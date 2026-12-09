@@ -86,8 +86,9 @@ final class DepositTest extends TestCase
         $service = app(DepositService::class);
 
         $fixed = $service->requirementFor($practice['service'], $practice['location']);
-        $this->assertSame('20.00', $fixed?->amount);
-        $this->assertSame('BAM', $fixed?->currency);
+        $this->assertNotNull($fixed);
+        $this->assertSame('20.00', $fixed->amount);
+        $this->assertSame('BAM', $fixed->currency);
 
         $practice['service']->forceFill(['deposit_type' => DepositType::Percent->value, 'deposit_value' => '33.33'])->save();
         $this->assertSame('33.33', $service->requirementFor($practice['service']->refresh(), $practice['location'])?->amount, 'posto od cijene 100');
@@ -334,16 +335,22 @@ final class DepositTest extends TestCase
         $start = $this->tomorrowAt('11:00');
         $key = $practice['provider']->id.'|'.$start->utc()->toIso8601String();
 
-        $page = Livewire::test(BookAppointment::class, ['slug' => $practice['location']->public_slug])
-            ->call('chooseService', $practice['service']->id)
-            ->assertSee(__('ui.book_deposit_note', ['amount' => '20,00 KM']))
-            ->call('chooseDate', $start->toDateString())
-            ->call('chooseSlot', $key)
-            ->call('submit');
+        $page = Livewire::test(BookAppointment::class, ['slug' => $practice['location']->public_slug]);
+        $page->call('chooseService', $practice['service']->id);
+        $page->assertSee(__('ui.book_deposit_note', ['amount' => '20,00 KM']));
+        $page->call('chooseDate', $start->toDateString());
+        $page->call('chooseSlot', $key);
+        $page->call('submit');
 
-        $page->assertSee(__('ui.book_deposit_title'))->assertSee(__('ui.book_deposit_pay'))->assertSet('error', null);
-        $deposit = $page->get('done')['deposit'] ?? [];
-        $this->assertStringContainsString('monri', (string) $deposit['url']);
+        $page->assertSee(__('ui.book_deposit_title'));
+        $page->assertSee(__('ui.book_deposit_pay'));
+        $page->assertSet('error', null);
+
+        /** @var array{deposit?: array{url: string, fields: array<string, string>}} $done */
+        $done = $page->get('done');
+        $this->assertArrayHasKey('deposit', $done);
+        $deposit = $done['deposit'];
+        $this->assertStringContainsString('monri', $deposit['url']);
         $this->assertArrayHasKey('digest', $deposit['fields']);
         $this->assertNotContains('merchant_key', array_keys($deposit['fields']), 'tajna ne ide u formu');
 
@@ -384,13 +391,13 @@ final class DepositTest extends TestCase
         $this->actAs($practice);
         $deposit = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->sole();
 
-        Livewire::test(ListAppointmentDeposits::class)
-            ->assertCanSeeTableRecords([$deposit])
-            ->assertSee(PracticeLang::t('practice.deposits.status.paid'))
-            ->callTableAction('refund', $deposit)
-            ->assertNotified(PracticeLang::t('practice.deposits.notifications.refund_pending'))
-            ->callTableAction('confirm_refund', $deposit->refresh())
-            ->assertNotified(PracticeLang::t('practice.deposits.notifications.refunded'));
+        $list = Livewire::test(ListAppointmentDeposits::class);
+        $list->assertCanSeeTableRecords([$deposit]);
+        $list->assertSee(PracticeLang::t('practice.deposits.status.paid'));
+        $list->callTableAction('refund', $deposit);
+        $list->assertNotified(PracticeLang::t('practice.deposits.notifications.refund_pending'));
+        $list->callTableAction('confirm_refund', $deposit->refresh());
+        $list->assertNotified(PracticeLang::t('practice.deposits.notifications.refunded'));
         $this->assertSame(DepositStatus::Refunded, $deposit->refresh()->status);
 
         [$second, , $secondAppointment] = $this->heldWithCheckout(pay: true);

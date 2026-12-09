@@ -191,8 +191,8 @@ final class PlanEntitlementTest extends TestCase
         }
 
         // Drugi mjesec ima svoju kvotu.
-        $this->makeAppointment($organization->id, $location->id, $start->addMonth());
-        $this->assertTrue(true);
+        $nextMonth = $this->makeAppointment($organization->id, $location->id, $start->addMonth());
+        $this->assertSame(AppointmentStatus::Confirmed, $nextMonth->status);
     }
 
     public function test_features_are_gated_by_plan(): void
@@ -245,10 +245,10 @@ final class PlanEntitlementTest extends TestCase
 
         $this->assertSame('start', $subscription->plan_code);
         $this->assertSame(SubscriptionStatus::Trialing, $subscription->status);
-        $this->assertSame(30, (int) round($subscription->current_period?->start?->diffInDays($subscription->current_period->end) ?? 0));
+        $this->assertSame(30, $this->periodDays($subscription));
 
         $extended = $service->extendTrial($subscription, 14);
-        $this->assertSame(44, (int) round($extended->current_period?->start?->diffInDays($extended->current_period->end) ?? 0));
+        $this->assertSame(44, $this->periodDays($extended));
 
         $this->expectException(UnknownPlanException::class);
         $service->changePlan($subscription, 'platinum');
@@ -295,6 +295,15 @@ final class PlanEntitlementTest extends TestCase
         $service->changePlan($service->startTrial($organization), 'pro');
 
         $this->assertGreaterThanOrEqual(2, $audit->pendingCount(), 'subscription.created i subscription.updated');
+    }
+
+    private function periodDays(Subscription $subscription): int
+    {
+        $period = $subscription->current_period;
+        $this->assertNotNull($period?->start);
+        $this->assertNotNull($period->end);
+
+        return (int) round($period->start->diffInDays($period->end));
     }
 
     private function makeAppointment(string $organizationId, string $locationId, CarbonImmutable $start): Appointment

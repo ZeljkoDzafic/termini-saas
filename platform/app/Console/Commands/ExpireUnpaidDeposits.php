@@ -28,11 +28,12 @@ final class ExpireUnpaidDeposits extends Command
     {
         $expired = 0;
 
-        foreach (Organization::query()->pluck('id')->all() as $organizationId) {
+        foreach (Organization::query()->get(['id']) as $organization) {
+            $organizationId = $organization->id;
             $expired += (int) DB::transaction(function () use ($organizationId, $deposits, $tenantContext, $variable): int {
-                $variable->set((string) $organizationId);
+                $variable->set($organizationId);
 
-                return $tenantContext->runFor((string) $organizationId, static fn (): int => $deposits->expireDue());
+                return $tenantContext->runFor($organizationId, static fn (): int => $deposits->expireDue());
             });
         }
 

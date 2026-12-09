@@ -16,6 +16,7 @@ use App\Models\ProviderEngagement;
 use App\Models\Service;
 use App\Support\Database\Values\TimeRange;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -160,7 +161,7 @@ final class HoldService
             ->where('status', AppointmentStatus::Held)
             ->where('created_at', '<', $expiredBefore)
             // Termin koji ceka uplatu depozita ima vlastiti rok (DepositService::expireDue), ne 10 minuta.
-            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('appointment_deposits')->whereColumn('appointment_deposits.appointment_id', 'appointments.id'))
+            ->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')->from('appointment_deposits')->whereColumn('appointment_deposits.appointment_id', 'appointments.id'))
             ->get();
 
         foreach ($holds as $hold) {

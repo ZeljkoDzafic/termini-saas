@@ -985,7 +985,7 @@ return [
         ],
         'hints' => [
             'deposit_value' => 'Za postotak unesite 1–100; računa se od fiksne cijene usluge iz cjenovnika. Depozit radi samo kad je online plaćanje podešeno i plan ga uključuje; inače se rezervacija potvrđuje bez depozita.',
-            'hold_minutes' => 'Koliko minuta termin čeka uplatu depozita prije nego se oslobodi (5–1440).',
+            'hold_minutes' => 'Koliko minuta termin čeka uplatu depozita prije nego se oslobodi (5–15).',
         ],
         'actions' => [
             'refund' => 'Vrati depozit',
