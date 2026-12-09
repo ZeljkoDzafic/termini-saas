@@ -9,6 +9,7 @@ use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
+use App\Http\Controllers\Public\MessageThreadController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
 use App\Http\Controllers\Public\ReviewFormController;
@@ -93,6 +94,9 @@ Route::middleware('signed')->group(function (): void {
     // Samostalno pomjeranje termina iz iste poruke (limit i rok po lokaciji, vidi PatientResponseService).
     Route::get('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'reschedule'])->name('appointment.reschedule');
     Route::post('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'rescheduleStore'])->middleware('throttle:public')->name('appointment.reschedule.store');
+    // Prepiska klijent <-> biznis uz termin (tekst nikad ne ide kroz SMS/OTT, samo link).
+    Route::get('/poruke/{organization}/{thread}', [MessageThreadController::class, 'show'])->name('thread.show');
+    Route::post('/poruke/{organization}/{thread}', [MessageThreadController::class, 'reply'])->middleware('throttle:public')->name('thread.reply');
     // Ponuda oslobodjenog termina sa liste cekanja (rok = kraj ponude).
     Route::get('/lista-cekanja/{organization}/{entry}', [WaitlistOfferController::class, 'show'])->name('waitlist.offer');
     Route::post('/lista-cekanja/{organization}/{entry}/prihvati', [WaitlistOfferController::class, 'accept'])->middleware('throttle:public')->name('waitlist.offer.accept');

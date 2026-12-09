@@ -7,6 +7,7 @@ namespace Tests\Feature\Authorization\Support;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\Appointment;
 use App\Models\BookingLink;
+use App\Models\BulkMessage;
 use App\Models\CalendarConnection;
 use App\Models\CalendarEventLink;
 use App\Models\CalendarFeedToken;
@@ -27,6 +28,9 @@ use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
 use App\Models\LocationOpeningHour;
 use App\Models\LoyaltyLedgerEntry;
+use App\Models\Message;
+use App\Models\MessageTemplate;
+use App\Models\MessageThread;
 use App\Models\NotificationLog;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
@@ -159,6 +163,22 @@ final class TenantOwnedRowFactory
                 'location_id' => $this->location($organizationId)->id,
                 'weekday' => 1,
             ]),
+            BulkMessage::class => BulkMessage::create([
+                'organization_id' => $organizationId,
+                'body' => 'Test obavijest',
+            ]),
+            Message::class => Message::create([
+                'organization_id' => $organizationId,
+                'thread_id' => $this->messageThread($organizationId)->id,
+                'direction' => 'in',
+                'body_enc' => EncryptedBinary::encrypt('test'),
+            ]),
+            MessageTemplate::class => MessageTemplate::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test sablon',
+                'body' => 'Tekst sablona',
+            ]),
+            MessageThread::class => $this->messageThread($organizationId),
             BookingLink::class => BookingLink::create([
                 'organization_id' => $organizationId,
                 'location_id' => $this->location($organizationId)->id,
@@ -273,6 +293,15 @@ final class TenantOwnedRowFactory
                 self::class,
             )),
         };
+    }
+
+    private function messageThread(string $organizationId): MessageThread
+    {
+        /** @var MessageThread */
+        return $this->cache[$organizationId]['message_thread'] ??= MessageThread::create([
+            'organization_id' => $organizationId,
+            'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+        ]);
     }
 
     private function calendarConnection(string $organizationId): CalendarConnection

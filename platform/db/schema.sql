@@ -691,6 +691,60 @@ CREATE TABLE calendar_event_links (
   UNIQUE (connection_id, appointment_id)
 );
 
+-- Migracija 0001_01_01_000050: prepiska klijent <-> biznis uz termin, sabloni poruka i masovne obavijesti
+-- segmentu (samo klijentima sa pristankom za marketing). Tekst poruka je sifrovan; kroz SMS/OTT ide samo
+-- obavijest sa potpisanim linkom.
+CREATE TABLE message_templates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  body text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, name)
+);
+
+CREATE TABLE message_threads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  subject text CHECK (subject IS NULL OR char_length(subject) <= 120),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+  last_message_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX message_threads_org_idx ON message_threads (organization_id, status, last_message_at);
+CREATE UNIQUE INDEX message_threads_appointment_idx ON message_threads (appointment_id) WHERE appointment_id IS NOT NULL;
+
+CREATE TABLE messages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  thread_id uuid NOT NULL REFERENCES message_threads(id) ON DELETE CASCADE,
+  direction text NOT NULL CHECK (direction IN ('out', 'in')),
+  body_enc bytea NOT NULL,
+  author_user_id uuid REFERENCES users(id),
+  notified boolean NOT NULL DEFAULT false,
+  read_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX messages_thread_idx ON messages (thread_id, created_at);
+
+CREATE TABLE bulk_messages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  segment_id uuid REFERENCES client_segments(id) ON DELETE SET NULL,
+  body text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
+  status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'sending', 'done')),
+  recipients integer NOT NULL DEFAULT 0 CHECK (recipients >= 0),
+  sent integer NOT NULL DEFAULT 0 CHECK (sent >= 0),
+  failed integer NOT NULL DEFAULT 0 CHECK (failed >= 0),
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  completed_at timestamptz
+);
+CREATE INDEX bulk_messages_org_idx ON bulk_messages (organization_id, created_at);
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
@@ -1433,6 +1487,30 @@ CREATE POLICY tenant_isolation ON calendar_event_links
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 CREATE POLICY token_lookup ON calendar_feed_tokens FOR SELECT
   USING (token_hash = NULLIF(current_setting('termini.calendar_feed_token_hash', true), ''));
+
+ALTER TABLE message_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE message_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON message_templates
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE message_threads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE message_threads FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON message_threads
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON messages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE bulk_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bulk_messages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON bulk_messages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)
