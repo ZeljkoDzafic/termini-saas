@@ -48,3 +48,6 @@ Schedule::command('subscriptions:expire-trials')->dailyAt('02:30')->withoutOverl
 
 // T-10: termin koji ceka depozit se oslobadja kad istekne rok za uplatu (idempotentno).
 Schedule::command('deposits:expire-unpaid')->everyFiveMinutes()->withoutOverlapping(10);
+
+// T-09: bonovi i paketi kojima je istekao rok prelaze u `expired` (idempotentno).
+Schedule::command('billing:expire-vouchers-and-packages')->dailyAt('03:30')->withoutOverlapping(60);
