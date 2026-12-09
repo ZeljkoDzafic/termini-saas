@@ -75,8 +75,16 @@ final readonly class SlotDiscoveryService
         );
 
         $public = [];
+        [$earliest, $latest] = self::bookingWindow($location);
 
         foreach ($slots as $slot) {
+            // Pravila online rezervacije lokacije (minimalna najava, najvise dana unaprijed): vaze
+            // za svaki javni kanal jer svi idu kroz ovu metodu. Filtrira se rezultat, ne prozor,
+            // da mreza slotova ostane poravnata (10:00, 10:30, ...).
+            if ($slot->start->lessThan($earliest) || $slot->start->greaterThan($latest)) {
+                continue;
+            }
+
             // Odbrambeno: findSlots() sa includeEmergencyReserved=false vec ne vraca rezervisane
             // hitne slotove, ali se javna projekcija NIKAD ne oslanja samo na to (Ustav §1/§8 —
             // hitna rezerva je nevidljiva javnom kanalu i kad se interna implementacija promijeni).
@@ -94,6 +102,22 @@ final readonly class SlotDiscoveryService
         }
 
         return $public;
+    }
+
+    /**
+     * Prozor u kojem je online rezervacija dozvoljena za lokaciju: od "sada + minimalna najava" do
+     * kraja dana koji je `booking_max_advance_days` dana od danas (lokalno vrijeme lokacije).
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    public static function bookingWindow(Location $location, ?CarbonImmutable $now = null): array
+    {
+        $now ??= CarbonImmutable::now();
+
+        return [
+            $now->addMinutes(max(0, $location->booking_min_notice_minutes)),
+            $now->setTimezone($location->timezone)->addDays(max(1, $location->booking_max_advance_days))->endOfDay(),
+        ];
     }
 
     /**

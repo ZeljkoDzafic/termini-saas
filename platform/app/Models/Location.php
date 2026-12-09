@@ -37,6 +37,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $public_slug
  * @property bool $public_listed
  * @property int $patient_cancel_notice_hours
+ * @property int $booking_min_notice_minutes
+ * @property int $booking_max_advance_days
  * @property list<string> $widget_origins
  * @property string|null $google_review_url
  * @property-read Collection<int, LocationLanguage> $languages
@@ -119,6 +121,8 @@ class Location extends Model
         'public_slug',
         'public_listed',
         'patient_cancel_notice_hours',
+        'booking_min_notice_minutes',
+        'booking_max_advance_days',
         'widget_origins',
         'google_review_url',
     ];
@@ -134,6 +138,8 @@ class Location extends Model
             'geocoded_at' => 'immutable_datetime',
             'public_listed' => 'boolean',
             'patient_cancel_notice_hours' => 'integer',
+            'booking_min_notice_minutes' => 'integer',
+            'booking_max_advance_days' => 'integer',
             'widget_origins' => 'array',
         ];
     }

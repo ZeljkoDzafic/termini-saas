@@ -87,7 +87,7 @@ final class PracticeSearchController extends Controller
          *     service?: string|null,
          *     lang?: string|null,
          *     open_now?: bool|string|null,
-             *     accepting_new_patients?: bool|string|null,
+         *     accepting_new_patients?: bool|string|null,
          *     price_min?: numeric-string|int|float|null,
          *     price_max?: numeric-string|int|float|null,
          *     page?: numeric-string|int|null,

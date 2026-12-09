@@ -114,9 +114,11 @@ final class PublicBookingService
     private function offeredEnd(Location $location, Service $service, CarbonImmutable $start, string $providerId): CarbonImmutable
     {
         // Klijent moze poslati proizvoljno vrijeme; engine ne iskljucuje proslost, pa to radi
-        // server (isto pravilo kao prikaz: najranije 30 minuta od sada). Nalaz Codex review-a #9.
-        if ($start->lessThan(CarbonImmutable::now()->addMinutes(30))) {
-            throw new SlotNoLongerAvailableException('Termin je u prošlosti ili preblizu trenutnom vremenu.');
+        // server, po pravilima lokacije (minimalna najava, najvise dana unaprijed).
+        [$earliest, $latest] = SlotDiscoveryService::bookingWindow($location);
+
+        if ($start->lessThan($earliest) || $start->greaterThan($latest)) {
+            throw new SlotNoLongerAvailableException('Termin je u prošlosti, preblizu ili predaleko za online zakazivanje.');
         }
 
         // Mreza slotova krece od pocetka prozora + bafer prije usluge (AvailabilityEngine::

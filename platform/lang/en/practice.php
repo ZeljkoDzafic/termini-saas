@@ -401,12 +401,16 @@ return [
     'location' => [
         'fields' => [
             'patient_cancel_notice_hours' => 'Online cancellation up to (hours before)',
+            'booking_min_notice_minutes' => 'Online booking at least (minutes before)',
+            'booking_max_advance_days' => 'Online booking at most (days ahead)',
             'google_review_url' => 'Google review link',
             'widget_origins' => 'Practice website for the widget',
         ],
         'helpers' => [
             'listing_pending' => 'We switch on the public profile after a short practice check.',
             'patient_cancel_notice_hours' => 'After this deadline the portal asks the patient to call the practice.',
+            'booking_min_notice_minutes' => 'Clients cannot book online any later than this. You can still book them in the panel.',
+            'booking_max_advance_days' => 'How far ahead clients can see free times.',
             'google_review_url' => 'Happy patients (4-5 stars) are also offered a Google review. Find the link in your Google Business profile under “Get more reviews”.',
             'widget_code' => 'Embed code: :code',
             'widget_no_slug' => 'The embed code appears once the location has a public slug.',

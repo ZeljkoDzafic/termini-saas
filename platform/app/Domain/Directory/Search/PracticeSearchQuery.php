@@ -27,7 +27,6 @@ final readonly class PracticeSearchQuery
 
     public ?bool $openNow;
 
-
     public ?bool $acceptingNewPatients;
 
     public ?float $priceMin;

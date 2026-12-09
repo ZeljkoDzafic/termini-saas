@@ -45,7 +45,6 @@ final class PracticeDirectory extends Component
     public bool $openNow = false;
 
     #[Url(except: false)]
-
     public string $sort = 'relevance';
 
     public int $page = 1;

@@ -175,7 +175,8 @@ class BookAppointment extends Component
 
         $days = [];
 
-        for ($i = 0; $i < self::DAYS_AHEAD; $i++) {
+        // Ne nudi dane van pravila lokacije (najvise dana unaprijed).
+        for ($i = 0; $i < min(self::DAYS_AHEAD, $location->booking_max_advance_days + 1); $i++) {
             $days[] = $today->addDays($i);
         }
 
@@ -251,9 +252,9 @@ class BookAppointment extends Component
         }
 
         $from = $from->startOfDay();
-        // Mreza slotova krece od pocetka prozora, pa se "sada + 30 min" zaokruzuje na cetvrt sata
+        // Mreza slotova krece od pocetka prozora, pa se "sada + minimalna najava" zaokruzuje na cetvrt sata
         // (inace bi se nudila vremena kao 14:37).
-        $now = CarbonImmutable::now($location->timezone)->addMinutes(30);
+        $now = CarbonImmutable::now($location->timezone)->addMinutes(max(0, $location->booking_min_notice_minutes));
         $now = $now->setTime($now->hour, (int) (ceil($now->minute / 15) * 15) % 60)->addHours($now->minute > 45 ? 1 : 0)->startOfMinute();
         $from = $from->lessThan($now) ? $now : $from;
         $to = $from->setTimezone($location->timezone)->endOfDay();

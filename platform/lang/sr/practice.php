@@ -401,12 +401,16 @@ return [
     'location' => [
         'fields' => [
             'patient_cancel_notice_hours' => 'Online otkaz najkasnije (sati prije termina)',
+            'booking_min_notice_minutes' => 'Online zakazivanje najranije (minuta pre termina)',
+            'booking_max_advance_days' => 'Online zakazivanje najviše (dana unapred)',
             'google_review_url' => 'Link za Google recenziju',
             'widget_origins' => 'Sajt biznise za widget',
         ],
         'helpers' => [
             'listing_pending' => 'Javni profil uključujemo nakon kratke provjere biznise.',
             'patient_cancel_notice_hours' => 'Poslije ovog roka klijent u portalu dobija poruku da nazove biznis.',
+            'booking_min_notice_minutes' => 'Klijent ne može online zakazati termin koji počinje pre ovoga. Vi u panelu i dalje možete.',
+            'booking_max_advance_days' => 'Koliko daleko unapred klijent vidi slobodne termine.',
             'google_review_url' => 'Zadovoljnim klijentima (4-5 zvjezdica) nudimo i Google recenziju. Link nađete u Google Business profilu: „Zatražite recenzije“.',
             'widget_code' => 'Kod za sajt: :code',
             'widget_no_slug' => 'Kod za sajt se prikazuje kad lokacija dobije javni slug.',

@@ -401,12 +401,16 @@ return [
     'location' => [
         'fields' => [
             'patient_cancel_notice_hours' => 'Spletna odpoved najpozneje (ur pred terminom)',
+            'booking_min_notice_minutes' => 'Spletna rezervacija najprej (minut pred terminom)',
+            'booking_max_advance_days' => 'Spletna rezervacija največ (dni vnaprej)',
             'google_review_url' => 'Povezava za Google oceno',
             'widget_origins' => 'Spletna stran biznise za pripomoček',
         ],
         'helpers' => [
             'listing_pending' => 'Javni profil vklopimo po kratkem preverjanju biznise.',
             'patient_cancel_notice_hours' => 'Po tem roku pacient v portalu dobi sporočilo, naj pokliče ordinacijo.',
+            'booking_min_notice_minutes' => 'Stranka prek spleta ne more rezervirati termina, ki se začne prej. V panelu lahko vi še vedno.',
+            'booking_max_advance_days' => 'Kako daleč vnaprej stranka vidi proste termine.',
             'google_review_url' => 'Zadovoljnim pacientom (4-5 zvezdic) ponudimo tudi oceno na Googlu. Povezavo najdete v profilu Google Business: „Pridobite ocene“.',
             'widget_code' => 'Koda za spletno stran: :code',
             'widget_no_slug' => 'Koda se prikaže, ko lokacija dobi javni slug.',

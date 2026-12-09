@@ -144,6 +144,24 @@ class LocationForm
                             ->maxValue(168)
                             ->default(24)
                             ->required(),
+                        TextInput::make('booking_min_notice_minutes')
+                            ->label(PracticeLang::t('practice.location.fields.booking_min_notice_minutes'))
+                            ->helperText(PracticeLang::t('practice.location.helpers.booking_min_notice_minutes'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(10080)
+                            ->default(30)
+                            ->required(),
+                        TextInput::make('booking_max_advance_days')
+                            ->label(PracticeLang::t('practice.location.fields.booking_max_advance_days'))
+                            ->helperText(PracticeLang::t('practice.location.helpers.booking_max_advance_days'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(730)
+                            ->default(90)
+                            ->required(),
                     ]),
             ]);
     }
