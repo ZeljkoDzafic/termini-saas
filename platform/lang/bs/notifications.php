@@ -26,7 +26,7 @@ return [
     'appointment_respond' => 'Potvrdite ili otkažite: :url',
 
     // Poziv na kontrolu (spec 002 PX-20): samo biznis i link na javni profil, bez klinickih podataka.
-    'recall_invite' => 'Vrijeme je za kontrolu u ordinaciji :practice. Zakažite termin: :url',
+    'recall_invite' => 'Vrijeme je za novi termin u :practice. Zakažite ovdje: :url',
     // Poslije posjete: zahvalnica i link za ocjenu (bez vrste zahvata, pravilo 7).
-    'post_visit' => 'Hvala što ste bili u ordinaciji :practice. Kako je prošlo? Ocjena za 10 sekundi: :url',
+    'post_visit' => 'Hvala što ste bili u :practice. Kako je prošlo? Ocjena za 10 sekundi: :url',
 ];

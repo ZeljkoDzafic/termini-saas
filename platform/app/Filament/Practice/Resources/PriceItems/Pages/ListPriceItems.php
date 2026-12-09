@@ -24,9 +24,9 @@ class ListPriceItems extends ListRecords
      * @var list<string>
      */
     public const array STARTER_ITEMS = [
-        'exam', 'xray', 'opg', 'scaling', 'composite_1', 'composite_2', 'endo_1', 'endo_3',
-        'extraction', 'surgical_extraction', 'crown_metal_ceramic', 'crown_zirconia', 'implant',
-        'whitening', 'sealant', 'child_exam',
+        'consultation', 'haircut_women', 'haircut_men', 'beard', 'coloring', 'blowdry',
+        'manicure', 'pedicure', 'gel_nails', 'facial', 'brows_lashes', 'waxing',
+        'massage_30', 'massage_60', 'physio', 'personal_training',
     ];
 
     protected static string $resource = PriceItemResource::class;

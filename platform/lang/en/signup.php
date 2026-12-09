@@ -4,7 +4,7 @@
 return [
     'practice_title' => 'Register your practice',
     'practice_intro' => 'The Start plan is free for 30 days with one dentist. No card, no commitment.',
-    'practice_point_1' => 'Calendar, records, odontogram and billing right after you confirm your email',
+    'practice_point_1' => 'Calendar, clients, reminders and billing right after you confirm your e-mail',
     'practice_point_2' => 'Invite dentists and staff by email, each with their own role',
     'practice_point_3' => 'We switch on your public directory profile after a short practice check',
     'practice_point_4' => 'Data in the EU, practices separated in the database itself',
@@ -25,7 +25,7 @@ return [
     'sent_title' => 'Check your email',
     'sent_body' => 'We sent a confirmation link to :email. Open it to finish registering. If it does not arrive within a few minutes, check your spam folder.',
     'patient_title' => 'Create a patient account',
-    'patient_intro' => 'See your appointments, teeth and consents, book online and see who accessed your data.',
+    'patient_intro' => 'See your bookings and consents, book online and see who accessed your data.',
     'patient_submit' => 'Create account',
     'verify_title' => 'Confirm your registration',
     'verify_body' => 'Click the button to finish registering and sign in.',

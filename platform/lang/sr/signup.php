@@ -4,7 +4,7 @@
 return [
     'practice_title' => 'Registrujte biznis',
     'practice_intro' => 'Start paket je 30 dana besplatan sa jednim doktorom. Bez kartice i bez obaveze.',
-    'practice_point_1' => 'Kalendar, kartoni, odontogram i naplata odmah po potvrdi emaila',
+    'practice_point_1' => 'Kalendar, klijenti, podsetnici i naplata odmah po potvrdi e-maila',
     'practice_point_2' => 'Pozovite doktore i osoblje emailom, svako sa svojom ulogom',
     'practice_point_3' => 'Javni profil u imeniku uključujemo nakon kratke provjere biznise',
     'practice_point_4' => 'Podaci u EU, biznise odvojene u samoj bazi',
@@ -25,7 +25,7 @@ return [
     'sent_title' => 'Provjerite email',
     'sent_body' => 'Poslali smo link za potvrdu na :email. Otvorite ga da završite registraciju. Ako ne stigne za nekoliko minuta, pogledajte i neželjenu poštu.',
     'patient_title' => 'Napravite nalog klijenta',
-    'patient_intro' => 'Vidite svoje termine, zube i saglasnosti, zakazujte online i pratite ko je pristupao vašim podacima.',
+    'patient_intro' => 'Vidite svoje termine i saglasnosti, zakazujte online i pratite ko je pristupao vašim podacima.',
     'patient_submit' => 'Napravi nalog',
     'verify_title' => 'Potvrdite registraciju',
     'verify_body' => 'Kliknite dugme da završite registraciju i prijavite se.',

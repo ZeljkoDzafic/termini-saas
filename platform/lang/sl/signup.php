@@ -4,7 +4,7 @@
 return [
     'practice_title' => 'Registrirajte ordinacijo',
     'practice_intro' => 'Paket Start je 30 dni brezplačen z enim zobozdravnikom. Brez kartice in brez obveznosti.',
-    'practice_point_1' => 'Koledar, kartoteke, odontogram in obračun takoj po potrditvi e-pošte',
+    'practice_point_1' => 'Koledar, stranke, opomniki in zaračunavanje takoj po potrditvi e-pošte',
     'practice_point_2' => 'Zobozdravnike in osebje povabite po e-pošti, vsakega s svojo vlogo',
     'practice_point_3' => 'Javni profil v imeniku vklopimo po kratkem preverjanju biznise',
     'practice_point_4' => 'Podatki v EU, biznise ločene že v bazi',
@@ -25,7 +25,7 @@ return [
     'sent_title' => 'Preverite e-pošto',
     'sent_body' => 'Na :email smo poslali povezavo za potrditev. Odprite jo, da dokončate registracijo. Če ne prispe v nekaj minutah, preverite tudi neželeno pošto.',
     'patient_title' => 'Ustvarite račun pacienta',
-    'patient_intro' => 'Vidite svoje termine, zobe in soglasja, naročajte se na spletu in spremljajte, kdo je dostopal do vaših podatkov.',
+    'patient_intro' => 'Vidite svoje termine in soglasja, rezervirajte prek spleta in spremljajte, kdo je dostopal do vaših podatkov.',
     'patient_submit' => 'Ustvari račun',
     'verify_title' => 'Potrdite registracijo',
     'verify_body' => 'Kliknite gumb, da dokončate registracijo in se prijavite.',
