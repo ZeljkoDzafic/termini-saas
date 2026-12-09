@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Public;
 
+use App\Domain\BookingChannels\BookingAttribution;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Domain\Scheduling\PublicBookingService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
@@ -51,6 +52,15 @@ class BookAppointment extends Component
     /** Honeypot: ljudi ga ne vide, botovi ga popune. */
     public string $website = '';
 
+    /**
+     * Izvor dolaska (kratki link/UTM iz URL-a). Zakljucano: klijent ga ne moze mijenjati iz browsera;
+     * vrijednosti su vec ociscene (BookingAttribution::fromQuery).
+     *
+     * @var array{link?: string, utm?: array<string, string>}
+     */
+    #[Locked]
+    public array $attribution = [];
+
     public ?string $error = null;
 
     /** @var array{status: string, time: string}|null */
@@ -61,6 +71,9 @@ class BookAppointment extends Component
         $this->slug = $slug;
         $location = $this->location();
         $this->date = CarbonImmutable::now($location->timezone)->toDateString();
+
+        $source = BookingAttribution::fromQuery(request()->query());
+        $this->attribution = array_filter(['link' => $source->linkCode, 'utm' => $source->utm === [] ? null : $source->utm]);
 
         $requested = request()->query('usluga');
         $services = $this->services($location);
@@ -145,9 +158,10 @@ class BookAppointment extends Component
         $booking = app(PublicBookingService::class);
 
         try {
+            $source = new BookingAttribution($this->attribution['link'] ?? null, $this->attribution['utm'] ?? []);
             $appointment = $patient instanceof PatientIdentity
-                ? $booking->book($location, $service, $start, $providerId, $patient)
-                : $booking->requestAsGuest($location, $service, $start, $providerId, trim($this->name), trim($this->phone));
+                ? $booking->book($location, $service, $start, $providerId, $patient, $source)
+                : $booking->requestAsGuest($location, $service, $start, $providerId, trim($this->name), trim($this->phone), $source);
         } catch (SlotNoLongerAvailableException) {
             $this->slot = null;
             $this->error = __('ui.book_slot_taken');

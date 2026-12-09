@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\BookingChannels\BookingAttribution;
+use App\Domain\BookingChannels\BookingLinkResolver;
 use App\Domain\Clinical\Patient\PatientRegistrar;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Enums\AppointmentStatus;
@@ -41,6 +43,7 @@ final class PublicBookingService
         private readonly SetsPostgresTenantVariable $variable,
         private readonly PatientRegistrar $registrar,
         private readonly BookingLimitGuard $limits,
+        private readonly BookingLinkResolver $links,
     ) {}
 
     /**
@@ -61,9 +64,9 @@ final class PublicBookingService
      *
      * @throws SlotNoLongerAvailableException
      */
-    public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient): Appointment
+    public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient, ?BookingAttribution $attribution = null): Appointment
     {
-        return $this->within($location, function () use ($location, $service, $start, $providerId, $patient): Appointment {
+        return $this->within($location, function () use ($location, $service, $start, $providerId, $patient, $attribution): Appointment {
             // Dupli klik / ponovljen zahtjev vraca isti termin (prije provjere slobode, jer je
             // slot sada zauzet upravo tim terminom).
             $existing = $this->duplicate($location, $patient, $start);
@@ -87,10 +90,10 @@ final class PublicBookingService
                     throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
                 }
 
-                return $this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE);
+                return $this->attribute($this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE), $location, $attribution);
             }
 
-            return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+            return $this->attribute($this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE), $location, $attribution);
         });
     }
 
@@ -101,17 +104,35 @@ final class PublicBookingService
      *
      * @throws SlotNoLongerAvailableException
      */
-    public function requestAsGuest(Location $location, Service $service, CarbonImmutable $start, string $providerId, string $name, string $phone): Appointment
+    public function requestAsGuest(Location $location, Service $service, CarbonImmutable $start, string $providerId, string $name, string $phone, ?BookingAttribution $attribution = null): Appointment
     {
         $end = $this->offeredEnd($location, $service, $start, $providerId);
 
-        return $this->within($location, function () use ($location, $service, $start, $end, $providerId, $name, $phone): Appointment {
+        return $this->within($location, function () use ($location, $service, $start, $end, $providerId, $name, $phone, $attribution): Appointment {
             $this->limits->assertWithinLimits($location, $service, $providerId, $start);
             $patient = $this->registrar->registerGlobalIdentity(['legal_name' => $name, 'contact' => $phone]);
             $this->relate($location, $patient, 'guest_request', verified: false);
 
-            return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+            return $this->attribute($this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE), $location, $attribution);
         });
+    }
+
+    /**
+     * Upisuje izvor rezervacije (kratki link i UTM kopija). Poziva se unutar tenant transakcije;
+     * kod koji ne pripada lokaciji se ignorise.
+     */
+    private function attribute(Appointment $appointment, Location $location, ?BookingAttribution $attribution): Appointment
+    {
+        if (! $attribution instanceof BookingAttribution || $attribution->isEmpty()) {
+            return $appointment;
+        }
+
+        $appointment->forceFill([
+            'booking_link_id' => $this->links->linkIdForBooking($attribution->linkCode, $location),
+            'utm' => $attribution->utm === [] ? null : $attribution->utm,
+        ])->save();
+
+        return $appointment;
     }
 
     private function offeredEnd(Location $location, Service $service, CarbonImmutable $start, string $providerId): CarbonImmutable

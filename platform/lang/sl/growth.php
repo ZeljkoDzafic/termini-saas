@@ -36,4 +36,36 @@ return [
         'override_hint' => 'Prazno = velja pravilo lokacije.',
         'engagement_max_bookings_per_day' => 'Največ terminov na dan za to osebje',
     ],
+    'links' => [
+        'nav' => 'Povezave in QR kode',
+        'label' => 'povezava za rezervacije',
+        'fields' => [
+            'label' => 'Ime (npr. izložba, Instagram)',
+            'location' => 'Lokacija',
+            'service' => 'Storitev',
+            'all_services' => 'Vse storitve (izbira na strani)',
+            'short_url' => 'Kratka povezava',
+            'utm_source' => 'UTM vir (utm_source)',
+            'utm_medium' => 'UTM medij (utm_medium)',
+            'utm_campaign' => 'UTM kampanja (utm_campaign)',
+            'clicks' => 'Kliki',
+            'bookings' => 'Rezervacije',
+            'active' => 'Aktivna',
+            'last_click' => 'Zadnji klik',
+        ],
+        'hints' => [
+            'utm' => 'Črke, številke, pika, vezaj in presledek. Služi za spremljanje vira rezervacij.',
+            'service' => 'Prazno = stranka izbere storitev na strani.',
+        ],
+        'actions' => [
+            'qr' => 'QR koda',
+            'qr_download' => 'Prenesi SVG',
+            'qr_close' => 'Zapri',
+        ],
+        'qr' => [
+            'heading' => 'QR koda za rezervacije',
+            'hint' => 'Natisnite za izložbo ali recepcijo. Stranka skenira in odpre rezervacijo; kliki in rezervacije se štejejo pri tej povezavi.',
+        ],
+        'saved' => 'Povezava je shranjena.',
+    ],
 ];

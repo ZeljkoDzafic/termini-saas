@@ -462,6 +462,27 @@ CREATE TABLE services (
 );
 
 
+-- Migracija 0001_01_01_000043: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
+-- oznakama. Pored tenant_isolation politike, `code_lookup` (SELECT) dozvoljava anonimnom posjetiocu da
+-- procita samo red ciji kod vec poznaje (sesijski parametar termini.booking_link_code).
+CREATE TABLE booking_links (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+  service_id uuid REFERENCES services(id) ON DELETE CASCADE,
+  code text NOT NULL UNIQUE CHECK (code ~ '^[a-z0-9]{6,12}$'),
+  label text NOT NULL,
+  utm_source text CHECK (utm_source IS NULL OR utm_source ~ '^[A-Za-z0-9_.+ -]{1,100}$'),
+  utm_medium text CHECK (utm_medium IS NULL OR utm_medium ~ '^[A-Za-z0-9_.+ -]{1,100}$'),
+  utm_campaign text CHECK (utm_campaign IS NULL OR utm_campaign ~ '^[A-Za-z0-9_.+ -]{1,100}$'),
+  active boolean NOT NULL DEFAULT true,
+  click_count integer NOT NULL DEFAULT 0 CHECK (click_count >= 0),
+  last_clicked_at timestamptz,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX booking_links_org_idx ON booking_links (organization_id, location_id, created_at);
+
 CREATE TABLE appointments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
@@ -478,9 +499,13 @@ CREATE TABLE appointments (
   patient_confirmed_at timestamptz,
   -- Migracija 0001_01_01_000042: koliko je puta klijent sam pomjerio termin (limit lokacije).
   reschedule_count smallint NOT NULL DEFAULT 0,
+  -- Migracija 0001_01_01_000043: odakle je termin stigao (kratki link i UTM kopija u trenutku rezervacije).
+  booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
+  utm jsonb,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
+CREATE INDEX appointments_booking_link_idx ON appointments (booking_link_id) WHERE booking_link_id IS NOT NULL;
 
 
 CREATE TABLE appointment_resources (
@@ -1189,6 +1214,14 @@ CREATE POLICY tenant_isolation ON appointments
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
+
+ALTER TABLE booking_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE booking_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON booking_links
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY code_lookup ON booking_links FOR SELECT
+  USING (code = NULLIF(current_setting('termini.booking_link_code', true), ''));
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)

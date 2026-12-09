@@ -36,4 +36,36 @@ return [
         'override_hint' => 'Empty = location rule applies.',
         'engagement_max_bookings_per_day' => 'Maximum bookings per day for this staff member',
     ],
+    'links' => [
+        'nav' => 'Links and QR codes',
+        'label' => 'booking link',
+        'fields' => [
+            'label' => 'Name (e.g. Shop window, Instagram)',
+            'location' => 'Location',
+            'service' => 'Service',
+            'all_services' => 'All services (chosen on the page)',
+            'short_url' => 'Short link',
+            'utm_source' => 'UTM source (utm_source)',
+            'utm_medium' => 'UTM medium (utm_medium)',
+            'utm_campaign' => 'UTM campaign (utm_campaign)',
+            'clicks' => 'Clicks',
+            'bookings' => 'Bookings',
+            'active' => 'Active',
+            'last_click' => 'Last click',
+        ],
+        'hints' => [
+            'utm' => 'Letters, digits, dot, dash and space. Used to track where bookings come from.',
+            'service' => 'Empty = the client picks the service on the page.',
+        ],
+        'actions' => [
+            'qr' => 'QR code',
+            'qr_download' => 'Download SVG',
+            'qr_close' => 'Close',
+        ],
+        'qr' => [
+            'heading' => 'Booking QR code',
+            'hint' => 'Print it for the shop window or reception. Clients scan it to open booking; clicks and bookings are counted for this link.',
+        ],
+        'saved' => 'Link saved.',
+    ],
 ];

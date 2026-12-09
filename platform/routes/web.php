@@ -5,6 +5,7 @@ use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
 use App\Http\Controllers\Public\AppointmentResponseController;
+use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\PracticeMediaController;
@@ -38,6 +39,9 @@ Route::get('/za-ordinacije', fn () => redirect('/za-biznise', 301));
 Route::get('/ordinacije', fn () => redirect('/biznisi', 301));
 Route::get('/ordinacije/{slug}', fn (string $slug) => redirect('/biznisi/'.$slug, 301));
 Route::get('/ordinacije/{slug}/zakazi', fn (string $slug) => redirect('/biznisi/'.$slug.'/zakazi', 301));
+
+// Kratki link / QR kod za zakazivanje (po lokaciji i usluzi) sa UTM pracenjem; vidi BookingLinkResolver.
+Route::get('/r/{code}', BookingLinkRedirectController::class)->middleware('throttle:public')->where('code', '[a-z0-9]{6,12}')->name('booking-link.go');
 
 // Backward-compatible public booking links
 Route::get('/b/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.booking');

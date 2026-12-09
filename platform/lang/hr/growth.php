@@ -36,4 +36,36 @@ return [
         'override_hint' => 'Prazno = pravilo lokacije.',
         'engagement_max_bookings_per_day' => 'Najviše termina dnevno za ovo osoblje',
     ],
+    'links' => [
+        'nav' => 'Linkovi i QR kodovi',
+        'label' => 'link za zakazivanje',
+        'fields' => [
+            'label' => 'Naziv (npr. Izlog, Instagram)',
+            'location' => 'Lokacija',
+            'service' => 'Usluga',
+            'all_services' => 'Sve usluge (izbor na stranici)',
+            'short_url' => 'Kratki link',
+            'utm_source' => 'UTM izvor (utm_source)',
+            'utm_medium' => 'UTM medij (utm_medium)',
+            'utm_campaign' => 'UTM kampanja (utm_campaign)',
+            'clicks' => 'Klikovi',
+            'bookings' => 'Rezervacije',
+            'active' => 'Aktivan',
+            'last_click' => 'Zadnji klik',
+        ],
+        'hints' => [
+            'utm' => 'Slova, brojevi, tačka, crtica i razmak. Služi za praćenje izvora rezervacija.',
+            'service' => 'Prazno = klijent bira uslugu na stranici.',
+        ],
+        'actions' => [
+            'qr' => 'QR kod',
+            'qr_download' => 'Preuzmi SVG',
+            'qr_close' => 'Zatvori',
+        ],
+        'qr' => [
+            'heading' => 'QR kod za zakazivanje',
+            'hint' => 'Odštampajte za izlog ili recepciju. Klijent skenira i otvara zakazivanje; klik i rezervacija se broje uz ovaj link.',
+        ],
+        'saved' => 'Link je sačuvan.',
+    ],
 ];
