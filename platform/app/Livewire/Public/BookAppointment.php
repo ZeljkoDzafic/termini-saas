@@ -233,7 +233,7 @@ class BookAppointment extends Component
     }
 
     /**
-     * Slobodna vremena dana, jedno po pocetku (prvi slobodan stomatolog). Imena člana tima i
+     * Slobodna vremena dana, jedno po početku (prvi slobodan član tima). Imena člana tima i
      * zauzetost se ne otkrivaju; prikazuje se samo da je vrijeme slobodno.
      *
      * @return list<array{key: string, label: string}>

@@ -24,14 +24,14 @@ use Livewire\Component;
  * mojim podacima.
  *
  * SVE CITANJE IDE `withoutTenantScope()` I FILTRIRA SE PO `patient_identity_id` PRIJAVLJENOG
- * PACIJENTA. To nije zaobilazenje izolacije nego njena druga strana: pacijent je GLOBALNI
- * identitet koji se lijeci u vise ordinacija (`patient_identities`, ADR o vlasnistvu kartona),
- * pa tenant scope — koji sluzi osoblju JEDNE ordinacije — ovdje nema sta da radi. Granicu cuva
+ * KLIJENTA. To nije zaobilazenje izolacije nego njena druga strana: klijent je GLOBALNI identitet
+ * koji koristi usluge u vise biznisa (`patient_identities`),
+ * pa tenant scope — koji sluzi osoblju JEDNOG biznisa — ovdje nema sta da radi. Granicu cuva
  * to sto se `patientIdentityId()` izvodi ISKLJUCIVO iz prijavljenog korisnika, nikad iz
- * parametra zahtjeva; pacijent tako strukturno ne moze traziti tudji red.
+ * parametra zahtjeva; klijent tako strukturno ne moze traziti tudji red.
  *
  * Klinicki sadrzaj se OVDJE NE PRIKAZUJE (nalazi, biljeske, dijagnoze) — portal pokazuje
- * metapodatke termina, saglasnosti i revizijski trag. Uvid u sam karton ide kroz izvoz
+ * metapodatke termina, saglasnosti i trag pristupa. Uvid u historiju ide kroz izvoz
  * (PatientExportService), koji sam sebe auditira.
  */
 #[Layout('components.layouts.public')]
@@ -49,7 +49,7 @@ class PatientPortal extends Component
 
     /**
      * Opoziv saglasnosti. Provjera vlasnistva je OBAVEZNA i ide prije servisa: bez nje bi
-     * pacijent mogao opozvati tudju saglasnost pogadjanjem UUID-a (Livewire prima ID sa klijenta).
+     * klijent mogao opozvati tudju saglasnost pogadjanjem UUID-a (Livewire prima ID sa klijenta).
      */
     public function revokeConsent(string $consentId): void
     {
@@ -66,7 +66,7 @@ class PatientPortal extends Component
             ->first();
 
         if ($grant === null) {
-            // Namjerno ista poruka kao za uspjeh bi bila pogresna (pacijent bi mislio da je
+            // Namjerno ista poruka kao za uspjeh bi bila pogresna (klijent bi mislio da je
             // opozvao nesto); ali ni "ne postoji" ne otkriva nista jer je filter po vlasnistvu.
             $this->notice = __('ui.portal_consent_not_found');
 
@@ -79,7 +79,7 @@ class PatientPortal extends Component
 
     /**
      * Otkaz termina do roka lokacije (spec 002 PX-07). Vlasnistvo provjerava servis (filter po
-     * pacijentu prijavljenog korisnika), pa tudji UUID daje istu poruku kao nepostojeci.
+     * klijentu prijavljenog korisnika), pa tudji UUID daje istu poruku kao nepostojeci.
      */
     public function cancelAppointment(string $appointmentId): void
     {
@@ -112,7 +112,7 @@ class PatientPortal extends Component
     }
 
     /**
-     * Globalni identitet pacijenta iz PRIJAVLJENOG korisnika. Null znaci da je prijavljen nalog
+     * Globalni identitet klijenta iz PRIJAVLJENOG korisnika. Null znaci da je prijavljen nalog
      * osoblja (ista `users` tabela) — portal tada ne pokazuje nista, umjesto da pogadja.
      */
     private function patientIdentityId(): ?string
@@ -162,8 +162,8 @@ class PatientPortal extends Component
     }
 
     /**
-     * Revizijski trag pristupa MOJIM podacima — ustavna obaveza da pacijent moze vidjeti ko mu
-     * je gledao karton (Ustav §4, docs/security/SECURITY-PRIVACY.md).
+     * Trag pristupa MOJIM podacima — klijent moze vidjeti ko mu
+     * je pristupao podacima.
      *
      * @return list<AccessAuditLog>
      */

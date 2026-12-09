@@ -12,8 +12,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Registracija ordinacije (Start, 30 dana besplatno). Forma samo salje email za potvrdu;
- * ordinacija nastaje tek po potvrdi (SignupService). Odgovor je isti i kad email vec postoji.
+ * Registracija biznisa (Start, 30 dana besplatno). Forma samo salje email za potvrdu;
+ * biznis nastaje tek po potvrdi (SignupService). Odgovor je isti i kad email vec postoji.
  */
 #[Layout('components.layouts.public')]
 class PracticeSignup extends Component

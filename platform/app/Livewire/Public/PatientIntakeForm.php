@@ -14,9 +14,9 @@ use Livewire\Component;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Samoprijava novog pacijenta (spec 002 PX-16). Otvara se SAMO potpisanim linkom iz QR koda
- * lokacije (ruta nosi `signed`); lokacija se zakljucava pri mount-u, pa Livewire update ne moze
- * promijeniti ordinaciju kojoj zahtjev ide.
+ * Samoprijava novog klijenta. Otvara se SAMO potpisanim linkom iz QR koda
+ * lokacije (ruta nosi `signed`); lokacija se zaključava pri mount-u, pa Livewire update ne može
+ * promijeniti biznis kojem zahtjev ide.
  */
 #[Layout('components.layouts.public')]
 class PatientIntakeForm extends Component
@@ -33,13 +33,6 @@ class PatientIntakeForm extends Component
     public string $reason = '';
 
     public string $allergies = '';
-
-    public string $medications = '';
-
-    /** @var list<string> */
-    public array $conditions = [];
-
-    public bool $pregnant = false;
 
     public string $notes = '';
 
@@ -72,9 +65,6 @@ class PatientIntakeForm extends Component
             'contact' => ['required', 'string', 'max:120'],
             'reason' => ['nullable', 'string', 'max:500'],
             'allergies' => ['nullable', 'string', 'max:500'],
-            'medications' => ['nullable', 'string', 'max:500'],
-            'conditions' => ['array'],
-            'conditions.*' => ['in:'.implode(',', PatientIntakeService::CONDITIONS)],
             'notes' => ['nullable', 'string', 'max:1000'],
             'privacy' => ['accepted'],
         ]);
@@ -92,13 +82,13 @@ class PatientIntakeForm extends Component
         app(PatientIntakeService::class)->submit($this->location($this->locationId), trim($this->name), $this->dateOfBirth, trim($this->contact), [
             'reason' => trim($this->reason),
             'allergies' => trim($this->allergies),
-            'medications' => trim($this->medications),
-            'conditions' => array_values(array_intersect($this->conditions, PatientIntakeService::CONDITIONS)),
-            'pregnant' => $this->pregnant,
+            'medications' => '',
+            'conditions' => [],
+            'pregnant' => false,
             'notes' => trim($this->notes),
         ]);
 
-        $this->reset(['name', 'dateOfBirth', 'contact', 'reason', 'allergies', 'medications', 'conditions', 'pregnant', 'notes', 'privacy']);
+        $this->reset(['name', 'dateOfBirth', 'contact', 'reason', 'allergies', 'notes', 'privacy']);
         $this->done = true;
     }
 

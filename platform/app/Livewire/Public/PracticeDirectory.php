@@ -29,7 +29,7 @@ use Livewire\Component;
  */
 final class PracticeDirectory extends Component
 {
-    // #[Url]: pretraga sa pocetne stranice (`/ordinacije?city=Mostar`) i link koji se moze podijeliti.
+    // #[Url]: pretraga sa pocetne stranice (`/biznisi?city=Mostar`) i link koji se moze podijeliti.
     #[Url(except: '')]
     public string $city = '';
 
@@ -201,7 +201,7 @@ final class PracticeDirectory extends Component
         };
     }
 
-    #[Layout('components.layouts.public', ['title' => 'Pronađi ordinaciju'])]
+    #[Layout('components.layouts.public', ['title' => 'Pronađi biznis'])]
     public function render(): View
     {
         $resultPage = $this->hasSpatialAnchor() ? $this->search() : null;

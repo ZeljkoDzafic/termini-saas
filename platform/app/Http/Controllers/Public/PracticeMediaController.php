@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Javne slike profila ordinacije. Isporucuju se SAMO kad je lokacija javno vidljiva: slika
- * ordinacije na cekanju ili sakrivene lokacije daje 404, kao i sam profil. Slike su vec
+ * Javne slike profila biznisa. Isporučuju se SAMO kad je lokacija javno vidljiva: slika
+ * biznisa na čekanju ili sakrivene lokacije daje 404, kao i sam profil. Slike su već
  * ponovo kodirane pri uploadu (PracticeMediaService), pa se smiju kesirati.
  */
 final class PracticeMediaController

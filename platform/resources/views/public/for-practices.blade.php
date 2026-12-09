@@ -69,7 +69,7 @@
 
                 <div class="absolute -right-2 -bottom-10 hidden w-56 sm:block lg:-right-10 lg:w-64">
                     <div class="dh-shot overflow-hidden rounded-[2.4rem] border-[10px] border-brand-950 bg-brand-950">
-                        <img src="{{ $img('mobile-emergency.jpg') }}" alt="{{ __('ui.b2b_mobile_title') }}" class="block w-full rounded-[1.7rem]" loading="lazy" width="780" height="1688">
+                        <img src="{{ $img('mobile-portal.jpg') }}" alt="{{ __('ui.b2b_mobile_title') }}" class="block w-full rounded-[1.7rem]" loading="lazy" width="780" height="1688">
                     </div>
                 </div>
 

@@ -48,25 +48,6 @@
                         <input id="i-allergies" type="text" wire:model="allergies" placeholder="{{ __('ui.intake_allergies_hint') }}" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600">
                     </div>
                     <div>
-                        <label for="i-meds" class="mb-1 block text-sm font-medium text-stone-800">{{ __('ui.intake_medications') }}</label>
-                        <input id="i-meds" type="text" wire:model="medications" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600">
-                    </div>
-                    <fieldset>
-                        <legend class="mb-2 text-sm font-medium text-stone-800">{{ __('ui.intake_conditions') }}</legend>
-                        <div class="grid gap-2 sm:grid-cols-2">
-                            @foreach ($conditionOptions as $condition)
-                                <label class="flex items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-black/10 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-400">
-                                    <input type="checkbox" value="{{ $condition }}" wire:model="conditions" class="rounded border-stone-300 text-brand-600 focus:ring-brand-600">
-                                    <span class="text-sm text-stone-800">{{ __('ui.intake_condition_'.$condition) }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </fieldset>
-                    <label class="flex items-center gap-3 text-sm text-stone-800">
-                        <input type="checkbox" wire:model="pregnant" class="rounded border-stone-300 text-brand-600 focus:ring-brand-600">
-                        {{ __('ui.intake_pregnant') }}
-                    </label>
-                    <div>
                         <label for="i-notes" class="mb-1 block text-sm font-medium text-stone-800">{{ __('ui.intake_notes') }}</label>
                         <textarea id="i-notes" wire:model="notes" rows="3" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600"></textarea>
                     </div>

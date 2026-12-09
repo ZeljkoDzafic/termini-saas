@@ -1,11 +1,12 @@
 /*!
  * Widget za online zakazivanje (spec 002 PX-19).
  *
- * Ugradnja na sajt ordinacije:
- *   <script src="https://<platforma>/widget.js" data-dentalhub="<javni-slug>" data-lang="bs" async></script>
+ * Ugradnja na sajt biznisa:
+ *   <script src="https://<platforma>/widget.js" data-termini="<javni-slug>" data-lang="bs" async></script>
+ *   (legacy: data-dentalhub je i dalje podrzan)
  *
  * Prikazuje javne usluge, cijene i prva slobodna vremena. Klik otvara stranicu za zakazivanje na
- * platformi u novom tabu: forma i podaci pacijenta nikad ne prolaze kroz sajt ordinacije, nema
+ * platformi u novom tabu: forma i podaci klijenta nikad ne prolaze kroz sajt biznisa, nema
  * iframe-a ni kolacica trece strane. Stilovi su u Shadow DOM-u, pa se ne mijesaju sa sajtom.
  * Podatke cita samo sajt ciji je origin registrovan u postavkama lokacije (CORS).
  */
@@ -15,13 +16,13 @@
     var script = document.currentScript;
     if (!script) return;
 
-    var slug = script.getAttribute('data-dentalhub');
+    var slug = script.getAttribute('data-termini') || script.getAttribute('data-dentalhub');
     if (!slug) return;
 
     var base = new URL(script.src).origin;
     var lang = script.getAttribute('data-lang') || document.documentElement.lang || 'bs';
     var host = document.createElement('div');
-    host.className = 'dentalhub-widget';
+    host.className = 'termini-widget';
     script.parentNode.insertBefore(host, script.nextSibling);
 
     var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
@@ -93,5 +94,5 @@
             box.appendChild(el('p', 'f', data.labels.powered));
             root.appendChild(box);
         })
-        .catch(function () { /* Tiho: sajt ordinacije ne smije izgledati pokvareno zbog widgeta. */ });
+        .catch(function () { /* Tiho: sajt biznisa ne smije izgledati pokvareno zbog widgeta. */ });
 })();

@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * T805 (`contracts/openapi.yaml` "/public/practices/{slug}"): tanak HTTP omotac oko
  * PublicProfileService — cijela logika vidljivosti (verifikacija, istekla/suspendovana
- * licenca, field-level vidljivost stomatologa, sponzorisano otkrivanje) je vec pokrivena
+ * licenca, field-level vidljivost članova tima, sponzorisano otkrivanje) je već pokrivena
  * testovima u tests/Feature/Marketplace/PublicProfileTest.php i implementirana unutar
  * PublicProfileService; ovaj kontroler je namjerno bez ikakve dodatne poslovne odluke.
  *

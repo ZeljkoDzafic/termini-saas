@@ -17,7 +17,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Prihvatanje pozivnice u tim ordinacije. Novi korisnik postavlja lozinku; postojeci se prijavljuje
+ * Prihvatanje pozivnice u tim biznisa. Novi korisnik postavlja lozinku; postojeci se prijavljuje
  * istim emailom i prihvata jednim klikom.
  */
 #[Layout('components.layouts.public')]

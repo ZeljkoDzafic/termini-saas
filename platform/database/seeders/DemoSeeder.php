@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Demo ordinacija + osoblje + pacijent, za prezentaciju i za prvi klik kroz aplikaciju.
+ * Demo biznis + osoblje + klijent, za prezentaciju i za prvi klik kroz aplikaciju.
  *
  * Pokretanje:
  *
@@ -44,33 +44,33 @@ use Illuminate\Support\Str;
  * ─── Sigurnosne granice ───────────────────────────────────────────────────────────────────────
  *
  * 1. SVI PODACI SU SINTETICKI (Ustav §7, AGENTS.md pravilo 10). Imena su izmisljena, adrese
- *    priblizne, telefoni iz rezervisanog opsega. Nikad ne dodavati stvarnog pacijenta, stvarnu
+ *    priblizne, telefoni iz rezervisanog opsega. Nikad ne dodavati stvarnog klijenta, stvarnu
  *    licencu ni stvarni kontakt — ni ovdje ni "samo za demo".
  *
- * 2. U produkciji odbija da radi bez `DEMO_SEED_ALLOW=true`. Demo ordinacija je javno vidljiva u
+ * 2. U produkciji odbija da radi bez `DEMO_SEED_ALLOW=true`. Demo biznis je javno vidljiv u
  *    imeniku (`public_listed`), a nalozi imaju poznate email adrese — na pravoj produkciji sa
- *    pravim ordinacijama to je i smece u imeniku i sest naloga koje niko ne ocekuje. Prekidac
- *    postoji jer je `mojzubar.app` trenutno prezentacioni sajt, gdje demo JESTE svrha.
+ *    pravim biznisima to je i smetnja u imeniku i sest naloga koje niko ne ocekuje. Prekidac
+ *    postoji jer je demo okruzenje prezentacioni sajt, gdje demo JESTE svrha.
  *
- * 3. Klinicki podaci (kartoni, dijagnoze, terapije) se NAMJERNO ne seeduju. Te tabele su pod RLS
+ * 3. Osjetljivi podaci klijenata (historija, biljeske, tretmani) se NAMJERNO ne seeduju. Te tabele su pod RLS
  *    politikama koje traze `termini.organization_id` u DB sesiji (vidi
  *    App\Support\Tenancy\SetsPostgresTenantVariable), a seeder ne prolazi kroz tenant middleware.
- *    Vaznije: prazan karton je posten demo — izmisljena anamneza na ekranu ume da se procita kao
- *    stvarni podatak. Sve sto je ovdje su podaci ORGANIZACIJE, ne pacijenta.
+ *    Vaznije: prazna historija je posten demo — izmisljeni podaci na ekranu umeju da se procitaju kao
+ *    stvarni podatak. Sve sto je ovdje su podaci ORGANIZACIJE, ne klijenta.
  */
 final class DemoSeeder extends Seeder
 {
     /**
      * Slug demo lokacije — ujedno prirodni kljuc za idempotentnost i URL u imeniku
-     * (`/ordinacije/demo-ordinacija-osmijeh`).
+     * (`/biznisi/demo-salon-glow`).
      */
-    private const string LOCATION_SLUG = 'demo-ordinacija-osmijeh';
+    private const string LOCATION_SLUG = 'demo-salon-glow';
 
     public function run(): void
     {
         if (app()->environment('production') && ! Config::boolean('demo.allow_in_production')) {
             $this->command->error('DemoSeeder je odbio da radi: APP_ENV=production bez DEMO_SEED_ALLOW=true.');
-            $this->command->line('Demo ordinacija se pojavljuje u javnom imeniku i pravi sest naloga sa poznatim adresama.');
+            $this->command->line('Demo biznis se pojavljuje u javnom imeniku i pravi sest naloga sa poznatim adresama.');
             $this->command->line('Ako je ovo prezentaciona instanca, postavi DEMO_SEED_ALLOW=true pa ponovi.');
 
             return;
@@ -81,10 +81,10 @@ final class DemoSeeder extends Seeder
         $organizacija = Organization::query()->updateOrCreate(
             ['legal_name' => 'Demo Osmijeh d.o.o.'],
             [
-                'public_name' => 'Stomatoloska ordinacija Osmijeh',
+                'public_name' => 'Salon Glow',
                 'country_code' => 'BA',
                 // BA-BIH = Federacija BiH. Cita je fiskalizacija (FiscalizationRouter) i
-                // entitetski praznici — bez nje demo ordinacija nema jurisdikciju.
+                // entitetski praznici — bez nje demo biznis nema jurisdikciju.
                 'subdivision_code' => 'BA-BIH',
                 'status' => 'active',
             ],
@@ -107,59 +107,59 @@ final class DemoSeeder extends Seeder
             },
         );
 
-        // Spec 002: imenik i pocetna stranica sa jednom ordinacijom izgledaju prazno. Dodatne
-        // ordinacije su iskljucivo podaci ORGANIZACIJA (tacka 3 gore i dalje vazi) i nemaju
-        // nijedan nalog: sluze imeniku, profilu i "istaknutim ordinacijama" na pocetnoj.
-        foreach (self::DODATNE_ORDINACIJE as $spec) {
-            $this->dodatnaOrdinacija($spec);
+        // Imenik i pocetna stranica sa jednim biznisom izgledaju prazno. Dodatni
+        // biznisi su iskljucivo podaci ORGANIZACIJA (tacka 3 gore i dalje vazi) i nemaju
+        // nijedan nalog: sluze imeniku, profilu i "istaknutim biznisima" na pocetnoj.
+        foreach (self::DODATNI_BIZNISI as $spec) {
+            $this->dodatniBiznis($spec);
         }
 
         $this->ispis($nalozi, $lozinka, $lokacija);
     }
 
     /**
-     * Sinteticke ordinacije za imenik: izmisljeni nazivi i ljudi, priblizne koordinate centra
+     * Sinteticki biznisi za imenik: izmisljeni nazivi i ljudi, priblizne koordinate centra
      * grada, telefoni iz rezervisanog opsega (+387 xx 000 0xx).
      *
-     * @var list<array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, dentists: list<array{0: string, 1: string}>}>
+          * @var list<array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, team: list<array{0: string, 1: string}>}>
      */
-    private const array DODATNE_ORDINACIJE = [
+    private const array DODATNI_BIZNISI = [
         [
-            'legal' => 'Demo Bijeli Osmijeh d.o.o.', 'public' => 'Bijeli Osmijeh', 'slug' => 'demo-bijeli-osmijeh-banja-luka',
+            'legal' => 'Demo Studio Glow BL d.o.o.', 'public' => 'Studio Glow Banja Luka', 'slug' => 'demo-studio-glow-banja-luka',
             'city' => 'Banja Luka', 'municipality' => 'Banja Luka', 'street' => 'Kralja Petra I Karađorđevića 15', 'postal' => '78000',
             'subdivision' => 'BA-SRP', 'lat' => 44.772182, 'lng' => 17.191000, 'phone' => '+387 51 000 001', 'emergency' => true,
-            'languages' => ['sr', 'en'], 'dentists' => [['dr Jelena Marković', 'specijalista oralne hirurgije'], ['dr Nemanja Savić', 'doktor stomatologije']],
+            'languages' => ['sr', 'en'], 'team' => [['Jelena Marković', 'stilista'], ['Nemanja Savić', 'barber']],
         ],
         [
-            'legal' => 'Demo Dentalni Centar Neretva d.o.o.', 'public' => 'Dentalni centar Neretva', 'slug' => 'demo-dentalni-centar-neretva-mostar',
+            'legal' => 'Demo Studio Neretva d.o.o.', 'public' => 'Studio Neretva', 'slug' => 'demo-studio-neretva-mostar',
             'city' => 'Mostar', 'municipality' => 'Mostar', 'street' => 'Maršala Tita 120', 'postal' => '88000',
             'subdivision' => 'BA-BIH', 'lat' => 43.343033, 'lng' => 17.807894, 'phone' => '+387 36 000 002', 'emergency' => false,
-            'languages' => ['bs', 'hr', 'en', 'de'], 'dentists' => [['dr Ivana Kovačević', 'specijalista ortodoncije'], ['dr Adnan Hadžić', 'doktor stomatologije']],
+            'languages' => ['bs', 'hr', 'en', 'de'], 'team' => [['Ivana Kovačević', 'kozmetičar'], ['Adnan Hadžić', 'maser']],
         ],
         [
-            'legal' => 'Demo Smile Studio Tuzla d.o.o.', 'public' => 'Smile Studio', 'slug' => 'demo-smile-studio-tuzla',
+            'legal' => 'Demo Studio Tuzla d.o.o.', 'public' => 'Studio Tuzla', 'slug' => 'demo-studio-tuzla',
             'city' => 'Tuzla', 'municipality' => 'Tuzla', 'street' => 'Turalibegova 8', 'postal' => '75000',
             'subdivision' => 'BA-BIH', 'lat' => 44.538483, 'lng' => 18.676540, 'phone' => '+387 35 000 003', 'emergency' => true,
-            'languages' => ['bs', 'en'], 'dentists' => [['dr Lejla Mujić', 'specijalista dječije stomatologije']],
+            'languages' => ['bs', 'en'], 'team' => [['Lejla Mujić', 'terapeut']],
         ],
         [
-            'legal' => 'Demo Ordinacija Dr Zubić d.o.o.', 'public' => 'Ordinacija Dr Zubić', 'slug' => 'demo-ordinacija-dr-zubic-zenica',
+            'legal' => 'Demo Studio Centar d.o.o.', 'public' => 'Studio Centar', 'slug' => 'demo-studio-centar-zenica',
             'city' => 'Zenica', 'municipality' => 'Zenica', 'street' => 'Masarykova 22', 'postal' => '72000',
             'subdivision' => 'BA-BIH', 'lat' => 44.203882, 'lng' => 17.907816, 'phone' => '+387 32 000 004', 'emergency' => false,
-            'languages' => ['bs', 'de'], 'dentists' => [['dr Haris Zubić', 'specijalista protetike'], ['dr Selma Begić', 'doktor stomatologije']],
+            'languages' => ['bs', 'de'], 'team' => [['Haris Zubić', 'stilista'], ['Selma Begić', 'kozmetičar']],
         ],
         [
-            'legal' => 'Demo Una Dent d.o.o.', 'public' => 'Una Dent', 'slug' => 'demo-una-dent-bihac',
+            'legal' => 'Demo Studio Una d.o.o.', 'public' => 'Studio Una', 'slug' => 'demo-studio-una-bihac',
             'city' => 'Bihać', 'municipality' => 'Bihać', 'street' => 'Bosanska 5', 'postal' => '77000',
             'subdivision' => 'BA-BIH', 'lat' => 44.816667, 'lng' => 15.870000, 'phone' => '+387 37 000 005', 'emergency' => false,
-            'languages' => ['bs', 'en', 'de'], 'dentists' => [['dr Emir Kurtović', 'specijalista parodontologije']],
+            'languages' => ['bs', 'en', 'de'], 'team' => [['Emir Kurtović', 'stilista']],
         ],
     ];
 
     /**
      * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, dentists: list<array{0: string, 1: string}>}  $spec
      */
-    private function dodatnaOrdinacija(array $spec): void
+    private function dodatniBiznis(array $spec): void
     {
         $organizacija = Organization::query()->updateOrCreate(
             ['legal_name' => $spec['legal']],
@@ -199,7 +199,7 @@ final class DemoSeeder extends Seeder
                 );
             }
 
-            foreach ($spec['dentists'] as [$ime, $zvanje]) {
+            foreach ($spec['team'] as [$ime, $zvanje]) {
                 $provider = Provider::query()->updateOrCreate(
                     ['display_name' => $ime, 'user_id' => null],
                     [
@@ -262,7 +262,7 @@ final class DemoSeeder extends Seeder
                 'longitude' => 18.413029,
                 'geocode_status' => 'manual',
                 'active' => true,
-                // Bez ovoga lokacija NE postoji u javnom imeniku — `/ordinacije` filtrira po
+                // Bez ovoga lokacija NE postoji u javnom imeniku — `/biznisi` filtrira po
                 // `public_listed = true`, pa bi demo bio nevidljiv bas na ekranu koji se pokazuje.
                 'public_listed' => true,
                 'emergency_capable' => true,
@@ -276,7 +276,7 @@ final class DemoSeeder extends Seeder
      * Radno vrijeme pon-pet 08-16, subota 09-13.
      *
      * NIJE kozmetika: upit javnog imenika trazi `EXISTS (SELECT 1 FROM location_opening_hours ...)`,
-     * pa je lokacija BEZ ijednog reda radnog vremena namjerno nevidljiva u `/ordinacije`. Demo bez
+     * pa je lokacija BEZ ijednog reda radnog vremena namjerno nevidljiva u `/biznisi`. Demo bez
      * ovoga izgleda kao da imenik ne radi.
      */
     private function radnoVrijeme(Organization $organizacija, Location $lokacija): void
@@ -314,7 +314,7 @@ final class DemoSeeder extends Seeder
     }
 
     /**
-     * Pet persona iz quickstart.md, plus provider zapis za stomatologa.
+     * Pet persona iz quickstart.md, plus provider zapis za glavnog člana tima.
      *
      * @return list<array{uloga: string, email: string, panel: string}>
      */
@@ -323,29 +323,29 @@ final class DemoSeeder extends Seeder
         $hash = Hash::make($lozinka);
 
         // Platformski administrator — NEMA clanstvo ni u jednoj organizaciji. To je namjerno:
-        // platform admin radi PREKO ordinacija, ne unutar jedne (vidi PlatformPanelProvider).
+        // platform admin radi PREKO biznisa, ne unutar jednog (vidi PlatformPanelProvider).
         $this->korisnik('platform.admin@example.test', $hash, ['is_platform_admin' => true]);
 
         $vlasnik = $this->korisnik('owner@example.test', $hash);
         $this->clanstvo($organizacija, $vlasnik, Role::OwnerAdmin);
 
-        $stomatolog = $this->korisnik('dentist@example.test', $hash);
-        $this->clanstvo($organizacija, $stomatolog, Role::Dentist);
-        $this->providerZapis($organizacija, $lokacija, $stomatolog);
+        $providerUser = $this->korisnik('dentist@example.test', $hash);
+        $this->clanstvo($organizacija, $providerUser, Role::Dentist);
+        $this->providerZapis($organizacija, $lokacija, $providerUser);
 
         $recepcija = $this->korisnik('reception@example.test', $hash);
         $this->clanstvo($organizacija, $recepcija, Role::Reception);
 
-        // Pacijent nema clanstvo u organizaciji — prijavljuje se na pacijentski portal
-        // (`/pacijent/prijava`, `web` guard), ne na panel osoblja.
+        // Klijent nema clanstvo u organizaciji — prijavljuje se na klijentski portal
+        // (`/klijent/prijava`, `web` guard), ne na panel osoblja.
         $this->korisnik('patient@example.test', $hash);
 
         return [
             ['uloga' => 'Platformski administrator', 'email' => 'platform.admin@example.test', 'panel' => '/platform'],
-            ['uloga' => 'Vlasnik ordinacije', 'email' => 'owner@example.test', 'panel' => '/practice'],
-            ['uloga' => 'Stomatolog', 'email' => 'dentist@example.test', 'panel' => '/practice'],
+            ['uloga' => 'Vlasnik biznisa', 'email' => 'owner@example.test', 'panel' => '/practice'],
+            ['uloga' => 'Član tima', 'email' => 'dentist@example.test', 'panel' => '/practice'],
             ['uloga' => 'Recepcija', 'email' => 'reception@example.test', 'panel' => '/practice'],
-            ['uloga' => 'Pacijent', 'email' => 'patient@example.test', 'panel' => '/pacijent/prijava'],
+            ['uloga' => 'Klijent', 'email' => 'patient@example.test', 'panel' => '/klijent/prijava'],
         ];
     }
 
@@ -390,12 +390,12 @@ final class DemoSeeder extends Seeder
         $provider = Provider::query()->updateOrCreate(
             ['user_id' => $korisnik->id],
             [
-                'display_name' => 'dr Amina Demirovic',
-                'professional_title' => 'doktor stomatologije',
+                'display_name' => 'Amina Demirovic',
+                'professional_title' => 'glavni stilista',
                 'years_experience' => 12,
                 'profile_status' => 'published',
                 'accepting_new_patients' => true,
-                'specialties' => ['opsta stomatologija', 'protetika'],
+                'specialties' => ['šišanje', 'styling'],
             ],
         );
 
@@ -403,10 +403,10 @@ final class DemoSeeder extends Seeder
             ['provider_id' => $provider->id],
             [
                 // jsonb po jeziku — isti oblik koji koristi i ostatak imenika.
-                'short_bio' => ['sr' => 'Demo profil. Opsta stomatologija i protetika.'],
+                'short_bio' => ['sr' => 'Demo profil. Šišanje i styling.'],
                 'full_bio' => ['sr' => 'Ovo je sinteticki demo profil, ne stvarna osoba.'],
                 'languages' => ['bs', 'en', 'de'],
-                'professional_interests' => ['protetika', 'estetska stomatologija'],
+                'professional_interests' => ['styling', 'njega kose'],
                 'verified_identity' => false,
                 'published_at' => now(),
             ],
@@ -420,7 +420,7 @@ final class DemoSeeder extends Seeder
         }
 
         // Angazman spaja providera sa organizacijom I lokacijom. Bez njega imenik prikazuje
-        // ordinaciju bez ijednog stomatologa, a `accepting_new_patients` u listi je uvijek false.
+        // biznis bez ijednog člana tima, a `accepting_new_patients` u listi je uvijek false.
         ProviderEngagement::query()->updateOrCreate(
             [
                 'provider_id' => $provider->id,
@@ -440,8 +440,8 @@ final class DemoSeeder extends Seeder
 
     /**
      * Spec 002: bez ovoga demo kalendar ne moze zakazati nista — engine trazi raspored
-     * stomatologa, slobodnu stolicu i uslugu. Sve je podatak ORGANIZACIJE (tacka 3 gore ostaje):
-     * drugi stomatolog (bez naloga, da kalendar ima dvije kolone), dvije stolice, cetiri usluge
+     * člana tima, slobodno radno mjesto i uslugu. Sve je podatak ORGANIZACIJE (tacka 3 gore ostaje):
+     * drugi član tima (bez naloga, da kalendar ima dvije kolone), dva radna mjesta, cetiri usluge
      * i sedmicni raspored jednak radnom vremenu lokacije.
      *
      * Pacijenti i termini NISU ovdje — za njih postoji opcioni DemoScheduleSeeder.
@@ -449,7 +449,7 @@ final class DemoSeeder extends Seeder
     public function rasporedOrdinacije(Organization $organizacija, Location $lokacija): void
     {
         $drugi = Provider::query()->updateOrCreate(
-            ['display_name' => 'dr Marko Kovacevic', 'user_id' => null],
+            ['display_name' => 'Marko Kovacevic', 'user_id' => null],
             [
                 'professional_title' => 'specijalista ortodoncije',
                 'years_experience' => 8,
@@ -505,9 +505,9 @@ final class DemoSeeder extends Seeder
 
         $usluge = [
             ['Pregled i konsultacije', 'general', 30, 'direct'],
-            ['Plomba (kompozitna)', 'restorative', 45, 'direct'],
+            ['Osnovni tretman', 'restorative', 45, 'direct'],
             ['Uklanjanje kamenca', 'hygiene', 45, 'direct'],
-            ['Vadjenje zuba', 'surgery', 30, 'indirect'],
+            ['Tretman', 'hygiene', 30, 'indirect'],
         ];
 
         foreach ($usluge as [$naziv, $kategorija, $trajanje, $nacin]) {
@@ -543,7 +543,7 @@ final class DemoSeeder extends Seeder
         );
 
         $this->command->line('  Lozinka za SVE naloge:  '.$lozinka);
-        $this->command->line('  Demo ordinacija:        /ordinacije/'.$lokacija->public_slug);
+        $this->command->line('  Demo biznis:            /biznisi/'.$lokacija->public_slug);
         $this->command->newLine();
         $this->command->warn('Lozinka se ispisuje samo sada. Postavi DEMO_SEED_PASSWORD da bude stalna.');
     }

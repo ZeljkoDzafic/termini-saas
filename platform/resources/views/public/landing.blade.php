@@ -66,7 +66,7 @@
         @endif
     </section>
 
-    {{-- ─── Ordinacije na platformi ───────────────────────────────────────────────────────── --}}
+    {{-- ─── Biznisi na platformi ───────────────────────────────────────────────────────────── --}}
     @if ($showcase['featured'] !== [])
         <section class="bg-[#f5f5f7]">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
@@ -80,7 +80,7 @@
 
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($showcase['featured'] as $practice)
-                        <a href="{{ url('/biznise/'.$practice['slug']) }}"
+                        <a href="{{ url('/biznisi/'.$practice['slug']) }}"
                            class="group flex flex-col rounded-3xl bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(0,0,0,.04),0_20px_40px_-20px_rgba(13,26,49,.25)]">
                             <div class="flex items-start gap-4">
                                 <span aria-hidden="true" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-base font-semibold text-white shadow-sm">{{ $practice['initials'] }}</span>

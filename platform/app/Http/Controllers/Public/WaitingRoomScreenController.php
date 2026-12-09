@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * TV ekran cekaonice (spec 002 PX-15). Ruta je potpisana (`signed`), bez prijave: link generise
- * osoblje u panelu. Sadrzaj je minimizovan: samo inicijali i vrijeme, bez usluge, stomatologa i
+ * osoblje u panelu. Sadržaj je minimizovan: samo inicijali i vrijeme, bez usluge, člana tima i
  * imena (Ustav §7).
  *
  * Tenant kontekst i RLS varijabla se postavljaju u transakciji, isto kao za prijavljenog korisnika

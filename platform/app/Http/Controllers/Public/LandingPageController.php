@@ -8,7 +8,7 @@ use App\Domain\Directory\LandingShowcase;
 use Illuminate\Contracts\View\View;
 
 /**
- * Pocetna stranica: stvarne ordinacije i brojke iz imenika (LandingShowcase), ne staticki tekst.
+ * Pocetna stranica: stvarni biznisi i brojke iz imenika (LandingShowcase), ne staticki tekst.
  */
 final class LandingPageController
 {

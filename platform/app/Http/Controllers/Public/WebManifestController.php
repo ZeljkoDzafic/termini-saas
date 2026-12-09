@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 /**
  * PWA manifest za javni web i za panel biznisa.
  *
- * Ranije su ovo bila dva staticka fajla u `public/` sa zakucanim imenom "DentalHub". Posljedica:
+ * Ranije su ovo bila dva statička fajla u `public/` sa zakucanim imenom brenda. Posljedica:
  * promjena `APP_NAME` je mijenjala sve OSIM imena pod kojim se aplikacija instalira na telefon —
  * korisnik instalira "Termini", a na home screenu mu stoji staro ime. Manifest je jedino mjesto
  * gdje se to ne vidi dok neko stvarno ne instalira PWA, pa je i najduze prezivljavalo.

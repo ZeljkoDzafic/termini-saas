@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * T803 (tasks.md, `contracts/openapi.yaml` "/public/practices", `docs/agents/RECIPES.md`
- * "Recept: novi javni endpoint"): javna, neautentikovana pretraga direktorijuma ordinacija.
+ * "Recept: novi javni endpoint"): javna, neautentikovana pretraga imenika biznisa.
  *
  * NAMJERNO bez "tenant"/"tenant.required" middleware-a — ovo je cross-tenant javna pretraga,
  * App\Support\Tenancy\TenantContext se ovdje nikad ne postavlja niti je potreban.

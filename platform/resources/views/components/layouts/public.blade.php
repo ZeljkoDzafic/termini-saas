@@ -39,7 +39,7 @@
             <div class="hidden xl:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-stone-600">
                 <a href="{{ url('/') }}#ponuda" class="transition hover:text-brand-950">{{ __('ui.nav_what_we_offer') }}</a>
                 {{-- Trenutna sekcija tamnija (aria-current), kao u Apple globalnoj navigaciji. --}}
-                @foreach ([['ordinacije*', url('/ordinacije'), 'ui.nav_find_practice'], ['za-ordinacije', url('/za-ordinacije'), 'ui.nav_for_practices']] as [$pattern, $href, $label])
+                @foreach ([['biznisi*', url('/biznisi'), 'ui.nav_find_practice'], ['za-biznise', url('/za-biznise'), 'ui.nav_for_practices']] as [$pattern, $href, $label])
                     <a href="{{ $href }}" @if (request()->is($pattern)) aria-current="page" @endif @class(['transition hover:text-brand-950', 'text-brand-950' => request()->is($pattern)])>{{ __($label) }}</a>
                 @endforeach
             </div>
@@ -48,14 +48,14 @@
                 {{-- Dvije prijave, namjerno RAZDVOJENE i imenovane po tome KO se prijavljuje, ne
                      po tome gdje vodi. Oba naloga su u istoj `users` tabeli, pa je jedino po
                      cemu posjetilac zna gdje pripada — tekst linka. Pacijent ide na portal
-                     (`web` guard), osoblje na Filament panel ordinacije. --}}
-                <a href="{{ url('/pacijent/prijava') }}" class="hidden xl:inline whitespace-nowrap text-sm font-medium text-stone-600 transition hover:text-brand-950">{{ __('ui.nav_patient_login') }}</a>
+                     (`web` guard), osoblje na Filament panel biznisa. --}}
+                <a href="{{ url('/klijent/prijava') }}" class="hidden xl:inline whitespace-nowrap text-sm font-medium text-stone-600 transition hover:text-brand-950">{{ __('ui.nav_patient_login') }}</a>
                 <span class="hidden xl:inline text-stone-300" aria-hidden="true">·</span>
                 <a href="{{ url('/practice/login') }}" class="hidden xl:inline whitespace-nowrap text-sm font-medium text-stone-600 transition hover:text-brand-950">{{ __('ui.nav_practice_login') }}</a>
                 <button type="button" class="xl:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-700 transition hover:bg-stone-100" x-on:click="menu = ! menu" :aria-expanded="menu" aria-controls="dh-mobile-menu" aria-label="Menu">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path x-show="! menu" d="M4 7h16M4 12h16M4 17h16"/><path x-show="menu" d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
-                <a href="{{ url('/ordinacije') }}" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full bg-brand-950 px-3.5 sm:px-5 text-[13px] sm:text-sm font-semibold text-white transition hover:bg-brand-800 active:scale-[.98]">
+                <a href="{{ url('/biznisi') }}" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full bg-brand-950 px-3.5 sm:px-5 text-[13px] sm:text-sm font-semibold text-white transition hover:bg-brand-800 active:scale-[.98]">
                     {{ __('ui.nav_find_appointment') }}
                 </a>
             </div>
@@ -63,10 +63,10 @@
         <div id="dh-mobile-menu" x-show="menu" x-transition x-cloak class="xl:hidden border-t border-black/[.06] bg-white/95 backdrop-blur-xl" x-on:click.outside="menu = false">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 py-3 grid gap-1 text-base font-medium text-stone-700">
                 <a href="{{ url('/') }}#ponuda" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_what_we_offer') }}</a>
-                <a href="{{ url('/ordinacije') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_find_practice') }}</a>
-                <a href="{{ url('/za-ordinacije') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_for_practices') }}</a>
+                <a href="{{ url('/biznisi') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_find_practice') }}</a>
+                <a href="{{ url('/za-biznise') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_for_practices') }}</a>
                 <div class="my-1 border-t border-stone-200"></div>
-                <a href="{{ url('/pacijent/prijava') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_patient_login') }}</a>
+                <a href="{{ url('/klijent/prijava') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_patient_login') }}</a>
                 <a href="{{ url('/practice/login') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_practice_login') }}</a>
             </div>
         </div>
@@ -88,8 +88,8 @@
             <div>
                 <h3 class="text-sm font-semibold text-white mb-3">{{ __('ui.footer_for_patients') }}</h3>
                 <ul class="space-y-2 text-sm text-brand-200/70">
-                    <li><a href="{{ url('/ordinacije') }}" class="hover:text-white transition">{{ __('ui.nav_find_practice') }}</a></li>
-                    <li><a href="{{ url('/pacijent/prijava') }}" class="hover:text-white transition">{{ __('ui.nav_patient_login') }}</a></li>
+                    <li><a href="{{ url('/biznisi') }}" class="hover:text-white transition">{{ __('ui.nav_find_practice') }}</a></li>
+                    <li><a href="{{ url('/klijent/prijava') }}" class="hover:text-white transition">{{ __('ui.nav_patient_login') }}</a></li>
                 </ul>
             </div>
             <div>

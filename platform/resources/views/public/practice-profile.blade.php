@@ -132,7 +132,7 @@
                 </section>
             @endif
 
-            {{-- Ostali tim: stomatoloske sestre, asistenti, higijenicari, tehnicari, recepcija --}}
+            {{-- Ostali tim: asistenti, tehničari, recepcija i drugi članovi --}}
             @if (! empty($profile['team']))
                 <section>
                     <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.practice_team') }}</h2>

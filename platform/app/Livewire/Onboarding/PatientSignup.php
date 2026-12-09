@@ -11,8 +11,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Registracija pacijenta: nalog za portal (termini, zubi, saglasnosti, ko je pristupao). Karton
- * u ordinaciji se NE pravi ovdje; ordinacija ga vodi i povezuje uz pacijentovu saglasnost.
+ * Registracija klijenta: nalog za portal (termini, historija, saglasnosti, ko je pristupao). Podatke
+ * u biznisu NE pravi ovdje; biznis ih vodi i povezuje uz klijentovu saglasnost.
  */
 #[Layout('components.layouts.public')]
 class PatientSignup extends Component

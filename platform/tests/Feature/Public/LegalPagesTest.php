@@ -15,7 +15,7 @@ final class LegalPagesTest extends TestCase
     public function test_all_legal_pages_are_reachable_anonymously_with_draft_banner(): void
     {
         $pages = [
-            '/uslovi' => 'Uslovi korištenja za pacijente',
+            '/uslovi' => 'Uslovi korištenja za klijente',
             '/privatnost' => 'Politika privatnosti',
             '/kolacici' => 'Politika kolačića',
             '/impressum' => 'Impressum',
@@ -41,9 +41,9 @@ final class LegalPagesTest extends TestCase
             ->assertSee('href="'.url('/impressum').'"', false);
     }
 
-    public function test_terms_page_states_platform_is_not_a_healthcare_provider(): void
+    public function test_terms_page_states_platform_is_not_a_service_provider(): void
     {
-        // Ustav §1 granica odgovornosti mora biti vidljiva korisniku, ne samo u ugovoru.
-        $this->get('/uslovi')->assertOk()->assertSee('nije zdravstvena ustanova');
+        // Granica odgovornosti mora biti vidljiva korisniku, ne samo u ugovoru.
+        $this->get('/uslovi')->assertOk()->assertSee('nije pružalac usluga koje nalazite na platformi');
     }
 }

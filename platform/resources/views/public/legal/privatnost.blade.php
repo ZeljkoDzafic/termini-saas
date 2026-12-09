@@ -14,18 +14,16 @@
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">2. Dvije uloge — pročitajte ovo prvo</h2>
-                <p>Za podatke javnog direktorijuma, naloga i zakazivanja mi odlučujemo o obradi. Za
-                <strong>klinički karton</strong> (nalazi, terapije, snimci) odgovorna je vaša stomatološka
-                biznis — mi ga obrađujemo po njenom nalogu i ugovoru o obradi podataka. Zahtjeve o
-                kliničkom kartonu upućujete ordinaciji; mi joj tehnički omogućavamo da ih izvrši.</p>
+                <p>Za podatke javnog imenika, naloga i zakazivanja mi odlučujemo o obradi. Za
+                podatke o uslugama i historiji klijenta odgovoran je biznis koji pruža uslugu — mi ih obrađujemo po nalogu biznisa i ugovoru o obradi podataka. Zahtjeve o tim podacima upućujete biznisu; mi mu tehnički omogućavamo da ih izvrši.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">3. Šta obrađujemo i zašto</h2>
                 <ul class="list-disc pl-5 space-y-1">
                     <li>identifikacione i kontakt podatke — za nalog, zakazivanje i komunikaciju;</li>
                     <li>podatke o terminima — za zakazivanje i podsjetnike;</li>
-                    <li>zdravstvene podatke u kartonu — isključivo po nalogu vaše biznise;</li>
-                    <li>odgovore u provjeri simptoma — uz vašu izričitu saglasnost, radi usmjeravanja;</li>
+                    <li>podatke o uslugama i historiji — isključivo po nalogu biznisa;</li>
+                    <li>poruke i napomene koje unesete pri zakazivanju — radi realizacije termina;</li>
                     <li>messaging identifikatore (Telegram/Viber) — samo uz vaš pristanak (opt-in);</li>
                     <li>referencu plaćanja — <strong>nikad broj kartice</strong> (plaćanje ide direktno kroz platnog provajdera);</li>
                     <li>tehničke logove — radi sigurnosti.</li>
@@ -35,34 +33,33 @@
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">4. Šta NE radimo</h2>
                 <ul class="list-disc pl-5 space-y-1">
                     <li>ne prodajemo lične podatke;</li>
-                    <li>ne koristimo zdravstvene podatke za oglašavanje;</li>
-                    <li>ne treniramo AI modele na zdravstvenim podacima;</li>
+                    <li>ne koristimo podatke o historiji usluga za oglašavanje;</li>
+                    <li>ne treniramo AI modele na privatnim podacima klijenata;</li>
                     <li>ne pohranjujemo vašu geografsku lokaciju iz pretrage.</li>
                 </ul>
             </div>
             <div>
-                <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">5. Dijeljenje kartona između biznis</h2>
-                <p>Vaš zapis kod jedne biznise nije automatski vidljiv drugoj — samo uz vašu izričitu,
-                granularnu saglasnost koju dajete i povlačite u portalu. Svaki takav pristup se bilježi u
-                revizijski trag koji možete zatražiti.</p>
+                <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">5. Dijeljenje podataka između biznisa</h2>
+                <p>Vaš zapis kod jednog biznisa nije automatski vidljiv drugom — samo uz vašu izričitu
+                saglasnost koju dajete i povlačite u portalu. Svaki takav pristup se bilježi u
+                trag pristupa koji možete pregledati.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">6. Primaoci</h2>
-                <p>Podatke dijelimo samo sa ordinacijom kod koje se liječite, pod-obrađivačima nužnim za rad
+                <p>Podatke dijelimo samo sa biznisom kod kojeg koristite usluge, pod-obrađivačima nužnim za rad
                 platforme (hosting, e-mail, SMS/messaging i platni provajderi — uz ugovore o obradi), i
                 nadležnim organima kad zakon to nalaže.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">7. Vaša prava</h2>
-                <p>Pristup, ispravka, brisanje (u granicama propisa o medicinskoj dokumentaciji),
-                ograničenje obrade, prigovor, izvoz vlastitih podataka (dostupan u portalu) i povlačenje
+                <p>Pristup, ispravka, brisanje, ograničenje obrade, prigovor, izvoz vlastitih podataka (dostupan u portalu) i povlačenje
                 saglasnosti. Zahtjevi: {{ config('legal.company.privacy_email') }}. Pritužba: Agencija za zaštitu ličnih podataka u BiH
                 (azlp.ba); za lica u EU i nadležni organ države članice.</p>
             </div>
             <div>
                 <h2 class="mb-2 text-lg font-semibold tracking-tight text-brand-950">8. Sigurnost</h2>
-                <p>Enkripcija u prenosu i mirovanju za osjetljiva polja, izolacija podataka po ordinaciji
-                na nivou baze, revizijski trag svih pristupa osjetljivim podacima koji se ne može mijenjati
+                <p>Enkripcija u prenosu i mirovanju za osjetljiva polja, izolacija podataka po biznisu
+                na nivou baze, trag pristupa osjetljivim podacima koji se ne može mijenjati
                 ni brisati, kontrola pristupa po ulozi i svrsi.</p>
             </div>
         </div>

@@ -16,11 +16,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Podaci za widget na sajtu ordinacije (spec 002 PX-19): javne usluge, prikaz cijene i prva
+ * Podaci za widget na sajtu biznisa: javne usluge, prikaz cijene i prva
  * slobodna vremena. Samo ono sto je vec javno na profilu; klik u widgetu otvara nasu stranicu
  * za zakazivanje u novom tabu (bez kolacica trece strane i bez iframe-a).
  *
- * CORS: Access-Control-Allow-Origin dobija SAMO origin koji je ordinacija registrovala
+ * CORS: Access-Control-Allow-Origin dobija SAMO origin koji je biznis registrovao
  * (locations.widget_origins). Bez toga browser ne pusta sajt da procita odgovor.
  */
 final class BookingWidgetController
@@ -37,10 +37,10 @@ final class BookingWidgetController
         $location = Location::withoutTenantScope()->where('public_slug', $slug)->where('public_listed', true)->first();
 
         if (! $location instanceof Location) {
-            return response()->json(['message' => 'Ordinacija nije javno dostupna.'], 404);
+            return response()->json(['message' => 'Biznis nije javno dostupan.'], 404);
         }
 
-        // API grupa nema SetUiLocale: jezik widgeta bira sajt ordinacije (data-lang).
+        // API grupa nema SetUiLocale: jezik widgeta bira sajt biznisa (data-lang).
         $lang = $request->query('lang');
 
         if (is_string($lang) && in_array($lang, ['bs', 'sr', 'sr-Cyrl', 'hr', 'sl', 'mk', 'en'], true)) {

@@ -19,8 +19,8 @@ use Illuminate\View\View;
 
 /**
  * Ocjena posjete preko potpisanog linka iz zahvalnice (spec 002, poslije posjete). Bez prijave:
- * potpis je dokaz da je link stigao pacijentu tog termina; recenzija je verified_visit jer
- * ReviewService prihvata samo zavrsen termin tog pacijenta. Stranica ne prikazuje ime pacijenta.
+ * potpis je dokaz da je link stigao klijentu tog termina; recenzija je verified_visit jer
+ * ReviewService prihvata samo završen termin tog klijenta. Stranica ne prikazuje ime klijenta.
  */
 final class ReviewFormController
 {

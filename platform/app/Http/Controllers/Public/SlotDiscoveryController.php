@@ -28,7 +28,7 @@ use Illuminate\Validation\ValidationException;
  * Granica curenja (acceptance T503): sav izracun dostupnosti zivi u
  * SlotDiscoveryService::publicFreeSlots() (tanak sloj nad AvailabilityEngine) i vraca ISKLJUCIVO
  * agregiranu slobodu — start/end slobodnog slota, provider/location/service ID. Nikad broj
- * termina po pacijentu, nikad appointment_id postojecih rezervacija, nikad ista iz
+ * termina po klijentu, nikad appointment_id postojećih rezervacija, nikad lista iz
  * organization_patient_records. Zauzeti intervali uticu na odgovor samo tako sto se NE pojave
  * kao sloboda.
  *

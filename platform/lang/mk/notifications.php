@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 // Vidi lang/bs/notifications.php za pravila (skup kljuceva, sta ne smije u poruku).
 return [
-    'appointment_reminder' => 'Потсетник: имате стоматолошки термин :time. Ако не можете да дојдете, ве молиме откажете навреме.',
-    'appointment_reminder_with_practice' => 'Потсетник: имате стоматолошки термин :time (:practice). Ако не можете да дојдете, ве молиме откажете навреме.',
+    'appointment_reminder' => 'Потсетник: имате термин :time. Ако не можете да дојдете, ве молиме откажете навреме.',
+    'appointment_reminder_with_practice' => 'Потсетник: имате термин :time (:practice). Ако не можете да дојдете, ве молиме откажете навреме.',
 
     // Link za potvrdu/otkaz u podsjetniku (spec 002 PX-14)
     'appointment_respond' => 'Потврдете или откажете: :url',

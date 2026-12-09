@@ -61,7 +61,7 @@ Route::get('/cekaonica/{location}', WaitingRoomScreenController::class)
     ->name('waiting-room.screen');
 
 // Spec 002 PX-14: potvrda/otkaz termina iz podsjetnika. Potpisane rute (organizacija + termin +
-// rok = pocetak termina), bez prijave. Stranica ne prikazuje ime pacijenta ni uslugu.
+// rok = pocetak termina), bez prijave. Stranica ne prikazuje ime klijenta ni uslugu.
 // Spec 002 PX-16: QR na recepciji vodi na samoprijavu. Potpis bez isteka (QR je odstampan);
 // bez potpisa niko ne moze slati zahtjeve u ime biznisa.
 Route::get('/prijava/{location}', PatientIntakeForm::class)
@@ -82,7 +82,7 @@ Route::view('/privatnost', 'public.legal.privatnost')->name('legal.privatnost');
 Route::view('/kolacici', 'public.legal.kolacici')->name('legal.kolacici');
 Route::view('/impressum', 'public.legal.impressum')->name('legal.impressum');
 
-// T401 — pacijentski login (sesijski "web" guard, opcioni OTP korak gated na users.mfa_required).
+// Klijentski login (sesijski "web" guard, opcioni OTP korak gated na users.mfa_required).
 // Namjerno u web.php, ne api.php: sesijski Auth::attempt tok treba "web" middleware grupu
 // (cookies + session + CSRF) koju api.php default nema (vidi routes/patients.php komentar).
 //
@@ -91,19 +91,18 @@ Route::view('/impressum', 'public.legal.impressum')->name('legal.impressum');
 // throttlea bi bila drugi, neogranicen ulaz na iste kredencijale — Filamentov limit bi bio
 // obesmisljen. Limiter je kljucan po email+IP (vidi AppServiceProvider), ne samo po IP-u, da
 // jedan napadac sa jedne adrese ne moze zakljucati tudji nalog niti obrnuto.
-// Pacijentski portal (UI). Do sada je postojao samo JSON endpoint bez ijedne stranice, pa se
-// pacijent fakticki nije mogao prijaviti. Livewire komponente koriste ISTE servise kao JSON
-// kontroleri (PatientOtpService, ConsentGrantService) — ne dupliraju logiku.
-//
-// Prijava je namjerno BEZ "auth" middleware-a (to je ulaz), a sam portal ga trazi. `guest`
-// middleware na prijavi sprjecava da vec prijavljen korisnik ponovo pokrece OTP tok.
-Route::get('/pacijent/prijava', PatientLogin::class)
+// Pacijentski/klijentski portal (UI).
+// Prijava je namjerno BEZ "auth" middleware-a (to je ulaz), a sam portal ga trazi.
+Route::get('/klijent/prijava', PatientLogin::class)
     ->middleware('guest')
     ->name('patient.login-page');
 
-Route::get('/pacijent', PatientPortal::class)
+Route::get('/klijent', PatientPortal::class)
     ->middleware('auth')
     ->name('patient.portal');
+
+Route::get('/pacijent/prijava', fn () => redirect('/klijent/prijava', 301));
+Route::get('/pacijent', fn () => redirect('/klijent', 301));
 
 Route::get('/pacijent/moji-podaci', PatientDataDownloadController::class)
     ->middleware(['auth', 'throttle:public'])

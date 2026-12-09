@@ -8,7 +8,7 @@
     @endif
 
     @unless ($hasPatientRecord)
-        {{-- Prijavljen nalog nije vezan za pacijentski identitet (npr. nalog osoblja). Ne pogađamo. --}}
+        {{-- Prijavljen nalog nije vezan za klijentski identitet (npr. nalog osoblja). Ne pogađamo. --}}
         <div class="rounded-3xl bg-white px-6 py-12 text-center shadow-sm ring-1 ring-black/[.06] sm:px-12">
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700" aria-hidden="true">
                 <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
@@ -101,7 +101,7 @@
             @endif
 
         @elseif ($tab === 'consents')
-            {{-- Pacijent sam dijeli istoriju sa ordinacijom (consent_grant, "svi moji izvori"). --}}
+            {{-- Klijent sam dijeli istoriju sa biznisom (consent_grant, "svi moji izvori"). --}}
 
             <p class="text-sm text-stone-600 mb-4">{{ __('ui.portal_consents_intro') }}</p>
 
@@ -135,7 +135,7 @@
             @endforelse
 
         @else
-            {{-- Ustav §4: pacijent mora moći vidjeti ko je pristupao njegovim podacima. --}}
+            {{-- Klijent mora moći vidjeti ko je pristupao njegovim podacima. --}}
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-stone-50 px-4 py-3">
                 <p class="text-sm text-stone-600">{{ __('ui.portal_access_intro') }}</p>
                 <a href="{{ route('patient.data-download') }}" class="shrink-0 rounded-lg bg-brand-950 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">{{ __('ui.portal_download_data') }}</a>

@@ -29,7 +29,7 @@ final class LocaleSwitcherTest extends TestCase
 
         $this->get('/', ['Accept-Language' => 'en-US,en;q=0.9'])
             ->assertOk()
-            ->assertSee('Пронађите стоматолога', false);
+            ->assertSee('Пронађите термин', false);
     }
 
     public function test_default_language_is_serbian_latin(): void
