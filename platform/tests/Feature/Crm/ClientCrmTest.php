@@ -21,6 +21,7 @@ use App\Domain\Scheduling\PublicBookingService;
 use App\Enums\BookingMode;
 use App\Events\LoyaltyPointsRedeemed;
 use App\Models\ClientNote;
+use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\LoyaltyLedgerEntry;
 use App\Models\Organization;
@@ -181,6 +182,16 @@ final class ClientCrmTest extends TestCase
         $this->assertEqualsCanonicalizing([$a->id, $b->id], $this->segmentIds($resolver, ['marketing_only' => true]));
         $this->assertSame([$b->id], $this->segmentIds($resolver, ['inactive_days' => 90, 'marketing_only' => true]));
         $this->assertSame([], $this->segmentIds($resolver, ['tags_all' => [$vip->id], 'min_no_shows' => 1]));
+    }
+
+    public function test_segment_with_empty_rules_is_stored_as_a_json_object(): void
+    {
+        [$practice, $record] = $this->clientWithRecord();
+        $segment = ClientSegment::create(['organization_id' => $practice['organization']->id, 'name' => 'Svi', 'rules' => []]);
+
+        $this->assertSame('object', DB::table('client_segments')->where('id', $segment->id)->selectRaw('jsonb_typeof(rules) as t')->value('t'));
+        $this->assertSame([], ClientSegment::query()->findOrFail($segment->id)->rules);
+        $this->assertSame([$record->id], $this->segmentIds(app(ClientSegmentResolver::class), ClientSegment::query()->findOrFail($segment->id)->rules));
     }
 
     public function test_birthday_greeting_goes_only_to_opted_in_clients_once_a_year_with_bonus(): void
