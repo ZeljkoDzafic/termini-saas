@@ -701,8 +701,14 @@ CREATE TABLE reviews (
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','published','rejected','removed')),
   published_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000047: javni odgovor biznisa i prijava recenzije platformi na provjeru.
+  business_reply text CHECK (business_reply IS NULL OR char_length(business_reply) BETWEEN 1 AND 1000),
+  business_reply_at timestamptz,
+  flagged_at timestamptz,
+  flag_reason text CHECK (flag_reason IS NULL OR char_length(flag_reason) BETWEEN 1 AND 500)
 );
+CREATE INDEX reviews_flagged_idx ON reviews (flagged_at) WHERE flagged_at IS NOT NULL;
 
 
 -- Sponzorisani rezultat mora biti označen (disclosure_label) svuda gdje se prikazuje.

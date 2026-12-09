@@ -6,6 +6,8 @@ namespace App\Policies;
 
 use App\Models\Review;
 use App\Models\User;
+use App\Policies\Concerns\ChecksMembershipRoles;
+use App\Support\Authorization\Role;
 
 /**
  * tasks.md T504/T505 (moderacija): recenziju piše pacijent preko App\Domain\Marketplace\ReviewService
@@ -17,18 +19,38 @@ use App\Models\User;
  */
 final class ReviewPolicy
 {
+    use ChecksMembershipRoles;
+
+    /**
+     * Biznis vidi recenzije SVOG biznisa (read-only) i smije odgovoriti i prijaviti; sakrivanje i
+     * uklanjanje ostaju iskljucivo platformi.
+     */
+    private const array VIEW = [Role::OwnerAdmin, Role::Dentist, Role::HygienistAssistant, Role::Reception];
+
     public function viewAny(User $user): bool
     {
-        return $user->is_platform_admin;
+        return $user->is_platform_admin === true || $this->has($user, self::VIEW);
     }
 
     public function view(User $user, Review $review): bool
     {
-        return $user->is_platform_admin;
+        return $user->is_platform_admin === true || $this->has($user, self::VIEW, $review->organization_id);
     }
 
     public function update(User $user, Review $review): bool
     {
-        return $user->is_platform_admin;
+        return $user->is_platform_admin === true;
+    }
+
+    /** Javni odgovor biznisa na recenziju (vlasnik, recepcija). */
+    public function reply(User $user, Review $review): bool
+    {
+        return $this->has($user, [Role::OwnerAdmin, Role::Reception], $review->organization_id);
+    }
+
+    /** Prijava recenzije platformi na provjeru. */
+    public function flag(User $user, Review $review): bool
+    {
+        return $this->has($user, [Role::OwnerAdmin, Role::Reception], $review->organization_id);
     }
 }

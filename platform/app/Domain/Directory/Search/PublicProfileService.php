@@ -249,14 +249,14 @@ final readonly class PublicProfileService
     }
 
     /**
-     * @return array{average: float, count: int, items: list<array{rating: int, comment: ?string, published_at: ?string}>}
+     * @return array{average: float, count: int, items: list<array{rating: int, comment: ?string, published_at: ?string, reply: ?string}>}
      */
     private function presentReviews(Location $location): array
     {
-        /** @var list<object{rating: int, comment: ?string, published_at: ?string}> $rows */
+        /** @var list<object{rating: int, comment: ?string, published_at: ?string, business_reply: ?string}> $rows */
         $rows = DB::select(
             <<<'SQL'
-                SELECT rv.rating, rv.comment, rv.published_at
+                SELECT rv.rating, rv.comment, rv.published_at, rv.business_reply
                 FROM reviews rv
                 JOIN appointments ap ON ap.id = rv.appointment_id
                 WHERE ap.location_id = ? AND rv.status = 'published'
@@ -269,6 +269,7 @@ final readonly class PublicProfileService
             'rating' => (int) $row->rating,
             'comment' => $row->comment,
             'published_at' => $row->published_at,
+            'reply' => $row->business_reply,
         ], $rows);
 
         $count = count($items);

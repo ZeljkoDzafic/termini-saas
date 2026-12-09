@@ -11,6 +11,7 @@ use App\Domain\Scheduling\IndirectBookingService;
 use App\Domain\Scheduling\InvalidAppointmentTransitionException;
 use App\Domain\Scheduling\InvalidLicenseForBookingException;
 use App\Domain\Scheduling\NoShowService;
+use App\Domain\Scheduling\PostVisitService;
 use App\Domain\Scheduling\RescheduleService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
 use App\Enums\AppointmentStatus;
@@ -23,6 +24,7 @@ use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeOptions;
 use App\Models\Appointment;
 use App\Models\Location;
+use App\Models\Review;
 use App\Models\Service;
 use App\Models\WaitlistEntry;
 use Carbon\CarbonImmutable;
@@ -132,6 +134,7 @@ final class AppointmentsTable
                     self::rescheduleAction(),
                     InvoiceActions::createFromAppointment(),
                     self::noShowAction(),
+                    self::requestReviewAction(),
                     self::rejectAction(),
                     self::cancelAction(),
                 ]),
@@ -308,6 +311,26 @@ final class AppointmentsTable
                     ->title(AppointmentStatusPresenter::label($to))
                     ->success()
                     ->send();
+            });
+    }
+
+    /**
+     * Rucni zahtjev za recenziju zavrsene posjete (inace ide automatski 2-48 h poslije posjete):
+     * poruka sa potpisanim linkom kroz kanale koje je klijent odobrio, jednom po terminu.
+     */
+    public static function requestReviewAction(): Action
+    {
+        return Action::make('requestReview')
+            ->label(PracticeLang::t('growth.reviews.request'))
+            ->icon('heroicon-o-star')
+            ->authorize('update')
+            ->visible(fn (Appointment $record): bool => $record->status === AppointmentStatus::Completed
+                && $record->patient_identity_id !== null
+                && ! Review::query()->where('appointment_id', $record->id)->exists())
+            ->action(function (Appointment $record): void {
+                $sent = app(PostVisitService::class)->send($record);
+                $notification = Notification::make()->title(PracticeLang::t($sent ? 'growth.reviews.request_sent' : 'growth.reviews.request_failed'));
+                ($sent ? $notification->success() : $notification->warning())->send();
             });
     }
 

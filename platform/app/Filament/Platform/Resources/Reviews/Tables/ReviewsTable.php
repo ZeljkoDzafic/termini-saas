@@ -11,8 +11,10 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ReviewsTable
 {
@@ -42,12 +44,20 @@ class ReviewsTable
                         ReviewStatus::Rejected, ReviewStatus::Removed => 'danger',
                         ReviewStatus::Pending => 'gray',
                     }),
+                IconColumn::make('flagged_at')
+                    ->label(PracticeLang::t('growth.reviews.flagged'))
+                    ->boolean()
+                    ->getStateUsing(fn (Review $record): bool => $record->flagged_at !== null)
+                    ->tooltip(fn (Review $record): ?string => $record->flag_reason),
                 TextColumn::make('created_at')
                     ->label(PracticeLang::t('platform.kreirana'))
                     ->dateTime()
                     ->sortable(),
             ])
             ->filters([
+                Filter::make('flagged')
+                    ->label(PracticeLang::t('growth.reviews.flagged'))
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('flagged_at')),
                 SelectFilter::make('status')
                     ->label(PracticeLang::t('platform.status'))
                     ->options(array_combine(ReviewStatus::values(), ReviewStatus::values())),
