@@ -487,4 +487,5 @@ return [
     'portal_share_submit' => 'Deli zgodovino',
     'portal_share_done' => 'Zgodovina je deljena. Podjetje lahko zdaj vidi izbrane podatke.',
     'portal_share_invalid' => 'Izberite podjetje in vsaj eno postavko.',
+    'book_unavailable' => 'Spletno naročanje pri tem podjetju trenutno ni na voljo. Pokličite podjetje.',
 ];

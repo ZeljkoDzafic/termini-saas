@@ -6,6 +6,7 @@ use App\Domain\Availability\AvailabilityOpenNowResolver;
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\NullFiscalizationAdapter;
+use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\Directory\Contracts\OpenNowResolver;
 use App\Domain\Documents\ClamAvScanner;
 use App\Domain\Identity\CurrentUserContext;
@@ -44,6 +45,7 @@ use App\Models\Resource;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\SponsoredCampaign;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Policies\AccessAuditLogPolicy;
 use App\Policies\AppointmentPolicy;
@@ -67,6 +69,7 @@ use App\Policies\ResourcePolicy;
 use App\Policies\ReviewPolicy;
 use App\Policies\ServicePolicy;
 use App\Policies\SponsoredCampaignPolicy;
+use App\Policies\SubscriptionPolicy;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
@@ -262,6 +265,14 @@ class AppServiceProvider extends ServiceProvider
         // samo SensitiveModelObserver citanje, autor/vrijeme vec nose na redu, ne dupliraju se
         // ovdje pisanim audit logom).
         OrganizationPatientRecord::observe(ChangeAuditObserver::class);
+        // P2-03: promjene pretplate/plana (probni period, promjena plana, istek) se audituju.
+        Subscription::observe(ChangeAuditObserver::class);
+
+        // P2-03: ogranicenja plana (clanovi tima, lokacije, termini/mjesec) su tvrda granica na
+        // kreiranju, pa je ne moze zaobici nijedan ulaz (panel, javno zakazivanje, API, servisi).
+        Location::observe(EnforcePlanLimits::class);
+        ProviderEngagement::observe(EnforcePlanLimits::class);
+        Appointment::observe(EnforcePlanLimits::class);
 
         // tasks.md T004 Zadatak 3: policy klase delegiraju na AccessEvaluator (app/Support/Authorization).
         // Horizon (/horizon) je u produkciji zatvoren za sve dok ovaj gate ne kaze drugacije:
@@ -283,6 +294,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Service::class, ServicePolicy::class);
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(SponsoredCampaign::class, SponsoredCampaignPolicy::class);
+        Gate::policy(Subscription::class, SubscriptionPolicy::class);
         Gate::policy(ProviderEngagement::class, ProviderEngagementPolicy::class);
         Gate::policy(ProviderProfile::class, ProviderProfilePolicy::class);
         Gate::policy(ProviderLanguage::class, ProviderLanguagePolicy::class);

@@ -42,3 +42,6 @@ Schedule::call(fn () => Cache::forever(SystemStatus::HEARTBEAT_KEY, now()->toIso
 
 // Antivirus: dokumenti koji su ostali `pending` (skener bio nedostupan) idu ponovo na skeniranje.
 Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlapping(30);
+
+// P2-03: istekao probni period -> Free plan (idempotentno, jednom dnevno je dovoljno).
+Schedule::command('subscriptions:expire-trials')->dailyAt('02:30')->withoutOverlapping(60);

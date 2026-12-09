@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Appointments\Pages;
 
+use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Domain\Scheduling\BookingService;
 use App\Domain\Scheduling\InvalidLicenseForBookingException;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
@@ -68,6 +69,8 @@ class CreateAppointment extends CreateRecord
             $this->fail(PracticeLang::t('practice.appointment.errors.slot_taken'));
         } catch (InvalidLicenseForBookingException) {
             $this->fail(PracticeLang::t('practice.appointment.errors.license_invalid'));
+        } catch (PlanLimitExceededException $e) {
+            $this->fail($e->getMessage());
         }
     }
 

@@ -488,4 +488,5 @@ return [
     'portal_share_submit' => 'Подијели историју',
     'portal_share_done' => 'Историја је подијељена. Бизнис сада може видјети изабране податке.',
     'portal_share_invalid' => 'Изаберите бизнис и бар једну ставку.',
+    'book_unavailable' => 'Online zakazivanje kod ovog biznisa trenutno nije dostupno. Pozovite biznis.',
 ];

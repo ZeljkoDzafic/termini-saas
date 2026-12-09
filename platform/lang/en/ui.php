@@ -488,4 +488,5 @@ return [
     'portal_share_submit' => 'Share history',
     'portal_share_done' => 'History shared. The business can now see the selected data.',
     'portal_share_invalid' => 'Choose a business and at least one item.',
+    'book_unavailable' => 'Online booking is currently unavailable for this business. Please call them.',
 ];

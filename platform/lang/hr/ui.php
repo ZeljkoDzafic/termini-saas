@@ -489,4 +489,5 @@ return [
     'portal_share_submit' => 'Podijeli povijest',
     'portal_share_done' => 'Povijest je podijeljena. Tvrtka sada može vidjeti odabrane podatke.',
     'portal_share_invalid' => 'Odaberite tvrtku i barem jednu stavku.',
+    'book_unavailable' => 'Online zakazivanje kod ove tvrtke trenutačno nije dostupno. Nazovite tvrtku.',
 ];
