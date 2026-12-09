@@ -549,7 +549,16 @@ CREATE TABLE waitlist_entries (
   priority smallint NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'waiting'
     CHECK (status IN ('waiting','offered','booked','expired','cancelled')),
-  created_at timestamptz NOT NULL DEFAULT now();
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000045: automatska ponuda oslobodjenog termina (slot, osoblje, rok, da li je poruka dostavljena).
+  offered_slot tstzrange,
+  offered_provider_id uuid REFERENCES providers(id),
+  offered_at timestamptz,
+  offer_expires_at timestamptz,
+  offer_notified boolean NOT NULL DEFAULT false,
+  declined_offers jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(declined_offers) = 'array')
+);
+CREATE INDEX waitlist_entries_offer_expiry_idx ON waitlist_entries (offer_expires_at) WHERE status = 'offered';
 
 
 -- Migracija 0001_01_01_000044: CRM klijenata. Sve je vlasnistvo biznisa (RLS); biljeske su sifrovane;

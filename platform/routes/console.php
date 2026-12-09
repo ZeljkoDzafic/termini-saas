@@ -45,3 +45,6 @@ Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlappi
 
 // CRM: rodjendanska cestitka klijentima sa pristankom za marketing (po biznisu, jednom godisnje).
 Schedule::command('crm:birthday-greetings')->dailyAt('09:00')->withoutOverlapping(120);
+
+// Lista cekanja: istekle ponude oslobodjenog termina prelaze na sljedeceg kandidata.
+Schedule::command('waitlist:expire-offers')->everyFiveMinutes()->withoutOverlapping(10);

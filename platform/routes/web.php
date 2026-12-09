@@ -13,6 +13,7 @@ use App\Http\Controllers\Public\PracticeProfilePageController;
 use App\Http\Controllers\Public\ReviewFormController;
 use App\Http\Controllers\Public\SignupVerifyController;
 use App\Http\Controllers\Public\WaitingRoomScreenController;
+use App\Http\Controllers\Public\WaitlistOfferController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Livewire\Onboarding\AcceptStaffInvitation;
 use App\Livewire\Onboarding\PatientSignup;
@@ -80,6 +81,10 @@ Route::middleware('signed')->group(function (): void {
     // Samostalno pomjeranje termina iz iste poruke (limit i rok po lokaciji, vidi PatientResponseService).
     Route::get('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'reschedule'])->name('appointment.reschedule');
     Route::post('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'rescheduleStore'])->middleware('throttle:public')->name('appointment.reschedule.store');
+    // Ponuda oslobodjenog termina sa liste cekanja (rok = kraj ponude).
+    Route::get('/lista-cekanja/{organization}/{entry}', [WaitlistOfferController::class, 'show'])->name('waitlist.offer');
+    Route::post('/lista-cekanja/{organization}/{entry}/prihvati', [WaitlistOfferController::class, 'accept'])->middleware('throttle:public')->name('waitlist.offer.accept');
+    Route::post('/lista-cekanja/{organization}/{entry}/odbij', [WaitlistOfferController::class, 'decline'])->middleware('throttle:public')->name('waitlist.offer.decline');
     // Ocjena posjete iz zahvalnice (spec 002, poslije posjete).
     Route::get('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'show'])->name('review.form');
     Route::post('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'store'])->middleware('throttle:public')->name('review.store');

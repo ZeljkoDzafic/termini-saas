@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class CancellationService
 {
-    public function __construct(private readonly WaitlistService $waitlist) {}
+    public function __construct(private readonly WaitlistService $waitlist, private readonly ?WaitlistOfferService $offers = null) {}
 
     public function cancel(Appointment $appointment, string $reason = 'patient_request', bool $offerToWaitlist = true): ?WaitlistEntry
     {
@@ -44,10 +44,18 @@ final class CancellationService
 
         event(new AppointmentCancelled((string) $appointment->id, $reason));
 
-        if (! $offerToWaitlist || $appointment->service_id === null) {
+        $serviceId = $appointment->service_id;
+
+        if (! $offerToWaitlist || $serviceId === null) {
             return null;
         }
 
-        return $this->waitlist->offerFirstMatch($appointment->service_id, $appointment->location_id);
+        $offers = $this->offers ?? app(WaitlistOfferService::class);
+
+        // Buduci termin se nudi sa konkretnim slotom, rokom i linkom; proslost zadrzava stari tok
+        // (samo status `offered`, osoblje zove klijenta).
+        return WaitlistOfferService::isOfferable($appointment)
+            ? $offers->offerFreedSlot($appointment)
+            : $this->waitlist->offerFirstMatch($serviceId, $appointment->location_id);
     }
 }
