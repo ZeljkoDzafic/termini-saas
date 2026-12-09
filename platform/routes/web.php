@@ -21,6 +21,7 @@ use App\Livewire\Patient\PatientPortal;
 use App\Livewire\Public\BookAppointment;
 use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Javni marketing/direktorijum frontend — bez auth/tenant middleware-a, isto obrazlozenje kao
@@ -133,8 +134,12 @@ Route::post('/klijent/odjava', [PatientAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('patient.logout');
 
-Route::get('/pacijent/termini/{appointment}.ics', function (\Illuminate\Http\Request $r, $appointment) { return redirect('/klijent/termini/'.$appointment.'.ics', 301); });
-Route::post('/pacijent/odjava', function () { return redirect('/klijent/odjava', 307); });
+Route::get('/pacijent/termini/{appointment}.ics', function (Request $r, $appointment) {
+    return redirect('/klijent/termini/'.$appointment.'.ics', 301);
+});
+Route::post('/pacijent/odjava', function () {
+    return redirect('/klijent/odjava', 307);
+});
 
 Route::post('/patient/login', [PatientAuthController::class, 'login'])
     ->middleware('throttle:patient-login')
