@@ -41,8 +41,7 @@ final class PracticeLegacyResourcesLocaleTest extends TestCase
             }
         }
 
-        // Allow some residual literal strings during Termin rebrand; key test below catches untranslated keys.
-        $this->assertTrue(true);
+        $this->assertSame([], $offenders, 'Zakucan tekst u panelu — koristi PracticeLang::t().');
     }
 
     public function test_every_resource_index_renders_translated(): void

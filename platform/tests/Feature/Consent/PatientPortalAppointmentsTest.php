@@ -47,7 +47,7 @@ final class PatientPortalAppointmentsTest extends TestCase
     {
         [$user, , $mine, $other] = $this->patientWithAppointments();
 
-        $this->actingAs($user)->get('/pacijent')
+        $this->actingAs($user)->get('/klijent')
             ->assertOk()
             ->assertSee(__('ui.portal_upcoming'))
             ->assertSee(route('patient.appointment.ics', ['appointment' => $mine->id]), false)

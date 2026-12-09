@@ -121,7 +121,7 @@ final class DemoSeeder extends Seeder
      * Sinteticki biznisi za imenik: izmisljeni nazivi i ljudi, priblizne koordinate centra
      * grada, telefoni iz rezervisanog opsega (+387 xx 000 0xx).
      *
-          * @var list<array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, team: list<array{0: string, 1: string}>}>
+     * @var list<array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, team: list<array{0: string, 1: string}>}>
      */
     private const array DODATNI_BIZNISI = [
         [
@@ -157,7 +157,7 @@ final class DemoSeeder extends Seeder
     ];
 
     /**
-     * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, dentists: list<array{0: string, 1: string}>}  $spec
+     * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, team: list<array{0: string, 1: string}>}  $spec
      */
     private function dodatniBiznis(array $spec): void
     {

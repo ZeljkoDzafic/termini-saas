@@ -19,7 +19,7 @@ final class ServiceCategoryTest extends TestCase
             }
         }
 
-        $this->assertSame('Oralna hirurgija', ServiceCategory::label('surgery', 'bs'));
+        $this->assertSame('Veći zahvat', ServiceCategory::label('surgery', 'bs'));
     }
 
     public function test_free_text_and_empty_are_kept(): void
