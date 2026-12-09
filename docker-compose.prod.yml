@@ -25,7 +25,7 @@
 # U Coolify: Build Pack = Docker Compose, Base Directory = `/` (korijen repoa), Compose fajl =
 # `docker-compose.prod.yml`. Domen se dodjeljuje servisu `app`; Traefik labele i TLS Coolify
 # dodaje sam, pa ih ovdje namjerno nema i compose radi i van Coolify-ja.
-# Kompletan postupak: docs/operations/COOLIFY-RUNBOOK.md.
+# Kompletan postupak: docs/operations/DEPLOYMENT.md (sekcija Coolify).
 services:
   migrate:
     build:
