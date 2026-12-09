@@ -1,0 +1,2 @@
+# False positive: notification template_key value in a test, not a secret
+b62a3af99584a66b5228155613464c436049e282:platform/tests/Feature/Billing/PlanEntitlementTest.php:generic-api-key:232
