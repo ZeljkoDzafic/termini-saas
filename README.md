@@ -15,7 +15,7 @@ Tehnički obrasci (monorepo, CI/CD, docker, notifikacijski adapteri): **dental-s
 - ✅ Public API: `GET /api/public/{slug}`, `GET /api/public/{slug}/slots`, `POST /api/public/{slug}/bookings`
 - ✅ Javni booking page: `/b/{slug}`
 - ✅ Filament admin (`/admin`) resursi: usluge, zaposleni, klijenti, termini, lokacije, rasporedi, odsustva, lista čekanja
-- ✅ Seed demo podataka (`owner@example.com` / `password`, org `salon-demo`)
+- ✅ Seed demo podataka (`owner@example.com` / `password`, org `demo-salon-glow`)
 - ✅ Feature testovi za public booking flow (PHP 8.4)
 - ✅ Kopirani/starter adapteri za Telegram/Viber/WhatsApp/SMS (još nisu spojeni na booking flow)
 
@@ -30,7 +30,7 @@ cd /Users/zeljkodzafic/Documents/projekti/termini-saas
 docker compose up --build
 ```
 
-App: `http://localhost:8090` (admin: `/admin`, demo booking: `/b/salon-demo`)
+App: `http://localhost:8090` (admin: `/admin`, demo booking: `/biznisi/demo-salon-glow/zakazi`)
 
 ### Opcija B — Lokalno sa PHP 8.4
 
@@ -66,7 +66,7 @@ docker run --rm -it -p 8000:8000 -v "$PWD":/app -w /app php:8.4-cli-alpine sh -l
 - Admin: `http://127.0.0.1:8000/admin`
 - Email: `owner@example.com`
 - Lozinka: `password`
-- Public booking: `http://127.0.0.1:8000/b/salon-demo`
+- Public booking: `http://127.0.0.1:8000/biznisi/demo-salon-glow/zakazi`
 
 ## Test
 
