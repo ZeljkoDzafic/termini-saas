@@ -334,7 +334,7 @@ final class FiscalizationTest extends TestCase
                 && ($data['transactionType'] ?? null) === 'Sale'
                 && is_array($item)
                 // §7: JEDNA genericka stavka, nikad naziv stavke cjenovnika.
-                && ($item['name'] ?? null) === 'Stomatoloska usluga'
+                && ($item['name'] ?? null) === 'Usluga'
                 && ($item['labels'] ?? null) === ['RS-VAT-LABEL-TBD'];
         });
     }
@@ -588,7 +588,7 @@ final class FiscalizationTest extends TestCase
                 'invoice_type' => 'Normal',
                 'transaction_type' => 'Sale',
                 'cashier_id' => 'RS-CASHIER-1',
-                'generic_item_name' => 'Stomatoloska usluga',
+                'generic_item_name' => 'Usluga',
             ],
             'mk' => [
                 'enabled' => true,

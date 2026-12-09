@@ -32,7 +32,7 @@ use Carbon\CarbonImmutable;
  *  - TODO: Tacna obavezna polja (EDB/danocen broj, oznaka poreske stope, broj operatera, oznaka
  *    poslovnog prostora, serijski broj fiskalnog aparata)?
  *  - TODO: Sta je tacno trajni "broj fiskalnog racuna" i kako se formira?
- *  - TODO: PDV status stomatoloske usluge u Sjevernoj Makedoniji i tacna oznaka poreske stope.
+ *  - TODO: Tacna oznaka poreske stope u Sjevernoj Makedoniji (bira se konfiguracijom, potvrdjuje ovlasteni serviser).
  *  - TODO: Postupak storniranja vec fiskalizovanog racuna (nije implementiran).
  *  - TODO: Valuta — faktura u ovom sistemu default-uje na BAM (InvoiceService::issue), a fiskalni
  *    racun u MK mora biti u MKD. Konverzija valute NIJE implementirana i ovaj adapter je NE radi
