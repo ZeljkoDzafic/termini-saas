@@ -6,12 +6,14 @@ namespace App\Models;
 
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * db/schema.sql sekcija 06 (crm_settings): jedan red po biznisu (lojalnost, rodjendanska cestitka,
  * prag nedolazaka). Red nastaje lazno kroz Domain\Crm\CrmSettingsRepository.
  *
+ * @property string $id
  * @property string $organization_id
  * @property bool $loyalty_enabled
  * @property int $loyalty_points_per_visit
@@ -24,11 +26,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CrmSettings extends Model
 {
-    use BelongsToTenant;
+    use BelongsToTenant, HasUuids;
 
     protected $table = 'crm_settings';
-
-    protected $primaryKey = 'organization_id';
 
     public $incrementing = false;
 

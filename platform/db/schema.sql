@@ -564,7 +564,8 @@ CREATE INDEX waitlist_entries_offer_expiry_idx ON waitlist_entries (offer_expire
 -- Migracija 0001_01_01_000044: CRM klijenata. Sve je vlasnistvo biznisa (RLS); biljeske su sifrovane;
 -- loyalty_ledger je dnevnik samo za dopisivanje (stanje je zbir, kesirano u organization_patient_records).
 CREATE TABLE crm_settings (
-  organization_id uuid PRIMARY KEY REFERENCES organizations(id),
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL UNIQUE REFERENCES organizations(id),
   loyalty_enabled boolean NOT NULL DEFAULT false,
   loyalty_points_per_visit integer NOT NULL DEFAULT 10 CHECK (loyalty_points_per_visit BETWEEN 0 AND 10000),
   loyalty_redeem_threshold integer NOT NULL DEFAULT 100 CHECK (loyalty_redeem_threshold BETWEEN 1 AND 1000000),

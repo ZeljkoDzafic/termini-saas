@@ -6,6 +6,12 @@ namespace Tests\Feature\Authorization\Support;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\Appointment;
+use App\Models\BookingLink;
+use App\Models\ClientNote;
+use App\Models\ClientSegment;
+use App\Models\ClientTag;
+use App\Models\ClientTagAssignment;
+use App\Models\CrmSettings;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
@@ -17,6 +23,7 @@ use App\Models\Location;
 use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
 use App\Models\LocationOpeningHour;
+use App\Models\LoyaltyLedgerEntry;
 use App\Models\NotificationLog;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
@@ -148,6 +155,39 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'location_id' => $this->location($organizationId)->id,
                 'weekday' => 1,
+            ]),
+            BookingLink::class => BookingLink::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'code' => Str::lower(Str::random(8)),
+                'label' => 'Test link',
+            ]),
+            ClientNote::class => ClientNote::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'body_enc' => EncryptedBinary::encrypt('test'),
+            ]),
+            ClientSegment::class => ClientSegment::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test segment',
+            ]),
+            ClientTag::class => ClientTag::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test oznaka',
+            ]),
+            ClientTagAssignment::class => ClientTagAssignment::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'tag_id' => ClientTag::create(['organization_id' => $organizationId, 'name' => 'Dodijeljena'])->id,
+            ]),
+            CrmSettings::class => CrmSettings::create([
+                'organization_id' => $organizationId,
+            ]),
+            LoyaltyLedgerEntry::class => LoyaltyLedgerEntry::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'points' => 5,
+                'reason' => 'manual',
             ]),
             NotificationLog::class => NotificationLog::create([
                 'organization_id' => $organizationId,
