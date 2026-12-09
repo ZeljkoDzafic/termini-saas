@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalendarGoogleOAuthController;
 use App\Http\Controllers\Patient\AppointmentCalendarController;
 use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Public\SignupVerifyController;
 use App\Http\Controllers\Public\WaitingRoomScreenController;
 use App\Http\Controllers\Public\WaitlistOfferController;
 use App\Http\Controllers\Public\WebManifestController;
+use App\Http\Controllers\TokenCalendarFeedController;
 use App\Livewire\Onboarding\AcceptStaffInvitation;
 use App\Livewire\Onboarding\PatientSignup;
 use App\Livewire\Onboarding\PracticeSignup;
@@ -56,6 +58,16 @@ Route::get('/b/{slug}/zakazi', BookAppointment::class)->middleware('throttle:pub
 // preusmjeriti na tudji kalendar. URL generise `php artisan calendar:feed-link <provider_id>`.
 // Bez auth middleware-a NAMJERNO; sadrzaj je minimizovan (bez ijednog podatka pacijenta) —
 // vidi ProviderCalendarFeedController.
+// ICS feed iza tajnog, opozivog tokena (izdaje se u panelu; u bazi samo hash). Preporucen nacin pretplate.
+Route::get('/kalendar/feed/{token}.ics', TokenCalendarFeedController::class)
+    ->where('token', '[a-z0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('calendar.feed');
+// Povezivanje Google kalendara (OAuth) — iza feature flag-a (config/calendar_sync.php), samo vlasnik.
+Route::middleware('auth')->group(function (): void {
+    Route::get('/kalendar/google/spoji/{organization}/{provider}', [CalendarGoogleOAuthController::class, 'connect'])->whereUuid(['organization', 'provider'])->name('calendar.google.connect');
+    Route::get('/kalendar/google/povratak', [CalendarGoogleOAuthController::class, 'callback'])->name('calendar.google.callback');
+});
 Route::get('/calendar/providers/{provider}.ics', ProviderCalendarFeedController::class)
     ->middleware('signed')
     ->name('calendar.provider');

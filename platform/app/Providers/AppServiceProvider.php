@@ -6,6 +6,8 @@ use App\Domain\Availability\AvailabilityOpenNowResolver;
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\NullFiscalizationAdapter;
+use App\Domain\CalendarSync\ExternalCalendar;
+use App\Domain\CalendarSync\GoogleCalendarAdapter;
 use App\Domain\Directory\Contracts\OpenNowResolver;
 use App\Domain\Documents\ClamAvScanner;
 use App\Domain\Identity\CurrentUserContext;
@@ -153,6 +155,9 @@ class AppServiceProvider extends ServiceProvider
         // CRM i prepiska (rodjendanska cestitka, ponuda sa liste cekanja, masovna obavijest) salju
         // kroz istu kaskadu; testovi vezuju fake iza ovog interfejsa.
         $this->app->bind(ClientMessageSender::class, CascadeClientMessageSender::class);
+
+        // Vanjski kalendar (Google); testovi vezuju fake iza interfejsa. Bez flag-a i kredencijala nema poziva.
+        $this->app->bind(ExternalCalendar::class, GoogleCalendarAdapter::class);
 
         // Prevodi paketa za srpski (Filament ih drzi pod `sr_Latn`/`sr_Cyrl`, mi vodimo `sr` i
         // `sr-Cyrl`). Bez ovoga su oba Filament panela u produkciji bila NA ENGLESKOM — vidi

@@ -9,6 +9,7 @@ use App\Domain\Availability\ProviderAvailabilityResolver;
 use App\Domain\Availability\ResourceAvailabilityResolver;
 use App\Domain\Identity\CurrentUserContext;
 use App\Enums\AppointmentStatus;
+use App\Events\AppointmentRescheduled;
 use App\Models\Appointment;
 use App\Models\AppointmentResource;
 use App\Models\Location;
@@ -150,6 +151,8 @@ final class RescheduleService
             actorUserId: $this->currentUser->id(),
             actingOrganizationId: $this->tenantContext->id() ?? $appointment->organization_id,
         ));
+
+        event(new AppointmentRescheduled((string) $appointment->id, new TimeRange($from, $from->addSeconds((int) $appointment->slot->start?->diffInSeconds($appointment->slot->end))), $appointment->slot));
 
         return $appointment;
     }

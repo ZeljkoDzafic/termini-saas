@@ -7,6 +7,9 @@ namespace Tests\Feature\Authorization\Support;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\Appointment;
 use App\Models\BookingLink;
+use App\Models\CalendarConnection;
+use App\Models\CalendarEventLink;
+use App\Models\CalendarFeedToken;
 use App\Models\ClientNote;
 use App\Models\ClientSegment;
 use App\Models\ClientTag;
@@ -162,6 +165,19 @@ final class TenantOwnedRowFactory
                 'code' => Str::lower(Str::random(8)),
                 'label' => 'Test link',
             ]),
+            CalendarConnection::class => $this->calendarConnection($organizationId),
+            CalendarEventLink::class => CalendarEventLink::create([
+                'organization_id' => $organizationId,
+                'connection_id' => $this->calendarConnection($organizationId)->id,
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'external_event_id' => 'evt-'.Str::random(6),
+            ]),
+            CalendarFeedToken::class => CalendarFeedToken::create([
+                'organization_id' => $organizationId,
+                'provider_id' => $this->provider($organizationId)->id,
+                'token_hash' => hash('sha256', Str::random(40)),
+                'label' => 'Test feed',
+            ]),
             ClientNote::class => ClientNote::create([
                 'organization_id' => $organizationId,
                 'patient_identity_id' => $this->patientIdentity($organizationId)->id,
@@ -257,6 +273,16 @@ final class TenantOwnedRowFactory
                 self::class,
             )),
         };
+    }
+
+    private function calendarConnection(string $organizationId): CalendarConnection
+    {
+        /** @var CalendarConnection */
+        return $this->cache[$organizationId]['calendar_connection'] ??= CalendarConnection::create([
+            'organization_id' => $organizationId,
+            'provider_id' => $this->provider($organizationId)->id,
+            'kind' => 'google',
+        ]);
     }
 
     private function location(string $organizationId): Location

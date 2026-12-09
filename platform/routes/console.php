@@ -48,3 +48,6 @@ Schedule::command('crm:birthday-greetings')->dailyAt('09:00')->withoutOverlappin
 
 // Lista cekanja: istekle ponude oslobodjenog termina prelaze na sljedeceg kandidata.
 Schedule::command('waitlist:expire-offers')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Kalendar: uvoz zauzeca iz Google kalendara pruzaoca (radi samo uz feature flag i kredencijale).
+Schedule::command('calendar:sync-pull')->everyTenMinutes()->withoutOverlapping(10);

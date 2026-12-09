@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\CalendarSync\ProviderIcsBuilder;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
@@ -34,6 +35,8 @@ final class ProviderCalendarFeedController
     private const int DAYS_BACK = 7;
 
     private const int DAYS_AHEAD = 90;
+
+    public function __construct(private readonly ProviderIcsBuilder $builder) {}
 
     public function __invoke(string $providerId): Response
     {
@@ -68,72 +71,10 @@ final class ProviderCalendarFeedController
             ->get()
             ->all();
 
-        return response($this->buildCalendar($appointments), 200, [
+        return response($this->builder->build($appointments), 200, [
             'Content-Type' => 'text/calendar; charset=UTF-8',
             // Feed je personalizovan po provideru — ne smije zavrsiti u dijeljenom kesu.
             'Cache-Control' => 'private, max-age=300',
         ]);
-    }
-
-    /**
-     * @param  list<Appointment>  $appointments
-     */
-    private function buildCalendar(array $appointments): string
-    {
-        $lines = [
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//DentalHub//Calendar Feed//BS',
-            'CALSCALE:GREGORIAN',
-            'X-WR-CALNAME:DentalHub termini',
-        ];
-
-        $stamp = CarbonImmutable::now()->utc()->format('Ymd\THis\Z');
-
-        foreach ($appointments as $appointment) {
-            $start = $appointment->slot->start;
-            $end = $appointment->slot->end;
-
-            if ($start === null || $end === null) {
-                continue;
-            }
-
-            $summary = 'Termin';
-
-            if ($appointment->service !== null) {
-                $summary .= ' — '.$appointment->service->name;
-            }
-
-            $lines[] = 'BEGIN:VEVENT';
-            $lines[] = 'UID:appointment-'.$appointment->id.'@dentalhub';
-            $lines[] = 'DTSTAMP:'.$stamp;
-            $lines[] = 'DTSTART:'.$start->utc()->format('Ymd\THis\Z');
-            $lines[] = 'DTEND:'.$end->utc()->format('Ymd\THis\Z');
-            $lines[] = 'SUMMARY:'.$this->escape($summary);
-
-            if ($appointment->location !== null) {
-                $lines[] = 'LOCATION:'.$this->escape($appointment->location->name);
-            }
-
-            $lines[] = 'END:VEVENT';
-        }
-
-        $lines[] = 'END:VCALENDAR';
-
-        // RFC 5545: CRLF izmedju linija. Folding dugih linija se preskace — nasi sadrzaji su
-        // kratki (naziv usluge/lokacije), a vecina klijenata toleriše duze linije.
-        return implode("\r\n", $lines)."\r\n";
-    }
-
-    /**
-     * RFC 5545 escaping za TEXT vrijednosti (zarez, tacka-zarez, backslash, novi red).
-     */
-    private function escape(string $value): string
-    {
-        return str_replace(
-            ['\\', ';', ',', "\n"],
-            ['\\\\', '\\;', '\\,', '\\n'],
-            str_replace("\r\n", "\n", $value),
-        );
     }
 }

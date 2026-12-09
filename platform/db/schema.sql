@@ -326,8 +326,12 @@ CREATE TABLE provider_absences (
   cross_practice_shared boolean NOT NULL DEFAULT false,
   note text,
   created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000049: zauzece uvezeno iz vanjskog kalendara (npr. Google) postaje odsustvo.
+  source text CHECK (source IS NULL OR source IN ('google')),
+  external_id text,
   CHECK (lower(slot) < upper(slot))
 );
+CREATE UNIQUE INDEX provider_absences_external_idx ON provider_absences (provider_id, source, external_id) WHERE source IS NOT NULL;
 
 
 CREATE TABLE engagement_schedules (
@@ -642,6 +646,50 @@ CREATE TABLE client_segments (
 );
 CREATE INDEX client_segments_org_idx ON client_segments (organization_id, name);
 
+
+-- Migracija 0001_01_01_000049: kalendar osoblja u Google/Apple/Outlook. ICS feed iza tajnog opozivog tokena
+-- (token_lookup SELECT politika za anonimni kalendarski klijent), veze sa vanjskim kalendarom (OAuth tokeni
+-- sifrovani) i veze termin <-> vanjski dogadjaj.
+CREATE TABLE calendar_feed_tokens (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  provider_id uuid NOT NULL REFERENCES providers(id),
+  token_hash text NOT NULL UNIQUE CHECK (token_hash ~ '^[0-9a-f]{64}$'),
+  label text NOT NULL CHECK (char_length(label) BETWEEN 1 AND 80),
+  created_by_user_id uuid REFERENCES users(id),
+  last_used_at timestamptz,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX calendar_feed_tokens_org_idx ON calendar_feed_tokens (organization_id, provider_id);
+
+CREATE TABLE calendar_connections (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  provider_id uuid NOT NULL REFERENCES providers(id),
+  kind text NOT NULL CHECK (kind IN ('google')),
+  external_calendar_id text NOT NULL DEFAULT 'primary',
+  access_token_enc bytea,
+  refresh_token_enc bytea,
+  token_expires_at timestamptz,
+  push_enabled boolean NOT NULL DEFAULT true,
+  pull_enabled boolean NOT NULL DEFAULT true,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'error', 'disconnected')),
+  last_synced_at timestamptz,
+  last_error text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, provider_id, kind)
+);
+
+CREATE TABLE calendar_event_links (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  connection_id uuid NOT NULL REFERENCES calendar_connections(id) ON DELETE CASCADE,
+  appointment_id uuid NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+  external_event_id text NOT NULL,
+  synced_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (connection_id, appointment_id)
+);
 
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
@@ -1365,6 +1413,26 @@ ALTER TABLE client_segments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON client_segments
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE calendar_feed_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_feed_tokens FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_feed_tokens
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE calendar_connections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_connections FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_connections
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE calendar_event_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_event_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_event_links
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY token_lookup ON calendar_feed_tokens FOR SELECT
+  USING (token_hash = NULLIF(current_setting('termini.calendar_feed_token_hash', true), ''));
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)
