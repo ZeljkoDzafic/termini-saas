@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\LanguageProficiency;
+use App\Enums\SubscriptionStatus;
 use App\Models\EngagementSchedule;
 use App\Models\Location;
 use App\Models\LocationLanguage;
@@ -17,6 +18,7 @@ use App\Models\ProviderLanguage;
 use App\Models\ProviderProfile;
 use App\Models\Resource;
 use App\Models\Service;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Support\Authorization\Role;
 use App\Support\Database\Values\DateRange;
@@ -90,6 +92,8 @@ final class DemoSeeder extends Seeder
                 'status' => 'active',
             ],
         );
+
+        $this->demoPretplata($organizacija);
 
         // Sve ispod organizacije je tenant-owned (`BelongsToTenant`), a taj trait BACA izuzetak
         // ako TenantContext nije postavljen — i na citanju i na upisu. Seeder ne prolazi kroz
@@ -200,12 +204,26 @@ final class DemoSeeder extends Seeder
     /**
      * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, katalog: string, team: list<array{0: string, 1: string}>}  $spec
      */
+    /**
+     * Demo biznisi rade na najvecem planu (aktivna pretplata bez kraja perioda): bez toga bi
+     * dobili `free` ogranicenja (jedan clan tima) i seeder bi pukao na drugom clanu tima.
+     */
+    private function demoPretplata(Organization $organizacija): void
+    {
+        app(TenantContext::class)->runFor($organizacija->id, fn () => Subscription::query()->updateOrCreate(
+            ['organization_id' => $organizacija->id],
+            ['plan_code' => 'pro', 'status' => SubscriptionStatus::Active, 'seats' => 10],
+        ));
+    }
+
     private function dodatniBiznis(array $spec): void
     {
         $organizacija = Organization::query()->updateOrCreate(
             ['legal_name' => $spec['legal']],
             ['public_name' => $spec['public'], 'country_code' => 'BA', 'subdivision_code' => $spec['subdivision'], 'status' => 'active'],
         );
+
+        $this->demoPretplata($organizacija);
 
         app(TenantContext::class)->runFor($organizacija->id, function () use ($organizacija, $spec): void {
             $lokacija = Location::query()->updateOrCreate(
