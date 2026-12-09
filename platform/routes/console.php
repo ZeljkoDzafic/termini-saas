@@ -42,3 +42,6 @@ Schedule::call(fn () => Cache::forever(SystemStatus::HEARTBEAT_KEY, now()->toIso
 
 // Antivirus: dokumenti koji su ostali `pending` (skener bio nedostupan) idu ponovo na skeniranje.
 Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlapping(30);
+
+// CRM: rodjendanska cestitka klijentima sa pristankom za marketing (po biznisu, jednom godisnje).
+Schedule::command('crm:birthday-greetings')->dailyAt('09:00')->withoutOverlapping(120);

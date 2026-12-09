@@ -7,6 +7,7 @@ namespace App\Domain\Scheduling;
 use App\Domain\BookingChannels\BookingAttribution;
 use App\Domain\BookingChannels\BookingLinkResolver;
 use App\Domain\Clinical\Patient\PatientRegistrar;
+use App\Domain\Crm\ClientBookingGuard;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
@@ -44,6 +45,7 @@ final class PublicBookingService
         private readonly PatientRegistrar $registrar,
         private readonly BookingLimitGuard $limits,
         private readonly BookingLinkResolver $links,
+        private readonly ClientBookingGuard $clientGuard,
     ) {}
 
     /**
@@ -67,6 +69,9 @@ final class PublicBookingService
     public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient, ?BookingAttribution $attribution = null): Appointment
     {
         return $this->within($location, function () use ($location, $service, $start, $providerId, $patient, $attribution): Appointment {
+            // Klijent kojem je biznis blokirao online zakazivanje (nedolasci ili rucno): telefonom ili na recepciji.
+            $this->clientGuard->assertMayBookOnline($patient->id);
+
             // Dupli klik / ponovljen zahtjev vraca isti termin (prije provjere slobode, jer je
             // slot sada zauzet upravo tim terminom).
             $existing = $this->duplicate($location, $patient, $start);

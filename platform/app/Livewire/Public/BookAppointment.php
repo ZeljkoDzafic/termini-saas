@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Public;
 
 use App\Domain\BookingChannels\BookingAttribution;
+use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Domain\Scheduling\PublicBookingService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
@@ -162,6 +163,10 @@ class BookAppointment extends Component
             $appointment = $patient instanceof PatientIdentity
                 ? $booking->book($location, $service, $start, $providerId, $patient, $source)
                 : $booking->requestAsGuest($location, $service, $start, $providerId, trim($this->name), trim($this->phone), $source);
+        } catch (OnlineBookingBlockedException) {
+            $this->error = __('growth.crm.booking_blocked');
+
+            return;
         } catch (SlotNoLongerAvailableException) {
             $this->slot = null;
             $this->error = __('ui.book_slot_taken');

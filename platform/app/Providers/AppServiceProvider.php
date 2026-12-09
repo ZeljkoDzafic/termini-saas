@@ -9,6 +9,8 @@ use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Directory\Contracts\OpenNowResolver;
 use App\Domain\Documents\ClamAvScanner;
 use App\Domain\Identity\CurrentUserContext;
+use App\Domain\Messaging\CascadeClientMessageSender;
+use App\Domain\Messaging\ClientMessageSender;
 use App\Domain\Notifications\CascadingReminderChannel;
 use App\Domain\Notifications\ChannelCascade;
 use App\Domain\Notifications\PatientChannelDirectory;
@@ -147,6 +149,10 @@ class AppServiceProvider extends ServiceProvider
             new ReminderMessageComposer,
             new NullReminderChannel,
         ));
+
+        // CRM i prepiska (rodjendanska cestitka, ponuda sa liste cekanja, masovna obavijest) salju
+        // kroz istu kaskadu; testovi vezuju fake iza ovog interfejsa.
+        $this->app->bind(ClientMessageSender::class, CascadeClientMessageSender::class);
 
         // Prevodi paketa za srpski (Filament ih drzi pod `sr_Latn`/`sr_Cyrl`, mi vodimo `sr` i
         // `sr-Cyrl`). Bez ovoga su oba Filament panela u produkciji bila NA ENGLESKOM — vidi

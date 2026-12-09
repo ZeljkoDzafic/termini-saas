@@ -56,6 +56,11 @@ class OrganizationPatientRecordsTable
                     ->badge()
                     ->getStateUsing(fn (OrganizationPatientRecord $record): int => collect($record->alerts_summary)->count())
                     ->color(fn (OrganizationPatientRecord $record): string => self::alertsColor($record)),
+                TextColumn::make('visit_count')->label(PracticeLang::t('growth.crm.visits'))->sortable()->toggleable(),
+                TextColumn::make('no_show_count')->label(PracticeLang::t('growth.crm.no_shows'))->sortable()->toggleable()
+                    ->badge()
+                    ->color(fn (OrganizationPatientRecord $record): string => $record->online_booking_blocked ? 'danger' : ($record->no_show_count > 0 ? 'warning' : 'gray')),
+                TextColumn::make('loyalty_points')->label(PracticeLang::t('growth.crm.loyalty_points'))->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label(PracticeLang::t('practice.ui.kreiran'))
                     ->dateTime('d.m.Y H:i')

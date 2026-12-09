@@ -395,6 +395,17 @@ CREATE TABLE organization_patient_records (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Migracija 0001_01_01_000030: zadnji pregled anamneze (upozorenje kad je stariji od godinu dana).
   anamnesis_reviewed_at timestamptz,
+  -- Migracija 0001_01_01_000044: CRM brojaci i pristanak (odrzavaju ih servisi, vidi Domain/Crm).
+  visit_count integer NOT NULL DEFAULT 0 CHECK (visit_count >= 0),
+  last_visit_at timestamptz,
+  no_show_count integer NOT NULL DEFAULT 0 CHECK (no_show_count >= 0),
+  last_no_show_at timestamptz,
+  loyalty_points integer NOT NULL DEFAULT 0 CHECK (loyalty_points >= 0),
+  marketing_opt_in boolean NOT NULL DEFAULT false,
+  marketing_opt_in_at timestamptz,
+  online_booking_blocked boolean NOT NULL DEFAULT false,
+  booking_block_reason text,
+  birthday_greeted_year smallint,
   UNIQUE (organization_id, patient_identity_id)
 );
 
@@ -538,8 +549,84 @@ CREATE TABLE waitlist_entries (
   priority smallint NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'waiting'
     CHECK (status IN ('waiting','offered','booked','expired','cancelled')),
+  created_at timestamptz NOT NULL DEFAULT now();
+
+
+-- Migracija 0001_01_01_000044: CRM klijenata. Sve je vlasnistvo biznisa (RLS); biljeske su sifrovane;
+-- loyalty_ledger je dnevnik samo za dopisivanje (stanje je zbir, kesirano u organization_patient_records).
+CREATE TABLE crm_settings (
+  organization_id uuid PRIMARY KEY REFERENCES organizations(id),
+  loyalty_enabled boolean NOT NULL DEFAULT false,
+  loyalty_points_per_visit integer NOT NULL DEFAULT 10 CHECK (loyalty_points_per_visit BETWEEN 0 AND 10000),
+  loyalty_redeem_threshold integer NOT NULL DEFAULT 100 CHECK (loyalty_redeem_threshold BETWEEN 1 AND 1000000),
+  birthday_greeting_enabled boolean NOT NULL DEFAULT false,
+  birthday_bonus_points integer NOT NULL DEFAULT 0 CHECK (birthday_bonus_points BETWEEN 0 AND 10000),
+  no_show_block_threshold smallint CHECK (no_show_block_threshold IS NULL OR no_show_block_threshold BETWEEN 1 AND 50),
+  no_show_window_days smallint NOT NULL DEFAULT 180 CHECK (no_show_window_days BETWEEN 1 AND 1095),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE client_tags (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 40),
+  color text NOT NULL DEFAULT 'gray' CHECK (color IN ('gray', 'primary', 'success', 'warning', 'danger', 'info')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, name)
+);
+
+CREATE TABLE client_tag_assignments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  tag_id uuid NOT NULL REFERENCES client_tags(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, patient_identity_id, tag_id)
+);
+CREATE INDEX client_tag_assignments_client_idx ON client_tag_assignments (organization_id, patient_identity_id);
+
+CREATE TABLE client_notes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  author_user_id uuid REFERENCES users(id),
+  body_enc bytea NOT NULL,
+  pinned boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX client_notes_client_idx ON client_notes (organization_id, patient_identity_id, created_at);
+
+CREATE TABLE loyalty_ledger (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  points integer NOT NULL CHECK (points <> 0),
+  reason text NOT NULL CHECK (reason IN ('visit', 'birthday', 'manual', 'redeem')),
+  note text,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX loyalty_ledger_client_idx ON loyalty_ledger (organization_id, patient_identity_id, created_at);
+CREATE UNIQUE INDEX loyalty_ledger_visit_once ON loyalty_ledger (appointment_id) WHERE reason = 'visit';
+
+CREATE FUNCTION loyalty_ledger_append_only() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'loyalty_ledger je dnevnik: izmjena i brisanje nisu dozvoljeni, koristite korekciju';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER loyalty_ledger_append_only BEFORE UPDATE OR DELETE ON loyalty_ledger FOR EACH ROW EXECUTE FUNCTION loyalty_ledger_append_only();
+
+CREATE TABLE client_segments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  rules jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(rules) = 'object'),
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX client_segments_org_idx ON client_segments (organization_id, name);
 
 
 -- ============================================================
@@ -1222,6 +1309,42 @@ CREATE POLICY tenant_isolation ON booking_links
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 CREATE POLICY code_lookup ON booking_links FOR SELECT
   USING (code = NULLIF(current_setting('termini.booking_link_code', true), ''));
+
+ALTER TABLE crm_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE crm_settings FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON crm_settings
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_tags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_tags FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_tags
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_tag_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_tag_assignments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_tag_assignments
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_notes FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_notes
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE loyalty_ledger ENABLE ROW LEVEL SECURITY;
+ALTER TABLE loyalty_ledger FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON loyalty_ledger
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_segments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_segments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_segments
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)

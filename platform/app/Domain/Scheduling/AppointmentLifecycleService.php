@@ -6,6 +6,7 @@ namespace App\Domain\Scheduling;
 
 use App\Domain\Identity\CurrentUserContext;
 use App\Enums\AppointmentStatus;
+use App\Events\AppointmentCompleted;
 use App\Models\Appointment;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
@@ -94,6 +95,10 @@ final class AppointmentLifecycleService
             actorUserId: $this->currentUser->id(),
             actingOrganizationId: $this->tenantContext->id() ?? $appointment->organization_id,
         ));
+
+        if ($to === AppointmentStatus::Completed) {
+            event(new AppointmentCompleted((string) $appointment->id));
+        }
 
         return $appointment;
     }
