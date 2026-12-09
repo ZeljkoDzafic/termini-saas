@@ -75,6 +75,31 @@ class ServiceForm
                             ->default(0)
                             ->required(),
                     ]),
+                Section::make(PracticeLang::t('growth.rules.section'))
+                    ->columns(3)
+                    ->schema([
+                        TextInput::make('max_bookings_per_day')
+                            ->label(PracticeLang::t('growth.rules.max_bookings_per_day'))
+                            ->helperText(PracticeLang::t('growth.rules.max_bookings_per_day_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(1000),
+                        TextInput::make('min_notice_minutes')
+                            ->label(PracticeLang::t('growth.rules.service_min_notice_minutes'))
+                            ->helperText(PracticeLang::t('growth.rules.override_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(10080),
+                        TextInput::make('max_advance_days')
+                            ->label(PracticeLang::t('growth.rules.service_max_advance_days'))
+                            ->helperText(PracticeLang::t('growth.rules.override_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(730),
+                    ]),
                 Section::make(PracticeLang::t('practice.service.aftercare'))
                     ->description(PracticeLang::t('practice.service.aftercare_hint'))
                     ->schema([

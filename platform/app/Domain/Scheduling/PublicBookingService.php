@@ -40,6 +40,7 @@ final class PublicBookingService
         private readonly TenantContext $tenant,
         private readonly SetsPostgresTenantVariable $variable,
         private readonly PatientRegistrar $registrar,
+        private readonly BookingLimitGuard $limits,
     ) {}
 
     /**
@@ -72,6 +73,7 @@ final class PublicBookingService
             }
 
             $end = $this->offeredEnd($location, $service, $start, $providerId);
+            $this->limits->assertWithinLimits($location, $service, $providerId, $start);
 
             // Pacijent je sam izabrao ordinaciju (prijavljen nalog): to zasniva odnos lijecenja sa
             // LOKALNIM kartonom ove ordinacije (ADR-0002); istorija iz drugih ordinacija i dalje
@@ -104,6 +106,7 @@ final class PublicBookingService
         $end = $this->offeredEnd($location, $service, $start, $providerId);
 
         return $this->within($location, function () use ($location, $service, $start, $end, $providerId, $name, $phone): Appointment {
+            $this->limits->assertWithinLimits($location, $service, $providerId, $start);
             $patient = $this->registrar->registerGlobalIdentity(['legal_name' => $name, 'contact' => $phone]);
             $this->relate($location, $patient, 'guest_request', verified: false);
 
@@ -115,7 +118,7 @@ final class PublicBookingService
     {
         // Klijent moze poslati proizvoljno vrijeme; engine ne iskljucuje proslost, pa to radi
         // server, po pravilima lokacije (minimalna najava, najvise dana unaprijed).
-        [$earliest, $latest] = SlotDiscoveryService::bookingWindow($location);
+        [$earliest, $latest] = SlotDiscoveryService::bookingWindow($location, null, $service);
 
         if ($start->lessThan($earliest) || $start->greaterThan($latest)) {
             throw new SlotNoLongerAvailableException('Termin je u prošlosti, preblizu ili predaleko za online zakazivanje.');

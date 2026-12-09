@@ -163,6 +163,39 @@ class LocationForm
                             ->default(90)
                             ->required(),
                     ]),
+                Section::make(PracticeLang::t('growth.rules.section'))
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('max_bookings_per_day')
+                            ->label(PracticeLang::t('growth.rules.max_bookings_per_day'))
+                            ->helperText(PracticeLang::t('growth.rules.max_bookings_per_day_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(1000),
+                        Toggle::make('patient_self_cancel')
+                            ->label(PracticeLang::t('growth.rules.patient_self_cancel'))
+                            ->default(true),
+                        Toggle::make('patient_self_reschedule')
+                            ->label(PracticeLang::t('growth.rules.patient_self_reschedule'))
+                            ->default(true),
+                        TextInput::make('patient_reschedule_notice_hours')
+                            ->label(PracticeLang::t('growth.rules.patient_reschedule_notice_hours'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(720)
+                            ->default(24)
+                            ->required(),
+                        TextInput::make('patient_max_reschedules')
+                            ->label(PracticeLang::t('growth.rules.patient_max_reschedules'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(20)
+                            ->default(2)
+                            ->required(),
+                    ]),
             ]);
     }
 

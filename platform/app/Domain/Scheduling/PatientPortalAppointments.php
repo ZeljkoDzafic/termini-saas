@@ -58,6 +58,11 @@ final class PatientPortalAppointments
             return null;
         }
 
+        // Biznis moze iskljuciti samostalni otkaz (klijent tada zove biznis).
+        if ($appointment->location instanceof Location && ! $appointment->location->patient_self_cancel) {
+            return null;
+        }
+
         $hours = $appointment->location instanceof Location ? $appointment->location->patient_cancel_notice_hours : 24;
 
         return CarbonImmutable::instance($start)->subHours($hours);

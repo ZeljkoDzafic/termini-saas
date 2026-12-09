@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $booking_enabled
  * @property bool $accepting_new_patients
  * @property list<string> $age_groups
+ * @property int|null $max_bookings_per_day
  * @property-read Provider|null $provider
  * @property-read Location|null $location
  * @property-read Collection<int, EngagementSchedule> $schedules
@@ -55,6 +56,7 @@ class ProviderEngagement extends Model
         'booking_enabled',
         'accepting_new_patients',
         'age_groups',
+        'max_bookings_per_day',
     ];
 
     protected function casts(): array
@@ -65,6 +67,7 @@ class ProviderEngagement extends Model
             'booking_enabled' => 'boolean',
             'accepting_new_patients' => 'boolean',
             'age_groups' => ArrayOfStringsCast::class,
+            'max_bookings_per_day' => 'integer',
         ];
     }
 

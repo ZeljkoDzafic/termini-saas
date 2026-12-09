@@ -21,6 +21,7 @@ use App\Livewire\Patient\PatientPortal;
 use App\Livewire\Public\BookAppointment;
 use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Javni marketing/direktorijum frontend — bez auth/tenant middleware-a, isto obrazlozenje kao
@@ -72,6 +73,9 @@ Route::middleware('signed')->group(function (): void {
     Route::get('/termin/{organization}/{appointment}', [AppointmentResponseController::class, 'show'])->name('appointment.respond');
     Route::post('/termin/{organization}/{appointment}/potvrda', [AppointmentResponseController::class, 'confirm'])->name('appointment.respond.confirm');
     Route::post('/termin/{organization}/{appointment}/otkaz', [AppointmentResponseController::class, 'cancel'])->name('appointment.respond.cancel');
+    // Samostalno pomjeranje termina iz iste poruke (limit i rok po lokaciji, vidi PatientResponseService).
+    Route::get('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'reschedule'])->name('appointment.reschedule');
+    Route::post('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'rescheduleStore'])->middleware('throttle:public')->name('appointment.reschedule.store');
     // Ocjena posjete iz zahvalnice (spec 002, poslije posjete).
     Route::get('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'show'])->name('review.form');
     Route::post('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'store'])->middleware('throttle:public')->name('review.store');
@@ -133,8 +137,12 @@ Route::post('/klijent/odjava', [PatientAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('patient.logout');
 
-Route::get('/pacijent/termini/{appointment}.ics', function (\Illuminate\Http\Request $r, $appointment) { return redirect('/klijent/termini/'.$appointment.'.ics', 301); });
-Route::post('/pacijent/odjava', function () { return redirect('/klijent/odjava', 307); });
+Route::get('/pacijent/termini/{appointment}.ics', function (Request $r, $appointment) {
+    return redirect('/klijent/termini/'.$appointment.'.ics', 301);
+});
+Route::post('/pacijent/odjava', function () {
+    return redirect('/klijent/odjava', 307);
+});
 
 Route::post('/patient/login', [PatientAuthController::class, 'login'])
     ->middleware('throttle:patient-login')

@@ -89,6 +89,15 @@ CREATE TABLE locations (
   CONSTRAINT locations_booking_min_notice_minutes_check CHECK (booking_min_notice_minutes BETWEEN 0 AND 10080),
   booking_max_advance_days integer NOT NULL DEFAULT 90,
   CONSTRAINT locations_booking_max_advance_days_check CHECK (booking_max_advance_days BETWEEN 1 AND 730),
+  -- Migracija 0001_01_01_000042: limit termina po danu i pravila samostalnog otkaza/pomjeranja.
+  max_bookings_per_day smallint,
+  CONSTRAINT locations_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000),
+  patient_self_cancel boolean NOT NULL DEFAULT true,
+  patient_self_reschedule boolean NOT NULL DEFAULT true,
+  patient_reschedule_notice_hours integer NOT NULL DEFAULT 24,
+  CONSTRAINT locations_patient_reschedule_notice_hours_check CHECK (patient_reschedule_notice_hours BETWEEN 0 AND 720),
+  patient_max_reschedules smallint NOT NULL DEFAULT 2,
+  CONSTRAINT locations_patient_max_reschedules_check CHECK (patient_max_reschedules BETWEEN 0 AND 20),
   -- Migracija 0001_01_01_000026 (spec 002 PX-19): origin-i sajta ordinacije za widget (CORS).
   widget_origins jsonb NOT NULL DEFAULT '[]',
   CONSTRAINT locations_widget_origins_array_check CHECK (jsonb_typeof(widget_origins) = 'array'),
@@ -251,7 +260,10 @@ CREATE TABLE provider_engagements (
   ends_on date,
   booking_enabled boolean NOT NULL DEFAULT true,
   accepting_new_patients boolean NOT NULL DEFAULT false,
-  age_groups text[] NOT NULL DEFAULT '{}'
+  age_groups text[] NOT NULL DEFAULT '{}',
+  -- Migracija 0001_01_01_000042: limit termina po danu za pruzaoca na ovoj lokaciji (NULL = bez limita).
+  max_bookings_per_day smallint,
+  CONSTRAINT provider_engagements_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000)
 );
 
 
@@ -439,7 +451,14 @@ CREATE TABLE services (
   emergency_reserve_slots_per_day smallint NOT NULL DEFAULT 0
     CHECK (emergency_reserve_slots_per_day >= 0),
   -- Migracija 0001_01_01_000028: upute nakon zahvata, samo iza potpisanog linka (pravilo 7).
-  aftercare_instructions text
+  aftercare_instructions text,
+  -- Migracija 0001_01_01_000042: limit po danu i prepisana pravila najave/horizonta za uslugu (NULL = pravilo lokacije).
+  max_bookings_per_day smallint,
+  CONSTRAINT services_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000),
+  min_notice_minutes integer,
+  CONSTRAINT services_min_notice_minutes_check CHECK (min_notice_minutes IS NULL OR min_notice_minutes BETWEEN 0 AND 10080),
+  max_advance_days integer,
+  CONSTRAINT services_max_advance_days_check CHECK (max_advance_days IS NULL OR max_advance_days BETWEEN 1 AND 730)
 );
 
 
@@ -457,8 +476,11 @@ CREATE TABLE appointments (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Migracija 0001_01_01_000024 (spec 002 PX-14): pacijent potvrdio dolazak linkom iz podsjetnika.
   patient_confirmed_at timestamptz,
+  -- Migracija 0001_01_01_000042: koliko je puta klijent sam pomjerio termin (limit lokacije).
+  reschedule_count smallint NOT NULL DEFAULT 0,
   CHECK (lower(slot) < upper(slot))
 );
+CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
 
 
 CREATE TABLE appointment_resources (

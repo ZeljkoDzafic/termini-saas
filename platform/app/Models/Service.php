@@ -27,6 +27,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $public
  * @property bool $emergency
  * @property int $emergency_reserve_slots_per_day
+ * @property int|null $max_bookings_per_day
+ * @property int|null $min_notice_minutes
+ * @property int|null $max_advance_days
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
@@ -56,6 +59,9 @@ class Service extends Model
         'emergency',
         'emergency_reserve_slots_per_day',
         'aftercare_instructions',
+        'max_bookings_per_day',
+        'min_notice_minutes',
+        'max_advance_days',
     ];
 
     protected function casts(): array
@@ -69,6 +75,9 @@ class Service extends Model
             'public' => 'boolean',
             'emergency' => 'boolean',
             'emergency_reserve_slots_per_day' => 'integer',
+            'max_bookings_per_day' => 'integer',
+            'min_notice_minutes' => 'integer',
+            'max_advance_days' => 'integer',
         ];
     }
 

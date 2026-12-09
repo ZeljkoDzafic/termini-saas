@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Rast i CRM funkcije (limiti rezervacija, QR/kratki linkovi, CRM, recenzije, prepiska, kalendar,
+ * video-sastanci) — srpski (latinica). Skup kljuceva je identican u svih 7 jezika (bs, hr, sr, sr-Cyrl, mk,
+ * sl, en); tests/Feature/Public/GrowthLocaleParityTest.php poredi sve fajlove sa lang/bs/growth.php.
+ * hr/sr/sl/mk prevodi su prvi nacrt i traze pregled izvornog govornika.
+ */
+return [
+    'respond' => [
+        'reschedule' => 'Pomeri termin',
+        'cancel_blocked' => 'Rok za samostalni otkaz je istekao. Za promenu pozovite biznis.',
+        'rescheduled' => 'Termin je pomeren. Hvala!',
+    ],
+    'reschedule' => [
+        'title' => 'Pomeranje termina',
+        'intro' => 'Izaberite novi termin. Osoblje i usluga ostaju isti.',
+        'no_slots' => 'Trenutno nema slobodnih termina. Pozovite biznis.',
+        'error_unavailable' => 'Taj termin više nije slobodan. Izaberite drugi.',
+        'error_invalid' => 'Neispravan izbor termina.',
+        'submit' => 'Potvrdi novi termin',
+        'back' => 'Nazad',
+    ],
+    'rules' => [
+        'section' => 'Limiti i samouslužna pravila',
+        'max_bookings_per_day' => 'Najviše termina dnevno',
+        'max_bookings_per_day_hint' => 'Prazno = bez limita. Važi za online zakazivanje; osoblje u panelu može upisati termin i preko limita.',
+        'patient_self_cancel' => 'Klijent može sam otkazati iz linka',
+        'patient_self_reschedule' => 'Klijent može sam pomeriti termin',
+        'patient_reschedule_notice_hours' => 'Rok za pomeranje (sati pre termina)',
+        'patient_max_reschedules' => 'Najviše pomeranja po terminu',
+        'service_min_notice_minutes' => 'Minimalna najava (min) za ovu uslugu',
+        'service_max_advance_days' => 'Najviše dana unapred za ovu uslugu',
+        'override_hint' => 'Prazno = pravilo lokacije.',
+        'engagement_max_bookings_per_day' => 'Najviše termina dnevno za ovo osoblje',
+    ],
+];

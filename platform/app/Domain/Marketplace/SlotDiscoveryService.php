@@ -7,13 +7,16 @@ namespace App\Domain\Marketplace;
 use App\Domain\Availability\AvailabilityEngine;
 use App\Domain\Availability\Slot;
 use App\Domain\Directory\Contracts\OpenNowResolver;
+use App\Domain\Scheduling\BookingLimitGuard;
 use App\Models\Location;
 use App\Models\ProviderBusyInterval;
 use App\Models\ProviderEngagement;
 use App\Models\Service;
+use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Javno otkrivanje dostupnosti (T503, `spec.md` US-09) BEZ curenja privatnih detalja: odgovor
@@ -33,6 +36,8 @@ final readonly class SlotDiscoveryService
         private OpenNowResolver $openNowResolver,
         private AvailabilityEngine $availabilityEngine,
         private TenantContext $tenantContext,
+        private BookingLimitGuard $limits,
+        private SetsPostgresTenantVariable $tenantVariable,
     ) {}
 
     /**
@@ -75,7 +80,8 @@ final readonly class SlotDiscoveryService
         );
 
         $public = [];
-        [$earliest, $latest] = self::bookingWindow($location);
+        [$earliest, $latest] = self::bookingWindow($location, null, $service);
+        $slots = $this->withoutFullDays($location, $service, $slots);
 
         foreach ($slots as $slot) {
             // Pravila online rezervacije lokacije (minimalna najava, najvise dana unaprijed): vaze
@@ -107,17 +113,66 @@ final readonly class SlotDiscoveryService
     /**
      * Prozor u kojem je online rezervacija dozvoljena za lokaciju: od "sada + minimalna najava" do
      * kraja dana koji je `booking_max_advance_days` dana od danas (lokalno vrijeme lokacije).
+     * Usluga moze prepisati najavu i horizont (`services.min_notice_minutes`/`max_advance_days`).
      *
      * @return array{0: CarbonImmutable, 1: CarbonImmutable}
      */
-    public static function bookingWindow(Location $location, ?CarbonImmutable $now = null): array
+    public static function bookingWindow(Location $location, ?CarbonImmutable $now = null, ?Service $service = null): array
     {
         $now ??= CarbonImmutable::now();
+        $minNotice = $service !== null ? ($service->min_notice_minutes ?? $location->booking_min_notice_minutes) : $location->booking_min_notice_minutes;
+        $maxAdvance = $service !== null ? ($service->max_advance_days ?? $location->booking_max_advance_days) : $location->booking_max_advance_days;
 
         return [
-            $now->addMinutes(max(0, $location->booking_min_notice_minutes)),
-            $now->setTimezone($location->timezone)->addDays(max(1, $location->booking_max_advance_days))->endOfDay(),
+            $now->addMinutes(max(0, $minNotice)),
+            $now->setTimezone($location->timezone)->addDays(max(1, $maxAdvance))->endOfDay(),
         ];
+    }
+
+    /**
+     * Izbacuje slotove dana koji je dostigao limit rezervacija (lokacija/usluga/pruzalac).
+     * Bez ijednog postavljenog limita ne radi nijedan upit. Brojanje ide u transakciji sa RLS
+     * parametrom jer je `appointments` zasticena, a pozivalac je anoniman.
+     *
+     * @param  list<Slot>  $slots
+     * @return list<Slot>
+     */
+    private function withoutFullDays(Location $location, Service $service, array $slots): array
+    {
+        if ($slots === []) {
+            return $slots;
+        }
+
+        $engagements = ProviderEngagement::withoutTenantScope()
+            ->where('organization_id', $location->organization_id)
+            ->where('location_id', $location->id)
+            ->where('booking_enabled', true)
+            ->get()
+            ->keyBy('provider_id')
+            ->all();
+
+        $any = $location->max_bookings_per_day !== null || $service->max_bookings_per_day !== null;
+
+        foreach ($engagements as $engagement) {
+            $any = $any || $engagement->max_bookings_per_day !== null;
+        }
+
+        if (! $any) {
+            return $slots;
+        }
+
+        return DB::transaction(function () use ($location, $service, $slots, $engagements): array {
+            $this->tenantVariable->set($location->organization_id);
+
+            return $this->tenantContext->runFor($location->organization_id, function () use ($location, $service, $slots, $engagements): array {
+                $memo = [];
+
+                return array_values(array_filter(
+                    $slots,
+                    fn (Slot $slot): bool => ! $this->limits->isFull($location, $service, $slot->providerId, $slot->start, $engagements, $memo),
+                ));
+            });
+        });
     }
 
     /**

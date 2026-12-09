@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array<string, mixed>|null $triage_summary
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable|null $patient_confirmed_at
+ * @property int $reschedule_count
  * @property-read Location|null $location
  * @property-read PatientIdentity|null $patientIdentity
  * @property-read Provider|null $provider
@@ -72,6 +73,7 @@ class Appointment extends Model
             'triage_summary' => 'array',
             'created_at' => 'immutable_datetime',
             'patient_confirmed_at' => 'immutable_datetime',
+            'reschedule_count' => 'integer',
         ];
     }
 
