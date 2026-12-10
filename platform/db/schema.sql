@@ -543,7 +543,8 @@ CREATE TABLE appointments (
   booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
   utm jsonb,
   -- Migracija 0001_01_01_000072: paket iz kojeg je termin rezervisan (NULL = placa se redovno).
-  client_package_id uuid REFERENCES client_packages(id),
+  -- FK se dodaje nakon CREATE TABLE client_packages (sekcija 09): tabela se kreira kasnije.
+  client_package_id uuid,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
@@ -1257,6 +1258,7 @@ CREATE TABLE client_packages (
   CHECK (sessions_remaining BETWEEN 0 AND sessions_total)
 );
 CREATE INDEX client_packages_client_idx ON client_packages (organization_id, patient_identity_id, status);
+ALTER TABLE appointments ADD FOREIGN KEY (client_package_id) REFERENCES client_packages(id);
 
 CREATE TABLE package_redemptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
