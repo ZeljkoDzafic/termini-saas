@@ -5,14 +5,14 @@
 
 <div class="bg-canvas-100">
     {{-- ─── Pretraga ─────────────────────────────────────────────────────────────────────── --}}
-    <section class="relative overflow-hidden bg-white">
+    <section class="relative overflow-hidden bg-canvas-100">
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-            <h1 class="text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-brand-950">{{ __('ui.directory_title') }}</h1>
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-brand-950">{{ __('ui.directory_title') }}</h1>
             <p class="mt-3 max-w-2xl text-lg text-stone-500">{{ __('ui.directory_lead') }}</p>
 
-            <div class="mt-8 rounded-3xl bg-white p-2 shadow-[0_20px_50px_-25px_rgba(29,29,74,.35)] ring-1 ring-black/[.06]">
+            <div class="mt-8 rounded-[2rem] bg-white p-2.5 shadow-[0_24px_56px_-28px_rgba(29,29,74,.45)] ring-1 ring-black/[.06]">
                 <div class="grid gap-2 md:grid-cols-[1.3fr_1fr_auto]">
-                    <label class="relative flex items-center rounded-2xl bg-canvas-100 px-4 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/60">
+                    <label class="relative flex items-center rounded-full bg-canvas-100 px-4 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/60">
                         <svg class="h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                         <span class="sr-only">{{ __('ui.filter_city') }}</span>
                         <select wire:model.live="city" class="w-full appearance-none border-0 bg-transparent py-4 pl-3 pr-8 text-base font-medium text-brand-950 focus:ring-0">
@@ -30,13 +30,13 @@
                         </select>
                         <svg class="pointer-events-none absolute right-4 h-4 w-4 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </label>
-                    <label class="flex items-center rounded-2xl bg-canvas-100 px-4 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/60">
+                    <label class="flex items-center rounded-full bg-canvas-100 px-4 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/60">
                         <svg class="h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                         <span class="sr-only">{{ __('ui.filter_service') }}</span>
                         <input type="text" wire:model.live.debounce.400ms="service" placeholder="{{ __('ui.filter_service_placeholder') }}" class="w-full border-0 bg-transparent py-4 pl-3 text-base text-brand-950 placeholder:text-stone-400 focus:ring-0">
                     </label>
                     <button type="button" x-data="geolocationButton" @click="useMyLocation"
-                            class="flex items-center justify-center gap-2 rounded-2xl bg-brand-950 px-6 py-4 text-base font-semibold text-white transition hover:bg-brand-800 active:scale-[.98]">
+                            class="nt-cta nt-cta--indigo !min-h-14">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
                         {{ __('ui.use_my_location') }}
                     </button>
@@ -46,7 +46,7 @@
             <div class="mt-4 flex flex-wrap items-center gap-2">
                 <button type="button" wire:click="$toggle('openNow')" aria-pressed="{{ $this->openNow ? 'true' : 'false' }}"
                         @class(['inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition',
-                            'bg-brand-950 text-white ring-brand-950' => $this->openNow,
+                            'bg-brand-600 text-white ring-brand-600' => $this->openNow,
                             'bg-white text-stone-700 ring-black/10 hover:ring-black/20' => ! $this->openNow])>
                     <svg @class(['h-4 w-4', 'text-emerald-600' => ! $this->openNow]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     {{ __('ui.open_now') }}
@@ -86,11 +86,11 @@
         @if (is_null($resultPage))
             {{-- Bez izabranog grada: gradovi sa biznisma, po drzavama --}}
             @if ($popular !== [])
-                <h2 class="text-xl font-semibold tracking-tight text-brand-950">{{ __('ui.directory_cities_heading') }}</h2>
+                <h2 class="text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.directory_cities_heading') }}</h2>
                 <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach (array_slice($popular, 0, 12) as $item)
                         <button type="button" wire:click="chooseCity(@js($item['value']))"
-                                class="group flex items-center justify-between rounded-2xl bg-white px-5 py-4 text-left shadow-sm ring-1 ring-black/[.04] transition hover:-translate-y-0.5 hover:shadow-md">
+                                class="group flex items-center justify-between rounded-full bg-white px-6 py-4 text-left shadow-sm ring-1 ring-black/[.04] transition hover:-translate-y-0.5 hover:shadow-md">
                             <span>
                                 <span class="block text-base font-semibold text-brand-950">{{ $flags[$item['country']] ?? '' }} {{ $item['label'] }}</span>
                                 <span class="text-sm text-stone-500">{{ \App\Filament\Practice\Support\PracticeLang::choice('ui.directory_practices_count', $item['count']) }}</span>
@@ -103,12 +103,12 @@
 
             <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($cityGroups as $group)
-                    <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/[.04]">
+                    <div class="rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-black/[.04]">
                         <h3 class="flex items-center gap-2 text-base font-semibold text-brand-950"><span class="text-xl">{{ $flags[$group['code']] ?? '' }}</span>{{ $group['name'] }}</h3>
                         <div class="mt-4 flex flex-wrap gap-1.5">
                             @foreach ($group['cities'] as $option)
                                 <button type="button" wire:click="chooseCity(@js($option['value']))"
-                                        @class(['rounded-full px-3 py-1.5 text-sm transition',
+                                        @class(['rounded-full px-3.5 py-2 text-sm transition',
                                             'bg-brand-50 font-semibold text-brand-800 hover:bg-brand-100' => $option['count'] > 0,
                                             'text-stone-500 hover:bg-stone-100' => $option['count'] === 0])>
                                     {{ $option['label'] }}@if ($option['count'] > 0) <span class="text-brand-500">{{ $option['count'] }}</span>@endif
@@ -119,9 +119,9 @@
                 @endforeach
             </div>
         @elseif (count($resultPage->items) === 0)
-            <div class="rounded-3xl bg-white p-12 text-center shadow-sm ring-1 ring-black/[.04]">
+            <div class="rounded-[2rem] bg-white p-12 text-center shadow-sm ring-1 ring-black/[.04]">
                 <p class="text-lg font-semibold text-brand-950">{{ __('ui.directory_no_results') }}</p>
-                <button type="button" wire:click="clearCity" class="mt-4 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">{{ __('ui.directory_all_cities') }}</button>
+                <button type="button" wire:click="clearCity" class="mt-4 nt-cta !min-h-11 !px-5 !text-sm">{{ __('ui.directory_all_cities') }}</button>
             </div>
         @else
             <div class="mb-5 flex items-center justify-between">
@@ -135,40 +135,40 @@
                         $initials = collect(preg_split('/\s+/', trim(preg_replace('/[^\pL\s]/u', ' ', $result->name))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('');
                         $profile = $result->publicSlug ? route('public.practice-profile', ['slug' => $result->publicSlug]) : null;
                     @endphp
-                    <article class="flex flex-col rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/[.04] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-20px_rgba(29,29,74,.35)]">
-                        <div class="flex items-start gap-4">
-                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-base font-bold text-white">{{ $initials ?: '✦' }}</span>
-                            <div class="min-w-0 flex-1">
-                                <h3 class="font-semibold leading-snug text-brand-950">
-                                    @if ($profile)<a href="{{ $profile }}" class="hover:underline">{{ $result->name }}</a>@else{{ $result->name }}@endif
-                                </h3>
-                                <p class="mt-0.5 text-sm text-stone-500">{{ $result->city }}@if ($result->distanceKm !== null) · {{ number_format($result->distanceKm, 1) }} km @endif</p>
-                            </div>
+                    <article class="nt-card">
+                        <div class="nt-card__cover nt-cover-{{ $loop->index % 6 }}">
+                            <span aria-hidden="true" class="nt-card__initials">{{ $initials ?: '·' }}</span>
                             @if ($result->sponsored)
-                                <span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{{ $result->sponsoredDisclosureLabel ?? 'Sponsored' }}</span>
+                                <span class="absolute right-4 top-4 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">{{ $result->sponsoredDisclosureLabel ?? 'Sponsored' }}</span>
                             @endif
                         </div>
+                        <div class="flex flex-1 flex-col px-6 pb-6 pt-9">
+                            <h3 class="text-xl font-bold leading-snug tracking-tight text-brand-950">
+                                @if ($profile)<a href="{{ $profile }}" class="hover:underline">{{ $result->name }}</a>@else{{ $result->name }}@endif
+                            </h3>
+                            <p class="mt-0.5 text-sm text-stone-600">{{ $result->city }}@if ($result->distanceKm !== null) · {{ number_format($result->distanceKm, 1) }} km @endif</p>
 
-                        <div class="mt-4 flex flex-wrap gap-1.5 text-xs">
-                            @if ($result->openNow)<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ __('ui.open_now') }}</span>@endif
-                            @if ($result->acceptingNewPatients)<span class="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-800">{{ __('ui.accepting_new_patients') }}</span>@endif
-                        </div>
+                            <div class="mt-4 flex flex-wrap gap-1.5 text-xs">
+                                @if ($result->openNow)<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ __('ui.open_now') }}</span>@endif
+                                @if ($result->acceptingNewPatients)<span class="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-800">{{ __('ui.accepting_new_patients') }}</span>@endif
+                            </div>
 
-                        @if (! empty($result->languageCodes))
-                            <p class="mt-3 text-xs text-stone-500">{{ __('ui.languages_label') }}: {{ collect($result->languageCodes)->map(fn ($code) => \App\Support\Languages\LanguageLabel::forCode($code))->join(', ') }}</p>
-                        @endif
+                            @if (! empty($result->languageCodes))
+                                <p class="mt-3 text-xs text-stone-600">{{ __('ui.languages_label') }}: {{ collect($result->languageCodes)->map(fn ($code) => \App\Support\Languages\LanguageLabel::forCode($code))->join(', ') }}</p>
+                            @endif
 
-                        <div class="mt-auto flex items-center justify-between gap-3 pt-5">
-                            <span class="text-sm text-stone-700">
-                                @if ($result->reviewsCount > 0)
-                                    <span class="text-amber-500">★</span> <b>{{ number_format($result->ratingAverage, 1) }}</b> <span class="text-stone-400">({{ $result->reviewsCount }})</span>
-                                @else
-                                    <span class="text-stone-400">{{ __('ui.no_reviews') }}</span>
+                            <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+                                <span class="text-sm text-stone-700">
+                                    @if ($result->reviewsCount > 0)
+                                        <span class="text-amber-500" aria-hidden="true">★</span> <b>{{ number_format($result->ratingAverage, 1) }}</b> <span class="text-stone-500">({{ $result->reviewsCount }})</span>
+                                    @else
+                                        <span class="text-stone-500">{{ __('ui.no_reviews') }}</span>
+                                    @endif
+                                </span>
+                                @if ($result->publicSlug)
+                                    <a href="{{ route('public.book', ['slug' => $result->publicSlug]) }}" class="nt-cta !min-h-11 !px-5 !text-sm">{{ __('ui.book_cta') }}</a>
                                 @endif
-                            </span>
-                            @if ($result->publicSlug)
-                                <a href="{{ route('public.book', ['slug' => $result->publicSlug]) }}" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">{{ __('ui.book_cta') }}</a>
-                            @endif
+                            </div>
                         </div>
                     </article>
                 @endforeach
@@ -179,7 +179,7 @@
                 <div class="mt-10 flex items-center justify-center gap-2">
                     @for ($p = 1; $p <= $totalPages; $p++)
                         <button type="button" wire:click="goToPage({{ $p }})"
-                                class="h-10 w-10 rounded-xl text-sm font-semibold transition {{ $p === $resultPage->page ? 'bg-brand-950 text-white' : 'bg-white text-stone-600 ring-1 ring-black/10 hover:bg-stone-50' }}">{{ $p }}</button>
+                                class="h-11 w-11 rounded-full text-sm font-semibold transition {{ $p === $resultPage->page ? 'bg-brand-600 text-white' : 'bg-white text-stone-600 ring-1 ring-black/10 hover:bg-stone-50' }}">{{ $p }}</button>
                     @endfor
                 </div>
             @endif

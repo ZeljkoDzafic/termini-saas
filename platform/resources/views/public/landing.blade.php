@@ -12,105 +12,121 @@
 
 <x-layouts.public :title="__('ui.landing_hero_title')">
 
-    {{-- ─── Hero ──────────────────────────────────────────────────────────────────────────── --}}
-    <section class="relative overflow-hidden bg-white">
+    {{-- ─── Hero: slotovi su glavni motiv ──────────────────────────────────────────────────── --}}
+    <section class="relative overflow-hidden bg-canvas-100">
+        <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-16 h-72 w-72 rounded-full bg-brand-200/60 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-accent-200/50 blur-3xl"></div>
 
-        <div class="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28 pb-16 text-center">
-            <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.landing_eyebrow') }}</p>
-            <h1 class="mt-5 text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-7xl font-bold tracking-[-0.035em] text-brand-950 text-balance">
-                {{ __('ui.landing_hero_title') }}
-                <span class="block text-brand-600">{{ __('ui.landing_hero_title_accent') }}</span>
-            </h1>
-            <p class="mx-auto mt-7 max-w-2xl text-lg sm:text-xl leading-relaxed text-stone-500 text-pretty">
-                {{ __('ui.landing_hero_body', ['brand' => $brand]) }}
-            </p>
+        <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-16 lg:grid-cols-[1.15fr_1fr]">
+            <div>
+                <p class="nt-pill !min-h-9 !text-[13px] text-accent-700"><span class="h-2 w-2 rounded-full bg-accent-500" aria-hidden="true"></span>{{ __('ui.landing_eyebrow') }}</p>
+                <h1 class="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[4.4rem] font-extrabold tracking-[-0.04em] text-brand-950 text-balance">
+                    {{ __('ui.landing_hero_title') }}
+                    <span class="block text-brand-600">{{ __('ui.landing_hero_title_accent') }}</span>
+                </h1>
+                <p class="mt-6 max-w-xl text-lg sm:text-xl leading-relaxed text-stone-600 text-pretty">
+                    {{ __('ui.landing_hero_body', ['brand' => $brand]) }}
+                </p>
 
-            <ul class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm font-medium text-brand-800" aria-label="{{ __('ui.landing_eyebrow') }}">
-                @foreach (explode('|', __('ui.landing_verticals')) as $vertical)
-                    <li class="rounded-full bg-brand-50 px-3.5 py-1.5 ring-1 ring-inset ring-brand-100">{{ $vertical }}</li>
-                @endforeach
-            </ul>
+                {{-- Pretraga direktno iz heroja: isti parametar kao imenik (`?city=`). --}}
+                <form action="{{ url('/biznisi') }}" method="get" class="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-2 pl-5 shadow-[0_0_0_1.5px_var(--color-brand-200),0_18px_40px_-18px_rgba(29,29,74,.35)] transition focus-within:shadow-[0_0_0_3px_var(--color-brand-500),0_18px_40px_-18px_rgba(29,29,74,.35)]">
+                    <label for="hero-city" class="sr-only">{{ __('ui.filter_city') }}</label>
+                    <svg class="h-5 w-5 shrink-0 text-accent-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.500-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <input id="hero-city" name="city" type="text" autocomplete="address-level2"
+                           placeholder="{{ __('ui.landing_search_placeholder') }}"
+                           class="min-w-0 flex-1 border-0 bg-transparent px-1 py-3 text-base text-brand-950 placeholder:text-stone-500 focus:outline-none focus:ring-0 focus:shadow-none">
+                    <button type="submit" class="nt-cta nt-cta--lg !min-h-12 !px-6">{{ __('ui.landing_search_button') }}</button>
+                </form>
 
-            {{-- Pretraga direktno iz heroja: isti parametar kao imenik (`?city=`). --}}
-            <form action="{{ url('/biznisi') }}" method="get" class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_12px_40px_-12px_rgba(29,29,74,.25)] transition focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_12px_40px_-12px_rgba(29,29,74,.25)]">
-                <label for="hero-city" class="sr-only">{{ __('ui.filter_city') }}</label>
-                <svg class="ml-3 h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input id="hero-city" name="city" type="text" autocomplete="address-level2"
-                       placeholder="{{ __('ui.landing_search_placeholder') }}"
-                       class="min-w-0 flex-1 border-0 bg-transparent px-2 py-3 text-base text-brand-950 placeholder:text-stone-400 focus:outline-none focus:ring-0">
-                <button type="submit" class="min-h-11 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">
-                    {{ __('ui.landing_search_button') }}
-                </button>
-            </form>
-
-            @if ($showcase['popular_cities'] !== [])
-                <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-                    <span class="text-stone-400">{{ __('ui.landing_popular_cities') }}</span>
-                    @foreach ($showcase['popular_cities'] as $city)
-                        <a href="{{ url('/biznisi').'?city='.urlencode($city['city']) }}"
-                           class="rounded-full bg-stone-100 px-3.5 py-1.5 font-medium text-stone-700 transition hover:bg-stone-200">{{ $city['city'] }}</a>
-                    @endforeach
-                </div>
-            @endif
-
-        </div>
-
-        {{-- Brojke iz imenika --}}
-        @if ($hasPractices)
-            <div class="relative mx-auto max-w-4xl px-4 pb-20">
-                <dl class="grid grid-cols-3 divide-x divide-stone-200 rounded-3xl bg-canvas-100 py-7">
-                    @foreach ([['practices', 'landing_stat_practices'], ['dentists', 'landing_stat_dentists'], ['cities', 'landing_stat_cities']] as [$key, $label])
-                        <div class="px-3 text-center">
-                            <dt class="sr-only">{{ __('ui.'.$label) }}</dt>
-                            <dd class="text-3xl sm:text-4xl font-semibold tracking-tight text-brand-950 tabular-nums">{{ $showcase[$key] }}</dd>
-                            <dd class="mt-1 text-xs sm:text-sm text-stone-500">{{ __('ui.'.$label) }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
+                @if ($showcase['popular_cities'] !== [])
+                    <div class="mt-5 flex flex-wrap items-center gap-2 text-sm">
+                        <span class="text-stone-500">{{ __('ui.landing_popular_cities') }}</span>
+                        @foreach ($showcase['popular_cities'] as $city)
+                            <a href="{{ url('/biznisi').'?city='.urlencode($city['city']) }}" class="nt-pill">{{ $city['city'] }}</a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        @endif
+
+            {{-- Slot ploca: ilustracija zakazivanja; odabir slota ima "pop" mikro-animaciju. --}}
+            <div class="relative mx-auto w-full max-w-md" x-data="{ pick: 3 }">
+                <div class="rounded-[2rem] bg-white p-6 shadow-[0_30px_70px_-30px_rgba(29,29,74,.55)] ring-1 ring-black/[.05] sm:p-7">
+                    <div class="flex items-center gap-3">
+                        <span class="nt-tile__icon !h-12 !w-12 bg-accent-100 text-accent-700"><x-category-icon name="salon" class="h-6 w-6" /></span>
+                        <p class="font-display text-xl font-bold tracking-tight text-brand-950">{{ __('ui.slots_free_label') }}</p>
+                    </div>
+                    <p class="mt-5 text-sm font-semibold text-stone-500">{{ __('ui.slots_pick_label') }}</p>
+                    <div class="mt-3 grid grid-cols-3 gap-2.5" role="group" aria-label="{{ __('ui.slots_pick_label') }}">
+                        @foreach (['09:00', '09:45', '10:30', '11:15', '13:00', '14:30', '15:15', '16:00', '17:30'] as $i => $slot)
+                            <button type="button" class="nt-slot !px-2" :aria-pressed="pick === {{ $i }} ? 'true' : 'false'" x-on:click="pick = {{ $i }}" @if ($i === 3) aria-pressed="true" @endif>{{ $slot }}</button>
+                        @endforeach
+                    </div>
+                    <span class="nt-cta nt-cta--lg mt-6 w-full" aria-hidden="true">{{ __('ui.book_cta') }}</span>
+                </div>
+                <span aria-hidden="true" class="nt-slot nt-slot--accent absolute -left-3 -top-4 rotate-[-8deg] !min-h-10 shadow-sm">12:00</span>
+                <span aria-hidden="true" class="nt-slot absolute -right-2 bottom-24 rotate-[7deg] !min-h-10 shadow-sm">18:00</span>
+            </div>
+        </div>
+    </section>
+
+    {{-- ─── Djelatnosti: krupne obojene plocice ───────────────────────────────────────────── --}}
+    <section class="bg-white" id="djelatnosti">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+            <div class="max-w-2xl">
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] text-brand-950">{{ __('ui.landing_cat_title') }}</h2>
+                <p class="mt-3 text-lg text-stone-600">{{ __('ui.landing_cat_hint') }}</p>
+            </div>
+            <ul class="mt-9 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+                @foreach (['salon', 'nails', 'physio', 'massage_spa', 'tattoo', 'fitness', 'pet_grooming', 'tutor', 'general'] as $cat)
+                    <li>
+                        <a href="{{ url('/biznisi') }}" class="nt-tile h-full" data-cat="{{ $cat }}">
+                            <span class="nt-tile__icon"><x-category-icon :name="$cat" class="h-6 w-6" /></span>
+                            <span>{{ __('ui.cat_'.$cat) }}</span>
+                        </a>
+                    </li>
+                @endforeach
+                <li class="col-span-2 md:col-span-1">
+                    <a href="{{ url('/biznisi') }}" class="nt-cta nt-cta--indigo h-full min-h-[8.5rem] w-full !rounded-[1.75rem] text-lg">{{ __('ui.landing_cta_search') }}</a>
+                </li>
+            </ul>
+        </div>
     </section>
 
     {{-- ─── Biznisi na platformi ───────────────────────────────────────────────────────────── --}}
     @if ($showcase['featured'] !== [])
         <section class="bg-canvas-100">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
-                        <h2 class="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-brand-950">{{ __('ui.landing_featured_title') }}</h2>
-                        <p class="mt-3 text-lg text-stone-500">{{ __('ui.landing_featured_subtitle') }}</p>
+                        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] text-brand-950">{{ __('ui.landing_featured_title') }}</h2>
+                        <p class="mt-3 text-lg text-stone-600">{{ __('ui.landing_featured_subtitle') }}</p>
                     </div>
-                    <a href="{{ url('/biznisi') }}" class="text-base font-semibold text-brand-600 hover:text-brand-700">{{ __('ui.landing_featured_all') }} →</a>
+                    <a href="{{ url('/biznisi') }}" class="nt-pill">{{ __('ui.landing_featured_all') }}</a>
                 </div>
 
-                <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($showcase['featured'] as $practice)
-                        <a href="{{ url('/biznisi/'.$practice['slug']) }}"
-                           class="group flex flex-col rounded-3xl bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(0,0,0,.04),0_20px_40px_-20px_rgba(29,29,74,.25)]">
-                            <div class="flex items-start gap-4">
-                                <span aria-hidden="true" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-base font-semibold text-white shadow-sm">{{ $practice['initials'] }}</span>
-                                <div class="min-w-0 flex-1">
-                                    <h3 class="truncate text-lg font-semibold tracking-tight text-brand-950">{{ $practice['name'] }}</h3>
-                                    <p class="text-sm text-stone-500">{{ $practice['city'] }}</p>
-                                </div>
-                                <svg class="mt-1 h-5 w-5 shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($showcase['featured'] as $i => $practice)
+                        <a href="{{ url('/biznisi/'.$practice['slug']) }}" class="nt-card group">
+                            <div class="nt-card__cover nt-cover-{{ $i % 6 }}">
+                                <span aria-hidden="true" class="nt-card__initials">{{ $practice['initials'] }}</span>
                             </div>
-
-                            <div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
-                                @if ($practice['open_now'])
-                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ __('ui.open_now') }}</span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1 text-stone-500"><span class="h-1.5 w-1.5 rounded-full bg-stone-400"></span>{{ __('ui.closed_now') }}</span>
-                                @endif
-                            </div>
-
-                            <div class="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 pt-4 mt-6 text-sm text-stone-500">
-                                <span>{{ PracticeLang::choice('ui.landing_dentists_count', (int) $practice['dentists']) }}</span>
-                                <span class="flex gap-1">
+                            <div class="flex flex-1 flex-col px-6 pb-6 pt-9">
+                                <h3 class="truncate text-xl font-bold tracking-tight text-brand-950">{{ $practice['name'] }}</h3>
+                                <p class="text-sm text-stone-600">{{ $practice['city'] }}</p>
+                                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                                    @if ($practice['open_now'])
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ __('ui.open_now') }}</span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1 text-stone-600"><span class="h-1.5 w-1.5 rounded-full bg-stone-400"></span>{{ __('ui.closed_now') }}</span>
+                                    @endif
                                     @foreach ($practice['languages'] as $language)
-                                        <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600">{{ $language }}</span>
+                                        <span class="rounded-full bg-stone-100 px-2 py-1 uppercase text-stone-600">{{ $language }}</span>
                                     @endforeach
-                                </span>
+                                </div>
+                                <div class="mt-auto flex items-center justify-between gap-3 pt-6">
+                                    <span class="text-sm text-stone-600">{{ PracticeLang::choice('ui.landing_dentists_count', (int) $practice['dentists']) }}</span>
+                                    <span class="nt-cta !min-h-10 !px-5 !text-sm">{{ __('ui.book_short') }}</span>
+                                </div>
                             </div>
                         </a>
                     @endforeach

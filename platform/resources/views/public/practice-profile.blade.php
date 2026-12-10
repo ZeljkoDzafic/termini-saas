@@ -5,6 +5,13 @@
             <div class="h-48 sm:h-72 w-full overflow-hidden bg-stone-100">
                 <img src="{{ $profile['cover_url'] }}" alt="" class="h-full w-full object-cover" fetchpriority="high">
             </div>
+        @else
+            {{-- Bez fotografije: obojen blok sa slotovima kao uzorkom (boja iz imena, stabilna po biznisu). --}}
+            <div aria-hidden="true" class="nt-cover-{{ crc32($profile['name']) % 6 }} relative h-32 w-full overflow-hidden sm:h-44" style="background: var(--cover)">
+                <span class="absolute -left-6 top-8 h-12 w-40 rotate-[-8deg] rounded-full bg-white/40"></span>
+                <span class="absolute left-44 top-16 h-12 w-24 rotate-[-8deg] rounded-full bg-white/30"></span>
+                <span class="absolute right-10 top-6 h-12 w-48 rotate-[-8deg] rounded-full bg-white/40"></span>
+            </div>
         @endif
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
             <div class="flex flex-wrap items-start justify-between gap-6">
@@ -13,7 +20,7 @@
                     <img src="{{ $profile['logo_url'] }}" alt="{{ $profile['name'] }}" @class(['h-20 w-20 shrink-0 rounded-2xl bg-white object-contain p-1.5 shadow-sm ring-1 ring-black/5', '-mt-16 ring-4 ring-white shadow-lg' => ! empty($profile['cover_url'])])>
                 @else
                     {{-- Bez logotipa: inicijali, isti znak kao na karticama u imeniku i na pocetnoj. --}}
-                    <span aria-hidden="true" class="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-xl font-semibold text-white shadow-sm sm:flex">{{ collect(preg_split('/\s+/', trim(preg_replace('/[^\pL\s]/u', ' ', $profile['name']))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('') }}</span>
+                    <span aria-hidden="true" class="hidden h-20 w-20 shrink-0 items-center justify-center rounded-[1.4rem] bg-brand-600 font-display text-2xl font-bold text-white shadow-sm sm:flex">{{ collect(preg_split('/\s+/', trim(preg_replace('/[^\pL\s]/u', ' ', $profile['name']))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('') }}</span>
                 @endif
                 <div>
                     @if ($profile['sponsored'])
@@ -21,7 +28,7 @@
                             {{ $profile['sponsored_disclosure_label'] ?? 'Sponsored' }}
                         </span>
                     @endif
-                    <h1 class="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-brand-950">{{ $profile['name'] }}</h1>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] text-brand-950">{{ $profile['name'] }}</h1>
                     <p class="mt-1.5 text-base text-stone-500">
                         {{ collect([$profile['street'], $profile['city'], $profile['municipality']])->filter()->join(', ') }}
                     </p>
@@ -42,7 +49,7 @@
                 </div>
                 <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-stretch">
                 @if (! empty($profile['services']))
-                    <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="inline-flex items-center justify-center rounded-2xl bg-brand-950 px-7 py-3.5 text-base font-semibold text-white shadow-[0_10px_24px_-14px_rgba(29,29,74,.7)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.book_cta') }}</a>
+                    <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="nt-cta nt-cta--lg">{{ __('ui.book_cta') }}</a>
                 @endif
                 </div>
             </div>
@@ -57,7 +64,7 @@
             {{-- O nama --}}
             @if (! empty($profile['description']))
                 <section>
-                    <h2 class="mb-4 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.about_business') }}</h2>
+                    <h2 class="mb-4 font-display text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.about_business') }}</h2>
                     <p class="whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{{ $profile['description'] }}</p>
                 </section>
             @endif
@@ -65,7 +72,7 @@
             {{-- Galerija --}}
             @if (! empty($profile['gallery']))
                 <section x-data="{ open: null }">
-                    <h2 class="mb-4 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.business_gallery') }}</h2>
+                    <h2 class="mb-4 font-display text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.business_gallery') }}</h2>
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($profile['gallery'] as $i => $photo)
                             <button type="button" x-on:click="open = {{ $i }}" class="group overflow-hidden rounded-2xl bg-stone-100 focus:outline-none focus:ring-2 focus:ring-brand-600">
@@ -85,11 +92,11 @@
             {{-- Stomatolozi --}}
             @if (! empty($profile['providers']))
                 <section>
-                    <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.team') }}</h2>
+                    <h2 class="mb-5 font-display text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.team') }}</h2>
                     <div class="space-y-6">
                         @foreach ($profile['providers'] as $providerIndex => $provider)
                             @php $portraitUrl = $profile['provider_portraits'][$providerIndex] ?? null; @endphp
-                            <div class="rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] p-6">
+                            <div class="rounded-[1.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_8px_24px_-16px_rgba(29,29,74,.3)] p-6">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex items-start gap-4">
                                     @if ($portraitUrl)
@@ -135,10 +142,10 @@
             {{-- Ostali tim: asistenti, tehničari, recepcija i drugi članovi --}}
             @if (! empty($profile['team']))
                 <section>
-                    <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.practice_team') }}</h2>
+                    <h2 class="mb-5 font-display text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.practice_team') }}</h2>
                     <div class="grid gap-4 sm:grid-cols-2">
                         @foreach ($profile['team'] as $member)
-                            <div class="flex items-start gap-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] p-5">
+                            <div class="flex items-start gap-4 rounded-[1.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_8px_24px_-16px_rgba(29,29,74,.3)] p-5">
                                 @if ($member['photo_url'])
                                     <img src="{{ $member['photo_url'] }}" alt="{{ $member['name'] }}" loading="lazy" class="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-black/5">
                                 @else
@@ -160,8 +167,8 @@
             {{-- Usluge --}}
             @if (! empty($profile['services']))
                 <section>
-                    <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.services') }}</h2>
-                    <div class="divide-y divide-stone-100 overflow-hidden rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)]">
+                    <h2 class="mb-5 font-display text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.services') }}</h2>
+                    <div class="divide-y divide-stone-100 overflow-hidden rounded-[1.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_8px_24px_-16px_rgba(29,29,74,.3)]">
                         @foreach ($profile['services'] as $service)
                             <div class="flex items-center justify-between gap-4 px-6 py-4">
                                 <div>
@@ -182,10 +189,10 @@
             {{-- Recenzije --}}
             @if ($profile['reviews']['count'] > 0)
                 <section>
-                    <h2 class="mb-5 text-2xl font-bold tracking-[-0.02em] text-brand-950">{{ __('ui.verified_reviews') }}</h2>
+                    <h2 class="mb-5 font-display text-3xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.verified_reviews') }}</h2>
                     <div class="space-y-4">
                         @foreach (array_slice($profile['reviews']['items'], 0, 5) as $review)
-                            <div class="rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] p-5">
+                            <div class="rounded-[1.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_8px_24px_-16px_rgba(29,29,74,.3)] p-5">
                                 <div class="flex items-center gap-1 text-amber-500 text-sm">
                                     @for ($i = 0; $i < max(1, min(5, $review['rating'])); $i++)<svg class="h-4 w-4 text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>@endfor
                                 </div>
@@ -208,7 +215,7 @@
         <div class="space-y-8">
             {{-- Radno vrijeme --}}
             @if (! empty($profile['opening_hours']))
-                <div class="rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] p-6">
+                <div class="rounded-[1.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_8px_24px_-16px_rgba(29,29,74,.3)] p-6">
                     <h2 class="mb-4 text-base font-semibold tracking-tight text-brand-950">{{ __('ui.opening_hours') }}</h2>
                     <dl class="space-y-2.5 text-sm">
                         @foreach ($profile['opening_hours'] as $hours)
@@ -223,7 +230,7 @@
 
             {{-- Jezici lokacije --}}
             @if (! empty($profile['languages']))
-                <div class="rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] p-6">
+                <div class="rounded-[1.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_8px_24px_-16px_rgba(29,29,74,.3)] p-6">
                     <h2 class="mb-4 text-base font-semibold tracking-tight text-brand-950">{{ __('ui.languages_at_location') }}</h2>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($profile['languages'] as $lang)
@@ -241,5 +248,11 @@
         </div>
     </div>
     </div>
+
+    @if (! empty($profile['services']))
+        <div class="sticky bottom-0 z-30 border-t border-black/[.06] bg-white/90 px-4 py-3 backdrop-blur-xl sm:hidden">
+            <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="nt-cta nt-cta--lg w-full">{{ __('ui.book_cta') }}</a>
+        </div>
+    @endif
 
 </x-layouts.public>
