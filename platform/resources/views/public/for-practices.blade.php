@@ -183,7 +183,7 @@
     <section class="bg-white">
         <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:grid-cols-2">
             <div class="flex justify-center gap-5" aria-hidden="true">
-                @foreach (['mobile-emergency.jpg', 'mobile-portal.jpg'] as $phone)
+                @foreach (['mobile-directory.jpg', 'mobile-portal.jpg'] as $phone)
                     <div @class(['dh-shot w-36 overflow-hidden rounded-[2.2rem] border-[9px] border-brand-950 bg-brand-950 sm:w-52', 'mt-12' => $loop->last])>
                         <img src="{{ $img($phone) }}" alt="" class="block w-full rounded-[1.6rem]" loading="lazy" width="780" height="1688">
                     </div>
