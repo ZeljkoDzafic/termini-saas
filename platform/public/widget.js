@@ -2,7 +2,7 @@
  * Widget za online zakazivanje (spec 002 PX-19).
  *
  * Ugradnja na sajt biznisa:
- *   <script src="https://<platforma>/widget.js" data-termini="<javni-slug>" data-lang="bs" async></script>
+ *   <script src="https://<platforma>/widget.js" data-termini="<javni-slug>" data-lang="sr" async></script>
  *   (legacy: data-dentalhub je i dalje podrzan)
  *
  * Prikazuje javne usluge, cijene i prva slobodna vremena. Klik otvara stranicu za zakazivanje na
@@ -20,7 +20,7 @@
     if (!slug) return;
 
     var base = new URL(script.src).origin;
-    var lang = script.getAttribute('data-lang') || document.documentElement.lang || 'bs';
+    var lang = script.getAttribute('data-lang') || document.documentElement.lang || 'sr';
     var host = document.createElement('div');
     host.className = 'termini-widget';
     script.parentNode.insertBefore(host, script.nextSibling);
