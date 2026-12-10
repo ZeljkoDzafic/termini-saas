@@ -29,6 +29,12 @@ return [
      * `recipient_description`). Nikad ne smije sadržavati naziv usluge, dijagnozu ni bilo šta
      * kliničko — samo brend i referenca plaćanja (Ustav §7).
      */
+    /*
+     * Javna stranica uplate depozita (`/depozit/{organizacija}/{termin}`, potpisan link). Iskljucena
+     * dok se eksplicitno ne ukljuci; i kad je ukljucena, uplata se nudi samo uz upotrebljiv provajder.
+     */
+    'deposit_page_enabled' => (bool) env('PAYMENTS_DEPOSIT_PAGE_ENABLED', false),
+
     'brand_name' => env('PAYMENTS_BRAND_NAME', 'Termini'),
 
     'urls' => [

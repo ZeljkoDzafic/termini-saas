@@ -7,6 +7,7 @@ use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
 use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
+use App\Http\Controllers\Public\DepositPaymentController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\MessageThreadController;
@@ -87,7 +88,11 @@ Route::get('/prijava/{location}', PatientIntakeForm::class)
     ->middleware(['signed', 'throttle:public'])
     ->name('public.intake');
 
+// Spec 004: javna uplata depozita (iza `payments.deposit_page_enabled`); povratna stranica ne dokazuje uplatu.
+Route::get('/depozit/hvala', [DepositPaymentController::class, 'thanks'])->name('deposit.thanks');
+
 Route::middleware('signed')->group(function (): void {
+    Route::get('/depozit/{organization}/{appointment}', [DepositPaymentController::class, 'show'])->middleware('throttle:public')->name('deposit.pay');
     Route::get('/termin/{organization}/{appointment}', [AppointmentResponseController::class, 'show'])->name('appointment.respond');
     Route::post('/termin/{organization}/{appointment}/potvrda', [AppointmentResponseController::class, 'confirm'])->name('appointment.respond.confirm');
     Route::post('/termin/{organization}/{appointment}/otkaz', [AppointmentResponseController::class, 'cancel'])->name('appointment.respond.cancel');
