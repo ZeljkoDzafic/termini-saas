@@ -47,5 +47,7 @@ return [
     'booking_intake_link' => 'Fill in a short form before your first visit',
     'service_color' => 'Calendar colour',
     'service_color_help' => 'Optional. Appointments for this service use this colour in the calendar.',
+    'resource_quantity' => 'Number of simultaneous seats/rooms',
+    'resource_quantity_help' => 'For services for two or more people: how many different seats (chairs, rooms) the service occupies at the same time. Default 1.',
 
 ];

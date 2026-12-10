@@ -71,7 +71,7 @@ final class RescheduleService
             $newEnd = $newStart->addSeconds((int) $oldStart->diffInSeconds($oldEnd));
             $targetProvider = $providerId ?? $locked->provider_id;
             $location = Location::query()->findOrFail($locked->location_id);
-            $service = Service::query()->find($locked->service_id);
+            $service = Service::query()->findOrFail($locked->service_id);
             $engagement = $targetProvider !== null ? $this->engagement($targetProvider, $location, $newStart) : null;
 
             if (! $engagement instanceof ProviderEngagement) {
@@ -89,7 +89,7 @@ final class RescheduleService
             // Radno vrijeme lokacije, zatvaranja i praznici zive u AvailabilityEngine::findSlots(),
             // ne u resolverima ispod: novi termin mora biti slot koji bi engine sam ponudio osoblju
             // (ukljucujuci hitnu rezervu), sa istim pocetkom (nalaz Codex review-a na PR #9).
-            if ($service instanceof Service && ! $this->engineOffers($service, $location, $newStart, $engagement->provider_id)) {
+            if (! $this->engineOffers($service, $location, $newStart, $engagement->provider_id)) {
                 throw new SlotNoLongerAvailableException('Lokacija ne radi u tom terminu.');
             }
 
@@ -97,18 +97,7 @@ final class RescheduleService
                 throw new SlotNoLongerAvailableException('Stomatolog nije slobodan u novom terminu.');
             }
 
-            $capabilities = array_values(array_unique(['chair', ...($service->required_capabilities ?? [])]));
-            $resources = [];
-
-            foreach ($capabilities as $capability) {
-                $resource = $this->resourceAvailability->availableResourcesFor($location, $capability, $windowStart, $windowEnd)->first();
-
-                if ($resource === null) {
-                    throw new SlotNoLongerAvailableException(sprintf('Nema slobodnog resursa "%s" u novom terminu.', $capability));
-                }
-
-                $resources[] = $resource;
-            }
+            $resources = ResourceReserver::pick($this->resourceAvailability, $service, $location, $windowStart, $windowEnd);
 
             try {
                 $locked->slot = new TimeRange($newStart, $newEnd);
@@ -122,7 +111,7 @@ final class RescheduleService
                     AppointmentResource::create(['appointment_id' => $locked->id, 'resource_id' => $resource->id, 'slot' => $window, 'active' => true]);
                 }
             } catch (QueryException $e) {
-                if ($e->getCode() === '23P01' || (is_array($e->errorInfo) && ($e->errorInfo[0] ?? null) === '23P01')) {
+                if (in_array($e->getCode(), ['23P01', '40P01'], true) || (is_array($e->errorInfo) && in_array($e->errorInfo[0] ?? null, ['23P01', '40P01'], true))) {
                     throw new SlotNoLongerAvailableException(previous: $e);
                 }
 

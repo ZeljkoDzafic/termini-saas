@@ -47,5 +47,7 @@ return [
     'booking_intake_link' => 'Popunite kratku formu pre prvog dolaska',
     'service_color' => 'Boja u kalendaru',
     'service_color_help' => 'Neobavezno. Termini ove usluge dobijaju tu boju u kalendaru.',
+    'resource_quantity' => 'Broj istovremenih mesta/soba',
+    'resource_quantity_help' => 'Za usluge za dvoje ili više osoba: koliko različitih mesta (stolica, soba) usluga zauzima u isto vreme. Zadano 1.',
 
 ];

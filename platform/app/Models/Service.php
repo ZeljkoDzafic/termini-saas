@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property DepositType $deposit_type
  * @property string $deposit_value
  * @property string|null $color
+ * @property int $resource_quantity
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
@@ -67,6 +68,7 @@ class Service extends Model
         'emergency_reserve_slots_per_day',
         'aftercare_instructions',
         'color',
+        'resource_quantity',
         'max_bookings_per_day',
         'min_notice_minutes',
         'max_advance_days',
@@ -89,6 +91,7 @@ class Service extends Model
             'emergency' => 'boolean',
             'emergency_reserve_slots_per_day' => 'integer',
             'max_bookings_per_day' => 'integer',
+            'resource_quantity' => 'integer',
             'min_notice_minutes' => 'integer',
             'max_advance_days' => 'integer',
             'deposit_type' => DepositType::class,

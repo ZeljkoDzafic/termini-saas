@@ -47,5 +47,7 @@ return [
     'booking_intake_link' => 'Izpolnite kratek obrazec pred prvim obiskom',
     'service_color' => 'Barva v koledarju',
     'service_color_help' => 'Neobvezno. Termini te storitve dobijo to barvo v koledarju.',
+    'resource_quantity' => 'Število hkratnih mest/sob',
+    'resource_quantity_help' => 'Za storitve za dva ali več oseb: koliko različnih mest (stolov, sob) storitev zaseda hkrati. Privzeto 1.',
 
 ];
