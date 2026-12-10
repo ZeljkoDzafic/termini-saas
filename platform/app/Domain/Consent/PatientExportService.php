@@ -113,26 +113,53 @@ final class PatientExportService
                 continue;
             }
 
-            /** @var list<OrganizationPatientRecord> $orgRecords */
-            $orgRecords = DB::transaction(function () use ($organizationId, $patient): array {
+            /** @var array{records: list<OrganizationPatientRecord>, appointments: list<array<string, mixed>>} $scoped */
+            $scoped = DB::transaction(function () use ($organizationId, $patient): array {
                 $this->tenantVariable->set($organizationId);
 
                 return $this->tenantContext->runFor(
                     $organizationId,
-                    fn (): array => OrganizationPatientRecord::query()
-                        ->where('patient_identity_id', $patient->id)
-                        ->get()
-                        ->all(),
+                    fn (): array => [
+                        'records' => OrganizationPatientRecord::query()
+                            ->where('patient_identity_id', $patient->id)
+                            ->get()
+                            ->all(),
+                        // Termini klijenta kod ovog biznisa (bez klinickog sadrzaja; samo vrijeme, status, izvor).
+                        'appointments' => array_values(array_map(
+                            static fn (object $row): array => (array) $row,
+                            DB::table('appointments')
+                                ->where('organization_id', $organizationId)
+                                ->where('patient_identity_id', $patient->id)
+                                ->orderBy('created_at')
+                                ->get(['id', 'service_id', 'provider_id', 'status', 'source', DB::raw('lower(slot) as starts_at'), DB::raw('upper(slot) as ends_at')])
+                                ->all(),
+                        )),
+                    ],
                 );
             });
 
-            foreach ($orgRecords as $record) {
+            if ($scoped['records'] === [] && $scoped['appointments'] !== []) {
+                // Klijent ima termine kod biznisa, ali nema zapis klijenta: termini se svejedno izvoze.
+                $records[] = [
+                    'id' => null,
+                    'organization_id' => $organizationId,
+                    'local_record_number' => null,
+                    'status' => null,
+                    'alerts_summary' => [],
+                    'marketing_opt_in' => false,
+                    'appointments' => $scoped['appointments'],
+                ];
+            }
+
+            foreach ($scoped['records'] as $record) {
                 $records[] = [
                     'id' => $record->id,
                     'organization_id' => $record->organization_id,
                     'local_record_number' => $record->local_record_number,
                     'status' => $record->status,
                     'alerts_summary' => $record->alerts_summary,
+                    'marketing_opt_in' => $record->marketing_opt_in,
+                    'appointments' => $scoped['appointments'],
                 ];
             }
         }
