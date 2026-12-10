@@ -20,12 +20,14 @@ Legenda: **postoji** = već u termini-saasu (ne dira se); **prenosim** = ovaj br
 | 3c | Recall (rebooking) poruke samo uz pristanak, odjava u poruci | prenosim | `RecallInviteService` danas šalje bez pristanka. Namjena `recall`, komanda `clients:recall-invites`. |
 | 4 | TOTP drugi faktor (Filament AppAuthentication), recovery kodovi | prenosim | ADR-0020 iz dentala; zavisnost `bacon/bacon-qr-code`. E-mail OTP ostaje. |
 | 4b | Politika `STAFF_OWNER_TOTP_REQUIRED` + `RequireOwnerTotp` | prenosim | Vlasnik biznisa bez TOTP-a ne ulazi u panel kad je politika uključena. |
-| 5 | API ključevi po biznisu (hash, scope, istek, rotacija, audit, rate limit) | prenosim | Novo za termini; tabela `api_keys` sa RLS. |
+| 4c | Dental ispravke: samostalno uključen e-mail kod/TOTP vrijedi i na klijentskoj/mobilnoj prijavi; audit promjene MFA politike | prenosim | Isti propust je postojao ovdje (`requiresLoginOtp`, `setMfaMode` bez traga). |
+| 5 | API ključevi po biznisu (hash, scope, istek, rotacija, audit, rate limit) | prenosim | Novo za termini; tabela `api_keys` sa RLS; prefiks ključa `ntk` umjesto `dhk`. |
 | 5b | Javna API dokumentacija iz OpenAPI + test usklađenosti ruta i ugovora | prenosim | Ovdje `contracts/openapi.yaml` postoji, ali bez testa sinhronizacije; test + stranica `/api-docs`. |
 | 6 | Retention review/report + admin pregled | prenosim | Postoji samo `RetentionPolicyService`; dodaje se `documents:retention-review`, `documents:retention-report`, platform stranica. Rokovi NEPOTVRĐENI. |
 | 7a | Okvir za statutorne izvještaje (ZZJZ šabloni) | n/p | Zdravstveni zavodski obrasci; za uslužne djelatnosti nema ekvivalenta u opsegu. |
 | 7b | AI nacrt bilješke iz diktata (`AiGateway`, `NoteDraftService`) | n/p | Nema kliničke bilješke. Nacrt odgovora na poruku klijentu bi slao lične podatke vanjskom provajderu (pravilo 11 AGENTS.md, DPA nepotvrđen) pa se odlaže; nije za ovaj branch. |
 | 7c | `RequireOwnerTotp` middleware | prenosim | Vidi 4b. |
+| 7m | Prevođenje i paritet jezika za nove tekstove | prenosim | Zasebni lang fajlovi (`privacy`, `marketing`, `api_access`, `retention`, `fiscal_notice`) u 7 jezika, dodani u `ParityLocaleFilesTest`. |
 | 7d | Fiscal notice u računima | prenosim | Panel ne prikazuje napomenu da integracija fiskalizacije nije ovjerena. Napomena je informativna, fail-closed ostaje. |
 | 7e | Runbook za povredu podataka (`BREACH-RESPONSE.md`) | prenosim | Neutralna verzija u `docs/operations/BREACH-RESPONSE.md`; rokovi i obaveza prijave NEPOTVRĐENI (advokat). |
 | 7f | `deploy:check` dopune (TOTP politika, retention, API ključevi) | prenosim | Upozorenja, ne greške. |
@@ -35,3 +37,12 @@ Legenda: **postoji** = već u termini-saasu (ne dira se); **prenosim** = ovaj br
 | 7j | Rate limit i testovi izolacije prijave pacijenta/osoblja | postoji | Već pokriveno u termini testovima; ne dira se. |
 | 7k | Radiološka galerija / DICOM (ADR-0022) | n/p | Zdravstveni domen. |
 | 7l | Laboratorijski nalozi sa slikama (PR #33) | n/p | Zdravstveni domen. |
+
+## Šta ostaje (nije urađeno u ovom branchu)
+
+- Klijent samostalno daje/opoziva marketinski pristanak u portalu i na formi za zakazivanje (traži cross-tenant politike nad `marketing_consents`;
+  danas pristanak bilježi osoblje, a opoziv radi link u poruci ili osoblje). WhatsApp šablon poruke za ponovni termin nema link za odjavu u šablonu.
+- TOTP na klijentskom i mobilnom login putu (ostaje e-mail kod), WebAuthn.
+- Pravni tekstovi: tekst marketinskog pristanka (`birthday-v1`, `recall-v1`), grace period i granice brisanja, rokovi čuvanja, obaveza prijave povrede.
+- AI nacrt odgovora na poruku klijenta: odloženo (nema DPA/provajdera; pravilo 11 AGENTS.md).
+- Provjera pod ne-privilegovanom DB ulogom na stagingu za `marketing_consents`, `api_keys` i tokove koji čitaju cross-tenant (odjava, brisanje naloga).
