@@ -11,7 +11,7 @@ use App\Filament\Practice\Resources\OrganizationPatientRecords\Pages\ViewOrganiz
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas\OrganizationPatientRecordForm;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas\OrganizationPatientRecordInfolist;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Tables\OrganizationPatientRecordsTable;
-use App\Filament\Practice\Support\PracticeLang;
+use App\Filament\Practice\Support\ClientTerm;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\OrganizationPatientRecord;
 use BackedEnum;
@@ -42,17 +42,17 @@ class OrganizationPatientRecordResource extends Resource
 {
     public static function getNavigationLabel(): string
     {
-        return PracticeLang::t('practice.ui.kartoni_pacijenata');
+        return ClientTerm::t('record_plural');
     }
 
     public static function getModelLabel(): string
     {
-        return PracticeLang::t('practice.ui.karton_pacijenta_143');
+        return ClientTerm::t('record_singular');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return PracticeLang::t('practice.ui.kartoni_pacijenata_144');
+        return ClientTerm::t('record_plural_lower');
     }
 
     protected static ?string $model = OrganizationPatientRecord::class;
