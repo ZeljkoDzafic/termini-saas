@@ -7,6 +7,9 @@ namespace App\Domain\Onboarding;
 use App\Domain\Billing\SubscriptionService;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Identity\OwnerAsDentistService;
+use App\Domain\Presets\PresetApplier;
+use App\Domain\Presets\PresetRegistry;
+use App\Domain\Presets\PresetSelection;
 use App\Mail\SignupMail;
 use App\Models\Location;
 use App\Models\Organization;
@@ -21,6 +24,7 @@ use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -58,10 +62,12 @@ final class SignupService
         private readonly AuditLogger $audit,
         private readonly OwnerAsDentistService $ownerAsDentist,
         private readonly SubscriptionService $subscriptions,
+        private readonly PresetApplier $presets,
+        private readonly PresetRegistry $presetRegistry,
     ) {}
 
     /**
-     * @param  array{practice_name: string, city: string, country_code: string, owner_name: string, phone?: ?string, email: string, password: string, is_dentist: bool}  $data
+     * @param  array{practice_name: string, city: string, country_code: string, owner_name: string, phone?: ?string, email: string, password: string, is_dentist: bool, preset_key?: ?string}  $data
      */
     public function requestPractice(array $data, string $locale): void
     {
@@ -72,6 +78,8 @@ final class SignupService
             'owner_name' => trim($data['owner_name']),
             'phone' => isset($data['phone']) ? trim((string) $data['phone']) : null,
             'is_dentist' => $data['is_dentist'],
+            // Samo ugradjeni, ukljuceni preset; ostalo se tiho ignorise (primjena je opcionalna).
+            'preset_key' => isset($data['preset_key']) && in_array($data['preset_key'], $this->presetRegistry->enabledBuiltinKeys(), true) ? $data['preset_key'] : null,
         ], $data['password'], $locale);
     }
 
@@ -117,7 +125,7 @@ final class SignupService
             $organizationId = null;
 
             if ($signup->kind === 'practice') {
-                $organizationId = $this->createPractice($user, $payload);
+                $organizationId = $this->createPractice($user, $payload, $signup->locale);
             } else {
                 $this->createPatient($user, $payload);
             }
@@ -179,7 +187,7 @@ final class SignupService
     /**
      * @param  array<string, mixed>  $p
      */
-    private function createPractice(User $user, array $p): string
+    private function createPractice(User $user, array $p, string $locale): string
     {
         $country = is_string($p['country_code'] ?? null) && isset(self::COUNTRIES[$p['country_code']]) ? $p['country_code'] : 'BA';
         $name = is_string($p['practice_name'] ?? null) ? $p['practice_name'] : 'Ordinacija';
@@ -214,11 +222,36 @@ final class SignupService
             if (($p['is_dentist'] ?? false) === true) {
                 $this->ownerAsDentist->enable($user, $location, is_string($p['owner_name'] ?? null) ? $p['owner_name'] : $name);
             }
+
+            $this->applyPreset($organization->id, $user->id, $p, $locale);
         } finally {
             app(TenantContext::class)->forget();
         }
 
         return $organization->id;
+    }
+
+    /**
+     * Opcioni preset djelatnosti izabran pri registraciji (spec 005). Greska u presetu nikad ne smije
+     * srusiti registraciju (savepoint ponistava samo preset), a biznis ga moze primijeniti kasnije.
+     *
+     * @param  array<string, mixed>  $p
+     */
+    private function applyPreset(string $organizationId, string $userId, array $p, string $locale): void
+    {
+        $key = $p['preset_key'] ?? null;
+
+        if (! is_string($key) || ! in_array($key, $this->presetRegistry->enabledBuiltinKeys(), true)) {
+            return;
+        }
+
+        $sections = array_values(array_filter((array) config('business_presets.signup_sections'), 'is_string'));
+
+        try {
+            $this->presets->apply($organizationId, $key, PresetSelection::of($sections, null, null, $locale), $userId);
+        } catch (\Throwable $e) {
+            Log::warning('Preset pri registraciji nije primijenjen.', ['preset' => $key, 'exception' => $e::class]);
+        }
     }
 
     /**

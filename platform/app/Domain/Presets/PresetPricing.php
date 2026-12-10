@@ -45,7 +45,7 @@ final class PresetPricing
             $max = $min + max(1.0, (float) (config('business_presets.currencies.'.$currency.'.step') ?? 1));
         }
 
-        return ['type' => $type, 'min' => $type === 'estimate' ? null : $min, 'max' => $type === 'range' ? $max : null];
+        return ['type' => $type === 'estimate' ? 'estimate_after_exam' : $type, 'min' => $type === 'estimate' ? null : $min, 'max' => $type === 'range' ? $max : null];
     }
 
     /**
