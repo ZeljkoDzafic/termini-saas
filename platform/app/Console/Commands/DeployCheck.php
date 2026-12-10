@@ -31,14 +31,81 @@ final class DeployCheck extends Command
     protected $description = 'Provjerava produkcijski release gate (DB rola/RLS, audit particije, konfiguracija)';
 
     /**
-     * Tabele iz migracije 0001_01_01_000013_enable_row_level_security.
+     * Sve tenant tabele sa RLS (ENABLE + FORCE + politika). Lista je provjerena testom
+     * `RlsCoverageTest` naspram information_schema: svaka tabela sa kolonom `organization_id`
+     * mora biti ovdje ili u SCOPE_ONLY_TABLES, pa nova tenant tabela bez RLS-a obara CI.
      *
      * @var list<string>
      */
-    private const RLS_TABLES = [
-        'organization_patient_records',
-        'documents',
+    public const RLS_TABLES = [
+        'appointment_deposits',
         'appointments',
+        'booking_links',
+        'bulk_messages',
+        'calendar_connections',
+        'calendar_event_links',
+        'calendar_feed_tokens',
+        'client_notes',
+        'client_packages',
+        'client_segments',
+        'client_tag_assignments',
+        'client_tags',
+        'crm_settings',
+        'custom_presets',
+        'documents',
+        'inventory_items',
+        'inventory_movements',
+        'invoice_installments',
+        'loyalty_ledger',
+        'message_templates',
+        'message_threads',
+        'messages',
+        'organization_patient_records',
+        'package_redemptions',
+        'patient_intakes',
+        'practice_media',
+        'practice_notices',
+        'practice_team_members',
+        'preset_applications',
+        'preset_forms',
+        'reviews',
+        'service_packages',
+        'staff_invitations',
+        'voucher_transactions',
+        'vouchers',
+        'waitlist_entries',
+    ];
+
+    /**
+     * Tabele sa `organization_id` koje (zasad) NEMAJU RLS: izolaciju drzi Eloquent scope + policy.
+     * Razlog: citaju ih javni tokovi bez tenant konteksta (imenik, javni booking, platni
+     * webhookovi, queue poslovi) pa bi RLS bez zasebne cross-tenant politike pokvario produkciju.
+     * Svaka stavka je otvoren dug (docs/product/RLS-COVERAGE.md); deploy:check ih ispisuje kao
+     * upozorenje, ne kao blocker.
+     *
+     * @var list<string>
+     */
+    public const SCOPE_ONLY_TABLES = [
+        'document_links',
+        'engagement_schedules',
+        'invoices',
+        'location_closures',
+        'location_languages',
+        'location_opening_hours',
+        'locations',
+        'notification_log',
+        'organization_memberships',
+        'payments',
+        'practice_relationships',
+        'price_items',
+        'provider_absences',
+        'provider_engagements',
+        'public_profiles',
+        'resource_blocks',
+        'resources',
+        'services',
+        'sponsored_campaigns',
+        'subscriptions',
     ];
 
     private int $failures = 0;
@@ -216,6 +283,10 @@ final class DeployCheck extends Command
                 $row === null ? 'tabela ne postoji (migracije nisu pokrenute?)' : null,
             );
         }
+
+        $this->components->warn(
+            'Bez RLS (izolacija samo Eloquent scope + policy, vidi docs/product/RLS-COVERAGE.md): '.implode(', ', self::SCOPE_ONLY_TABLES)
+        );
     }
 
     private function checkAuditPartitions(): void

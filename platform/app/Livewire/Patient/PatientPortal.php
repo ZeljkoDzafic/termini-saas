@@ -13,6 +13,7 @@ use App\Models\ConsentGrant;
 use App\Models\PatientIdentity;
 use App\Models\Review;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -102,12 +103,14 @@ class PatientPortal extends Component
     {
         $patientId = $this->patientIdentityId();
 
+        $reviewedIds = $patientId === null ? [] : CrossTenantAccess::forPatient($patientId, static fn (): array => array_values(array_filter(Review::withoutTenantScope()->where('patient_identity_id', $patientId)->pluck('appointment_id')->all(), 'is_string')));
+
         return view('livewire.patient.portal', [
             'hasPatientRecord' => $patientId !== null,
             'appointments' => $patientId === null ? [] : $this->appointments($patientId),
             'consents' => $patientId === null ? [] : $this->consents($patientId),
             'accessLog' => $patientId === null ? [] : $this->accessLog($patientId),
-            'reviewedIds' => $patientId === null ? [] : array_values(array_filter(Review::withoutTenantScope()->where('patient_identity_id', $patientId)->pluck('appointment_id')->all(), 'is_string')),
+            'reviewedIds' => $reviewedIds,
         ]);
     }
 

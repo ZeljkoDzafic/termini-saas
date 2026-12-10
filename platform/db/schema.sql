@@ -1753,6 +1753,14 @@ CREATE POLICY tenant_isolation ON reviews
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 CREATE POLICY published_public_read ON reviews FOR SELECT USING (status = 'published');
+-- Migracija 0001_01_01_000070: namjerne cross-tenant rute (platform moderacija, klijentski portal).
+CREATE POLICY platform_admin_access ON reviews
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+CREATE POLICY patient_own_read ON reviews FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON waitlist_entries FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
 
 ALTER TABLE custom_presets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE custom_presets FORCE ROW LEVEL SECURITY;
