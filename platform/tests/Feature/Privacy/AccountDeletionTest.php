@@ -149,6 +149,10 @@ final class AccountDeletionTest extends TestCase
             'identifier_hash' => hash('sha256', Str::random(8)),
         ]);
         $past = $this->appointment($organization, $identity, -3);
+        DB::table('marketing_consents')->insert([
+            'id' => (string) Str::uuid(), 'organization_id' => $organization->id, 'patient_identity_id' => $identity->id,
+            'purpose' => 'recall', 'source' => 'in_practice', 'notice_version' => 'recall-v1', 'granted_at' => now(),
+        ]);
 
         $request = $this->awaiting($user);
         $this->post($this->confirmUrl($request))->assertOk();
@@ -172,6 +176,7 @@ final class AccountDeletionTest extends TestCase
         $this->assertSame(0, PatientChannelIdentity::query()->where('patient_identity_id', $identity->id)->count());
         $this->assertSame(0, DB::table('client_notes')->where('patient_identity_id', $identity->id)->count());
         $this->assertFalse((bool) $record->fresh()?->marketing_opt_in);
+        $this->assertSame(0, DB::table('marketing_consents')->where('patient_identity_id', $identity->id)->whereNull('revoked_at')->count());
 
         // Termini (poslovni zapis biznisa) ostaju.
         $this->assertNotNull(DB::table('appointments')->where('id', $past->id)->first());

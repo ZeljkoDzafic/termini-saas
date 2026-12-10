@@ -8,6 +8,7 @@ use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Enums\AppointmentStatus;
 use App\Enums\NotificationChannel;
 use App\Models\Appointment;
+use App\Models\MarketingConsent;
 use App\Models\NotificationLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -19,9 +20,11 @@ use Throwable;
  *
  * Poruka (sablon `recall_invite`, ReminderMessageComposer) nosi samo naziv ordinacije i link na
  * njen javni profil za zakazivanje — nikad dijagnozu ni proceduru (AGENTS.md pravilo 7).
- * Dedup: isti pacijent ne dobija poziv cesce od jednom u RECALL_COOLDOWN_DAYS.
+ * Poziv je marketinska poruka: salje se SAMO uz aktivan marketinski pristanak za namjenu `recall`
+ * (zasebna tabela `marketing_consents`); bez njega `invite()` ne salje nista, a lista ga oznacava kao
+ * "bez pristanka". Dedup: isti pacijent ne dobija poziv cesce od jednom u RECALL_COOLDOWN_DAYS.
  *
- * @phpstan-type RecallRow array{patient_identity_id: string, label: string, last_visit: CarbonImmutable, last_appointment_id: string, months: int, invited_at: ?CarbonImmutable}
+ * @phpstan-type RecallRow array{patient_identity_id: string, consented: bool, label: string, last_visit: CarbonImmutable, last_appointment_id: string, months: int, invited_at: ?CarbonImmutable}
  */
 final class RecallInviteService
 {
@@ -84,6 +87,7 @@ final class RecallInviteService
 
             $rows[] = [
                 'patient_identity_id' => $patientId,
+                'consented' => $this->hasConsent($patientId),
                 'label' => $name !== '' ? $name : substr($patientId, 0, 8),
                 'last_visit' => $start,
                 'last_appointment_id' => (string) $last->id,
@@ -97,10 +101,19 @@ final class RecallInviteService
         return $rows;
     }
 
+    public function hasConsent(string $patientIdentityId): bool
+    {
+        return MarketingConsent::query()
+            ->active()
+            ->where('patient_identity_id', $patientIdentityId)
+            ->where('purpose', MarketingConsent::PURPOSE_RECALL)
+            ->exists();
+    }
+
     /**
-     * @return bool true ako je poziv poslat, false ako je preskocen (nedavno pozvan) ili pao
+     * @return bool true ako je poziv poslat, false ako je preskocen (bez pristanka, nedavno pozvan) ili pao
      */
-    public function invite(string $lastAppointmentId): bool
+    public function invite(string $lastAppointmentId, int $cooldownDays = self::RECALL_COOLDOWN_DAYS): bool
     {
         $appointment = Appointment::query()->with(['location', 'organization'])->findOrFail($lastAppointmentId);
 
@@ -108,11 +121,16 @@ final class RecallInviteService
             return false;
         }
 
+        // Poziv za ponovni termin je marketinska poruka: nijedna bez pristanka, bez izuzetka (ni rucno iz panela).
+        if (! $this->hasConsent($appointment->patient_identity_id)) {
+            return false;
+        }
+
         $recent = NotificationLog::query()
             ->where('patient_identity_id', $appointment->patient_identity_id)
             ->where('template_key', self::TEMPLATE)
             ->where('status', 'sent')
-            ->where('created_at', '>=', CarbonImmutable::now()->subDays(self::RECALL_COOLDOWN_DAYS)->toIso8601String())
+            ->where('created_at', '>=', CarbonImmutable::now()->subDays($cooldownDays)->toIso8601String())
             ->exists();
 
         if ($recent) {

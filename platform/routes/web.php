@@ -11,6 +11,7 @@ use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\DepositPaymentController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
+use App\Http\Controllers\Public\MarketingOptOutController;
 use App\Http\Controllers\Public\MessageThreadController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
@@ -170,6 +171,12 @@ Route::middleware(['signed', 'throttle:public'])->group(function (): void {
     Route::post('/brisanje-naloga/potvrda/{deletionRequest}', [AccountDeletionController::class, 'confirm'])->whereUuid('deletionRequest')->name('account-deletion.confirm.store');
     Route::get('/brisanje-naloga/otkazi/{deletionRequest}', [AccountDeletionController::class, 'showCancel'])->whereUuid('deletionRequest')->name('account-deletion.cancel');
     Route::post('/brisanje-naloga/otkazi/{deletionRequest}', [AccountDeletionController::class, 'cancel'])->whereUuid('deletionRequest')->name('account-deletion.cancel.store');
+});
+
+// Odjava od marketinskih poruka biznisa (link u poruci). Potpis bez isteka; GET samo prikazuje, POST opoziva.
+Route::middleware(['signed', 'throttle:public'])->group(function (): void {
+    Route::get('/odjava-poruka/{organization}/{identity}', [MarketingOptOutController::class, 'show'])->whereUuid(['organization', 'identity'])->name('marketing.optout');
+    Route::post('/odjava-poruka/{organization}/{identity}', [MarketingOptOutController::class, 'store'])->whereUuid(['organization', 'identity'])->name('marketing.optout.store');
 });
 
 Route::view('/privatnost-i-sigurnost', 'public.trust')->name('public.trust');

@@ -891,6 +891,21 @@ CREATE TABLE account_deletion_requests (
 CREATE UNIQUE INDEX account_deletion_requests_open_idx ON account_deletion_requests (user_id) WHERE status IN ('awaiting_confirmation', 'scheduled');
 CREATE INDEX account_deletion_requests_due_idx ON account_deletion_requests (scheduled_for) WHERE status = 'scheduled';
 
+-- Migracija 0001_01_01_000081: marketinski pristanak po biznisu i namjeni (RLS, vidi sekciju 13).
+CREATE TABLE marketing_consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  purpose text NOT NULL CHECK (purpose IN ('birthday_greeting', 'recall')),
+  source text NOT NULL CHECK (source IN ('patient_portal', 'in_practice', 'legacy_import')),
+  notice_version text NOT NULL,
+  recorded_by_user_id uuid REFERENCES users(id),
+  granted_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz,
+  revoked_by_user_id uuid REFERENCES users(id)
+);
+CREATE UNIQUE INDEX marketing_consents_active_idx ON marketing_consents (organization_id, patient_identity_id, purpose) WHERE revoked_at IS NULL;
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
@@ -1893,6 +1908,12 @@ CREATE POLICY tenant_isolation ON intake_consents
 ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON commission_rules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE marketing_consents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_consents FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON marketing_consents
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

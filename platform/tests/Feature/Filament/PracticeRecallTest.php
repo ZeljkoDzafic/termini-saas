@@ -37,7 +37,9 @@ final class PracticeRecallTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-01-12 09:00', 'Europe/Sarajevo'));
         $practice = $this->makeBookablePractice();
         $this->actAs($practice);
-        $old = $this->bookFor($practice, $this->makePatient($practice['organization'], 'Stari Pacijent'), CarbonImmutable::parse('2026-01-13 10:00', 'Europe/Sarajevo'));
+        $stari = $this->makePatient($practice['organization'], 'Stari Pacijent');
+        app(\App\Domain\Notifications\Marketing\MarketingConsentService::class)->grant($stari->id, \App\Models\MarketingConsent::SOURCE_PRACTICE, \App\Models\MarketingConsent::PURPOSE_RECALL);
+        $old = $this->bookFor($practice, $stari, CarbonImmutable::parse('2026-01-13 10:00', 'Europe/Sarajevo'));
         $lifecycle = app(AppointmentLifecycleService::class);
         $lifecycle->start($old);
         $lifecycle->complete($old);

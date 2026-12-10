@@ -197,6 +197,11 @@ final class AccountAnonymizer
                     ->where('patient_identity_id', $identity->id)
                     ->delete();
 
+                DB::table('marketing_consents')
+                    ->where('organization_id', $organizationId)
+                    ->where('patient_identity_id', $identity->id)
+                    ->whereNull('revoked_at')
+                    ->update(['revoked_at' => CarbonImmutable::now()]);
                 DB::table('client_tag_assignments')->where('organization_id', $organizationId)->where('patient_identity_id', $identity->id)->delete();
                 DB::table('waitlist_entries')
                     ->where('organization_id', $organizationId)

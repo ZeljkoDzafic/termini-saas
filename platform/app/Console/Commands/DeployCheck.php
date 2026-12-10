@@ -59,6 +59,7 @@ final class DeployCheck extends Command
         'inventory_movements',
         'invoice_installments',
         'loyalty_ledger',
+        'marketing_consents',
         'message_templates',
         'message_threads',
         'messages',

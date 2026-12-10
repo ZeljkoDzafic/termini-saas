@@ -33,6 +33,7 @@ use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
 use App\Models\LocationOpeningHour;
 use App\Models\LoyaltyLedgerEntry;
+use App\Models\MarketingConsent;
 use App\Models\Message;
 use App\Models\MessageTemplate;
 use App\Models\MessageThread;
@@ -347,6 +348,13 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'type' => 'percent',
                 'value' => '10.00',
+            ]),
+            MarketingConsent::class => MarketingConsent::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'purpose' => MarketingConsent::PURPOSE_BIRTHDAY,
+                'source' => MarketingConsent::SOURCE_PRACTICE,
+                'notice_version' => 'test-1',
             ]),
             VoucherTemplate::class => VoucherTemplate::create([
                 'organization_id' => $organizationId,

@@ -62,3 +62,6 @@ Schedule::command('billing:expire-vouchers-and-packages')->dailyAt('03:30')->wit
 
 // Brisanje naloga: po isteku grace perioda (config/privacy.php) nalog se anonimizira; idempotentno.
 Schedule::command('accounts:process-deletions')->dailyAt('04:10')->withoutOverlapping(60);
+
+// Ponovni termin (recall): sedmicno, samo klijenti s marketinskim pristankom za namjenu `recall` (port iz dental-saas PX-32).
+Schedule::command('clients:recall-invites')->weeklyOn(2, '10:00')->withoutOverlapping(120);

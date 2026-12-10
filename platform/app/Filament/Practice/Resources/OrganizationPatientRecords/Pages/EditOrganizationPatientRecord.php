@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Filament\Practice\Resources\OrganizationPatientRecords\Pages;
 
 use App\Domain\Crm\ClientTagService;
+use App\Domain\Notifications\Marketing\MarketingConsentService;
+use App\Models\MarketingConsent;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\OrganizationPatientRecordResource;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas\OrganizationPatientRecordForm;
 use App\Models\OrganizationPatientRecord;
-use Carbon\CarbonImmutable;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Schema;
 
@@ -53,11 +54,16 @@ class EditOrganizationPatientRecord extends EditRecord
         if ($record instanceof OrganizationPatientRecord) {
             app(ClientTagService::class)->sync($record, array_values(array_filter(is_array($tagIds) ? $tagIds : [], 'is_string')));
 
-            // Pristanak se evidentira s datumom; opoziv ga brise. Rucna blokada trazi razlog; ukidanje cisti razlog.
-            if (($data['marketing_opt_in'] ?? false) === true && ! $record->marketing_opt_in) {
-                $data['marketing_opt_in_at'] = CarbonImmutable::now();
-            } elseif (($data['marketing_opt_in'] ?? false) !== true) {
-                $data['marketing_opt_in_at'] = null;
+            // Marketinski pristanak ide kroz MarketingConsentService (zasebna tabela: verzija teksta, opoziv, audit);
+            // zastavica `marketing_opt_in` se usklada u servisu pa se ovdje ne upisuje direktno.
+            $wanted = ($data['marketing_opt_in'] ?? false) === true;
+            unset($data['marketing_opt_in'], $data['marketing_opt_in_at']);
+            $consents = app(MarketingConsentService::class);
+
+            if ($wanted && ! $record->marketing_opt_in) {
+                $consents->grantAll($record->patient_identity_id, MarketingConsent::SOURCE_PRACTICE);
+            } elseif (! $wanted && $record->marketing_opt_in) {
+                $consents->revokeAll($record->patient_identity_id);
             }
 
             if (($data['online_booking_blocked'] ?? false) !== true) {
