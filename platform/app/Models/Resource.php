@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * termin se ne potvrdjuje bez rezervacije obaveznih resursa.
  *
  * @property string $id
+ * @property string|null $preset_key
  * @property string $organization_id
  * @property string $location_id
  * @property ResourceType $resource_type
@@ -46,6 +47,7 @@ class Resource extends Model
         'name',
         'capabilities',
         'active',
+        'preset_key',
     ];
 
     protected function casts(): array

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * db/schema.sql sekcija 06 (client_tags): oznaka klijenata biznisa (npr. VIP, alergija na amonijak).
  *
  * @property string $id
+ * @property string|null $preset_key
  * @property string $organization_id
  * @property string $name
  * @property string $color
@@ -29,7 +30,7 @@ class ClientTag extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'name', 'color'];
+    protected $fillable = ['organization_id', 'name', 'color', 'preset_key'];
 
     protected function casts(): array
     {
