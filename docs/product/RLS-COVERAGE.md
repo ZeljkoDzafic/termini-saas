@@ -11,7 +11,7 @@ Ovo je pregled za ljudski pregled, ne definitivan sigurnosni zaključak.
 `marketing_consents` (000081) i `api_keys` (000083) imaju ENABLE + FORCE + politiku `tenant_isolation` i nalaze se u `RLS_TABLES`;
 fixture u `TenantOwnedRowFactory`. `account_deletion_requests` (000080) nema `organization_id` (globalna, vezana za `users`) pa nije tenant tabela.
 Javna odjava (`MarketingOptOutController`) i brisanje naloga (`AccountAnonymizer`) otvaraju po biznisu transakciju sa
-`termini.organization_id`, isto kao `PatientExportService`; nepotvrđeno pod ne-privilegovanom ulogom na stagingu.
+`termini.organization_id`, isto kao `PatientExportService`; provjereno pod ne-privilegovanom ulogom u testu (close-code-tasks), na stagingu nepotvrđeno.
 
 ## Tabele bez RLS (izolacija samo Eloquent scope + policy)
 
@@ -28,4 +28,10 @@ webhookovi i queue poslovi. Uključivanje RLS-a traži za svaku zasebnu cross-te
 
 - `termini.platform_admin = 'on'`: `PlatformAdminRlsContext` (platform panel, samo `is_platform_admin`) omotava zahtjev u transakciju; politika `platform_admin_access` na `reviews` (moderacija).
 - `termini.patient_identity_id`: `CrossTenantAccess::forPatient` (klijentski portal); politika `patient_own_read` (samo SELECT) na `reviews` i `waitlist_entries`.
-- Nepotvrđeno: `appointments` u portalu (`PatientPortalAppointments`) također čita cross-tenant i vjerovatno traži istu vrstu politike; provjeriti na stagingu.
+- Dopunjeno u grani close-code-tasks (migracije 000090 i 000094), provjereno testovima pod ograničenom ulogom (`PatientSelfServiceRlsTest`,
+  `NewFlowsRestrictedRoleTest`, `PublicReviewsRestrictedRoleTest`):
+  - `patient_own_read` (SELECT, po `termini.patient_identity_id`): `appointments`, `client_packages`, `package_redemptions` (preko paketa), `appointment_deposits` (preko termina); finansijski podaci klijentu su samo za čitanje.
+  - `marketing_consents`: `patient_own_read`, `patient_own_insert` (samo izvor `patient_portal`/`online_booking`, ne opozvan red, samo uz aktivan odnos u `practice_relationships`), `patient_own_update`; nema DELETE.
+  - `public_reviewed_read` (SELECT na `appointments` samo uz objavljenu recenziju): javni imenik/profil vežu recenziju sa terminom bez tenant konteksta. Politika ne može suziti kolone (nepotvrđeno pregledom sigurnosti).
+  - Poznato, nije ispravljeno: `TrustSignalsService` (broj završenih termina) i `ClosureImpactAnalyzer` čitaju `appointments` bez konteksta.
+- Obrazac testa pod produkcijskom ulogom: `tests/Support/RestrictedDatabaseRole.php` (CREATE ROLE NOSUPERUSER NOBYPASSRLS, `SET LOCAL ROLE`, seed kao vlasnik, tok kao ograničena rola; svaki korak briše RLS varijable). Nije zamjena za provjeru na stagingu sa stvarnom ulogom.

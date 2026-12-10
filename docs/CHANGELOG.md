@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-10 (grana close-code-tasks, nije spojeno)
+
+Zatvaranje kodnih zadataka koji ne traže ljude ni treće strane; lista i razlozi za ostalo: [`docs/CLOSE-CODE-TASKS.md`](CLOSE-CODE-TASKS.md).
+Pravne tvrdnje (tekstovi pristanka, rokovi, DPA) NISU potvrđene; CI i Flutter nisu pokretani.
+
+- `db/schema.sql` se primjenjuje na čistu bazu (FK `appointments.client_package_id` je stajao prije `client_packages`); `SchemaDriftTest` simulira CI job `database`.
+- Klijentski portal: tabovi "Poruke i obavijesti" (klijent sam daje/povlači marketinški pristanak) i "Paketi i avansi" (samo čitanje); neobavezna kućica
+  za pristanak na formi za zakazivanje. Migracija 000090: uske cross-tenant politike po `termini.patient_identity_id`; portal termini više ne vraćaju prazno pod produkcijskom ulogom.
+- Testovi pod ne-privilegovanom DB ulogom (`RestrictedDatabaseRole`) za odjavu iz marketinga, brisanje naloga i API ključ. Nalaz i popravak: ocjene/recenzije u javnom imeniku
+  i profilu su bile prazne pod produkcijskom ulogom (000094).
+- Anonimizacija brisanja naloga obuhvata poruke u prepisci, komentare recenzija i zahtjeve za prijavu (po pravilu, ne brisanje).
+- WhatsApp poziv na ponovni termin: odjava preko potpisane stranice u parametru linka; odobreni šablon nepromijenjen.
+- ADR T-0001 korak 2: `services.resource_quantity` (000093), `ResourceReserver`, engine ponuda po broju slobodnih resursa, race test; ADR dopunjen planom za ostale korake.
+- Filter djelatnosti u imeniku (000091), boja usluge u kalendaru (000092), link na formu prvog dolaska na potvrdi zakazivanja, OG slika po jeziku (lookup),
+  JSON-LD `LocalBusiness` na javnom profilu. ADR T-0005 (TOTP na klijentskom putu: odgođeno).
+- Nije verifikovano: CI, Flutter, vizuelni pregled, prevodi (novi tekstovi su nepregledani), produkcijska DB rola na stagingu.
+
 ## 2026-12-10 (grana port-from-dental, nije spojeno)
 
 Prenos iz dental-saas (PR #33/#34) onoga što važi za uslužne djelatnosti; tabela statusa u
