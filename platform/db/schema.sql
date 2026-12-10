@@ -539,10 +539,13 @@ CREATE TABLE appointments (
   -- Migracija 0001_01_01_000045: odakle je termin stigao (kratki link i UTM kopija u trenutku rezervacije).
   booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
   utm jsonb,
+  -- Migracija 0001_01_01_000072: paket iz kojeg je termin rezervisan (NULL = placa se redovno).
+  client_package_id uuid REFERENCES client_packages(id),
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
 CREATE INDEX appointments_booking_link_idx ON appointments (booking_link_id) WHERE booking_link_id IS NOT NULL;
+CREATE INDEX appointments_client_package_idx ON appointments (client_package_id) WHERE client_package_id IS NOT NULL;
 
 
 CREATE TABLE appointment_resources (
@@ -1160,8 +1163,10 @@ CREATE TABLE package_redemptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
   client_package_id uuid NOT NULL REFERENCES client_packages(id),
-  type text NOT NULL CHECK (type IN ('sale', 'redeem', 'restore', 'expire', 'cancel')),
-  sessions integer NOT NULL CHECK (sessions <> 0),
+  type text NOT NULL CHECK (type IN ('sale', 'redeem', 'restore', 'expire', 'cancel', 'reserve', 'release', 'settle')),
+  -- Migracija 0001_01_01_000072: reserve/release/settle vezuju zapis za termin; settle ima 0 termina.
+  sessions integer NOT NULL CHECK (sessions <> 0 OR type = 'settle'),
+  appointment_id uuid REFERENCES appointments(id),
   balance_after integer NOT NULL CHECK (balance_after >= 0),
   invoice_id uuid REFERENCES invoices(id),
   payment_id uuid REFERENCES payments(id),

@@ -7,6 +7,7 @@ namespace App\Domain\Scheduling;
 use App\Domain\Availability\AvailabilityEngine;
 use App\Domain\Availability\ProviderAvailabilityResolver;
 use App\Domain\Availability\ResourceAvailabilityResolver;
+use App\Domain\Billing\Packages\PackageReservations;
 use App\Enums\AppointmentStatus;
 use App\Events\AppointmentConfirmed;
 use App\Models\Appointment;
@@ -51,6 +52,7 @@ final class BookingService
         private readonly ProviderAvailabilityResolver $providerAvailability,
         private readonly ResourceAvailabilityResolver $resourceAvailability,
         private readonly LicenseBookingGuard $licenseGuard,
+        private readonly PackageReservations $packages,
     ) {}
 
     /**
@@ -181,6 +183,9 @@ final class BookingService
 
                 throw $e;
             }
+
+            // Klijent sa aktivnim paketom za ovu uslugu: termin se rezervise iz paketa (spec 004 X19).
+            $this->packages->reserveFor($appointment);
 
             event(new AppointmentConfirmed((string) $appointment->id, $appointment->organization_id));
 
