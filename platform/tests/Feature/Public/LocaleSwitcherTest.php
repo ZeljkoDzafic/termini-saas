@@ -51,7 +51,8 @@ final class LocaleSwitcherTest extends TestCase
             ->post('/jezik', ['locale' => 'de'])
             ->assertSessionHasErrors('locale');
 
-        $this->assertNull(session('ui_locale'));
+        // Izbor se ne mijenja: ostaje jezik koji je vec bio izabran (TestCase pin 'bs').
+        $this->assertSame('bs', session('ui_locale'));
     }
 
     public function test_choice_is_persisted_on_the_account_for_signed_in_user(): void
