@@ -184,9 +184,7 @@ final class NewFlowsRestrictedRoleTest extends TestCase
             $comment = DB::table('reviews')->where('id', $review)->value('comment');
             $inbound = EncryptedBinary::decrypt(DB::table('messages')->where('id', $message)->value('body_enc'));
             $outbound = EncryptedBinary::decrypt(DB::table('messages')->where('id', $reply)->value('body_enc'));
-            $intakeRow = DB::table('patient_intakes')->where('id', $intake)->first();
-            $this->assertNotNull($intakeRow);
-
+            $intakeRow = DB::table('patient_intakes')->where('id', $intake)->first() ?? throw new \RuntimeException('intake missing');
             if ($who === 'mine') {
                 $this->assertNull($subject);
                 $this->assertNull($comment);
@@ -196,7 +194,7 @@ final class NewFlowsRestrictedRoleTest extends TestCase
                 $this->assertNull($intakeRow->contact_enc);
                 $this->assertNull($intakeRow->date_of_birth_enc);
                 $this->assertNull($intakeRow->questionnaire_enc);
-                $this->assertSame(4, (int) DB::table('reviews')->where('id', $review)->value('rating'), 'ocjena ostaje');
+                $this->assertEquals(4, DB::table('reviews')->where('id', $review)->value('rating'), 'ocjena ostaje');
                 $this->assertSame('Hvala', DB::table('reviews')->where('id', $review)->value('business_reply'));
             } else {
                 $this->assertSame('Tajna tema other', $subject);
@@ -230,6 +228,5 @@ final class NewFlowsRestrictedRoleTest extends TestCase
 
         $this->asRestricted();
         $this->assertSame(0, count(DB::select('SELECT id FROM api_keys')), 'bez konteksta biznisa ključevi se ne vide');
-        $this->assertNotNull($foreign['key']->id);
     }
 }

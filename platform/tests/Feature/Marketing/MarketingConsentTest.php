@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Marketing;
 
+use App\Domain\Notifications\Channels\WhatsAppChannel;
 use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Domain\Notifications\Marketing\MarketingOptOutLink;
 use App\Domain\Notifications\ReminderMessageComposer;
@@ -17,6 +18,8 @@ use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -160,6 +163,42 @@ final class MarketingConsentTest extends TestCase
         $this->assertStringContainsString('/odjava-poruka/'.$practice['organization']->id.'/'.$patient->id, $message->text);
         $this->assertStringContainsString('signature=', $message->text);
         $this->assertStringNotContainsString('Tajno', $message->text);
+    }
+
+    public function test_whatsapp_recall_uses_approved_template_unchanged_and_points_to_the_opt_out_page(): void
+    {
+        $practice = $this->makeBookablePractice();
+        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'wa-'.substr((string) $practice['location']->id, 0, 8)])->save();
+        $this->actAs($practice);
+        $patient = $this->makePatient($practice['organization'], 'Tajno Ime');
+        $appointment = $this->bookFor($practice, $patient, $this->tomorrowAt());
+
+        $message = app(ReminderMessageComposer::class)->compose($appointment->load('location', 'organization'), RecallInviteService::TEMPLATE);
+
+        // Isti broj pozicionih parametara kao odobreni sablon ({{1}} biznis, {{2}} link); {{2}} je potpisana stranica sa odjavom.
+        $this->assertCount(2, $message->parameters);
+        $this->assertSame($practice['organization']->public_name, $message->parameters[0]);
+        $this->assertStringContainsString('/odjava-poruka/'.$practice['organization']->id.'/'.$patient->id, $message->parameters[1]);
+        $this->assertStringContainsString('signature=', $message->parameters[1]);
+
+        Http::fake(['*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $channel = new WhatsAppChannel('token', '123', templateNames: [RecallInviteService::TEMPLATE => 'recall_invite_v1']);
+        $channel->send('+38761000000', $message);
+
+        Http::assertSent(function (Request $request) use ($message): bool {
+            /** @var array{template: array{name: string, components: list<array{parameters: list<array{text: string}>}>}} $body */
+            $body = $request->data();
+            $template = $body['template'];
+
+            return $template['name'] === 'recall_invite_v1'
+                && count($template['components'][0]['parameters']) === 2
+                && $template['components'][0]['parameters'][1]['text'] === $message->parameters[1];
+        });
+
+        // Stranica sa odjavom nudi i zakazivanje, pa je jedan link dovoljan za oba ishoda.
+        $this->get($message->parameters[1])->assertOk()
+            ->assertSee(__('marketing.optout_submit'))
+            ->assertSee(route('public.practice-profile', ['slug' => 'wa-'.substr((string) $practice['location']->id, 0, 8)]), false);
     }
 
     public function test_opt_out_link_get_changes_nothing_and_post_revokes_all_purposes(): void
