@@ -184,7 +184,8 @@ final class AccountAnonymizer
                 $counts['revoked_consents']++;
             });
 
-        $counts['removed_channels'] += PatientChannelIdentity::query()->where('patient_identity_id', $identity->id)->delete();
+        $removedChannels = PatientChannelIdentity::query()->where('patient_identity_id', $identity->id)->delete();
+        $counts['removed_channels'] += is_int($removedChannels) ? $removedChannels : 0;
 
         foreach (Organization::query()->pluck('id') as $organizationId) {
             if (! is_string($organizationId)) {
@@ -331,9 +332,7 @@ final class AccountAnonymizer
      */
     private function inOrganizationInt(string $organizationId, Closure $callback): int
     {
-        $result = $this->inOrganization($organizationId, $callback);
-
-        return is_int($result) ? $result : 0;
+        return $this->inOrganization($organizationId, $callback);
     }
 
     /**

@@ -33,7 +33,10 @@ final class OpenApiContractTest extends TestCase
                 continue;
             }
 
-            foreach ($route->methods() as $method) {
+            /** @var list<string> $methods */
+            $methods = $route->methods();
+
+            foreach ($methods as $method) {
                 if (in_array($method, ['HEAD', 'OPTIONS'], true)) {
                     continue;
                 }

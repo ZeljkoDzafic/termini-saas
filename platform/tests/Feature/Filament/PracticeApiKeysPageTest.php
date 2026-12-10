@@ -42,7 +42,9 @@ final class PracticeApiKeysPageTest extends TestCase
         $page->assertSet('revealedSecret', fn ($v) => is_string($v) && str_starts_with($v, 'ntk.'));
 
         $key = ApiKey::query()->sole();
-        $secret = $page->instance()->revealedSecret;
+        /** @var ApiKeys $instance */
+        $instance = $page->instance();
+        $secret = $instance->revealedSecret;
         $this->assertIsString($secret);
         $page->assertSee('Web sajt');
         $page->assertSee($secret);
