@@ -23,14 +23,16 @@ final class StaffDeviceController
         $user = $request->user();
         abort_unless($user instanceof User, 401);
 
-        $data = $request->validate([
+        $request->validate([
             'platform' => ['required', 'in:android,ios'],
             'token' => ['required', 'string', 'min:20', 'max:4096'],
         ]);
-        $hash = hash('sha256', $data['token']);
+        $token = $request->string('token')->toString();
+        $platform = $request->string('platform')->toString();
+        $hash = hash('sha256', $token);
 
         DB::table('staff_devices')->upsert(
-            [['id' => (string) Str::uuid(), 'user_id' => $user->id, 'platform' => $data['platform'], 'token_hash' => $hash, 'token_enc' => Crypt::encryptString($data['token']), 'last_seen_at' => now()->utc()]],
+            [['id' => (string) Str::uuid(), 'user_id' => $user->id, 'platform' => $platform, 'token_hash' => $hash, 'token_enc' => Crypt::encryptString($token), 'last_seen_at' => now()->utc()]],
             ['user_id', 'token_hash'],
             ['platform', 'last_seen_at'],
         );

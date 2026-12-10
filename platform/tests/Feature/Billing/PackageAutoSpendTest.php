@@ -26,6 +26,8 @@ use Tests\TestCase;
 /**
  * Spec 004 X19: termin se automatski rezervise iz paketa pri zakazivanju, vraca pri otkazivanju,
  * a racun termina se zatvara bez drugog umanjenja.
+ *
+ * @phpstan-import-type Practice from PracticeSchedulingFixtures
  */
 final class PackageAutoSpendTest extends TestCase
 {
@@ -40,7 +42,7 @@ final class PackageAutoSpendTest extends TestCase
     }
 
     /**
-     * @return array{0: array<string, mixed>, 1: ClientPackage, 2: string}
+     * @return array{0: Practice, 1: ClientPackage, 2: string}
      */
     private function scenario(): array
     {
@@ -58,6 +60,9 @@ final class PackageAutoSpendTest extends TestCase
         return [$practice, $package, $patient->id];
     }
 
+    /**
+     * @param  Practice  $practice
+     */
     private function book(array $practice, ?string $patientId, int $hour = 10): Appointment
     {
         $start = CarbonImmutable::now('Europe/Sarajevo')->addDays(2)->setTime($hour, 0);
@@ -71,19 +76,19 @@ final class PackageAutoSpendTest extends TestCase
 
         $appointment = $this->book($practice, $patientId);
 
-        $this->assertSame($package->id, $appointment->fresh()?->client_package_id);
-        $this->assertSame(2, $package->fresh()?->sessions_remaining);
+        $this->assertSame($package->id, $appointment->refresh()->client_package_id);
+        $this->assertSame(2, $package->refresh()->sessions_remaining);
         $this->assertSame('reserve', PackageRedemption::query()->where('appointment_id', $appointment->id)->sole()->type);
 
-        app(CancellationService::class)->cancel($appointment->fresh() ?? $appointment, offerToWaitlist: false);
+        app(CancellationService::class)->cancel($appointment->refresh(), offerToWaitlist: false);
 
-        $this->assertSame(3, $package->fresh()?->sessions_remaining);
-        $this->assertNull($appointment->fresh()?->client_package_id);
+        $this->assertSame(3, $package->refresh()->sessions_remaining);
+        $this->assertNull($appointment->refresh()->client_package_id);
         $this->assertSame(['reserve', 'release'], PackageRedemption::query()->where('appointment_id', $appointment->id)->orderBy('created_at')->orderBy('type', 'desc')->pluck('type')->all());
 
         // Dvostruko otkazivanje ne vraca dvaput.
-        app(CancellationService::class)->cancel($appointment->fresh() ?? $appointment, offerToWaitlist: false);
-        $this->assertSame(3, $package->fresh()?->sessions_remaining);
+        app(CancellationService::class)->cancel($appointment->refresh(), offerToWaitlist: false);
+        $this->assertSame(3, $package->refresh()->sessions_remaining);
     }
 
     public function test_no_show_keeps_the_session_consumed_and_invoice_settles_without_double_spend(): void
@@ -95,14 +100,14 @@ final class PackageAutoSpendTest extends TestCase
             'organization_id' => $practice['organization']->id, 'patient_identity_id' => $patientId, 'appointment_id' => $appointment->id,
             'status' => InvoiceStatus::Issued, 'total_amount' => '30.00', 'currency' => 'BAM', 'issued_at' => CarbonImmutable::now(),
         ]);
-        $result = app(PackageService::class)->redeem($package->fresh() ?? $package, $invoice);
+        $result = app(PackageService::class)->redeem($package->refresh(), $invoice);
 
         $this->assertTrue($result['paid_in_full']);
-        $this->assertSame(2, $package->fresh()?->sessions_remaining, 'rezervisan termin se ne umanjuje drugi put');
+        $this->assertSame(2, $package->refresh()->sessions_remaining, 'rezervisan termin se ne umanjuje drugi put');
         $this->assertSame('settle', PackageRedemption::query()->where('invoice_id', $invoice->id)->sole()->type);
 
-        app(NoShowService::class)->markNoShow($appointment->fresh() ?? $appointment);
-        $this->assertSame(2, $package->fresh()?->sessions_remaining, 'no-show ne vraca termin');
+        app(NoShowService::class)->markNoShow($appointment->refresh());
+        $this->assertSame(2, $package->refresh()->sessions_remaining, 'no-show ne vraca termin');
     }
 
     public function test_no_matching_package_or_plan_without_feature_leaves_booking_untouched(): void
@@ -111,11 +116,11 @@ final class PackageAutoSpendTest extends TestCase
         config(['plans.plans.pro.features' => []]);
         $appointment = $this->book($practice, $patientId);
 
-        $this->assertNull($appointment->fresh()?->client_package_id);
-        $this->assertSame(3, $package->fresh()?->sessions_remaining);
+        $this->assertNull($appointment->refresh()->client_package_id);
+        $this->assertSame(3, $package->refresh()->sessions_remaining);
 
         $walkIn = $this->book($practice, null, 12);
-        $this->assertNull($walkIn->fresh()?->client_package_id);
+        $this->assertNull($walkIn->refresh()->client_package_id);
     }
 
     public function test_exhausted_package_is_not_used_and_packages_are_per_client(): void
@@ -128,8 +133,8 @@ final class PackageAutoSpendTest extends TestCase
         $this->book($practice, $patientId, 10);
         $this->book($practice, $patientId, 11);
         $this->book($practice, $patientId, 12);
-        $this->assertSame(0, $package->fresh()?->sessions_remaining);
+        $this->assertSame(0, $package->refresh()->sessions_remaining);
         $fourth = $this->book($practice, $patientId, 13);
-        $this->assertNull($fourth->fresh()?->client_package_id);
+        $this->assertNull($fourth->refresh()->client_package_id);
     }
 }

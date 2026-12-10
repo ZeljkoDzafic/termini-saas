@@ -94,11 +94,13 @@ final class StripeSubscriptionGateway implements SubscriptionGateway
         }
 
         $event = json_decode($payload, true);
-        $object = is_array($event['data']['object'] ?? null) ? $event['data']['object'] : [];
 
         if (! is_array($event) || ! is_string($event['id'] ?? null) || ! is_string($event['type'] ?? null)) {
             return null;
         }
+
+        $data = is_array($event['data'] ?? null) ? $event['data'] : [];
+        $object = is_array($data['object'] ?? null) ? $data['object'] : [];
 
         $metadata = is_array($object['metadata'] ?? null) ? $object['metadata'] : [];
         $organization = is_string($metadata['organization_id'] ?? null) ? $metadata['organization_id'] : (is_string($object['client_reference_id'] ?? null) ? $object['client_reference_id'] : null);

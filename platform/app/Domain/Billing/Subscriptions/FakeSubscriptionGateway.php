@@ -25,7 +25,8 @@ final class FakeSubscriptionGateway implements SubscriptionGateway
 
     public function parseWebhook(string $payload, array $headers): ?SubscriptionEvent
     {
-        $secret = (string) config('subscription_billing.fake.secret', '');
+        $configured = config('subscription_billing.fake.secret');
+        $secret = is_string($configured) ? $configured : '';
         $expected = hash_hmac('sha256', $payload, $secret);
 
         if ($secret === '' || ! hash_equals($expected, $headers['x-fake-signature'] ?? '')) {

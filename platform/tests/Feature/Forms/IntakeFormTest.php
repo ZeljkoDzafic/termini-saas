@@ -23,6 +23,8 @@ use Tests\TestCase;
 /**
  * Spec 004 X15: generička forma prvog dolaska po djelatnosti, saglasnost sa verzijom i opozivom,
  * bez zdravstvenih pitanja osim u physio/massage_spa/tattoo (opciono, uz saglasnost).
+ *
+ * @phpstan-import-type Practice from PracticeSchedulingFixtures
  */
 final class IntakeFormTest extends TestCase
 {
@@ -30,7 +32,7 @@ final class IntakeFormTest extends TestCase
     use PracticeSchedulingFixtures;
 
     /**
-     * @return array<string, mixed>
+     * @return Practice
      */
     private function practice(?string $preset): array
     {
@@ -56,7 +58,8 @@ final class IntakeFormTest extends TestCase
     {
         $practice = $this->practice(null);
 
-        $page = Livewire::test(PatientIntakeForm::class, ['location' => $practice['location']->id])->assertOk();
+        $page = Livewire::test(PatientIntakeForm::class, ['location' => $practice['location']->id]);
+        $page->assertOk();
         $page->assertSee(__('intake_forms.visit_reason'));
         $page->assertDontSee(__('ui.intake_allergies'));
         $page->assertDontSee(__('ui.intake_condition_heart'));
@@ -79,9 +82,9 @@ final class IntakeFormTest extends TestCase
     public function test_salon_preset_form_has_no_health_fields_and_physio_health_needs_consent(): void
     {
         $salon = $this->practice('salon');
-        Livewire::test(PatientIntakeForm::class, ['location' => $salon['location']->id])
-            ->assertDontSee(__('presets.physio.fields.pain_areas'))
-            ->assertDontSee(__('ui.intake_allergies'));
+        $salonPage = Livewire::test(PatientIntakeForm::class, ['location' => $salon['location']->id]);
+        $salonPage->assertDontSee(__('presets.physio.fields.pain_areas'));
+        $salonPage->assertDontSee(__('ui.intake_allergies'));
 
         $physio = $this->practice('physio');
         $page = Livewire::test(PatientIntakeForm::class, ['location' => $physio['location']->id]);

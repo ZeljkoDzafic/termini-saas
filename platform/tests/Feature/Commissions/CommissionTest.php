@@ -30,6 +30,8 @@ use Tests\TestCase;
 
 /**
  * Spec 004 X14: provizije osoblja (pravila po usluzi/osoblju, obracun po periodu, CSV).
+ *
+ * @phpstan-import-type Practice from PracticeSchedulingFixtures
  */
 final class CommissionTest extends TestCase
 {
@@ -44,7 +46,7 @@ final class CommissionTest extends TestCase
     }
 
     /**
-     * @param  array<string, mixed>  $practice
+     * @param  Practice  $practice
      */
     private function completed(array $practice, Service $service, int $hour, string $paid): Appointment
     {
@@ -137,7 +139,9 @@ final class CommissionTest extends TestCase
         $this->assertTrue(Commissions::canAccess());
         $this->assertTrue(CommissionRuleResource::canViewAny());
 
-        $page = Livewire::test(Commissions::class)->assertOk()->assertSee('5,00');
+        $page = Livewire::test(Commissions::class);
+        $page->assertOk();
+        $page->assertSee('5,00');
         $page->callAction('export')->assertFileDownloaded();
 
         $second = $this->makeBookablePractice(Role::OwnerAdmin);

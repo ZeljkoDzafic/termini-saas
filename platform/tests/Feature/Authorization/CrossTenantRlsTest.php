@@ -98,8 +98,8 @@ final class CrossTenantRlsTest extends TestCase
         [, , $waitA, $waitB] = $this->seedTwo(WaitlistEntry::class);
         [, , $revA, $revB] = $this->seedTwo(Review::class);
 
-        $patientOfA = (string) DB::table('waitlist_entries')->where('id', $waitA)->value('patient_identity_id');
-        $reviewPatientA = (string) DB::table('reviews')->where('id', $revA)->value('patient_identity_id');
+        $patientOfA = $this->scalar(DB::table('waitlist_entries')->where('id', $waitA)->value('patient_identity_id'));
+        $reviewPatientA = $this->scalar(DB::table('reviews')->where('id', $revA)->value('patient_identity_id'));
 
         $this->asRestricted(null);
 
@@ -136,6 +136,11 @@ final class CrossTenantRlsTest extends TestCase
         DB::statement('RESET ROLE');
         DB::statement('SELECT set_config(?, ?, true)', ['termini.organization_id', $organizationId ?? '']);
         DB::statement('SET LOCAL ROLE '.self::ROLE);
+    }
+
+    private function scalar(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
     }
 
     /**

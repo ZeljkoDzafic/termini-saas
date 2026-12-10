@@ -93,7 +93,7 @@ final class DepositPaymentPageTest extends TestCase
     public function test_page_shows_paid_state_after_verified_callback_and_unavailable_when_expired(): void
     {
         config(['payments.deposit_page_enabled' => true]);
-        [$appointment, $deposit, $patient, $practice] = $this->held();
+        [$appointment, $deposit, $patient] = $this->held();
 
         $checkout = app(PublicBookingService::class)->depositCheckout($appointment, $patient, 'k@example.test');
         $this->assertNotNull($checkout);
@@ -109,7 +109,6 @@ final class DepositPaymentPageTest extends TestCase
         app(TenantContext::class)->forget();
         $expired = URL::temporarySignedRoute('deposit.pay', now()->addHour(), ['organization' => $second->organization_id, 'appointment' => $second->id]);
         $this->get($expired)->assertOk()->assertSee(__('deposit_page.unavailable'))->assertDontSee('authenticity_token', false);
-        $this->assertNotNull($practice);
     }
 
     public function test_thanks_page_renders_when_enabled(): void

@@ -46,7 +46,7 @@ final class StaffBlockController
     {
         Gate::authorize('create', ProviderAbsence::class);
 
-        $data = $request->validate([
+        $request->validate([
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'type' => ['nullable', 'in:annual_leave,sick,training,other'],
@@ -60,11 +60,11 @@ final class StaffBlockController
         abort_unless($engagement instanceof ProviderEngagement, 403);
 
         $result = $absences->createWithinEngagement($engagement, [
-            'absence_type' => $data['type'] ?? 'other',
-            'slot' => new TimeRange(CarbonImmutable::parse((string) $data['starts_at']), CarbonImmutable::parse((string) $data['ends_at'])),
+            'absence_type' => $request->filled('type') ? $request->string('type')->toString() : 'other',
+            'slot' => new TimeRange(CarbonImmutable::parse($request->string('starts_at')->toString()), CarbonImmutable::parse($request->string('ends_at')->toString())),
             'visibility' => 'busy_mask_only',
             'cross_practice_shared' => false,
-            'note' => $data['note'] ?? null,
+            'note' => $request->filled('note') ? $request->string('note')->toString() : null,
         ]);
 
         return response()->json(['data' => ['id' => $result['absence']->id, 'clipped' => $result['clipped']]], 201);

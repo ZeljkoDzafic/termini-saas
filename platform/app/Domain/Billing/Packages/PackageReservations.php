@@ -45,7 +45,7 @@ final class PackageReservations
                 ->where('status', ClientPackageStatus::Active->value)
                 ->where('sessions_remaining', '>', 0)
                 ->where(fn ($q) => $q->whereNull('service_id')->orWhere('service_id', $appointment->service_id))
-                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', $appointment->slot->start->toIso8601String()))
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', ($appointment->slot->start ?? now())->toIso8601String()))
                 ->orderByRaw('expires_at ASC NULLS LAST')
                 ->orderBy('created_at')
                 ->first();

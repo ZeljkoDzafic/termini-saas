@@ -16,7 +16,6 @@ use App\Domain\Billing\InvoiceService;
 use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Billing\PriceItemService;
 use App\Domain\Billing\Refunds\FakeRefundGateway;
-use App\Domain\Billing\Refunds\MonriRefundGateway;
 use App\Domain\Billing\Refunds\RefundFailedException;
 use App\Domain\Billing\Refunds\RefundGatewaySelector;
 use App\Domain\Billing\SubscriptionService;
@@ -290,16 +289,17 @@ final class DepositTest extends TestCase
 
     public function test_refund_selector_is_off_by_default_and_real_adapters_never_fake_success(): void
     {
-        $selector = new RefundGatewaySelector;
         $payment = new Payment(['method' => PaymentMethod::Card]);
 
-        $this->assertNull($selector->for($payment), 'bez drivera povrat je rucni');
+        $this->assertNull((new RefundGatewaySelector)->for($payment), 'bez drivera povrat je rucni');
 
         config(['payments.refunds.driver' => 'monri']);
-        $monri = $selector->for($payment);
-        $this->assertInstanceOf(MonriRefundGateway::class, $monri);
+        $cardPayment = new Payment(['method' => PaymentMethod::Card]);
+        $monri = (new RefundGatewaySelector)->for($cardPayment);
+        $this->assertNotNull($monri);
+        $this->assertSame('monri', $monri->identifier());
         $this->expectException(RefundFailedException::class);
-        $monri->refund($payment, '20.00');
+        $monri->refund($cardPayment, '20.00');
     }
 
     public function test_no_show_forfeits_the_deposit(): void

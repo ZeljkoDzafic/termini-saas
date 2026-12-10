@@ -46,8 +46,13 @@ final class ParityLocaleFilesTest extends TestCase
         $path = lang_path("{$locale}/{$file}.php");
         $this->assertFileExists($path);
         $data = require $path;
+        $out = [];
 
-        return is_array($data) ? $data : [];
+        foreach (is_array($data) ? $data : [] as $key => $value) {
+            $out[(string) $key] = $value;
+        }
+
+        return $out;
     }
 
     /**
@@ -62,7 +67,13 @@ final class ParityLocaleFilesTest extends TestCase
             $name = $prefix.$key;
 
             if (is_array($value)) {
-                $out += $this->flatten($value, $name.'.');
+                $nested = [];
+
+                foreach ($value as $k => $v) {
+                    $nested[(string) $k] = $v;
+                }
+
+                $out += $this->flatten($nested, $name.'.');
             } elseif (is_string($value)) {
                 $out[$name] = $value;
             }

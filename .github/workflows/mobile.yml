@@ -1,6 +1,3 @@
-# NAPOMENA ZA GLAVNOG AGENTA: ovaj fajl se premjesta u /.github/workflows/ kao `mobile.yml`
-# (workflow fajlovi ne mogu ziviti u mobile/). `defaults.run.working-directory: mobile` je vec
-# postavljen; `paths` filteri su relativni na korijen repozitorija.
 name: Mobile (Flutter)
 
 on:

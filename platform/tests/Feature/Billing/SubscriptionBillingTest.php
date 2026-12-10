@@ -15,6 +15,8 @@ use App\Models\Organization;
 use App\Models\Subscription;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 /**
@@ -34,8 +36,9 @@ final class SubscriptionBillingTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $body
+     * @return TestResponse<Response>
      */
-    private function fakeWebhook(array $body, ?string $signature = null)
+    private function fakeWebhook(array $body, ?string $signature = null): TestResponse
     {
         $payload = json_encode($body, JSON_THROW_ON_ERROR);
 
@@ -101,7 +104,7 @@ final class SubscriptionBillingTest extends TestCase
         $this->fakeWebhook(['id' => 'e4', 'type' => 'cancelled', 'reference' => 'sub_9'])->assertOk();
         $sub = Subscription::withoutTenantScope()->where('organization_id', $org->id)->sole();
         $this->assertSame('free', $sub->plan_code);
-        $this->assertSame(SubscriptionStatus::Active, $sub->status);
+        $this->assertSame('active', $sub->status->value);
     }
 
     public function test_unknown_plan_or_organization_is_ignored_and_free_plan_has_no_checkout(): void
@@ -111,7 +114,7 @@ final class SubscriptionBillingTest extends TestCase
         $this->fakeWebhook(['id' => 'u1', 'type' => 'activated', 'organization_id' => $org->id, 'plan_code' => 'nepostojeci', 'reference' => 's'])->assertOk();
         $this->fakeWebhook(['id' => 'u2', 'type' => 'activated', 'organization_id' => '01a25fbb-0000-7000-8000-000000000000', 'plan_code' => 'pro', 'reference' => 's2'])->assertOk();
         $this->assertSame('start', Subscription::withoutTenantScope()->where('organization_id', $org->id)->sole()->plan_code);
-        $this->assertSame(['ignored', 'ignored'], DB::table('subscription_events')->whereIn('provider_event_id', ['u1', 'u2'])->orderBy('provider_event_id')->pluck('outcome')->all());
+        $this->assertSame(['ignored', 'ignored'], DB::table('subscription_events')->whereIn('provider_event_id', ['u1', 'u2'])->orderBy('provider_event_id')->pluck('outcome')->map(static fn (mixed $v): string => is_string($v) ? $v : '')->values()->all());
 
         $this->expectException(SubscriptionBillingException::class);
         app(SubscriptionBillingService::class)->startCheckout($org, 'free', 'a', 'b');
@@ -129,9 +132,10 @@ final class SubscriptionBillingTest extends TestCase
         $sig = fn (int $ts, string $secret): string => 't='.$ts.',v1='.hash_hmac('sha256', $ts.'.'.$payload, $secret);
 
         $event = $gateway->parseWebhook($payload, ['stripe-signature' => $sig($t, 'whsec_test')]);
-        $this->assertSame(SubscriptionEvent::ACTIVATED, $event?->type);
-        $this->assertSame('pro', $event?->planCode);
-        $this->assertSame('sub_s', $event?->providerReference);
+        $this->assertNotNull($event);
+        $this->assertSame(SubscriptionEvent::ACTIVATED, $event->type);
+        $this->assertSame('pro', $event->planCode);
+        $this->assertSame('sub_s', $event->providerReference);
 
         foreach ([$sig($t, 'pogresna'), $sig($t - 4000, 'whsec_test'), ''] as $bad) {
             try {
@@ -155,7 +159,9 @@ final class SubscriptionBillingTest extends TestCase
         $this->assertNull($selector->enabled());
 
         config(['subscription_billing.driver' => 'monri']);
+        $monri = (new SubscriptionGatewaySelector)->enabled();
+        $this->assertNotNull($monri);
         $this->expectException(SubscriptionBillingException::class);
-        $selector->enabled()?->createCheckout($this->org(), 'pro', 'a', 'b');
+        $monri->createCheckout($this->org(), 'pro', 'a', 'b');
     }
 }

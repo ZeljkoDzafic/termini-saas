@@ -48,7 +48,7 @@ final class CommissionCalculator
 
         $appointments = $query->get();
         $rules = CommissionRule::query()->where('active', true)->get();
-        $paid = $this->paidByAppointment($appointments->pluck('id')->all());
+        $paid = $this->paidByAppointment(array_values($appointments->map(static fn (Appointment $a): string => (string) $a->id)->all()));
 
         $lines = [];
         $summary = [];
@@ -60,7 +60,7 @@ final class CommissionCalculator
             $name = $appointment->provider->display_name ?? '—';
 
             $lines[] = [
-                'date' => $appointment->slot->start->setTimezone($timezone)->format('Y-m-d H:i'),
+                'date' => $appointment->slot->start?->setTimezone($timezone)->format('Y-m-d H:i') ?? '',
                 'provider_id' => (string) $appointment->provider_id,
                 'provider' => $name,
                 'service' => $appointment->service->name ?? '—',
@@ -136,7 +136,7 @@ final class CommissionCalculator
     }
 
     /**
-     * @param  list<mixed>  $appointmentIds
+     * @param  list<string>  $appointmentIds
      * @return array<string, array{amount: numeric-string, currency: string}>
      */
     private function paidByAppointment(array $appointmentIds): array
