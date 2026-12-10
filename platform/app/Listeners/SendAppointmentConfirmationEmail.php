@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Domain\Scheduling\PatientResponseService;
 use App\Events\AppointmentConfirmed;
 use App\Mail\AppointmentConfirmedMail;
@@ -65,6 +66,7 @@ final class SendAppointmentConfirmationEmail implements ShouldHandleEventsAfterC
                     time: $localized instanceof CarbonImmutable ? $localized->translatedFormat('l, d.m.Y. H:i') : $local->format('d.m.Y. H:i'),
                     respondUrl: app(PatientResponseService::class)->link($appointment),
                     locale: $recipient->locale,
+                    meetingUrl: app(MeetingLinkResolver::class)->urlFor($appointment),
                 )];
             });
         });

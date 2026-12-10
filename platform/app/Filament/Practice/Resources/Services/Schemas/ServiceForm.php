@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Services\Schemas;
 
+use App\Domain\OnlineMeetings\MeetingUrlValidator;
 use App\Enums\BookingMode;
 use App\Enums\DepositType;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Support\Catalog\ServiceCategory;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 /**
@@ -86,6 +89,56 @@ class ServiceForm
                             ->minValue(0)
                             ->default(0)
                             ->required(),
+                    ]),
+                Section::make(PracticeLang::t('growth.rules.section'))
+                    ->columns(3)
+                    ->schema([
+                        TextInput::make('max_bookings_per_day')
+                            ->label(PracticeLang::t('growth.rules.max_bookings_per_day'))
+                            ->helperText(PracticeLang::t('growth.rules.max_bookings_per_day_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(1000),
+                        TextInput::make('min_notice_minutes')
+                            ->label(PracticeLang::t('growth.rules.service_min_notice_minutes'))
+                            ->helperText(PracticeLang::t('growth.rules.override_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(10080),
+                        TextInput::make('max_advance_days')
+                            ->label(PracticeLang::t('growth.rules.service_max_advance_days'))
+                            ->helperText(PracticeLang::t('growth.rules.override_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(730),
+                    ]),
+                Section::make(PracticeLang::t('growth.meeting.section'))
+                    ->description(PracticeLang::t('growth.meeting.hint'))
+                    ->columns(2)
+                    ->schema([
+                        Select::make('online_meeting_provider')
+                            ->label(PracticeLang::t('growth.meeting.provider'))
+                            ->options(array_combine(MeetingUrlValidator::PROVIDERS, array_map(fn (string $p): string => PracticeLang::t('growth.meeting.providers.'.$p), MeetingUrlValidator::PROVIDERS)))
+                            ->placeholder(PracticeLang::t('growth.meeting.none'))
+                            ->live()
+                            ->native(false),
+                        TextInput::make('online_meeting_url')
+                            ->label(PracticeLang::t('growth.meeting.url'))
+                            ->helperText(PracticeLang::t('growth.meeting.url_hint'))
+                            ->url()
+                            ->maxLength(500)
+                            ->visible(fn (Get $get): bool => $get('online_meeting_provider') !== null && $get('online_meeting_provider') !== '')
+                            ->required(fn (Get $get): bool => in_array($get('online_meeting_provider'), ['zoom', 'meet', 'teams', 'other'], true))
+                            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                $provider = $get('online_meeting_provider');
+
+                                if (is_string($value) && $value !== '' && is_string($provider) && ! MeetingUrlValidator::isValid($provider, $value)) {
+                                    $fail(PracticeLang::t('growth.meeting.url_invalid'));
+                                }
+                            }),
                     ]),
                 Section::make(PracticeLang::t('practice.deposits.fields.deposit_type'))
                     ->columns(2)

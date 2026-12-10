@@ -43,6 +43,14 @@ Schedule::call(fn () => Cache::forever(SystemStatus::HEARTBEAT_KEY, now()->toIso
 // Antivirus: dokumenti koji su ostali `pending` (skener bio nedostupan) idu ponovo na skeniranje.
 Schedule::command('documents:scan-pending')->everyTenMinutes()->withoutOverlapping(30);
 
+// CRM: rodjendanska cestitka klijentima sa pristankom za marketing (po biznisu, jednom godisnje).
+Schedule::command('crm:birthday-greetings')->dailyAt('09:00')->withoutOverlapping(120);
+
+// Lista cekanja: istekle ponude oslobodjenog termina prelaze na sljedeceg kandidata.
+Schedule::command('waitlist:expire-offers')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Kalendar: uvoz zauzeca iz Google kalendara pruzaoca (radi samo uz feature flag i kredencijale).
+Schedule::command('calendar:sync-pull')->everyTenMinutes()->withoutOverlapping(10);
 // P2-03: istekao probni period -> Free plan (idempotentno, jednom dnevno je dovoljno).
 Schedule::command('subscriptions:expire-trials')->dailyAt('02:30')->withoutOverlapping(60);
 

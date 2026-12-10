@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\Location;
+use App\Models\Service;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
@@ -25,7 +28,12 @@ final class PatientResponseService
         private readonly CancellationService $cancellations,
         private readonly AuditLogger $audit,
         private readonly UrlGenerator $urls,
+        private readonly RescheduleService $rescheduling,
+        private readonly SlotDiscoveryService $slots,
     ) {}
+
+    /** Koliko dana unaprijed se nude slotovi za pomjeranje. */
+    private const int RESCHEDULE_DAYS_AHEAD = 14;
 
     public function link(Appointment $appointment): ?string
     {
@@ -50,6 +58,108 @@ final class PatientResponseService
             && $start->isFuture();
     }
 
+    /**
+     * Link ne smije otkazati termin prije isteka roka lokacije (isto pravilo kao portal klijenta)
+     * niti kad je biznis iskljucio samostalni otkaz.
+     */
+    public static function canCancel(Appointment $appointment): bool
+    {
+        return self::canRespond($appointment) && PatientPortalAppointments::canCancel($appointment);
+    }
+
+    /**
+     * Samostalno pomjeranje: samo potvrdjen termin, ukljuceno na lokaciji, do roka
+     * `patient_reschedule_notice_hours` i dok klijent nije potrosio `patient_max_reschedules`.
+     */
+    public static function canReschedule(Appointment $appointment): bool
+    {
+        $location = $appointment->location;
+        $start = $appointment->slot->start;
+
+        if (! $location instanceof Location || $start === null || $appointment->status !== AppointmentStatus::Confirmed) {
+            return false;
+        }
+
+        return $location->patient_self_reschedule
+            && $appointment->reschedule_count < $location->patient_max_reschedules
+            && CarbonImmutable::instance($start)->subHours($location->patient_reschedule_notice_hours)->isFuture();
+    }
+
+    public function rescheduleLink(Appointment $appointment): ?string
+    {
+        $start = $appointment->slot->start;
+
+        if ($start === null || ! self::canReschedule($appointment)) {
+            return null;
+        }
+
+        return $this->urls->temporarySignedRoute('appointment.reschedule', $start, [
+            'organization' => $appointment->organization_id,
+            'appointment' => $appointment->id,
+        ]);
+    }
+
+    /**
+     * Slobodni javni slotovi za isto osoblje i uslugu, grupisani po lokalnom danu lokacije
+     * (ista javna projekcija kao online zakazivanje: najava, horizont i limiti po danu vaze).
+     *
+     * @return array<string, list<array{starts_at: string, label: string}>>
+     */
+    public function rescheduleOptions(Appointment $appointment): array
+    {
+        $location = $appointment->location;
+        $service = $appointment->service_id !== null ? Service::query()->find($appointment->service_id) : null;
+
+        if (! $location instanceof Location || ! $service instanceof Service || ! self::canReschedule($appointment)) {
+            return [];
+        }
+
+        $from = CarbonImmutable::now();
+        $found = $this->slots->publicFreeSlots($location, $service, $from, $from->addDays(self::RESCHEDULE_DAYS_AHEAD));
+        $options = [];
+
+        foreach ($found as $slot) {
+            if ($appointment->provider_id !== null && $slot['provider_id'] !== $appointment->provider_id) {
+                continue;
+            }
+
+            $start = CarbonImmutable::parse($slot['starts_at'])->setTimezone($location->timezone);
+            $options[$start->toDateString()][] = ['starts_at' => $start->toIso8601String(), 'label' => $start->format('H:i')];
+        }
+
+        return $options;
+    }
+
+    /**
+     * @throws AppointmentCannotBeRescheduledException
+     * @throws SlotNoLongerAvailableException
+     */
+    public function reschedule(Appointment $appointment, CarbonImmutable $newStart): void
+    {
+        if (! self::canReschedule($appointment)) {
+            throw new AppointmentCannotBeRescheduledException('Pomjeranje preko linka nije dozvoljeno za ovaj termin.');
+        }
+
+        $offered = false;
+
+        foreach ($this->rescheduleOptions($appointment) as $day) {
+            foreach ($day as $option) {
+                $offered = $offered || CarbonImmutable::parse($option['starts_at'])->equalTo($newStart);
+            }
+        }
+
+        if (! $offered) {
+            throw new SlotNoLongerAvailableException('Termin više nije javno slobodan.');
+        }
+
+        $from = $appointment->slot->start;
+        $this->rescheduling->reschedule($appointment, $newStart);
+        $appointment->reschedule_count++;
+        $appointment->save();
+
+        $this->record($appointment, 'appointment.patient_rescheduled', ['from' => $from?->toIso8601String(), 'to' => $newStart->toIso8601String()]);
+    }
+
     public function confirm(Appointment $appointment): void
     {
         if (! self::canRespond($appointment) || $appointment->patient_confirmed_at !== null) {
@@ -64,7 +174,7 @@ final class PatientResponseService
 
     public function cancel(Appointment $appointment): void
     {
-        if (! self::canRespond($appointment)) {
+        if (! self::canCancel($appointment)) {
             return;
         }
 
@@ -72,7 +182,10 @@ final class PatientResponseService
         $this->record($appointment, 'appointment.patient_cancelled');
     }
 
-    private function record(Appointment $appointment, string $action): void
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function record(Appointment $appointment, string $action, array $context = []): void
     {
         $this->audit->record(new AuditEvent(
             action: $action,
@@ -82,7 +195,7 @@ final class PatientResponseService
             purpose: 'patient_self_service',
             consentGrantId: null,
             result: 'success',
-            context: ['channel' => 'reminder_link'],
+            context: ['channel' => 'reminder_link', ...$context],
             actorUserId: null,
             actingOrganizationId: $appointment->organization_id,
         ));

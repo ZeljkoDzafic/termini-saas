@@ -7,7 +7,17 @@ namespace Tests\Feature\Authorization\Support;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
+use App\Models\BookingLink;
+use App\Models\BulkMessage;
+use App\Models\CalendarConnection;
+use App\Models\CalendarEventLink;
+use App\Models\CalendarFeedToken;
+use App\Models\ClientNote;
 use App\Models\ClientPackage;
+use App\Models\ClientSegment;
+use App\Models\ClientTag;
+use App\Models\ClientTagAssignment;
+use App\Models\CrmSettings;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
@@ -19,6 +29,10 @@ use App\Models\Location;
 use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
 use App\Models\LocationOpeningHour;
+use App\Models\LoyaltyLedgerEntry;
+use App\Models\Message;
+use App\Models\MessageTemplate;
+use App\Models\MessageThread;
 use App\Models\NotificationLog;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PackageRedemption;
@@ -179,6 +193,68 @@ final class TenantOwnedRowFactory
                 'location_id' => $this->location($organizationId)->id,
                 'weekday' => 1,
             ]),
+            BulkMessage::class => BulkMessage::create([
+                'organization_id' => $organizationId,
+                'body' => 'Test obavijest',
+            ]),
+            Message::class => Message::create([
+                'organization_id' => $organizationId,
+                'thread_id' => $this->messageThread($organizationId)->id,
+                'direction' => 'in',
+                'body_enc' => EncryptedBinary::encrypt('test'),
+            ]),
+            MessageTemplate::class => MessageTemplate::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test sablon',
+                'body' => 'Tekst sablona',
+            ]),
+            MessageThread::class => $this->messageThread($organizationId),
+            BookingLink::class => BookingLink::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'code' => Str::lower(Str::random(8)),
+                'label' => 'Test link',
+            ]),
+            CalendarConnection::class => $this->calendarConnection($organizationId),
+            CalendarEventLink::class => CalendarEventLink::create([
+                'organization_id' => $organizationId,
+                'connection_id' => $this->calendarConnection($organizationId)->id,
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'external_event_id' => 'evt-'.Str::random(6),
+            ]),
+            CalendarFeedToken::class => CalendarFeedToken::create([
+                'organization_id' => $organizationId,
+                'provider_id' => $this->provider($organizationId)->id,
+                'token_hash' => hash('sha256', Str::random(40)),
+                'label' => 'Test feed',
+            ]),
+            ClientNote::class => ClientNote::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'body_enc' => EncryptedBinary::encrypt('test'),
+            ]),
+            ClientSegment::class => ClientSegment::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test segment',
+            ]),
+            ClientTag::class => ClientTag::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test oznaka',
+            ]),
+            ClientTagAssignment::class => ClientTagAssignment::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'tag_id' => ClientTag::create(['organization_id' => $organizationId, 'name' => 'Dodijeljena'])->id,
+            ]),
+            CrmSettings::class => CrmSettings::create([
+                'organization_id' => $organizationId,
+            ]),
+            LoyaltyLedgerEntry::class => LoyaltyLedgerEntry::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'points' => 5,
+                'reason' => 'manual',
+            ]),
             NotificationLog::class => NotificationLog::create([
                 'organization_id' => $organizationId,
                 'channel' => 'sms',
@@ -247,6 +323,25 @@ final class TenantOwnedRowFactory
                 self::class,
             )),
         };
+    }
+
+    private function messageThread(string $organizationId): MessageThread
+    {
+        /** @var MessageThread */
+        return $this->cache[$organizationId]['message_thread'] ??= MessageThread::create([
+            'organization_id' => $organizationId,
+            'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+        ]);
+    }
+
+    private function calendarConnection(string $organizationId): CalendarConnection
+    {
+        /** @var CalendarConnection */
+        return $this->cache[$organizationId]['calendar_connection'] ??= CalendarConnection::create([
+            'organization_id' => $organizationId,
+            'provider_id' => $this->provider($organizationId)->id,
+            'kind' => 'google',
+        ]);
     }
 
     private function location(string $organizationId): Location

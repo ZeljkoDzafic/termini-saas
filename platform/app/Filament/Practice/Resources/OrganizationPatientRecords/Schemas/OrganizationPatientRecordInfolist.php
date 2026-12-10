@@ -6,6 +6,7 @@ namespace App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Filament\Practice\Support\PracticeLang;
+use App\Models\ClientTagAssignment;
 use App\Models\Document;
 use App\Models\OrganizationPatientRecord;
 use App\Models\User;
@@ -45,6 +46,21 @@ final class OrganizationPatientRecordInfolist
                             ->color(fn (OrganizationPatientRecord $record): string => $record->anamnesisStale() ? 'warning' : 'gray')
                             ->icon(fn (OrganizationPatientRecord $record): ?string => $record->anamnesisStale() ? 'heroicon-o-exclamation-triangle' : null),
                     ]),
+                Section::make(PracticeLang::t('growth.crm.section'))
+                    ->columns(4)
+                    ->schema([
+                        TextEntry::make('visit_count')->label(PracticeLang::t('growth.crm.visits')),
+                        TextEntry::make('last_visit_at')->label(PracticeLang::t('growth.crm.last_visit'))->dateTime('d.m.Y.')->placeholder(PracticeLang::t('growth.crm.never')),
+                        TextEntry::make('no_show_count')->label(PracticeLang::t('growth.crm.no_shows'))
+                            ->color(fn (OrganizationPatientRecord $record): string => $record->no_show_count > 0 ? 'danger' : 'gray'),
+                        TextEntry::make('loyalty_points')->label(PracticeLang::t('growth.crm.loyalty_points')),
+                        TextEntry::make('tags')->label(PracticeLang::t('growth.crm.tags'))->badge()
+                            ->getStateUsing(fn (OrganizationPatientRecord $record): array => ClientTagAssignment::query()->where('patient_identity_id', $record->patient_identity_id)->with('tag')->get()->map(fn (ClientTagAssignment $a): string => $a->tag->name ?? '')->filter()->values()->all())
+                            ->placeholder('—'),
+                        TextEntry::make('crm_warning')->hiddenLabel()->columnSpanFull()->color('danger')->weight('bold')
+                            ->getStateUsing(fn (OrganizationPatientRecord $record): ?string => self::crmWarning($record))
+                            ->visible(fn (OrganizationPatientRecord $record): bool => self::crmWarning($record) !== null),
+                    ]),
                 Section::make(PracticeLang::t('practice.ui.identitet_pacijenta'))
                     ->columns(2)
                     ->schema([
@@ -82,6 +98,21 @@ final class OrganizationPatientRecordInfolist
                             ]),
                     ]),
             ]);
+    }
+
+    private static function crmWarning(OrganizationPatientRecord $record): ?string
+    {
+        $parts = [];
+
+        if ($record->no_show_count > 0) {
+            $parts[] = PracticeLang::t('growth.crm.warning_no_shows', ['count' => $record->no_show_count]);
+        }
+
+        if ($record->online_booking_blocked) {
+            $parts[] = PracticeLang::t('growth.crm.warning_blocked');
+        }
+
+        return $parts === [] ? null : implode(' ', $parts);
     }
 
     private static function alertsText(OrganizationPatientRecord $record): string

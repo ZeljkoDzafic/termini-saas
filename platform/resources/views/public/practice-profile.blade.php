@@ -192,6 +192,12 @@
                                 @if ($review['comment'])
                                     <p class="mt-2 text-sm text-stone-600">{{ $review['comment'] }}</p>
                                 @endif
+                                @if (! empty($review['reply']))
+                                    <div class="mt-3 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-stone-600">
+                                        <p class="text-xs font-semibold text-stone-500">{{ __('growth.reviews.business_reply') }}</p>
+                                        <p class="mt-1">{{ $review['reply'] }}</p>
+                                    </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>

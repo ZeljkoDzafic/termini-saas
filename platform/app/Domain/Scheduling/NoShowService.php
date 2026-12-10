@@ -21,7 +21,7 @@ use RuntimeException;
  */
 final class NoShowService
 {
-    public function __construct(private readonly WaitlistService $waitlist) {}
+    public function __construct(private readonly WaitlistService $waitlist, private readonly ?WaitlistOfferService $offers = null) {}
 
     public function markNoShow(Appointment $appointment): ?WaitlistEntry
     {
@@ -50,10 +50,18 @@ final class NoShowService
 
         event(new AppointmentNoShow((string) $appointment->id));
 
-        if ($appointment->service_id === null) {
+        $serviceId = $appointment->service_id;
+
+        if ($serviceId === null) {
             return null;
         }
 
-        return $this->waitlist->offerFirstMatch($appointment->service_id, $appointment->location_id);
+        $offers = $this->offers ?? app(WaitlistOfferService::class);
+
+        // Buduci termin se nudi sa konkretnim slotom, rokom i linkom; proslost zadrzava stari tok
+        // (samo status `offered`, osoblje zove klijenta).
+        return WaitlistOfferService::isOfferable($appointment)
+            ? $offers->offerFreedSlot($appointment)
+            : $this->waitlist->offerFirstMatch($serviceId, $appointment->location_id);
     }
 }

@@ -81,7 +81,8 @@ class OrganizationPatientRecordResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ClientNotesRelationManager::class,
+            RelationManagers\LoyaltyRelationManager::class,
         ];
     }
 

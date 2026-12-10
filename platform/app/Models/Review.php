@@ -26,6 +26,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ReviewStatus $status
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable $created_at
+ * @property string|null $business_reply
+ * @property CarbonImmutable|null $business_reply_at
+ * @property CarbonImmutable|null $flagged_at
+ * @property string|null $flag_reason
  * @property-read PatientIdentity|null $patientIdentity
  * @property-read Appointment|null $appointment
  * @property-read Organization|null $organization
@@ -50,6 +54,10 @@ class Review extends Model
         'verified_visit',
         'status',
         'published_at',
+        'business_reply',
+        'business_reply_at',
+        'flagged_at',
+        'flag_reason',
     ];
 
     protected function casts(): array
@@ -60,6 +68,8 @@ class Review extends Model
             'status' => ReviewStatus::class,
             'published_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
+            'business_reply_at' => 'immutable_datetime',
+            'flagged_at' => 'immutable_datetime',
         ];
     }
 

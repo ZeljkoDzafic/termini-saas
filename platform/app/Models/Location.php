@@ -39,6 +39,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $patient_cancel_notice_hours
  * @property int $booking_min_notice_minutes
  * @property int $booking_max_advance_days
+ * @property int|null $max_bookings_per_day
+ * @property bool $patient_self_cancel
+ * @property bool $patient_self_reschedule
+ * @property int $patient_reschedule_notice_hours
+ * @property int $patient_max_reschedules
  * @property int $deposit_hold_minutes
  * @property list<string> $widget_origins
  * @property string|null $google_review_url
@@ -124,6 +129,11 @@ class Location extends Model
         'patient_cancel_notice_hours',
         'booking_min_notice_minutes',
         'booking_max_advance_days',
+        'max_bookings_per_day',
+        'patient_self_cancel',
+        'patient_self_reschedule',
+        'patient_reschedule_notice_hours',
+        'patient_max_reschedules',
         'deposit_hold_minutes',
         'widget_origins',
         'google_review_url',
@@ -142,6 +152,11 @@ class Location extends Model
             'patient_cancel_notice_hours' => 'integer',
             'booking_min_notice_minutes' => 'integer',
             'booking_max_advance_days' => 'integer',
+            'max_bookings_per_day' => 'integer',
+            'patient_self_cancel' => 'boolean',
+            'patient_self_reschedule' => 'boolean',
+            'patient_reschedule_notice_hours' => 'integer',
+            'patient_max_reschedules' => 'integer',
             'deposit_hold_minutes' => 'integer',
             'widget_origins' => 'array',
         ];

@@ -23,6 +23,11 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 - [ ] C01 T-01 djelatnost i predlošci usluga.
 - [ ] C02 T-02 način potvrde (automatski/ručno) po biznisu i usluzi.
+- [x] C03 T-03 limit rezervacija po danu (lokacija, usluga, pružalac) + samoposluga klijenta.
+- [~] C04 T-06 vidžet + QR: QR i kratki link sa UTM gotovi; vidžet je već postojao.
+- [x] C05 T-07 CRM klijenata (oznake, bilješke, lojalnost, segmenti, nedolasci).
+- [x] C06 T-08 prepiska (uz termin, šabloni, masovne obavijesti uz opt-in).
+- [ ] C07 T-11 SaaS planovi, probni period, limiti.
 - [ ] C03 T-03 limit rezervacija po danu.
 - [ ] C04 T-06 vidžet + QR.
 - [ ] C05 T-07 CRM klijenata.
@@ -33,6 +38,9 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 - [ ] D01 T-04 segmentirane usluge (jak model: booking transakcija).
 - [ ] D02 T-05 varijante i upitnik.
+- [ ] D03 T-09 paketi i bonovi.
+- [ ] D04 T-10 depozit.
+- [~] D05 T-12 Google Calendar sync: adapter + OAuth + push/pull iza feature flag-a, testirano fake-om; nije pokrenuto protiv pravog Googlea.
 - [x] D03 T-09 paketi i bonovi.
 - [x] D04 T-10 depozit.
 - [ ] D05 T-12 Google Calendar sync.
@@ -88,14 +96,21 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] P2-05 marketing stranica /za-biznise sa poređenjem i cijenama
 
 ### Faza 3 — male funkcije iznad konkurencije
-- [ ] P3-01 QR kod i kratki link
-- [ ] P3-02 CRM: oznake, rođendan, posjete, potrošnja
-- [ ] P3-03 limit rezervacija po danu
-- [ ] P3-04 prepiska uz termin
+- [x] P3-01 QR kod i kratki link
+- [x] P3-02 CRM: oznake, rođendan, posjete (potrošnja čeka Billing)
+- [x] P3-03 limit rezervacija po danu
+- [x] P3-04 prepiska uz termin
 
 ### Faza 4 — diferencijatori
 - [ ] P4-01 segmentirane usluge (jak model)
+- [ ] P4-02 depozit na online rezervaciji
+- [ ] P4-03 paketi i poklon-bonovi
+- [~] P4-04 Google Calendar sync (adapter, flag; nije verifikovano na pravom Googleu)
 - [x] P4-02 depozit na online rezervaciji
 - [x] P4-03 paketi i poklon-bonovi
 - [ ] P4-04 Google Calendar sync
 - [ ] P4-05 mobilna app (Flutter)
+
+## Grana feature/termini-booking-crm-calendar (2026-12-09)
+
+Detalji, hook-ovi za Billing i ograničenja: `docs/product/CRM-KONKURENCIJA.md`.

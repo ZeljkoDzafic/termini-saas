@@ -1,18 +1,23 @@
 <?php
 
+use App\Http\Controllers\CalendarGoogleOAuthController;
 use App\Http\Controllers\Patient\AppointmentCalendarController;
 use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
 use App\Http\Controllers\Public\AppointmentResponseController;
+use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
+use App\Http\Controllers\Public\MessageThreadController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
 use App\Http\Controllers\Public\ReviewFormController;
 use App\Http\Controllers\Public\SignupVerifyController;
 use App\Http\Controllers\Public\WaitingRoomScreenController;
+use App\Http\Controllers\Public\WaitlistOfferController;
 use App\Http\Controllers\Public\WebManifestController;
+use App\Http\Controllers\TokenCalendarFeedController;
 use App\Livewire\Onboarding\AcceptStaffInvitation;
 use App\Livewire\Onboarding\PatientSignup;
 use App\Livewire\Onboarding\PracticeSignup;
@@ -39,6 +44,9 @@ Route::get('/ordinacije', fn () => redirect('/biznisi', 301));
 Route::get('/ordinacije/{slug}', fn (string $slug) => redirect('/biznisi/'.$slug, 301));
 Route::get('/ordinacije/{slug}/zakazi', fn (string $slug) => redirect('/biznisi/'.$slug.'/zakazi', 301));
 
+// Kratki link / QR kod za zakazivanje (po lokaciji i usluzi) sa UTM pracenjem; vidi BookingLinkResolver.
+Route::get('/r/{code}', BookingLinkRedirectController::class)->middleware('throttle:public')->where('code', '[a-z0-9]{6,12}')->name('booking-link.go');
+
 // Backward-compatible public booking links
 Route::get('/b/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.booking');
 Route::get('/b/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.booking.book');
@@ -51,6 +59,16 @@ Route::get('/b/{slug}/zakazi', BookAppointment::class)->middleware('throttle:pub
 // preusmjeriti na tudji kalendar. URL generise `php artisan calendar:feed-link <provider_id>`.
 // Bez auth middleware-a NAMJERNO; sadrzaj je minimizovan (bez ijednog podatka pacijenta) —
 // vidi ProviderCalendarFeedController.
+// ICS feed iza tajnog, opozivog tokena (izdaje se u panelu; u bazi samo hash). Preporucen nacin pretplate.
+Route::get('/kalendar/feed/{token}.ics', TokenCalendarFeedController::class)
+    ->where('token', '[a-z0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('calendar.feed');
+// Povezivanje Google kalendara (OAuth) — iza feature flag-a (config/calendar_sync.php), samo vlasnik.
+Route::middleware('auth')->group(function (): void {
+    Route::get('/kalendar/google/spoji/{organization}/{provider}', [CalendarGoogleOAuthController::class, 'connect'])->whereUuid(['organization', 'provider'])->name('calendar.google.connect');
+    Route::get('/kalendar/google/povratak', [CalendarGoogleOAuthController::class, 'callback'])->name('calendar.google.callback');
+});
 Route::get('/calendar/providers/{provider}.ics', ProviderCalendarFeedController::class)
     ->middleware('signed')
     ->name('calendar.provider');
@@ -73,6 +91,16 @@ Route::middleware('signed')->group(function (): void {
     Route::get('/termin/{organization}/{appointment}', [AppointmentResponseController::class, 'show'])->name('appointment.respond');
     Route::post('/termin/{organization}/{appointment}/potvrda', [AppointmentResponseController::class, 'confirm'])->name('appointment.respond.confirm');
     Route::post('/termin/{organization}/{appointment}/otkaz', [AppointmentResponseController::class, 'cancel'])->name('appointment.respond.cancel');
+    // Samostalno pomjeranje termina iz iste poruke (limit i rok po lokaciji, vidi PatientResponseService).
+    Route::get('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'reschedule'])->name('appointment.reschedule');
+    Route::post('/termin/{organization}/{appointment}/pomjeri', [AppointmentResponseController::class, 'rescheduleStore'])->middleware('throttle:public')->name('appointment.reschedule.store');
+    // Prepiska klijent <-> biznis uz termin (tekst nikad ne ide kroz SMS/OTT, samo link).
+    Route::get('/poruke/{organization}/{thread}', [MessageThreadController::class, 'show'])->name('thread.show');
+    Route::post('/poruke/{organization}/{thread}', [MessageThreadController::class, 'reply'])->middleware('throttle:public')->name('thread.reply');
+    // Ponuda oslobodjenog termina sa liste cekanja (rok = kraj ponude).
+    Route::get('/lista-cekanja/{organization}/{entry}', [WaitlistOfferController::class, 'show'])->name('waitlist.offer');
+    Route::post('/lista-cekanja/{organization}/{entry}/prihvati', [WaitlistOfferController::class, 'accept'])->middleware('throttle:public')->name('waitlist.offer.accept');
+    Route::post('/lista-cekanja/{organization}/{entry}/odbij', [WaitlistOfferController::class, 'decline'])->middleware('throttle:public')->name('waitlist.offer.decline');
     // Ocjena posjete iz zahvalnice (spec 002, poslije posjete).
     Route::get('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'show'])->name('review.form');
     Route::post('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'store'])->middleware('throttle:public')->name('review.store');

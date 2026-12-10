@@ -90,6 +90,8 @@ final class PatientResponseLinkTest extends TestCase
     {
         $practice = $this->makeBookablePractice();
         $this->actAs($practice);
+        // Rok samostalnog otkaza (24 h po defaultu) bi blokirao termin koji je za manje od dana.
+        $practice['location']->forceFill(['patient_cancel_notice_hours' => 0])->save();
         $appointment = $this->bookFor($practice, $this->makePatient($practice['organization'], 'Pacijent'), $this->tomorrowAt());
         app(TenantContext::class)->forget();
 

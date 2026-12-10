@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas;
 
+use App\Domain\Crm\ClientTagService;
 use App\Filament\Practice\Support\PracticeLang;
+use App\Models\ClientTag;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 /**
@@ -83,6 +87,28 @@ final class OrganizationPatientRecordForm
                             ->label(PracticeLang::t('practice.ui.status'))
                             ->options(self::statusOptions())
                             ->required(),
+                    ]),
+                Section::make(PracticeLang::t('growth.crm.section'))
+                    ->columns(2)
+                    ->schema([
+                        // Virtuelno polje: dodjelu oznaka radi ClientTagService (Pages\EditOrganizationPatientRecord).
+                        Select::make('tag_ids')
+                            ->label(PracticeLang::t('growth.crm.tags'))
+                            ->multiple()
+                            ->options(fn (): array => ClientTag::query()->orderBy('name')->pluck('name', 'id')->all())
+                            ->createOptionForm([
+                                TextInput::make('name')->label(PracticeLang::t('growth.crm.tag_name'))->required()->maxLength(40),
+                                Select::make('color')->label(PracticeLang::t('growth.crm.tag_color'))->options(array_combine(ClientTag::COLORS, ClientTag::COLORS))->default('gray')->required(),
+                            ])
+                            ->createOptionUsing(fn (array $data): string => app(ClientTagService::class)->create(is_string($data['name'] ?? null) ? $data['name'] : '', is_string($data['color'] ?? null) ? $data['color'] : 'gray')->id)
+                            ->columnSpanFull(),
+                        Toggle::make('marketing_opt_in')->label(PracticeLang::t('growth.crm.marketing_opt_in')),
+                        Toggle::make('online_booking_blocked')->label(PracticeLang::t('growth.crm.online_booking_blocked'))->live(),
+                        TextInput::make('booking_block_reason')
+                            ->label(PracticeLang::t('growth.crm.booking_block_reason'))
+                            ->maxLength(200)
+                            ->visible(fn (Get $get): bool => (bool) $get('online_booking_blocked'))
+                            ->columnSpanFull(),
                     ]),
             ]);
     }

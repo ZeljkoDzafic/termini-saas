@@ -89,6 +89,15 @@ CREATE TABLE locations (
   CONSTRAINT locations_booking_min_notice_minutes_check CHECK (booking_min_notice_minutes BETWEEN 0 AND 10080),
   booking_max_advance_days integer NOT NULL DEFAULT 90,
   CONSTRAINT locations_booking_max_advance_days_check CHECK (booking_max_advance_days BETWEEN 1 AND 730),
+  -- Migracija 0001_01_01_000044: limit termina po danu i pravila samostalnog otkaza/pomjeranja.
+  max_bookings_per_day smallint,
+  CONSTRAINT locations_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000),
+  patient_self_cancel boolean NOT NULL DEFAULT true,
+  patient_self_reschedule boolean NOT NULL DEFAULT true,
+  patient_reschedule_notice_hours integer NOT NULL DEFAULT 24,
+  CONSTRAINT locations_patient_reschedule_notice_hours_check CHECK (patient_reschedule_notice_hours BETWEEN 0 AND 720),
+  patient_max_reschedules smallint NOT NULL DEFAULT 2,
+  CONSTRAINT locations_patient_max_reschedules_check CHECK (patient_max_reschedules BETWEEN 0 AND 20),
   -- Migracija 0001_01_01_000042: koliko minuta termin ceka uplatu depozita prije nego se oslobodi (najvise 15, spec 003 T-10).
   deposit_hold_minutes integer NOT NULL DEFAULT 15,
   CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 15),
@@ -254,7 +263,10 @@ CREATE TABLE provider_engagements (
   ends_on date,
   booking_enabled boolean NOT NULL DEFAULT true,
   accepting_new_patients boolean NOT NULL DEFAULT false,
-  age_groups text[] NOT NULL DEFAULT '{}'
+  age_groups text[] NOT NULL DEFAULT '{}',
+  -- Migracija 0001_01_01_000044: limit termina po danu za pruzaoca na ovoj lokaciji (NULL = bez limita).
+  max_bookings_per_day smallint,
+  CONSTRAINT provider_engagements_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000)
 );
 
 
@@ -317,8 +329,12 @@ CREATE TABLE provider_absences (
   cross_practice_shared boolean NOT NULL DEFAULT false,
   note text,
   created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000051: zauzece uvezeno iz vanjskog kalendara (npr. Google) postaje odsustvo.
+  source text CHECK (source IS NULL OR source IN ('google')),
+  external_id text,
   CHECK (lower(slot) < upper(slot))
 );
+CREATE UNIQUE INDEX provider_absences_external_idx ON provider_absences (provider_id, source, external_id) WHERE source IS NOT NULL;
 
 
 CREATE TABLE engagement_schedules (
@@ -386,6 +402,17 @@ CREATE TABLE organization_patient_records (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Migracija 0001_01_01_000030: zadnji pregled anamneze (upozorenje kad je stariji od godinu dana).
   anamnesis_reviewed_at timestamptz,
+  -- Migracija 0001_01_01_000046: CRM brojaci i pristanak (odrzavaju ih servisi, vidi Domain/Crm).
+  visit_count integer NOT NULL DEFAULT 0 CHECK (visit_count >= 0),
+  last_visit_at timestamptz,
+  no_show_count integer NOT NULL DEFAULT 0 CHECK (no_show_count >= 0),
+  last_no_show_at timestamptz,
+  loyalty_points integer NOT NULL DEFAULT 0 CHECK (loyalty_points >= 0),
+  marketing_opt_in boolean NOT NULL DEFAULT false,
+  marketing_opt_in_at timestamptz,
+  online_booking_blocked boolean NOT NULL DEFAULT false,
+  booking_block_reason text,
+  birthday_greeted_year smallint,
   UNIQUE (organization_id, patient_identity_id)
 );
 
@@ -443,6 +470,17 @@ CREATE TABLE services (
     CHECK (emergency_reserve_slots_per_day >= 0),
   -- Migracija 0001_01_01_000028: upute nakon zahvata, samo iza potpisanog linka (pravilo 7).
   aftercare_instructions text,
+  -- Migracija 0001_01_01_000044: limit po danu i prepisana pravila najave/horizonta za uslugu (NULL = pravilo lokacije).
+  max_bookings_per_day smallint,
+  CONSTRAINT services_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000),
+  min_notice_minutes integer,
+  CONSTRAINT services_min_notice_minutes_check CHECK (min_notice_minutes IS NULL OR min_notice_minutes BETWEEN 0 AND 10080),
+  max_advance_days integer,
+  CONSTRAINT services_max_advance_days_check CHECK (max_advance_days IS NULL OR max_advance_days BETWEEN 1 AND 730),
+  -- Migracija 0001_01_01_000050: video-sastanak online usluge (salje se u potvrdi termina).
+  online_meeting_provider text CHECK (online_meeting_provider IS NULL OR online_meeting_provider IN ('zoom', 'meet', 'jitsi', 'teams', 'other')),
+  online_meeting_url text CHECK (online_meeting_url IS NULL OR (online_meeting_url ~ '^https://' AND char_length(online_meeting_url) <= 500)),
+  CONSTRAINT services_online_meeting_consistency_check CHECK (online_meeting_url IS NULL OR online_meeting_provider IS NOT NULL),
   -- Migracija 0001_01_01_000042: depozit pri online rezervaciji (fiksni iznos ili posto cijene).
   deposit_type text NOT NULL DEFAULT 'none',
   CONSTRAINT services_deposit_type_check CHECK (deposit_type IN ('none', 'fixed', 'percent')),
@@ -454,6 +492,27 @@ CREATE TABLE services (
   )
 );
 
+
+-- Migracija 0001_01_01_000045: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
+-- oznakama. Pored tenant_isolation politike, `code_lookup` (SELECT) dozvoljava anonimnom posjetiocu da
+-- procita samo red ciji kod vec poznaje (sesijski parametar termini.booking_link_code).
+CREATE TABLE booking_links (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+  service_id uuid REFERENCES services(id) ON DELETE CASCADE,
+  code text NOT NULL UNIQUE CHECK (code ~ '^[a-z0-9]{6,12}$'),
+  label text NOT NULL,
+  utm_source text CHECK (utm_source IS NULL OR utm_source ~ '^[A-Za-z0-9_.+ -]{1,100}$'),
+  utm_medium text CHECK (utm_medium IS NULL OR utm_medium ~ '^[A-Za-z0-9_.+ -]{1,100}$'),
+  utm_campaign text CHECK (utm_campaign IS NULL OR utm_campaign ~ '^[A-Za-z0-9_.+ -]{1,100}$'),
+  active boolean NOT NULL DEFAULT true,
+  click_count integer NOT NULL DEFAULT 0 CHECK (click_count >= 0),
+  last_clicked_at timestamptz,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX booking_links_org_idx ON booking_links (organization_id, location_id, created_at);
 
 CREATE TABLE appointments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -469,8 +528,15 @@ CREATE TABLE appointments (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Migracija 0001_01_01_000024 (spec 002 PX-14): pacijent potvrdio dolazak linkom iz podsjetnika.
   patient_confirmed_at timestamptz,
+  -- Migracija 0001_01_01_000044: koliko je puta klijent sam pomjerio termin (limit lokacije).
+  reschedule_count smallint NOT NULL DEFAULT 0,
+  -- Migracija 0001_01_01_000045: odakle je termin stigao (kratki link i UTM kopija u trenutku rezervacije).
+  booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
+  utm jsonb,
   CHECK (lower(slot) < upper(slot))
 );
+CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
+CREATE INDEX appointments_booking_link_idx ON appointments (booking_link_id) WHERE booking_link_id IS NOT NULL;
 
 
 CREATE TABLE appointment_resources (
@@ -503,9 +569,193 @@ CREATE TABLE waitlist_entries (
   priority smallint NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'waiting'
     CHECK (status IN ('waiting','offered','booked','expired','cancelled')),
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000047: automatska ponuda oslobodjenog termina (slot, osoblje, rok, da li je poruka dostavljena).
+  offered_slot tstzrange,
+  offered_provider_id uuid REFERENCES providers(id),
+  offered_at timestamptz,
+  offer_expires_at timestamptz,
+  offer_notified boolean NOT NULL DEFAULT false,
+  declined_offers jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(declined_offers) = 'array')
+);
+CREATE INDEX waitlist_entries_offer_expiry_idx ON waitlist_entries (offer_expires_at) WHERE status = 'offered';
+
+
+-- Migracija 0001_01_01_000046: CRM klijenata. Sve je vlasnistvo biznisa (RLS); biljeske su sifrovane;
+-- loyalty_ledger je dnevnik samo za dopisivanje (stanje je zbir, kesirano u organization_patient_records).
+CREATE TABLE crm_settings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL UNIQUE REFERENCES organizations(id),
+  loyalty_enabled boolean NOT NULL DEFAULT false,
+  loyalty_points_per_visit integer NOT NULL DEFAULT 10 CHECK (loyalty_points_per_visit BETWEEN 0 AND 10000),
+  loyalty_redeem_threshold integer NOT NULL DEFAULT 100 CHECK (loyalty_redeem_threshold BETWEEN 1 AND 1000000),
+  birthday_greeting_enabled boolean NOT NULL DEFAULT false,
+  birthday_bonus_points integer NOT NULL DEFAULT 0 CHECK (birthday_bonus_points BETWEEN 0 AND 10000),
+  no_show_block_threshold smallint CHECK (no_show_block_threshold IS NULL OR no_show_block_threshold BETWEEN 1 AND 50),
+  no_show_window_days smallint NOT NULL DEFAULT 180 CHECK (no_show_window_days BETWEEN 1 AND 1095),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE client_tags (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 40),
+  color text NOT NULL DEFAULT 'gray' CHECK (color IN ('gray', 'primary', 'success', 'warning', 'danger', 'info')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, name)
+);
+
+CREATE TABLE client_tag_assignments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  tag_id uuid NOT NULL REFERENCES client_tags(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, patient_identity_id, tag_id)
+);
+CREATE INDEX client_tag_assignments_client_idx ON client_tag_assignments (organization_id, patient_identity_id);
+
+CREATE TABLE client_notes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  author_user_id uuid REFERENCES users(id),
+  body_enc bytea NOT NULL,
+  pinned boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX client_notes_client_idx ON client_notes (organization_id, patient_identity_id, created_at);
+
+CREATE TABLE loyalty_ledger (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  points integer NOT NULL CHECK (points <> 0),
+  reason text NOT NULL CHECK (reason IN ('visit', 'birthday', 'manual', 'redeem')),
+  note text,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX loyalty_ledger_client_idx ON loyalty_ledger (organization_id, patient_identity_id, created_at);
+CREATE UNIQUE INDEX loyalty_ledger_visit_once ON loyalty_ledger (appointment_id) WHERE reason = 'visit';
+
+CREATE FUNCTION loyalty_ledger_append_only() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'loyalty_ledger je dnevnik: izmjena i brisanje nisu dozvoljeni, koristite korekciju';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER loyalty_ledger_append_only BEFORE UPDATE OR DELETE ON loyalty_ledger FOR EACH ROW EXECUTE FUNCTION loyalty_ledger_append_only();
+
+CREATE TABLE client_segments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  rules jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(rules) = 'object'),
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX client_segments_org_idx ON client_segments (organization_id, name);
+
+
+-- Migracija 0001_01_01_000051: kalendar osoblja u Google/Apple/Outlook. ICS feed iza tajnog opozivog tokena
+-- (token_lookup SELECT politika za anonimni kalendarski klijent), veze sa vanjskim kalendarom (OAuth tokeni
+-- sifrovani) i veze termin <-> vanjski dogadjaj.
+CREATE TABLE calendar_feed_tokens (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  provider_id uuid NOT NULL REFERENCES providers(id),
+  token_hash text NOT NULL UNIQUE CHECK (token_hash ~ '^[0-9a-f]{64}$'),
+  label text NOT NULL CHECK (char_length(label) BETWEEN 1 AND 80),
+  created_by_user_id uuid REFERENCES users(id),
+  last_used_at timestamptz,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX calendar_feed_tokens_org_idx ON calendar_feed_tokens (organization_id, provider_id);
+
+CREATE TABLE calendar_connections (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  provider_id uuid NOT NULL REFERENCES providers(id),
+  kind text NOT NULL CHECK (kind IN ('google')),
+  external_calendar_id text NOT NULL DEFAULT 'primary',
+  access_token_enc bytea,
+  refresh_token_enc bytea,
+  token_expires_at timestamptz,
+  push_enabled boolean NOT NULL DEFAULT true,
+  pull_enabled boolean NOT NULL DEFAULT true,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'error', 'disconnected')),
+  last_synced_at timestamptz,
+  last_error text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, provider_id, kind)
+);
+
+CREATE TABLE calendar_event_links (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  connection_id uuid NOT NULL REFERENCES calendar_connections(id) ON DELETE CASCADE,
+  appointment_id uuid NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+  external_event_id text NOT NULL,
+  synced_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (connection_id, appointment_id)
+);
+
+-- Migracija 0001_01_01_000052: prepiska klijent <-> biznis uz termin, sabloni poruka i masovne obavijesti
+-- segmentu (samo klijentima sa pristankom za marketing). Tekst poruka je sifrovan; kroz SMS/OTT ide samo
+-- obavijest sa potpisanim linkom.
+CREATE TABLE message_templates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  body text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, name)
+);
+
+CREATE TABLE message_threads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  appointment_id uuid REFERENCES appointments(id) ON DELETE SET NULL,
+  subject text CHECK (subject IS NULL OR char_length(subject) <= 120),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+  last_message_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX message_threads_org_idx ON message_threads (organization_id, status, last_message_at);
+CREATE UNIQUE INDEX message_threads_appointment_idx ON message_threads (appointment_id) WHERE appointment_id IS NOT NULL;
+
+CREATE TABLE messages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  thread_id uuid NOT NULL REFERENCES message_threads(id) ON DELETE CASCADE,
+  direction text NOT NULL CHECK (direction IN ('out', 'in')),
+  body_enc bytea NOT NULL,
+  author_user_id uuid REFERENCES users(id),
+  notified boolean NOT NULL DEFAULT false,
+  read_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX messages_thread_idx ON messages (thread_id, created_at);
+
+CREATE TABLE bulk_messages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  segment_id uuid REFERENCES client_segments(id) ON DELETE SET NULL,
+  body text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
+  status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'sending', 'done')),
+  recipients integer NOT NULL DEFAULT 0 CHECK (recipients >= 0),
+  sent integer NOT NULL DEFAULT 0 CHECK (sent >= 0),
+  failed integer NOT NULL DEFAULT 0 CHECK (failed >= 0),
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  completed_at timestamptz
+);
+CREATE INDEX bulk_messages_org_idx ON bulk_messages (organization_id, created_at);
 
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
@@ -569,8 +819,14 @@ CREATE TABLE reviews (
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','published','rejected','removed')),
   published_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000049: javni odgovor biznisa i prijava recenzije platformi na provjeru.
+  business_reply text CHECK (business_reply IS NULL OR char_length(business_reply) BETWEEN 1 AND 1000),
+  business_reply_at timestamptz,
+  flagged_at timestamptz,
+  flag_reason text CHECK (flag_reason IS NULL OR char_length(flag_reason) BETWEEN 1 AND 500)
 );
+CREATE INDEX reviews_flagged_idx ON reviews (flagged_at) WHERE flagged_at IS NOT NULL;
 
 
 -- Sponzorisani rezultat mora biti označen (disclosure_label) svuda gdje se prikazuje.
@@ -1337,6 +1593,94 @@ CREATE POLICY tenant_isolation ON appointments
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
+
+ALTER TABLE booking_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE booking_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON booking_links
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY code_lookup ON booking_links FOR SELECT
+  USING (code = NULLIF(current_setting('termini.booking_link_code', true), ''));
+
+ALTER TABLE crm_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE crm_settings FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON crm_settings
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_tags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_tags FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_tags
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_tag_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_tag_assignments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_tag_assignments
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_notes FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_notes
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE loyalty_ledger ENABLE ROW LEVEL SECURITY;
+ALTER TABLE loyalty_ledger FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON loyalty_ledger
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_segments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_segments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_segments
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE calendar_feed_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_feed_tokens FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_feed_tokens
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE calendar_connections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_connections FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_connections
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE calendar_event_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_event_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_event_links
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY token_lookup ON calendar_feed_tokens FOR SELECT
+  USING (token_hash = NULLIF(current_setting('termini.calendar_feed_token_hash', true), ''));
+
+ALTER TABLE message_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE message_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON message_templates
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE message_threads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE message_threads FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON message_threads
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON messages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE bulk_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bulk_messages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON bulk_messages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)

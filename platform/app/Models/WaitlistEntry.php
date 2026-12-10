@@ -25,6 +25,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $priority
  * @property WaitlistStatus $status
  * @property CarbonImmutable $created_at
+ * @property TimeRange|null $offered_slot
+ * @property string|null $offered_provider_id
+ * @property CarbonImmutable|null $offered_at
+ * @property CarbonImmutable|null $offer_expires_at
+ * @property bool $offer_notified
+ * @property list<string> $declined_offers
  * @property-read PatientIdentity|null $patientIdentity
  * @property-read Service|null $service
  * @property-read Location|null $location
@@ -49,6 +55,12 @@ class WaitlistEntry extends Model
         'preferred_range',
         'priority',
         'status',
+        'offered_slot',
+        'offered_provider_id',
+        'offered_at',
+        'offer_expires_at',
+        'offer_notified',
+        'declined_offers',
     ];
 
     protected function casts(): array
@@ -58,6 +70,11 @@ class WaitlistEntry extends Model
             'priority' => 'integer',
             'status' => WaitlistStatus::class,
             'created_at' => 'immutable_datetime',
+            'offered_slot' => TstzRangeCast::class,
+            'offered_at' => 'immutable_datetime',
+            'offer_expires_at' => 'immutable_datetime',
+            'offer_notified' => 'boolean',
+            'declined_offers' => 'array',
         ];
     }
 

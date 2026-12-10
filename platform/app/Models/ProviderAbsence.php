@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property AbsenceVisibility $visibility
  * @property bool $cross_practice_shared
  * @property string|null $note
+ * @property string|null $source
+ * @property string|null $external_id
  * @property CarbonImmutable $created_at
  * @property-read Provider|null $provider
  * @property-read Organization|null $organization
@@ -50,6 +52,8 @@ class ProviderAbsence extends Model
         'visibility',
         'cross_practice_shared',
         'note',
+        'source',
+        'external_id',
     ];
 
     protected function casts(): array

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Location;
@@ -55,6 +56,11 @@ final class PatientPortalAppointments
         $start = $appointment->slot->start;
 
         if ($start === null || ! in_array($appointment->status, [AppointmentStatus::Requested, AppointmentStatus::Confirmed], true)) {
+            return null;
+        }
+
+        // Biznis moze iskljuciti samostalni otkaz (klijent tada zove biznis).
+        if ($appointment->location instanceof Location && ! $appointment->location->patient_self_cancel) {
             return null;
         }
 
@@ -142,6 +148,7 @@ final class PatientPortalAppointments
             'DTEND:'.$format($end),
             'SUMMARY:'.$escape(__('ui.portal_ics_summary', ['practice' => $practice])),
             'LOCATION:'.$escape($address),
+            ...(($meeting = app(MeetingLinkResolver::class)->urlFor($appointment)) !== null ? ['URL:'.$meeting] : []),
             'BEGIN:VALARM',
             'TRIGGER:-PT2H',
             'ACTION:DISPLAY',

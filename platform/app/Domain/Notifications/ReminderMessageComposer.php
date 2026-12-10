@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Domain\Scheduling\PatientResponseService;
 use App\Domain\Scheduling\PostVisitService;
 use App\Domain\Scheduling\RecallInviteService;
@@ -90,6 +91,14 @@ final readonly class ReminderMessageComposer
         if ($respondUrl !== null) {
             $respond = trans('notifications.appointment_respond', ['url' => $respondUrl], $locale);
             $text .= ' '.(is_string($respond) && ! str_starts_with($respond, 'notifications.') ? $respond : $respondUrl);
+        }
+
+        // Online usluga: link video-sastanka uz podsjetnik. Poruka i dalje ne nosi naziv usluge.
+        $meetingUrl = app(MeetingLinkResolver::class)->urlFor($appointment);
+
+        if ($meetingUrl !== null) {
+            $join = trans('growth.meeting.reminder', ['url' => $meetingUrl], $locale);
+            $text .= ' '.(is_string($join) && ! str_starts_with($join, 'growth.') ? $join : $meetingUrl);
         }
 
         // Pozicioni parametri odobrenog WhatsApp sablona ({{1}} = vrijeme, {{2}} = ordinacija).

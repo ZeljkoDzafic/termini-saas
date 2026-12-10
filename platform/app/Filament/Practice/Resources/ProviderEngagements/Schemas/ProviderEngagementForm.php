@@ -73,6 +73,13 @@ class ProviderEngagementForm
                         Toggle::make('booking_enabled')
                             ->label(PracticeLang::t('practice.ui.dostupan_za_zakazivanje'))
                             ->default(true),
+                        TextInput::make('max_bookings_per_day')
+                            ->label(PracticeLang::t('growth.rules.engagement_max_bookings_per_day'))
+                            ->helperText(PracticeLang::t('growth.rules.max_bookings_per_day_hint'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(1000),
                         Toggle::make('accepting_new_patients')
                             ->label(PracticeLang::t('practice.ui.prima_nove_pacijente'))
                             ->default(false),

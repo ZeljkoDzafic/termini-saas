@@ -6,6 +6,7 @@ namespace App\Domain\Notifications;
 
 use App\Domain\Directory\Languages\UiLocale;
 use App\Models\Appointment;
+use App\Models\PatientIdentity;
 
 /**
  * Na kojem jeziku pacijent dobija podsjetnik.
@@ -44,6 +45,31 @@ final readonly class ReminderLocaleResolver
         'SI' => 'sl',
         'MK' => 'mk',
     ];
+
+    /**
+     * Jezik poruke bez termina (rodjendanska cestitka, ponuda sa liste cekanja, prepiska): isti
+     * redoslijed kao za podsjetnik, samo sto je drzava biznisa izvor umjesto lokacije termina.
+     */
+    public function resolveFor(?PatientIdentity $patient, ?string $countryCode): string
+    {
+        $user = $patient?->user;
+
+        if ($user !== null && $this->isSupported($user->locale)) {
+            return $user->locale;
+        }
+
+        if (is_string($countryCode)) {
+            $mapped = self::COUNTRY_TO_LOCALE[strtoupper(trim($countryCode))] ?? null;
+
+            if ($mapped !== null) {
+                return $mapped;
+            }
+        }
+
+        $fallback = NotificationConfig::string('app.locale', 'bs');
+
+        return $this->isSupported($fallback) ? $fallback : 'bs';
+    }
 
     public function resolve(Appointment $appointment): string
     {

@@ -30,4 +30,13 @@ return [
          */
         'whatsapp_enabled' => (bool) env('SCHEDULING_REMINDER_WHATSAPP_ENABLED', false),
     ],
+
+    'waitlist' => [
+
+        /*
+         * Koliko minuta klijent sa liste cekanja ima da prihvati ponudu oslobodjenog termina
+         * (ili do pocetka termina, sto je ranije). Po isteku se termin nudi sljedecem.
+         */
+        'offer_minutes' => (int) env('SCHEDULING_WAITLIST_OFFER_MINUTES', 120),
+    ],
 ];

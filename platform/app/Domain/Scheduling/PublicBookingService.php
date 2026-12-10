@@ -9,8 +9,11 @@ use App\Domain\Billing\Deposits\DepositNotPayableException;
 use App\Domain\Billing\Deposits\DepositRequirement;
 use App\Domain\Billing\Deposits\DepositService;
 use App\Domain\Billing\Gateway\GatewayCustomer;
+use App\Domain\BookingChannels\BookingAttribution;
+use App\Domain\BookingChannels\BookingLinkResolver;
 use App\Domain\Clinical\Patient\PatientRegistrar;
 use App\Domain\Clinical\Shared\EncryptedBinary;
+use App\Domain\Crm\ClientBookingGuard;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
@@ -48,6 +51,9 @@ final class PublicBookingService
         private readonly TenantContext $tenant,
         private readonly SetsPostgresTenantVariable $variable,
         private readonly PatientRegistrar $registrar,
+        private readonly BookingLimitGuard $limits,
+        private readonly BookingLinkResolver $links,
+        private readonly ClientBookingGuard $clientGuard,
         private readonly DepositService $deposits,
     ) {}
 
@@ -69,9 +75,12 @@ final class PublicBookingService
      *
      * @throws SlotNoLongerAvailableException
      */
-    public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient): Appointment
+    public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient, ?BookingAttribution $attribution = null): Appointment
     {
-        return $this->within($location, function () use ($location, $service, $start, $providerId, $patient): Appointment {
+        return $this->within($location, function () use ($location, $service, $start, $providerId, $patient, $attribution): Appointment {
+            // Klijent kojem je biznis blokirao online zakazivanje (nedolasci ili rucno): telefonom ili na recepciji.
+            $this->clientGuard->assertMayBookOnline($patient->id);
+
             // Dupli klik / ponovljen zahtjev vraca isti termin (prije provjere slobode, jer je
             // slot sada zauzet upravo tim terminom).
             $existing = $this->duplicate($location, $patient, $start);
@@ -81,6 +90,7 @@ final class PublicBookingService
             }
 
             $end = $this->offeredEnd($location, $service, $start, $providerId);
+            $this->limits->assertWithinLimits($location, $service, $providerId, $start);
 
             // Pacijent je sam izabrao ordinaciju (prijavljen nalog): to zasniva odnos lijecenja sa
             // LOKALNIM kartonom ove ordinacije (ADR-0002); istorija iz drugih ordinacija i dalje
@@ -99,13 +109,15 @@ final class PublicBookingService
                 $requirement = $this->deposits->requirementFor($service, $location);
 
                 if ($requirement instanceof DepositRequirement) {
-                    return $this->deposits->hold($service, $location, $engagement, $start, $end, $patient, $requirement, self::SOURCE)->appointment ?? throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
+                    $held = $this->deposits->hold($service, $location, $engagement, $start, $end, $patient, $requirement, self::SOURCE)->appointment ?? throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
+
+                    return $this->attribute($held, $location, $attribution);
                 }
 
-                return $this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE);
+                return $this->attribute($this->booking->confirm($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE), $location, $attribution);
             }
 
-            return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+            return $this->attribute($this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE), $location, $attribution);
         });
     }
 
@@ -163,23 +175,42 @@ final class PublicBookingService
      *
      * @throws SlotNoLongerAvailableException
      */
-    public function requestAsGuest(Location $location, Service $service, CarbonImmutable $start, string $providerId, string $name, string $phone): Appointment
+    public function requestAsGuest(Location $location, Service $service, CarbonImmutable $start, string $providerId, string $name, string $phone, ?BookingAttribution $attribution = null): Appointment
     {
         $end = $this->offeredEnd($location, $service, $start, $providerId);
 
-        return $this->within($location, function () use ($location, $service, $start, $end, $providerId, $name, $phone): Appointment {
+        return $this->within($location, function () use ($location, $service, $start, $end, $providerId, $name, $phone, $attribution): Appointment {
+            $this->limits->assertWithinLimits($location, $service, $providerId, $start);
             $patient = $this->registrar->registerGlobalIdentity(['legal_name' => $name, 'contact' => $phone]);
             $this->relate($location, $patient, 'guest_request', verified: false);
 
-            return $this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE);
+            return $this->attribute($this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE), $location, $attribution);
         });
+    }
+
+    /**
+     * Upisuje izvor rezervacije (kratki link i UTM kopija). Poziva se unutar tenant transakcije;
+     * kod koji ne pripada lokaciji se ignorise.
+     */
+    private function attribute(Appointment $appointment, Location $location, ?BookingAttribution $attribution): Appointment
+    {
+        if (! $attribution instanceof BookingAttribution || $attribution->isEmpty()) {
+            return $appointment;
+        }
+
+        $appointment->forceFill([
+            'booking_link_id' => $this->links->linkIdForBooking($attribution->linkCode, $location),
+            'utm' => $attribution->utm === [] ? null : $attribution->utm,
+        ])->save();
+
+        return $appointment;
     }
 
     private function offeredEnd(Location $location, Service $service, CarbonImmutable $start, string $providerId): CarbonImmutable
     {
         // Klijent moze poslati proizvoljno vrijeme; engine ne iskljucuje proslost, pa to radi
         // server, po pravilima lokacije (minimalna najava, najvise dana unaprijed).
-        [$earliest, $latest] = SlotDiscoveryService::bookingWindow($location);
+        [$earliest, $latest] = SlotDiscoveryService::bookingWindow($location, null, $service);
 
         if ($start->lessThan($earliest) || $start->greaterThan($latest)) {
             throw new SlotNoLongerAvailableException('Termin je u prošlosti, preblizu ili predaleko za online zakazivanje.');
