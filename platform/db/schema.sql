@@ -860,6 +860,18 @@ CREATE TABLE commission_rules (
 );
 CREATE UNIQUE INDEX commission_rules_scope_idx ON commission_rules (organization_id, COALESCE(provider_id, '00000000-0000-0000-0000-000000000000'::uuid), COALESCE(service_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE active;
 
+-- Migracija 0001_01_01_000075 (spec 004 X21): uredjaji osoblja za push; vezano za korisnika, nije tenant tabela.
+CREATE TABLE staff_devices (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id),
+  platform text NOT NULL CHECK (platform IN ('android', 'ios')),
+  token_hash char(64) NOT NULL,
+  token_enc text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_seen_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, token_hash)
+);
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
