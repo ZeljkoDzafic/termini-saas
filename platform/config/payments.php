@@ -35,6 +35,15 @@ return [
      */
     'deposit_page_enabled' => (bool) env('PAYMENTS_DEPOSIT_PAGE_ENABLED', false),
 
+    /*
+     * Povrat uplate kroz provajdera (App\Domain\Billing\Refunds). Prazno = iskljuceno: povrat depozita
+     * ostaje `refund_pending` i biznis ga vraca rucno. Vrijednosti: `monri`, `skrill`, `fake` (samo van
+     * produkcije). Adapteri za Monri i Skrill cekaju potvrdu API dokumentacije (vidi klase).
+     */
+    'refunds' => [
+        'driver' => env('PAYMENTS_REFUND_DRIVER'),
+    ],
+
     'brand_name' => env('PAYMENTS_BRAND_NAME', 'Termini'),
 
     'urls' => [

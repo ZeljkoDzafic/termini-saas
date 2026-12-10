@@ -7,6 +7,7 @@ use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
+use App\Domain\Billing\Refunds\RefundGatewaySelector;
 use App\Domain\CalendarSync\ExternalCalendar;
 use App\Domain\CalendarSync\GoogleCalendarAdapter;
 use App\Domain\Directory\Contracts\OpenNowResolver;
@@ -126,6 +127,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(RefundGatewaySelector::class);
         $this->app->bind(ClamAvScanner::class, fn (): ClamAvScanner => ClamAvScanner::fromConfig());
 
         // ZADATAK 5 (Availability <-> Directory spajanje): AvailabilityOpenNowResolver postaje

@@ -14,6 +14,8 @@ use App\Domain\Billing\Gateway\OnlinePaymentService;
 use App\Domain\Billing\InvoiceService;
 use App\Domain\Billing\PaymentService;
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Billing\Refunds\RefundFailedException;
+use App\Domain\Billing\Refunds\RefundGatewaySelector;
 use App\Domain\Onboarding\SignupService;
 use App\Domain\Scheduling\HoldService;
 use App\Enums\AppointmentStatus;
@@ -471,6 +473,19 @@ final class DepositService
 
     private function gatewayRefund(Payment $payment): bool
     {
+        // Povrat kroz RefundGateway (iza `payments.refunds.driver`); greska ili odbijanje = `refund_pending`.
+        $refundGateway = app(RefundGatewaySelector::class)->for($payment);
+
+        if ($refundGateway !== null) {
+            try {
+                return $refundGateway->refund($payment, CollectPaymentService::numeric($payment->amount))->accepted;
+            } catch (RefundFailedException $e) {
+                Log::warning('deposit.refund_failed', ['gateway' => $refundGateway->identifier(), 'payment_id' => $payment->id]);
+
+                return false;
+            }
+        }
+
         $identifier = match ($payment->method) {
             PaymentMethod::Card => 'monri',
             PaymentMethod::Wallet => 'skrill',
