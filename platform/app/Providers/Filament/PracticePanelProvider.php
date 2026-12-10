@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Practice\Resources\Invoices\Pages\CreateInvoice;
+use App\Filament\Practice\Resources\Invoices\Pages\ListInvoices;
+use App\Filament\Practice\Resources\Invoices\Pages\ViewInvoice;
+use App\Filament\Practice\Support\FiscalNotice;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Shared\Pages\Profile;
 use App\Http\Controllers\Practice\PracticeDocumentController;
@@ -87,6 +91,13 @@ final class PracticePanelProvider extends PanelProvider
                     // Ime pod kojim se ikonica pojavi na iOS home screenu — iz APP_NAME, ne
                     // zakucano, da se poklopi sa manifestom i sa ostatkom brendinga.
                     .'<meta name="apple-mobile-web-app-title" content="'.e(Config::string('app.name').' — '.__('ui.manifest_practice_suffix')).'">',
+            )
+            // Fiskalizacija nije ovjerena dok adapter nije ukljucen: obavijest na stranicama naplate
+            // (App\Filament\Practice\Support\FiscalNotice). Samo informacija, ne dira fiskalizaciju.
+            ->renderHook(
+                PanelsRenderHook::PAGE_START,
+                fn (): string => FiscalNotice::render(),
+                scopes: [ListInvoices::class, ViewInvoice::class, CreateInvoice::class],
             )
             // Brend paleta umjesto Filament defaulta (ranije Amber). Panel je i dalje isti
             // proizvod kao javni web, pa ne smije izgledati kao tudja aplikacija cim se osoblje
