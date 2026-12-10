@@ -1,15 +1,15 @@
 @php
-    $input = 'w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600';
+    $input = 'w-full rounded-2xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600';
     $label = 'mb-1 block text-sm font-medium text-stone-800';
 @endphp
 <div class="bg-canvas-100 min-h-[70vh]">
     <div class="mx-auto max-w-md px-4 py-14 sm:py-20">
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-brand-950">{{ __('signup.patient_title') }}</h1>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('signup.patient_title') }}</h1>
         <p class="mt-3 text-stone-500">{{ __('signup.patient_intro') }}</p>
-        <div class="mt-8 rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/[.04]">
+        <div class="mt-8 rounded-[1.75rem] bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/[.04]">
             @if ($sent)
                 <div class="py-6 text-center" role="status">
-                    <h2 class="text-xl font-bold tracking-tight text-brand-950">{{ __('signup.sent_title') }}</h2>
+                    <h2 class="text-xl font-extrabold tracking-tight text-brand-950">{{ __('signup.sent_title') }}</h2>
                     <p class="mt-3 text-stone-600">{{ __('signup.sent_body', ['email' => $email]) }}</p>
                 </div>
             @else

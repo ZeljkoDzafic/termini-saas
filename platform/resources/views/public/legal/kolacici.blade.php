@@ -3,7 +3,7 @@
     <section class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-14">
         <x-legal.draft-banner />
 
-        <h1 class="mb-10 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-brand-950">Politika kolačića</h1>
+        <h1 class="mb-10 text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-brand-950">Politika kolačića</h1>
 
         <div class="space-y-8 text-stone-700 leading-relaxed text-[0.95rem]">
             <p>{{ config('app.name') }} koristi <strong>isključivo neophodne kolačiće</strong> — bez marketinških, bez

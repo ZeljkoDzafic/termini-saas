@@ -8,7 +8,7 @@
 <x-layouts.public :title="__('growth.reschedule.title')">
     <section class="bg-canvas-100 min-h-[70vh] flex items-start justify-center px-4 py-16 sm:py-24">
         <div class="w-full max-w-md">
-            <div class="rounded-3xl bg-white p-8 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_60px_-24px_rgba(29,29,74,.25)]">
+            <div class="rounded-[1.75rem] bg-white p-8 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_60px_-24px_rgba(29,29,74,.25)]">
                 <p class="text-sm font-semibold text-accent-600">{{ __('growth.reschedule.title') }}</p>
                 <p class="mt-2 font-semibold text-brand-950">{{ $organization->public_name ?? $organization->legal_name }}</p>
                 @if ($current)

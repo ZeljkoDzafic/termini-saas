@@ -9,7 +9,7 @@
 
     @unless ($hasPatientRecord)
         {{-- Prijavljen nalog nije vezan za klijentski identitet (npr. nalog osoblja). Ne pogađamo. --}}
-        <div class="rounded-3xl bg-white px-6 py-12 text-center shadow-sm ring-1 ring-black/[.06] sm:px-12">
+        <div class="rounded-[1.75rem] bg-white px-6 py-12 text-center shadow-sm ring-1 ring-black/[.06] sm:px-12">
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700" aria-hidden="true">
                 <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
             </span>

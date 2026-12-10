@@ -22,7 +22,7 @@
                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                         <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
                     </div>
-                    <h2 class="mt-5 text-2xl font-bold tracking-tight text-brand-950">{{ __('signup.sent_title') }}</h2>
+                    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-brand-950">{{ __('signup.sent_title') }}</h2>
                     <p class="mx-auto mt-3 max-w-sm text-stone-600">{{ __('signup.sent_body', ['email' => $email]) }}</p>
                 </div>
             @else

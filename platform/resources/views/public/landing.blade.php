@@ -153,13 +153,13 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
             <div class="mx-auto max-w-3xl text-center">
                 <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.nav_what_we_offer') }}</p>
-                <h2 class="mt-3 text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-brand-950 text-balance">{{ __('ui.landing_bento_title') }}</h2>
+                <h2 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-brand-950 text-balance">{{ __('ui.landing_bento_title') }}</h2>
                 <p class="mt-4 text-lg text-stone-500">{{ __('ui.landing_offer_subtitle') }}</p>
             </div>
 
             <div class="mt-14 grid gap-5 lg:grid-cols-6">
                 {{-- Dostupnost: najveca plocica, sa prikazom termina --}}
-                <div class="overflow-hidden rounded-3xl bg-white p-8 lg:col-span-4 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
+                <div class="overflow-hidden rounded-[1.75rem] bg-white p-8 lg:col-span-4 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
                     <x-feature-icon name="availability" class="h-7 w-7 text-brand-600" />
                     <h3 class="mt-5 text-2xl font-semibold tracking-tight text-brand-950">{{ __('ui.landing_feature_availability_title') }}</h3>
                     <p class="mt-2 max-w-lg text-base leading-relaxed text-stone-500">{{ __('ui.landing_feature_availability_body') }}</p>
@@ -178,14 +178,14 @@
                 </div>
 
                 {{-- Podsjetnici preko kanala koje klijenti vec koriste --}}
-                <div class="flex flex-col rounded-3xl bg-brand-700 p-8 text-white lg:col-span-2">
+                <div class="flex flex-col rounded-[1.75rem] bg-brand-700 p-8 text-white lg:col-span-2">
                     <x-feature-icon name="reminders" class="h-7 w-7" />
                     <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ __('ui.landing_feature_reminders_title') }}</h3>
                     <p class="mt-2 text-base leading-relaxed text-white/90">{{ __('ui.landing_feature_reminders_body') }}</p>
                 </div>
 
                 @foreach (['search', 'verified', 'reviews'] as $feature)
-                    <div class="rounded-3xl bg-white p-8 lg:col-span-2 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
+                    <div class="rounded-[1.75rem] bg-white p-8 lg:col-span-2 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
                         <x-feature-icon :name="$feature" class="h-7 w-7 text-brand-600" />
                         <h3 class="mt-5 text-xl font-semibold tracking-tight text-brand-950">{{ __('ui.landing_feature_'.$feature.'_title') }}</h3>
                         <p class="mt-2 text-base leading-relaxed text-stone-500">{{ __('ui.landing_feature_'.$feature.'_body') }}</p>
@@ -193,14 +193,14 @@
                 @endforeach
 
                 {{-- Privatnost --}}
-                <div class="relative overflow-hidden rounded-3xl bg-brand-950 p-8 text-white lg:col-span-3">
+                <div class="relative overflow-hidden rounded-[1.75rem] bg-brand-950 p-8 text-white lg:col-span-3">
                     <svg class="h-7 w-7 text-accent-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                     <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ __('ui.landing_bento_privacy_title') }}</h3>
                     <p class="mt-2 max-w-md text-base leading-relaxed text-brand-200/80">{{ __('ui.landing_bento_privacy_body') }}</p>
                 </div>
 
                 {{-- Region i jezici --}}
-                <div class="rounded-3xl bg-white p-8 lg:col-span-3 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
+                <div class="rounded-[1.75rem] bg-white p-8 lg:col-span-3 shadow-[0_0_0_1px_rgba(0,0,0,.04)]">
                     <x-feature-icon name="region" class="h-7 w-7 text-brand-600" />
                     <h3 class="mt-5 text-2xl font-semibold tracking-tight text-brand-950">{{ __('ui.landing_feature_region_title') }}</h3>
                     <p class="mt-2 text-base leading-relaxed text-stone-500">{{ __('ui.landing_feature_region_body') }}</p>
@@ -220,13 +220,13 @@
             <div class="grid items-end gap-8 lg:grid-cols-[1.1fr_1fr]">
                 <div>
                     <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('trust.eyebrow') }}</p>
-                    <h2 class="mt-3 text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-brand-950">{{ __('trust.landing_title') }}</h2>
+                    <h2 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('trust.landing_title') }}</h2>
                 </div>
                 <p class="text-lg leading-relaxed text-stone-500">{{ __('trust.landing_body') }}</p>
             </div>
             <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach (['record', 'audit', 'location', 'eu'] as $key)
-                    <div class="rounded-3xl bg-canvas-100 p-6">
+                    <div class="rounded-[1.75rem] bg-canvas-100 p-6">
                         <h3 class="text-lg font-semibold tracking-tight text-brand-950">{{ __('trust.'.$key.'_t') }}</h3>
                         <p class="mt-2 text-[15px] leading-relaxed text-stone-500">{{ __('trust.'.$key.'_b') }}</p>
                     </div>
@@ -245,7 +245,7 @@
         <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:grid-cols-2">
             <div>
                 <p class="text-sm font-semibold tracking-wide text-accent-300">{{ __('ui.landing_practice_eyebrow') }}</p>
-                <h2 class="mt-3 text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-white">{{ __('ui.landing_run_practice') }}</h2>
+                <h2 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-white">{{ __('ui.landing_run_practice') }}</h2>
                 <p class="mt-5 max-w-lg text-lg leading-relaxed text-brand-200/80">{{ __('ui.landing_practice_body') }}</p>
                 <ul class="mt-8 space-y-3">
                     @foreach ([1, 2, 3, 4] as $point)
