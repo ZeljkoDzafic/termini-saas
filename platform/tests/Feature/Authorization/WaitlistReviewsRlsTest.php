@@ -120,7 +120,11 @@ final class WaitlistReviewsRlsTest extends TestCase
         $a = $this->makeOrganization();
         $b = $this->makeOrganization();
 
-        return [$a, $b, (string) $factory->create($model, $a->id)->getKey(), (string) $factory->create($model, $b->id)->getKey()];
+        $idA = $factory->create($model, $a->id)->getKey();
+        $idB = $factory->create($model, $b->id)->getKey();
+        assert(is_string($idA) && is_string($idB));
+
+        return [$a, $b, $idA, $idB];
     }
 
     private function asTenant(?string $organizationId): void
@@ -135,7 +139,16 @@ final class WaitlistReviewsRlsTest extends TestCase
      */
     private function ids(string $sql): array
     {
-        return array_map(static fn (object $row): string => (string) $row->id, DB::select($sql));
+        $ids = [];
+
+        /** @var list<object{id: string}> $rows */
+        $rows = DB::select($sql);
+
+        foreach ($rows as $row) {
+            $ids[] = $row->id;
+        }
+
+        return $ids;
     }
 
     private function makeOrganization(): Organization
