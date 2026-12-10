@@ -87,8 +87,7 @@ final class PracticePatientOverviewTest extends TestCase
         $record = $this->recordFor($practice['organization']->id, $patient);
 
         $page = Livewire::test(ViewOrganizationPatientRecord::class, ['record' => $record->getRouteKey()]);
-        // assertSeeLivewire je Livewire makro (__call), pa ga PHPStan ne vidi kao metodu.
-        $page->assertSeeLivewire(PatientOverviewWidget::class); // @phpstan-ignore method.notFound
+        $page->assertSeeLivewire(PatientOverviewWidget::class);
     }
 
     private function recordFor(string $organizationId, PatientIdentity $patient): OrganizationPatientRecord

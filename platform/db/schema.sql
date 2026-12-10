@@ -1739,6 +1739,21 @@ CREATE POLICY tenant_isolation ON bulk_messages
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
+-- Migracija 0001_01_01_000053: waitlist_entries i reviews. Objavljene recenzije su javne po dizajnu
+-- (imenik, prosjek ocjena preko biznisa), pa uz tenant_isolation postoji i SELECT politika za status 'published'.
+ALTER TABLE waitlist_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waitlist_entries FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON waitlist_entries
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reviews FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON reviews
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY published_public_read ON reviews FOR SELECT USING (status = 'published');
+
 ALTER TABLE custom_presets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE custom_presets FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON custom_presets
