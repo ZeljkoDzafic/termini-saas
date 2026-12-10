@@ -1278,7 +1278,23 @@ CREATE TABLE subscriptions (
   seats integer NOT NULL DEFAULT 1,
   current_period tstzrange,
   created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000076: veza sa pretplatom kod provajdera naplate.
+  provider text,
+  provider_reference text,
   CHECK (current_period IS NULL OR lower(current_period) < upper(current_period))
+);
+CREATE UNIQUE INDEX subscriptions_provider_ref_idx ON subscriptions (provider, provider_reference) WHERE provider_reference IS NOT NULL;
+
+-- Migracija 0001_01_01_000076 (spec 004 X23): obradjeni webhookovi naplate pretplate (idempotentnost).
+CREATE TABLE subscription_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  subscription_id uuid REFERENCES subscriptions(id),
+  provider text NOT NULL,
+  provider_event_id text NOT NULL,
+  type text NOT NULL,
+  outcome text NOT NULL,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_event_id)
 );
 
 

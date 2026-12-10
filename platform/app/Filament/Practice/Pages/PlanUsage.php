@@ -7,14 +7,21 @@ namespace App\Filament\Practice\Pages;
 use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Billing\Plans\EntitlementState;
 use App\Domain\Billing\Plans\Plan;
+use App\Domain\Billing\Plans\PlanCatalog;
+use App\Domain\Billing\Subscriptions\SubscriptionBillingException;
+use App\Domain\Billing\Subscriptions\SubscriptionBillingService;
 use App\Enums\PlanFeature;
 use App\Enums\PlanLimit;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\Invoice;
+use App\Models\Organization;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
@@ -52,6 +59,43 @@ class PlanUsage extends Page
         $user = Auth::user();
 
         return $user instanceof User && $user->can('viewAny', Invoice::class);
+    }
+
+    /**
+     * Nadogradnja plana kroz naplatu pretplate (spec 004 X23): vidljiva samo kad je naplata ukljucena
+     * (driver + kredencijali); plan se mijenja tek iz potvrdjenog webhooka provajdera.
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('upgrade')
+                ->label(PracticeLang::t('subbilling.upgrade'))
+                ->icon('heroicon-o-arrow-up-circle')
+                ->visible(fn (): bool => app(SubscriptionBillingService::class)->available())
+                ->modalDescription(PracticeLang::t('subbilling.note'))
+                ->modalSubmitActionLabel(PracticeLang::t('subbilling.go'))
+                ->schema([
+                    Select::make('plan')
+                        ->label(PracticeLang::t('subbilling.plan'))
+                        ->options(fn (): array => collect((new PlanCatalog)->all())->filter(fn (Plan $p): bool => $p->pricingKey !== null)->mapWithKeys(fn (Plan $p): array => [$p->code => $p->code])->all())
+                        ->required(),
+                ])
+                ->action(function (array $data): void {
+                    $organization = Organization::query()->find(app(TenantContext::class)->id());
+                    $plan = is_string($data['plan'] ?? null) ? $data['plan'] : '';
+
+                    try {
+                        abort_unless($organization instanceof Organization, 404);
+                        $checkout = app(SubscriptionBillingService::class)->startCheckout($organization, $plan, url('/practice/plan'), url('/practice/plan'));
+                    } catch (SubscriptionBillingException) {
+                        Notification::make()->title(PracticeLang::t('subbilling.failed'))->danger()->send();
+
+                        return;
+                    }
+
+                    $this->redirect($checkout->url);
+                }),
+        ];
     }
 
     /**
