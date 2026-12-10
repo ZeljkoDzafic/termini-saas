@@ -15,7 +15,7 @@ final class ForPracticesPageTest extends TestCase
     public function test_page_renders_in_every_locale_with_existing_product_images(): void
     {
         foreach (['sr', 'sr-Cyrl', 'bs', 'hr', 'sl', 'mk', 'en'] as $locale) {
-            $html = (string) $this->get('/za-biznise', ['Accept-Language' => $locale])
+            $html = (string) $this->withSession(['ui_locale' => $locale])->get('/za-biznise')
                 ->assertOk()
                 ->assertSee(__('ui.b2b_hero_accent', [], $locale))
                 ->getContent();
@@ -33,7 +33,7 @@ final class ForPracticesPageTest extends TestCase
 
     public function test_pricing_comes_from_config_with_default_currency_per_locale(): void
     {
-        $bs = (string) $this->get('/za-biznise', ['Accept-Language' => 'bs'])->getContent();
+        $bs = (string) $this->withSession(['ui_locale' => 'bs'])->get('/za-biznise')->getContent();
         $this->assertStringContainsString('id="cijene"', $bs);
         foreach (['25', '49', '89'] as $amount) {
             $this->assertMatchesRegularExpression('#>'.$amount.'</span> <span[^>]*>KM</span>#', $bs);
@@ -42,11 +42,11 @@ final class ForPracticesPageTest extends TestCase
         $this->assertStringContainsString(__('ui.b2b_trial_badge', [], 'bs'), $bs);
         $this->assertStringContainsString("cur: 'BAM'", $bs);
 
-        $mk = (string) $this->get('/za-biznise', ['Accept-Language' => 'mk'])->getContent();
+        $mk = (string) $this->withSession(['ui_locale' => 'mk'])->get('/za-biznise')->getContent();
         $this->assertStringContainsString("cur: 'MKD'", $mk);
         $this->assertMatchesRegularExpression('#>1\.550</span> <span[^>]*>MKD</span>#', $mk);
 
-        $hr = (string) $this->get('/za-biznise', ['Accept-Language' => 'hr'])->getContent();
+        $hr = (string) $this->withSession(['ui_locale' => 'hr'])->get('/za-biznise')->getContent();
         $this->assertStringContainsString("cur: 'EUR'", $hr);
         $this->assertMatchesRegularExpression('#>45</span> <span[^>]*>€</span>#', $hr);
     }
