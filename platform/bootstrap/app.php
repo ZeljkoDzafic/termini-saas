@@ -54,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sigurnosna zaglavlja za SVE odgovore (web, api, panel, Livewire).
         $middleware->append(SecurityHeaders::class);
 
-        // tasks.md T1104: UI locale (users.locale → sesija → Accept-Language → bs) za javni
+        // tasks.md T1104: UI locale (users.locale → sesija → Accept-Language → sr) za javni
         // frontend i panele — samo "web" grupa, API rute ne renderuju lokalizovan UI.
         $middleware->web(append: SetUiLocale::class);
 

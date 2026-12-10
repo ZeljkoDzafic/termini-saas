@@ -115,11 +115,13 @@ final class SetUiLocale
     {
         $locale = str_replace('_', '-', trim($locale));
 
-        if (strcasecmp($locale, self::SERBIAN_CYRILLIC) === 0) {
+        $parts = array_map('strtolower', explode('-', $locale));
+        $base = $parts[0];
+
+        // 'sr-Cyrl', 'sr-Cyrl-RS' => cirilica; 'sr', 'sr-RS', 'sr-Latn' => latinica.
+        if ($base === 'sr' && in_array('cyrl', array_slice($parts, 1), true)) {
             return self::SERBIAN_CYRILLIC;
         }
-
-        $base = strtolower(explode('-', $locale)[0]);
 
         return in_array($base, UiLocale::values(), true) ? $base : null;
     }
