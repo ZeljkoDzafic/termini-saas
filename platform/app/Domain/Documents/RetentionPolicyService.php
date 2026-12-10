@@ -69,4 +69,31 @@ final class RetentionPolicyService
         // @phpstan-ignore-next-line cast.string
         return CarbonImmutable::parse((string) $retainUntil)->isPast();
     }
+
+    /**
+     * Biljezi da je dokument ostao oznacen za uklanjanje i da mu je retain_until prosao.
+     * NE brise i NE mijenja `status` (isEligibleForPhysicalRemoval() mora ostati tacno);
+     * samo ostavlja vidljiv trag za ops proces. Idempotentno: vraca false ako je vec zabiljezeno
+     * ili dokument nije pravo spreman.
+     */
+    public function flagEligible(Document $document): bool
+    {
+        if (! $this->isEligibleForPhysicalRemoval($document)) {
+            return false;
+        }
+
+        $metadata = $document->metadata ?? [];
+        $retention = $metadata['retention'] ?? null;
+
+        if (! is_array($retention) || isset($retention['eligible_flagged_at'])) {
+            return false;
+        }
+
+        $retention['eligible_flagged_at'] = CarbonImmutable::now()->toIso8601String();
+        $metadata['retention'] = $retention;
+        $document->metadata = $metadata;
+        $document->save();
+
+        return true;
+    }
 }

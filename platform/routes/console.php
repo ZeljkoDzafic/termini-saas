@@ -65,3 +65,10 @@ Schedule::command('accounts:process-deletions')->dailyAt('04:10')->withoutOverla
 
 // Ponovni termin (recall): sedmicno, samo klijenti s marketinskim pristankom za namjenu `recall` (port iz dental-saas PX-32).
 Schedule::command('clients:recall-invites')->weeklyOn(2, '10:00')->withoutOverlapping(120);
+
+// Retention pregled dokumenata: nalazi dokumente oznacene za uklanjanje kojima je retain_until istekao. Dry-run dok
+// RETENTION_APPLY nije ukljucen (vlasnik/DPO potvrdio raspored); cak ni --apply nikad ne brise, samo oznaci i auditira
+// (App\Console\Commands\ReviewDocumentRetention). Rokovi cuvanja po drzavi su NEPOTVRDJENI (advokat).
+Schedule::command('documents:retention-review', config('retention.apply') ? ['--apply'] : [])
+    ->dailyAt('04:00')
+    ->withoutOverlapping(120);
