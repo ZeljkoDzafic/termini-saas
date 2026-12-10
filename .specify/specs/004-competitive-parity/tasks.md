@@ -9,12 +9,12 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
 - [ ] X02 Z2 Coolify, domen, TLS, managed PG/Redis, backup + probni restore, uptime, Sentry | 3-4 | Č | `/health` 200, restore uspješan, alarm u 5 min
 - [ ] X03 Z3 Zahtjevi: Viber, WhatsApp, Apple/Play, Google OAuth, e-mail, Infobip | 1 + čekanje | Č + T | zahtjevi podneseni s datumom
 - [ ] X04 Z4 Advokat: uslovi, privatnost, DPA, `LEGAL_REVIEWED=true` | 2-5 kal. | T | pisano odobrenje
-- [ ] X05 Cjenovna odluka 30/60/90 KM naspram 25/49/89 KM; poslije odluke uskladiti `config/pricing.php`, `config/plans.php`, javnu stranicu, lang (7 jezika), testove, `PLAN-DO-PRODUKCIJE.md` | 0,5 | Č, zatim K | isti iznosi svuda
-- [~] X06 RLS za `waitlist_entries` i `reviews`: migracija 000053 + `db/schema.sql` + tenant-isolation test | 0,5 | K | tenant B ne čita/upisuje
+- [!] X05 (čeka vlasnika; kod nije mijenjan) Cjenovna odluka 30/60/90 KM naspram 25/49/89 KM; poslije odluke uskladiti `config/pricing.php`, `config/plans.php`, javnu stranicu, lang (7 jezika), testove, `PLAN-DO-PRODUKCIJE.md` | 0,5 | Č, zatim K | isti iznosi svuda
+- [x] X06 RLS za `waitlist_entries` i `reviews`: migracija 000053 + `db/schema.sql` + tenant-isolation test | 0,5 | K | tenant B ne čita/upisuje
 - [ ] X07 Čišćenje dental ostataka u javnom dijelu (`pricing.php` komentari/ključevi, view `for-practices`, `PatientIntake` naziv u UI) | 1 | K | grep bez dental pojmova u UI/prevodima
 - [ ] X08 Vizuelni pregled javnog sajta i panela u pregledniku (svijetlo/tamno, indigo + koral) | 0,5 | Č/K | snimci ekrana, kontrast AA
-- [~] X09 PHPStan level max zelen (DemoSeeder tipovi) | 0,25 | K | `phpstan analyse` bez grešaka
-- [~] X10 Pregled Codex komentara na PR #1-#4 (`docs/CODEX_REVIEW_2026-12.md`) | 0,25 | K | dokument s nalazima i statusom
+- [x] X09 PHPStan level max zelen (DemoSeeder tipovi) | 0,25 | K | `phpstan analyse` bez grešaka
+- [x] X10 Pregled Codex komentara na PR #1-#4 (`docs/CODEX_REVIEW_2026-12.md`) | 0,25 | K | dokument s nalazima i statusom
 
 ## P1
 
