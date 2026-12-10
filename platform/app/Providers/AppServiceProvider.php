@@ -25,7 +25,6 @@ use App\Domain\Scheduling\NullReminderChannel;
 use App\Domain\Scheduling\ReminderChannel;
 use App\Enums\DocumentLinkType;
 use App\Http\Middleware\ResolveTenantForLivewireUpdate;
-use App\Listeners\SelectActiveOrganizationOnLogin;
 use App\Models\AccessAuditLog;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
@@ -92,14 +91,12 @@ use App\Support\Audit\ReadAuditAggregator;
 use App\Support\Audit\SensitiveModelObserver;
 use App\Support\Localization\VendorLocaleAliasLoader;
 use App\Support\Tenancy\TenantContext;
-use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -216,7 +213,9 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
         // T401: nakon prijave, izaberi default aktivnu organizaciju u sesiju (TenantResolver je čita).
-        Event::listen(Login::class, SelectActiveOrganizationOnLogin::class);
+        // NE registruje se ovdje: Laravel 12 sam otkriva listenere u app/Listeners (handle(Login $e)),
+        // pa je eksplicitni Event::listen izvrsavao SelectActiveOrganizationOnLogin DVAPUT po prijavi.
+        // Test: tests/Unit/Events/ListenerRegistrationTest.
 
         // T806 / docs/agents/RECIPES.md "Recept: novi javni endpoint" tacka 2: anonimni pristup
         // ima rate limit po IP-u; hitni endpoint dobija blazi limit jer je blokiranje hitnog
