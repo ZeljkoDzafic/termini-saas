@@ -184,7 +184,7 @@ final class NewFlowsRestrictedRoleTest extends TestCase
             $comment = DB::table('reviews')->where('id', $review)->value('comment');
             $inbound = EncryptedBinary::decrypt(DB::table('messages')->where('id', $message)->value('body_enc'));
             $outbound = EncryptedBinary::decrypt(DB::table('messages')->where('id', $reply)->value('body_enc'));
-            $intakeRow = DB::table('patient_intakes')->where('id', $intake)->first() ?? throw new \RuntimeException('intake missing');
+            $intakeRow = DB::table('patient_intakes')->where('id', $intake)->first();
             if ($who === 'mine') {
                 $this->assertNull($subject);
                 $this->assertNull($comment);

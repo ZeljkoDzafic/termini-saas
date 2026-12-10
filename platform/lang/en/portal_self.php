@@ -43,5 +43,9 @@ return [
     'deposit_status_refunded' => 'Refunded',
     'deposit_status_forfeited' => 'Kept (late cancellation or no-show)',
     'deposit_status_expired' => 'Expired',
+    'filter_activity' => 'All activities',
+    'booking_intake_link' => 'Fill in a short form before your first visit',
+    'service_color' => 'Calendar colour',
+    'service_color_help' => 'Optional. Appointments for this service use this colour in the calendar.',
 
 ];

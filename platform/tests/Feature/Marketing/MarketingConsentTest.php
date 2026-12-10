@@ -20,6 +20,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -168,7 +169,8 @@ final class MarketingConsentTest extends TestCase
     public function test_whatsapp_recall_uses_approved_template_unchanged_and_points_to_the_opt_out_page(): void
     {
         $practice = $this->makeBookablePractice();
-        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'wa-'.substr((string) $practice['location']->id, 0, 8)])->save();
+        $slug = 'wa-'.strtolower(Str::random(10));
+        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => $slug])->save();
         $this->actAs($practice);
         $patient = $this->makePatient($practice['organization'], 'Tajno Ime');
         $appointment = $this->bookFor($practice, $patient, $this->tomorrowAt());
@@ -198,7 +200,7 @@ final class MarketingConsentTest extends TestCase
         // Stranica sa odjavom nudi i zakazivanje, pa je jedan link dovoljan za oba ishoda.
         $this->get($message->parameters[1])->assertOk()
             ->assertSee(__('marketing.optout_submit'))
-            ->assertSee(route('public.practice-profile', ['slug' => 'wa-'.substr((string) $practice['location']->id, 0, 8)]), false);
+            ->assertSee(route('public.practice-profile', ['slug' => $slug]), false);
     }
 
     public function test_opt_out_link_get_changes_nothing_and_post_revokes_all_purposes(): void

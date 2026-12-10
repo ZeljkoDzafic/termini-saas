@@ -43,5 +43,9 @@ return [
     'deposit_status_refunded' => 'Vraćen',
     'deposit_status_forfeited' => 'Zadržan (kasni otkaz ili nedolazak)',
     'deposit_status_expired' => 'Istekao',
+    'filter_activity' => 'Sve djelatnosti',
+    'booking_intake_link' => 'Popunite kratku formu prije prvog dolaska',
+    'service_color' => 'Boja u kalendaru',
+    'service_color_help' => 'Neobavezno. Termini ove usluge dobijaju tu boju u kalendaru.',
 
 ];

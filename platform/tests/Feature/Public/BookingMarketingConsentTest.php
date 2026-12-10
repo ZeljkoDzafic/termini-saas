@@ -6,10 +6,12 @@ namespace Tests\Feature\Public;
 
 use App\Livewire\Public\BookAppointment;
 use App\Models\MarketingConsent;
+use App\Models\PresetForm;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
@@ -43,6 +45,13 @@ final class BookingMarketingConsentTest extends TestCase
         $this->assertDatabaseHas('access_audit_logs', ['action' => 'marketing_consent.grant', 'resource_type' => 'marketing_consents']);
     }
 
+    public function test_confirmation_links_the_preset_intake_form_only_when_the_business_has_one(): void
+    {
+        $this->book(marketing: false)->assertDontSee(__('portal_self.booking_intake_link'));
+
+        $this->book(marketing: false, withIntakeForm: true)->assertSee(__('portal_self.booking_intake_link'));
+    }
+
     private string $organizationId = '';
 
     private function consentCount(): int
@@ -52,10 +61,15 @@ final class BookingMarketingConsentTest extends TestCase
         return MarketingConsent::query()->count();
     }
 
-    private function book(bool $marketing): Testable
+    private function book(bool $marketing, bool $withIntakeForm = false): Testable
     {
         $practice = $this->makeBookablePractice();
-        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'mk-'.substr((string) $practice['location']->id, 0, 8)])->save();
+
+        if ($withIntakeForm) {
+            PresetForm::create(['organization_id' => $practice['organization']->id, 'preset_key' => 'physio', 'form_key' => 'intake', 'definition' => ['title' => 'Prva posjeta', 'fields' => [['code' => 'visit_reason', 'label' => 'Razlog', 'type' => 'text']]]]);
+        }
+
+        $practice['location']->forceFill(['public_listed' => true, 'public_slug' => 'mk-'.strtolower(Str::random(10))])->save();
         $practice['service']->forceFill(['public' => true])->save();
         $this->organizationId = $practice['organization']->id;
         app(TenantContext::class)->forget();

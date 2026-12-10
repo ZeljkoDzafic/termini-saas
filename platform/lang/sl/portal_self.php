@@ -43,5 +43,9 @@ return [
     'deposit_status_refunded' => 'Vrnjen',
     'deposit_status_forfeited' => 'Zadržan (pozen preklic ali neprihod)',
     'deposit_status_expired' => 'Potekel',
+    'filter_activity' => 'Vse dejavnosti',
+    'booking_intake_link' => 'Izpolnite kratek obrazec pred prvim obiskom',
+    'service_color' => 'Barva v koledarju',
+    'service_color_help' => 'Neobvezno. Termini te storitve dobijo to barvo v koledarju.',
 
 ];

@@ -32,6 +32,9 @@
                 </div>
                 <h2 class="mt-5 text-2xl font-bold tracking-tight text-brand-950">{{ __($done['status'] === 'confirmed' ? 'ui.book_done_confirmed_title' : 'ui.book_done_requested_title') }}</h2>
                 <p class="mx-auto mt-3 max-w-md text-stone-600">{{ __($done['status'] === 'confirmed' ? 'ui.book_done_confirmed_body' : 'ui.book_done_requested_body', ['time' => $done['time'], 'practice' => $location->name]) }}</p>
+                @if (! empty($done['intake_url']))
+                    <p class="mt-6"><a href="{{ $done['intake_url'] }}" class="font-semibold text-brand-700 underline">{{ __('portal_self.booking_intake_link') }}</a></p>
+                @endif
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
                     @if ($patient)
                         <a href="{{ route('patient.portal') }}" class="nt-cta">{{ __('ui.book_portal_link') }}</a>

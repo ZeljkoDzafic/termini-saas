@@ -76,7 +76,7 @@ class BookAppointment extends Component
     /**
      * `deposit` je ispunjen kad termin ceka uplatu depozita (hostovana forma provajdera).
      *
-     * @var array{status: string, time: string, deposit?: array{method: string, url: string, fields: array<string, string>, amount: string, until: string, hours: int}}|null
+     * @var array{status: string, time: string, intake_url?: string|null, deposit?: array{method: string, url: string, fields: array<string, string>, amount: string, until: string, hours: int}}|null
      */
     public ?array $done = null;
 
@@ -210,6 +210,7 @@ class BookAppointment extends Component
         $this->done = [
             'status' => $appointment->status->value,
             'time' => $start->setTimezone($location->timezone)->translatedFormat('l, d.m.Y. \u H:i'),
+            'intake_url' => $booking->intakeFormUrl($location),
         ];
 
         // T-10: usluga sa depozitom ostavlja termin na cekanju do uplate depozita.
