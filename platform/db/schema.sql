@@ -901,7 +901,7 @@ CREATE TABLE marketing_consents (
   organization_id uuid NOT NULL REFERENCES organizations(id),
   patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
   purpose text NOT NULL CHECK (purpose IN ('birthday_greeting', 'recall')),
-  source text NOT NULL CHECK (source IN ('patient_portal', 'in_practice', 'legacy_import')),
+  source text NOT NULL CHECK (source IN ('patient_portal', 'in_practice', 'legacy_import', 'online_booking')),
   notice_version text NOT NULL,
   recorded_by_user_id uuid REFERENCES users(id),
   granted_at timestamptz NOT NULL DEFAULT now(),
@@ -1945,6 +1945,34 @@ ALTER TABLE marketing_consents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON marketing_consents
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000090: klijentski portal (cross-tenant, samo vlastiti redovi po termini.patient_identity_id).
+-- Finansijski podaci i termini: samo SELECT. marketing_consents: SELECT/INSERT/UPDATE, bez DELETE.
+CREATE POLICY patient_own_read ON appointments FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON client_packages FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON package_redemptions FOR SELECT
+  USING (EXISTS (SELECT 1 FROM client_packages cp WHERE cp.id = package_redemptions.client_package_id AND cp.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY patient_own_read ON appointment_deposits FOR SELECT
+  USING (EXISTS (SELECT 1 FROM appointments a WHERE a.id = appointment_deposits.appointment_id AND a.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY patient_own_read ON marketing_consents FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_insert ON marketing_consents FOR INSERT
+  WITH CHECK (
+    patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid
+    AND source IN ('patient_portal', 'online_booking')
+    AND revoked_at IS NULL AND revoked_by_user_id IS NULL
+    AND EXISTS (
+      SELECT 1 FROM practice_relationships pr
+      WHERE pr.organization_id = marketing_consents.organization_id
+        AND pr.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid
+        AND pr.status = 'active'
+    )
+  );
+CREATE POLICY patient_own_update ON marketing_consents FOR UPDATE
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid)
+  WITH CHECK (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)

@@ -20,7 +20,7 @@
         </div>
     @else
         <nav class="flex gap-2 border-b border-stone-200 mb-6" role="tablist">
-            @foreach (['appointments' => __('ui.portal_tab_appointments'), 'consents' => __('ui.portal_tab_consents'), 'access' => __('ui.portal_tab_access'), 'privacy' => __('privacy.panel_nav')] as $key => $label)
+            @foreach (['appointments' => __('ui.portal_tab_appointments'), 'packages' => __('portal_self.tab_packages'), 'consents' => __('ui.portal_tab_consents'), 'messages' => __('portal_self.tab_messages'), 'access' => __('ui.portal_tab_access'), 'privacy' => __('privacy.panel_nav')] as $key => $label)
                 <button type="button" wire:click="setTab('{{ $key }}')" role="tab"
                         @class([
                             'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition',
@@ -99,6 +99,74 @@
                     @endforeach
                 </div>
             @endif
+
+        @elseif ($tab === 'packages')
+            {{-- Paketi i avansi: samo za citanje (RLS: patient_own_read), izmjene i povrat radi biznis. --}}
+            <p class="mb-4 text-sm text-stone-600">{{ __('portal_self.readonly_note') }}</p>
+
+            <h2 class="mb-3 text-lg font-semibold text-stone-900">{{ __('portal_self.packages_title') }}</h2>
+            @forelse ($packages as $package)
+                <div class="mb-3 rounded-xl border border-stone-200 bg-white px-4 py-3" wire:key="pkg-{{ $package->id }}">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p class="font-medium text-stone-900">{{ $package->name }}</p>
+                            <p class="text-sm text-stone-600">{{ $package->organization?->public_name }}</p>
+                            <p class="mt-1 text-sm text-stone-700">{{ __('portal_self.package_remaining', ['remaining' => $package->sessions_remaining, 'total' => $package->sessions_total]) }}@if ($package->expires_at) · {{ __('portal_self.package_expires', ['date' => $package->expires_at->format('d.m.Y.')]) }}@endif</p>
+                        </div>
+                        <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700">{{ __('portal_self.package_status_'.$package->status->value) }}</span>
+                    </div>
+                    @if ($package->redemptions->isNotEmpty())
+                        <details class="mt-3 text-sm">
+                            <summary class="cursor-pointer text-stone-600">{{ __('portal_self.history_title') }}</summary>
+                            <ul class="mt-2 divide-y divide-stone-100">
+                                @foreach ($package->redemptions as $redemption)
+                                    <li class="flex justify-between gap-3 py-1.5 text-stone-700"><span>{{ __('portal_self.redemption_'.$redemption->type) }}</span><span class="text-stone-500">{{ $redemption->created_at->format('d.m.Y.') }} · {{ $redemption->balance_after }}</span></li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
+                </div>
+            @empty
+                <p class="text-stone-600">{{ __('portal_self.packages_none') }}</p>
+            @endforelse
+
+            <h2 class="mb-3 mt-8 text-lg font-semibold text-stone-900">{{ __('portal_self.deposits_title') }}</h2>
+            @forelse ($deposits as $deposit)
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3" wire:key="dep-{{ $deposit->id }}">
+                    <div>
+                        <p class="font-medium text-stone-900">{{ number_format((float) $deposit->amount, 2, ',', '.') }} {{ $deposit->currency }}</p>
+                        <p class="text-sm text-stone-600">{{ $deposit->organization?->public_name }}@if ($deposit->appointment?->slot->start) · {{ $deposit->appointment->slot->start->setTimezone(config('app.timezone'))->format('d.m.Y. H:i') }}@endif</p>
+                    </div>
+                    <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700">{{ __('portal_self.deposit_status_'.$deposit->status->value) }}</span>
+                </div>
+            @empty
+                <p class="text-stone-600">{{ __('portal_self.deposits_none') }}</p>
+            @endforelse
+
+        @elseif ($tab === 'messages')
+            <p class="mb-4 text-sm text-stone-600">{{ __('portal_self.marketing_intro') }}</p>
+
+            @forelse ($marketing as $entry)
+                <div class="mb-3 rounded-xl border border-stone-200 bg-white px-4 py-3" wire:key="mk-{{ $entry['organization']->id }}">
+                    <p class="font-medium text-stone-900">{{ $entry['organization']->public_name }}</p>
+                    <ul class="mt-2 divide-y divide-stone-100">
+                        @foreach ($entry['consents'] as $purpose => $consent)
+                            <li class="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+                                <span class="text-stone-800">{{ __('portal_self.purpose_'.$purpose) }}
+                                    <span class="block text-xs text-stone-500">{{ $consent ? __('portal_self.marketing_given', ['date' => $consent->granted_at->format('d.m.Y.')]) : __('portal_self.marketing_off') }}</span>
+                                </span>
+                                @if ($consent)
+                                    <button type="button" wire:click="revokeMarketing('{{ $entry['organization']->id }}', '{{ $purpose }}')" class="rounded-lg px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50">{{ __('portal_self.marketing_revoke') }}</button>
+                                @else
+                                    <button type="button" wire:click="grantMarketing('{{ $entry['organization']->id }}', '{{ $purpose }}')" class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700">{{ __('portal_self.marketing_grant') }}</button>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @empty
+                <p class="text-stone-600">{{ __('portal_self.marketing_none') }}</p>
+            @endforelse
 
         @elseif ($tab === 'consents')
             {{-- Klijent sam dijeli istoriju sa biznisom (consent_grant, "svi moji izvori"). --}}

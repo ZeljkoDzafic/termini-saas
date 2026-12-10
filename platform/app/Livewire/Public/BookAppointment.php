@@ -56,6 +56,9 @@ class BookAppointment extends Component
 
     public bool $privacy = false;
 
+    /** Neobavezan, zaseban pristanak na cestitke i pozive na ponovni termin (nikad unaprijed oznacen). */
+    public bool $marketing = false;
+
     /** Honeypot: ljudi ga ne vide, botovi ga popune. */
     public string $website = '';
 
@@ -193,6 +196,15 @@ class BookAppointment extends Component
             $this->error = __('ui.book_slot_taken');
 
             return;
+        }
+
+        if ($this->marketing && $appointment->patient_identity_id !== null) {
+            try {
+                $booking->recordMarketingConsent($location, $appointment->patient_identity_id);
+            } catch (Throwable $e) {
+                // Rezervacija je vec uspjela; pristanak se ne gubi tiho, ali ni ne ruši tok.
+                report($e);
+            }
         }
 
         $this->done = [

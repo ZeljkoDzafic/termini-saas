@@ -48,7 +48,7 @@ final class MarketingConsentService
 
     public function grant(string $patientIdentityId, string $source, string $purpose = MarketingConsent::PURPOSE_BIRTHDAY): MarketingConsent
     {
-        if (! in_array($source, [MarketingConsent::SOURCE_PORTAL, MarketingConsent::SOURCE_PRACTICE], true)) {
+        if (! in_array($source, [MarketingConsent::SOURCE_PORTAL, MarketingConsent::SOURCE_PRACTICE, MarketingConsent::SOURCE_ONLINE_BOOKING], true)) {
             throw new InvalidArgumentException("Nepoznat izvor pristanka: {$source}");
         }
 
@@ -139,7 +139,11 @@ final class MarketingConsentService
         return $this->active($patientIdentityId, $purpose) instanceof MarketingConsent;
     }
 
-    private function syncFlag(string $patientIdentityId): void
+    /**
+     * Uskladi izvedenu zastavicu `marketing_opt_in` (poziva se u kontekstu biznisa, i kad je pristanak
+     * upisao sam klijent kroz portal pod cross-tenant politikom).
+     */
+    public function syncFlag(string $patientIdentityId): void
     {
         $any = MarketingConsent::query()->active()->where('patient_identity_id', $patientIdentityId)->exists();
 

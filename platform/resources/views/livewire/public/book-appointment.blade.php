@@ -136,6 +136,11 @@
                                 <p class="text-sm text-stone-500">{{ __('ui.book_guest_note') }} <a href="{{ route('patient.login-page') }}" class="font-medium text-brand-700 underline">{{ __('ui.book_have_account') }}</a></p>
                             @endif
 
+                            <label class="flex items-start gap-3 text-sm text-stone-600">
+                                <input type="checkbox" wire:model="marketing" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
+                                <span>{{ __('portal_self.booking_marketing') }}</span>
+                            </label>
+
                             @if ($error)
                                 <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-red-200" role="alert">{{ $error }}</p>
                             @endif

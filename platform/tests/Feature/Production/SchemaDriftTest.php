@@ -104,10 +104,12 @@ final class SchemaDriftTest extends TestCase
 
     private function connect(?string $database): PDO
     {
-        $c = config('database.connections.'.config('database.default'));
-        $this->assertIsArray($c);
-        $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', $c['host'], $c['port'], $database ?? 'postgres');
+        $name = config('database.default');
+        $this->assertIsString($name);
+        /** @var array{host: string, port: string|int, username: string, password: string} $c */
+        $c = config('database.connections.'.$name);
+        $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', $c['host'], (string) $c['port'], $database ?? 'postgres');
 
-        return new PDO($dsn, (string) $c['username'], (string) $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return new PDO($dsn, $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 }

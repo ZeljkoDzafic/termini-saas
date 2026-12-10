@@ -15,12 +15,14 @@ use App\Domain\Clinical\Patient\PatientRegistrar;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Crm\ClientBookingGuard;
 use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
 use App\Enums\DepositStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\Location;
+use App\Models\MarketingConsent;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
 use App\Models\Provider;
@@ -235,6 +237,21 @@ final class PublicBookingService
      *
      * @param  \Closure(): TResult  $callback
      * @return TResult
+     */
+    /**
+     * Klijent je na formi za zakazivanje sam oznacio pristanak na cestitke i pozive na ponovni termin. Upisuje se u
+     * kontekstu biznisa kod kojeg zakazuje (izvor `online_booking`), uz audit; bez oznake se nista ne upisuje.
+     */
+    public function recordMarketingConsent(Location $location, string $patientIdentityId): void
+    {
+        $this->within($location, fn () => app(MarketingConsentService::class)->grantAll($patientIdentityId, MarketingConsent::SOURCE_ONLINE_BOOKING));
+    }
+
+    /**
+     * @template T
+     *
+     * @param  \Closure(): T  $callback
+     * @return T
      */
     private function within(Location $location, \Closure $callback): mixed
     {

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Patient;
 
+use App\Domain\Billing\PatientFinanceReader;
 use App\Domain\Consent\ConsentGrantService;
+use App\Domain\Notifications\Marketing\MarketingConsentService;
+use App\Domain\Notifications\Marketing\PatientMarketingConsentService;
 use App\Domain\Privacy\AccountDeletionBlockedException;
 use App\Domain\Privacy\AccountDeletionService;
 use App\Domain\Scheduling\AppointmentCannotBeCancelledException;
@@ -51,7 +54,7 @@ class PatientPortal extends Component
 
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['appointments', 'consents', 'access', 'privacy'], true) ? $tab : 'appointments';
+        $this->tab = in_array($tab, ['appointments', 'packages', 'consents', 'messages', 'access', 'privacy'], true) ? $tab : 'appointments';
         $this->notice = null;
     }
 
@@ -83,6 +86,34 @@ class PatientPortal extends Component
 
         app(ConsentGrantService::class)->revoke($grant);
         $this->notice = __('ui.portal_consent_revoked');
+    }
+
+    /**
+     * Klijent sam daje marketinski pristanak biznisu (namjena: rodjendan / ponovni termin). Odnos sa biznisom
+     * i vlasnistvo reda provjerava servis i baza (politike `patient_own_*`), ne parametar iz zahtjeva.
+     */
+    public function grantMarketing(string $organizationId, string $purpose): void
+    {
+        $patient = $this->patient();
+
+        if (! $patient instanceof PatientIdentity || ! array_key_exists($purpose, MarketingConsentService::NOTICE_VERSIONS)) {
+            return;
+        }
+
+        $changed = app(PatientMarketingConsentService::class)->grant($patient, $organizationId, $purpose);
+        $this->notice = $changed ? __('portal_self.marketing_granted') : __('portal_self.marketing_unchanged');
+    }
+
+    public function revokeMarketing(string $organizationId, string $purpose): void
+    {
+        $patient = $this->patient();
+
+        if (! $patient instanceof PatientIdentity || ! array_key_exists($purpose, MarketingConsentService::NOTICE_VERSIONS)) {
+            return;
+        }
+
+        $changed = app(PatientMarketingConsentService::class)->revoke($patient, $organizationId, $purpose);
+        $this->notice = $changed ? __('portal_self.marketing_revoked') : __('portal_self.marketing_unchanged');
     }
 
     /**
@@ -154,6 +185,7 @@ class PatientPortal extends Component
     public function render(): View
     {
         $patientId = $this->patientIdentityId();
+        $patient = $patientId !== null ? PatientIdentity::query()->find($patientId) : null;
 
         $reviewedIds = $patientId === null ? [] : CrossTenantAccess::forPatient($patientId, static fn (): array => array_values(array_filter(Review::withoutTenantScope()->where('patient_identity_id', $patientId)->pluck('appointment_id')->all(), 'is_string')));
 
@@ -163,6 +195,9 @@ class PatientPortal extends Component
             'consents' => $patientId === null ? [] : $this->consents($patientId),
             'accessLog' => $patientId === null ? [] : $this->accessLog($patientId),
             'reviewedIds' => $reviewedIds,
+            'marketing' => $patient instanceof PatientIdentity && $this->tab === 'messages' ? app(PatientMarketingConsentService::class)->overview($patient) : [],
+            'packages' => $patient instanceof PatientIdentity && $this->tab === 'packages' ? app(PatientFinanceReader::class)->packages($patient) : [],
+            'deposits' => $patient instanceof PatientIdentity && $this->tab === 'packages' ? app(PatientFinanceReader::class)->deposits($patient) : [],
             'pendingDeletion' => Auth::user() instanceof User ? app(AccountDeletionService::class)->open(Auth::user()) : null,
         ]);
     }
@@ -171,6 +206,13 @@ class PatientPortal extends Component
      * Globalni identitet klijenta iz PRIJAVLJENOG korisnika. Null znaci da je prijavljen nalog
      * osoblja (ista `users` tabela) — portal tada ne pokazuje nista, umjesto da pogadja.
      */
+    private function patient(): ?PatientIdentity
+    {
+        $id = $this->patientIdentityId();
+
+        return $id === null ? null : PatientIdentity::query()->find($id);
+    }
+
     private function patientIdentityId(): ?string
     {
         $user = Auth::user();
@@ -194,13 +236,13 @@ class PatientPortal extends Component
             $query->withoutGlobalScope('tenant');
         };
 
-        return array_values(Appointment::withoutTenantScope()
+        return CrossTenantAccess::forPatient($patientId, static fn (): array => array_values(Appointment::withoutTenantScope()
             ->with(['location' => $withoutTenant, 'organization', 'service' => $withoutTenant])
             ->where('patient_identity_id', $patientId)
             ->orderByRaw('lower(slot) desc')
             ->limit(50)
             ->get()
-            ->all());
+            ->all()));
     }
 
     /**
