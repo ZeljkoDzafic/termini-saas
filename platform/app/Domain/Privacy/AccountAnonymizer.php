@@ -62,7 +62,7 @@ final class AccountAnonymizer
         }
 
         foreach ($this->soleOwnedOrganizationIds($user) as $organizationId) {
-            $count = $this->inOrganization($organizationId, fn (): int => Appointment::query()
+            $count = $this->inOrganizationInt($organizationId, fn (): int => Appointment::query()
                 ->where('organization_id', $organizationId)
                 ->whereIn('status', array_map(static fn (AppointmentStatus $s): string => $s->value, self::upcomingStatuses()))
                 ->whereRaw('upper(slot) > now()')
@@ -191,7 +191,7 @@ final class AccountAnonymizer
                 continue;
             }
 
-            $counts['removed_notes'] += $this->inOrganization($organizationId, function () use ($organizationId, $identity): int {
+            $counts['removed_notes'] += $this->inOrganizationInt($organizationId, function () use ($organizationId, $identity): int {
                 $notes = DB::table('client_notes')
                     ->where('organization_id', $organizationId)
                     ->where('patient_identity_id', $identity->id)
@@ -291,12 +291,12 @@ final class AccountAnonymizer
     {
         $today = CarbonImmutable::now()->toDateString();
 
-        return OrganizationMembership::query()
+        return array_values(OrganizationMembership::query()
             ->where('user_id', $user->id)
             ->where('active_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $today))
             ->get()
-            ->all();
+            ->all());
     }
 
     /** Broji nadolazece termine klijenta kroz SVE biznise (po biznisu u RLS kontekstu). */
@@ -309,7 +309,7 @@ final class AccountAnonymizer
                 continue;
             }
 
-            $total += $this->inOrganization($organizationId, fn (): int => Appointment::query()
+            $total += $this->inOrganizationInt($organizationId, fn (): int => Appointment::query()
                 ->where('organization_id', $organizationId)
                 ->where('patient_identity_id', $identity->id)
                 ->whereIn('status', array_map(static fn (AppointmentStatus $s): string => $s->value, self::upcomingStatuses()))
@@ -324,6 +324,16 @@ final class AccountAnonymizer
     private static function upcomingStatuses(): array
     {
         return [AppointmentStatus::Requested, AppointmentStatus::Held, AppointmentStatus::Confirmed];
+    }
+
+    /**
+     * @param  Closure(): int  $callback
+     */
+    private function inOrganizationInt(string $organizationId, Closure $callback): int
+    {
+        $result = $this->inOrganization($organizationId, $callback);
+
+        return is_int($result) ? $result : 0;
     }
 
     /**

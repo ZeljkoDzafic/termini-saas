@@ -35,7 +35,7 @@ final class DocumentRetentionReviewTest extends TestCase
     {
         $expired = $this->markedDocument(CarbonImmutable::now()->subDay());
 
-        $this->artisan('documents:retention-review')
+        $this->artisanCommand('documents:retention-review')
             ->expectsOutputToContain('(dry-run): spremno za uklanjanje 1')
             ->assertSuccessful();
 
@@ -51,7 +51,7 @@ final class DocumentRetentionReviewTest extends TestCase
         $unmarked = $this->document();
         $otherOrgExpired = $this->markedDocument(CarbonImmutable::now()->subWeek());
 
-        $this->artisan('documents:retention-review', ['--apply' => true])
+        $this->artisanCommand('documents:retention-review', ['--apply' => true])
             ->expectsOutputToContain('apply')
             ->assertSuccessful();
 
@@ -79,10 +79,10 @@ final class DocumentRetentionReviewTest extends TestCase
     {
         $expired = $this->markedDocument(CarbonImmutable::now()->subDay());
 
-        $this->artisan('documents:retention-review', ['--apply' => true])->assertSuccessful();
+        $this->artisanCommand('documents:retention-review', ['--apply' => true])->assertSuccessful();
         $first = $this->retention($expired)['eligible_flagged_at'];
 
-        $this->artisan('documents:retention-review', ['--apply' => true])
+        $this->artisanCommand('documents:retention-review', ['--apply' => true])
             ->expectsOutputToContain('novo oznaceno 0')
             ->assertSuccessful();
 
@@ -99,7 +99,7 @@ final class DocumentRetentionReviewTest extends TestCase
             ->filter(fn ($event): bool => str_contains((string) $event->command, 'documents:retention-review'));
 
         $this->assertCount(1, $events);
-        $this->assertStringNotContainsString('--apply', (string) $events->first()->command, 'Scheduler je dry-run dok RETENTION_APPLY nije ukljucen.');
+        $this->assertStringNotContainsString('--apply', (string) $events->first()?->command, 'Scheduler je dry-run dok RETENTION_APPLY nije ukljucen.');
     }
 
     private function markedDocument(?CarbonImmutable $retainUntil): Document
@@ -145,8 +145,10 @@ final class DocumentRetentionReviewTest extends TestCase
     private function metadata(Document $document): array
     {
         $raw = DB::table('documents')->where('id', $document->id)->value('metadata');
+        /** @var array<string, mixed> $metadata */
+        $metadata = is_string($raw) ? (array) json_decode($raw, true, 512, JSON_THROW_ON_ERROR) : [];
 
-        return is_string($raw) ? (array) json_decode($raw, true, 512, JSON_THROW_ON_ERROR) : [];
+        return $metadata;
     }
 
     /**
@@ -155,7 +157,9 @@ final class DocumentRetentionReviewTest extends TestCase
     private function retention(Document $document): array
     {
         $retention = $this->metadata($document)['retention'] ?? [];
+        /** @var array<string, mixed> $result */
+        $result = is_array($retention) ? $retention : [];
 
-        return is_array($retention) ? $retention : [];
+        return $result;
     }
 }

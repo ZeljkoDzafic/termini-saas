@@ -44,7 +44,7 @@ final class DocumentRetentionReportTest extends TestCase
         [$org, $patient, $doc] = $this->markedDocument(CarbonImmutable::now()->subDay());
         $this->markedDocument(CarbonImmutable::now()->addYear());
 
-        $row = collect(app(RetentionReport::class)->rows())->firstWhere('organization_id', $org->id);
+        $row = $this->rowFor($org->id);
         $this->assertSame(1, $row['marked']);
         $this->assertSame(1, $row['eligible']);
         $this->assertSame(0, $row['flagged']);
@@ -61,9 +61,8 @@ final class DocumentRetentionReportTest extends TestCase
         [$orgA] = $this->markedDocument(CarbonImmutable::now()->subDay());
         [$orgB] = $this->markedDocument(null);
 
-        $rows = collect(app(RetentionReport::class)->rows());
-        $this->assertSame(1, $rows->firstWhere('organization_id', $orgA->id)['eligible']);
-        $this->assertSame(0, $rows->firstWhere('organization_id', $orgB->id)['eligible'], 'Bez retain_until nikad nije spreman.');
+        $this->assertSame(1, $this->rowFor($orgA->id)['eligible']);
+        $this->assertSame(0, $this->rowFor($orgB->id)['eligible'], 'Bez retain_until nikad nije spreman.');
     }
 
     public function test_only_platform_admin_sees_the_overview(): void
@@ -85,7 +84,7 @@ final class DocumentRetentionReportTest extends TestCase
         $events = collect(app(Schedule::class)->events())->filter(fn ($e): bool => str_contains((string) $e->command, 'documents:retention-review'));
 
         $this->assertCount(1, $events);
-        $this->assertStringNotContainsString('--apply', (string) $events->first()->command);
+        $this->assertStringNotContainsString('--apply', (string) $events->first()?->command);
     }
 
     public function test_account_deletion_and_retention_do_not_conflict(): void
@@ -149,8 +148,25 @@ final class DocumentRetentionReportTest extends TestCase
     private function retention(Document $document): array
     {
         $raw = DB::table('documents')->where('id', $document->id)->value('metadata');
+        /** @var array<string, mixed> $metadata */
         $metadata = is_string($raw) ? (array) json_decode($raw, true, 512, JSON_THROW_ON_ERROR) : [];
+        $retention = $metadata['retention'] ?? null;
 
-        return is_array($metadata['retention'] ?? null) ? $metadata['retention'] : [];
+        /** @var array<string, mixed> $result */
+        $result = is_array($retention) ? $retention : [];
+
+        return $result;
+    }
+
+    /** @return array{organization_id: string, organization: string, marked: int, eligible: int, flagged: int, next_retain_until: string|null} */
+    private function rowFor(string $organizationId): array
+    {
+        foreach (app(RetentionReport::class)->rows() as $row) {
+            if ($row['organization_id'] === $organizationId) {
+                return $row;
+            }
+        }
+
+        $this->fail('Biznis nije u izvjestaju.');
     }
 }

@@ -51,7 +51,9 @@ final class StaffTotpTest extends TestCase
 
     private function orgOf(User $user): string
     {
-        return (string) OrganizationMembership::query()->where('user_id', $user->id)->value('organization_id');
+        $id = OrganizationMembership::query()->where('user_id', $user->id)->value('organization_id');
+
+        return is_string($id) ? $id : '';
     }
 
     public function test_both_panels_offer_totp_with_recovery(): void

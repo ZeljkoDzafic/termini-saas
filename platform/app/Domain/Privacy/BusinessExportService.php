@@ -95,10 +95,13 @@ final class BusinessExportService
      */
     private function rows(string $table, string $organizationId, array $columns): array
     {
-        return array_values(array_map(
+        /** @var list<array<string, mixed>> $rows */
+        $rows = array_values(array_map(
             static fn (object $row): array => (array) $row,
             DB::table($table)->where('organization_id', $organizationId)->orderBy('id')->get($columns)->all(),
         ));
+
+        return $rows;
     }
 
     /**
@@ -140,6 +143,9 @@ final class BusinessExportService
             ->orderBy('created_at')
             ->get(['id', 'location_id', 'patient_identity_id', 'provider_id', 'service_id', 'status', 'source', 'created_at', DB::raw('lower(slot) as starts_at'), DB::raw('upper(slot) as ends_at')]);
 
-        return array_values(array_map(static fn (object $row): array => (array) $row, $rows->all()));
+        /** @var list<array<string, mixed>> $out */
+        $out = array_values(array_map(static fn (object $row): array => (array) $row, $rows->all()));
+
+        return $out;
     }
 }

@@ -32,7 +32,7 @@ final class AccountDeletionMail extends Mailable implements ShouldQueue
         public readonly ?CarbonImmutable $date,
         ?string $locale = null,
     ) {
-        $this->locale($locale ?? config('app.locale'));
+        $this->locale($locale ?? config()->string('app.locale'));
     }
 
     public function envelope(): Envelope
@@ -46,7 +46,7 @@ final class AccountDeletionMail extends Mailable implements ShouldQueue
             'stage' => $this->stage,
             'url' => $this->url,
             'date' => $this->date?->timezone('Europe/Sarajevo')->format('d.m.Y. H:i'),
-            'minutes' => (int) config('privacy.deletion_confirm_minutes', 60),
+            'minutes' => config()->integer('privacy.deletion_confirm_minutes', 60),
         ]);
     }
 }

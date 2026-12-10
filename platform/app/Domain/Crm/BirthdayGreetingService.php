@@ -14,6 +14,7 @@ use App\Models\Organization;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -50,7 +51,7 @@ final class BirthdayGreetingService
         $records = OrganizationPatientRecord::query()
             ->where('status', 'active')
             // Samo uz VAZECI pristanak za namjenu rodjendanske cestitke (marketing_consents, port iz dental-saas PX-13).
-            ->whereExists(fn ($q) => $q->select(DB::raw(1))
+            ->whereExists(fn (Builder $q) => $q->select(DB::raw(1))
                 ->from('marketing_consents as mc')
                 ->whereColumn('mc.patient_identity_id', 'organization_patient_records.patient_identity_id')
                 ->whereColumn('mc.organization_id', 'organization_patient_records.organization_id')

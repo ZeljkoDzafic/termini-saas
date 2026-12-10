@@ -24,7 +24,7 @@ final class OpenApiContractTest extends TestCase
         }
 
         $missing = [];
-        foreach (Route::getRoutes() as $route) {
+        foreach (Route::getRoutes()->getRoutes() as $route) {
             $uri = $route->uri();
             $isApi = preg_match('#^(public|patient|patients|staff|integration)/#', $uri) === 1 && ! str_starts_with($uri, 'patient/login');
             $exempt = collect(self::EXEMPT_PREFIXES)->contains(fn (string $p): bool => str_starts_with($uri, $p));

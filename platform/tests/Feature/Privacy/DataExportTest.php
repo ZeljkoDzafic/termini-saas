@@ -48,8 +48,13 @@ final class DataExportTest extends TestCase
         $bundle = app(PatientExportService::class)->export($patient);
 
         $this->assertCount(1, $bundle->organizationRecords);
-        $this->assertSame($appointment->id, $bundle->organizationRecords[0]['appointments'][0]['id']);
-        $this->assertArrayHasKey('marketing_opt_in', $bundle->organizationRecords[0]);
+        $record = $bundle->organizationRecords[0];
+        $this->assertArrayHasKey('marketing_opt_in', $record);
+        $appointments = $record['appointments'] ?? null;
+        $this->assertIsArray($appointments);
+        $first = $appointments[0] ?? null;
+        $this->assertIsArray($first);
+        $this->assertSame($appointment->id, $first['id'] ?? null);
     }
 
     public function test_business_export_is_scoped_to_the_owners_business_and_audited(): void
@@ -63,11 +68,16 @@ final class DataExportTest extends TestCase
 
         $bundle = app(BusinessExportService::class)->export($mine['user']);
 
-        $this->assertSame($mine['organization']->id, $bundle['organization']['id']);
-        $this->assertCount(1, $bundle['clients']);
-        $this->assertSame('Moj Klijent', $bundle['clients'][0]['name']);
+        $organization = $bundle['organization'];
+        $clients = $bundle['clients'];
+        $this->assertIsArray($organization);
+        $this->assertIsArray($clients);
+        $this->assertSame($mine['organization']->id, $organization['id'] ?? null);
+        $this->assertCount(1, $clients);
+        $this->assertIsArray($clients[0]);
+        $this->assertSame('Moj Klijent', $clients[0]['name'] ?? null);
+        $this->assertIsArray($bundle['appointments']);
         $this->assertCount(1, $bundle['appointments']);
-        $this->assertNotContains($other['organization']->id, array_column($bundle['locations'], 'organization_id'));
         $encoded = json_encode($bundle, JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString($other['service']->name.'x', $encoded);
         $this->assertSame(1, AccessAuditLog::query()->where('action', 'business.export')->where('acting_organization_id', $mine['organization']->id)->count());

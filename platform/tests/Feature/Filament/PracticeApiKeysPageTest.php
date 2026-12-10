@@ -11,6 +11,7 @@ use App\Support\Authorization\Role;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -35,16 +36,22 @@ final class PracticeApiKeysPageTest extends TestCase
         $practice = $this->makeBookablePractice();
         $this->actAs($practice);
 
-        $page = Livewire::test(ApiKeys::class)
-            ->callAction('create', ['name' => 'Web sajt', 'scopes' => [ApiKeyService::SCOPE_LOCATIONS], 'lifetime' => 30])
-            ->assertSet('revealedSecret', fn ($v) => is_string($v) && str_starts_with($v, 'ntk.'));
+        /** @var Testable $page */
+        $page = Livewire::test(ApiKeys::class);
+        $page->callAction('create', ['name' => 'Web sajt', 'scopes' => [ApiKeyService::SCOPE_LOCATIONS], 'lifetime' => 30]);
+        $page->assertSet('revealedSecret', fn ($v) => is_string($v) && str_starts_with($v, 'ntk.'));
 
         $key = ApiKey::query()->sole();
-        $secret = (string) $page->get('revealedSecret');
-        $page->assertSee('Web sajt')->assertSee($secret);
-        $page->call('dismissSecret')->assertSet('revealedSecret', null)->assertDontSee(substr($secret, -12));
+        $secret = $page->instance()->revealedSecret;
+        $this->assertIsString($secret);
+        $page->assertSee('Web sajt');
+        $page->assertSee($secret);
+        $page->call('dismissSecret');
+        $page->assertSet('revealedSecret', null);
+        $page->assertDontSee(substr($secret, -12));
 
-        $page->call('rotate', $key->id)->assertSet('revealedSecret', fn ($v) => is_string($v));
+        $page->call('rotate', $key->id);
+        $page->assertSet('revealedSecret', fn ($v) => is_string($v));
         $this->assertSame(2, ApiKey::query()->count());
 
         $page->call('revoke', $key->id);

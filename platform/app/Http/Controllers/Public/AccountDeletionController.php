@@ -26,9 +26,9 @@ final class AccountDeletionController
 
     public function request(Request $request, AccountDeletionService $service): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'string', 'max:254']]);
+        $request->validate(['email' => ['required', 'string', 'max:254']]);
 
-        $service->requestByEmail($data['email']);
+        $service->requestByEmail($request->string('email')->toString());
 
         // Isti odgovor za postojecu i nepostojecu adresu, bez obzira na ishod.
         return redirect()->route('account-deletion.form')->with('account_deletion_sent', true);

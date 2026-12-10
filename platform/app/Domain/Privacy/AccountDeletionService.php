@@ -41,7 +41,7 @@ final class AccountDeletionService
 
     public static function graceDays(): int
     {
-        return (int) config('privacy.deletion_grace_days', 14);
+        return config()->integer('privacy.deletion_grace_days', 14);
     }
 
     /**
@@ -88,7 +88,7 @@ final class AccountDeletionService
 
         $url = URL::temporarySignedRoute(
             'account-deletion.confirm',
-            now()->addMinutes((int) config('privacy.deletion_confirm_minutes', 60)),
+            now()->addMinutes(config()->integer('privacy.deletion_confirm_minutes', 60)),
             ['deletionRequest' => $request->id],
         );
 

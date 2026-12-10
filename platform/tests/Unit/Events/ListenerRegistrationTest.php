@@ -60,9 +60,12 @@ final class ListenerRegistrationTest extends TestCase
         return $this->occurrences(app('events')->getRawListeners()[$event] ?? [], $class);
     }
 
-    /** @param array<int, mixed> $entries */
-    private function occurrences(array $entries, string $class): int
+    private function occurrences(mixed $entries, string $class): int
     {
+        if (! is_array($entries)) {
+            return 0;
+        }
+
         return count(array_filter($entries, static function (mixed $entry) use ($class): bool {
             return is_string($entry) && ($entry === $class || str_starts_with($entry, $class.'@'));
         }));

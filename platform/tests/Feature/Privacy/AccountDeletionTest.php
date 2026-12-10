@@ -75,9 +75,9 @@ final class AccountDeletionTest extends TestCase
         $this->assertSame(AccountDeletionRequest::AWAITING, $request->fresh()?->status);
 
         $this->post($url)->assertOk()->assertSee(__('privacy.scheduled_title'));
-        $fresh = $request->fresh();
-        $this->assertSame(AccountDeletionRequest::SCHEDULED, $fresh?->status);
-        $this->assertNotNull($fresh?->scheduled_for);
+        $fresh = $request->refresh();
+        $this->assertSame(AccountDeletionRequest::SCHEDULED, $fresh->status);
+        $this->assertNotNull($fresh->scheduled_for);
         Mail::assertQueued(AccountDeletionMail::class, fn (AccountDeletionMail $m): bool => $m->stage === AccountDeletionMail::SCHEDULED);
 
         // Drugi POST istim linkom je nevazeci (jednokratno).
@@ -164,10 +164,10 @@ final class AccountDeletionTest extends TestCase
         $this->travel(AccountDeletionService::graceDays() + 1)->days();
         $this->artisanCommand('accounts:process-deletions')->assertSuccessful();
 
-        $freshUser = $user->fresh();
-        $this->assertNull($freshUser?->email);
-        $this->assertNull($freshUser?->phone);
-        $this->assertFalse(Hash::check('lozinka123', (string) $freshUser?->password_hash));
+        $freshUser = $user->refresh();
+        $this->assertNull($freshUser->email);
+        $this->assertNull($freshUser->phone);
+        $this->assertFalse(Hash::check('lozinka123', (string) $freshUser->password_hash));
 
         $freshIdentity = $identity->fresh();
         $this->assertNull($freshIdentity?->user_id);
@@ -195,9 +195,9 @@ final class AccountDeletionTest extends TestCase
         $request = $this->awaiting($user);
         $this->post($this->confirmUrl($request))->assertOk()->assertSee(__('privacy.blocked_upcoming_appointments'));
 
-        $fresh = $request->fresh();
-        $this->assertSame(AccountDeletionRequest::BLOCKED, $fresh?->status);
-        $this->assertSame('upcoming_appointments', $fresh?->blocked_reason);
+        $fresh = $request->refresh();
+        $this->assertSame(AccountDeletionRequest::BLOCKED, $fresh->status);
+        $this->assertSame('upcoming_appointments', $fresh->blocked_reason);
         $this->assertNotNull($user->fresh()?->email);
     }
 

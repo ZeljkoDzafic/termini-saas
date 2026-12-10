@@ -7,9 +7,16 @@ namespace Tests\Feature\Integration;
 use App\Domain\Integration\ApiKeyService;
 use App\Models\AccessAuditLog;
 use App\Models\ApiKey;
+use App\Models\Location;
+use App\Models\Organization;
+use App\Models\Provider;
+use App\Models\ProviderEngagement;
+use App\Models\Service;
+use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
@@ -31,7 +38,10 @@ final class ApiKeyTest extends TestCase
         parent::tearDown();
     }
 
-    /** @return array{0: array<string, mixed>, 1: array{key: ApiKey, secret: string}} */
+    /**
+     * @param  list<string>  $scopes
+     * @return array{0: array{organization: Organization, user: User, location: Location, provider: Provider, engagement: ProviderEngagement, service: Service}, 1: array{key: ApiKey, secret: string}}
+     */
     private function practiceWithKey(array $scopes = [ApiKeyService::SCOPE_LOCATIONS, ApiKeyService::SCOPE_APPOINTMENTS]): array
     {
         $practice = $this->makeBookablePractice();
@@ -40,6 +50,7 @@ final class ApiKeyTest extends TestCase
         return [$practice, app(ApiKeyService::class)->issue('Web sajt', $scopes, null)];
     }
 
+    /** @return TestResponse<JsonResponse> */
     private function call_(string $url, string $secret): TestResponse
     {
         app(TenantContext::class)->forget();
@@ -70,8 +81,10 @@ final class ApiKeyTest extends TestCase
 
         $response = $this->call_('/integration/appointments?date='.$this->tomorrowAt('10:00')->toDateString(), $issued['secret'])->assertOk();
         $response->assertJsonCount(1, 'data');
-        $this->assertStringNotContainsString('Tajni', $response->getContent());
-        $this->assertArrayNotHasKey('patient_name', $response->json('data.0'));
+        $this->assertStringNotContainsString('Tajni', (string) $response->getContent());
+        $first = $response->json('data.0');
+        $this->assertIsArray($first);
+        $this->assertArrayNotHasKey('patient_name', $first);
     }
 
     public function test_missing_wrong_tampered_expired_and_revoked_keys_get_the_same_401(): void
@@ -114,7 +127,9 @@ final class ApiKeyTest extends TestCase
         $this->call_('/integration/locations', $forged)->assertUnauthorized();
 
         // Kljuc A vraca samo lokacije A.
-        $ids = collect($this->call_('/integration/locations', $issuedA['secret'])->assertOk()->json('data'))->pluck('id')->all();
+        $data = $this->call_('/integration/locations', $issuedA['secret'])->assertOk()->json('data');
+        $this->assertIsArray($data);
+        $ids = array_column($data, 'id');
         $this->assertNotContains($practiceB['location']->id, $ids);
     }
 

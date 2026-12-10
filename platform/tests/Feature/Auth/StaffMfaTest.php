@@ -164,7 +164,7 @@ final class StaffMfaTest extends TestCase
     {
         $target = User::query()->create(['email' => 'cli-'.Str::random(6).'@example.test', 'password_hash' => Hash::make('tajna-lozinka')])->refresh();
 
-        $this->artisan('users:mfa', ['email' => $target->email, 'mode' => 'always'])->assertSuccessful();
+        $this->artisanCommand('users:mfa', ['email' => $target->email, 'mode' => 'always'])->assertSuccessful();
 
         $row = AccessAuditLog::query()->where('action', 'user.mfa_policy_changed')->where('resource_id', $target->id)->first();
         $this->assertNotNull($row);
