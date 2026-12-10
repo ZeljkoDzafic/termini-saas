@@ -13,7 +13,7 @@ use Illuminate\Foundation\Vite;
  * Zajednicki vizuelni sloj oba Filament panela (Practice, Platform): Termini dizajn sistem
  * (docs/design/DESIGN-SYSTEM.md, resources/css/filament/panel.css), lokalni font i lokalni avatar.
  *
- * Nista od ovoga ne salje zahtjev trecoj strani: font je self-hosted Inter (Vite), a avatar je
+ * Nista od ovoga ne salje zahtjev trecoj strani: font je self-hosted DM Sans + Bricolage Grotesque (Vite), a avatar je
  * inline SVG (InitialsAvatarProvider). Filament podrazumijevano koristi Bunny Fonts i ui-avatars.com.
  */
 final class PanelDesign
@@ -27,7 +27,7 @@ final class PanelDesign
     {
         return $panel
             // LocalFontProvider bez URL-a ne ispisuje <link>; @font-face dolazi iz panel.css.
-            ->font('Inter Variable', provider: LocalFontProvider::class)
+            ->font('DM Sans Variable', provider: LocalFontProvider::class)
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->renderHook(
                 PanelsRenderHook::STYLES_AFTER,

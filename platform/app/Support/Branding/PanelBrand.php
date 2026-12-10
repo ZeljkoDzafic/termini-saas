@@ -15,7 +15,7 @@ use Illuminate\Support\HtmlString;
  * Tri stvari koje ovdje NISU proizvoljne:
  *
  * 1. Vraca se `Htmlable`, ne string. Filament string tretira kao URL slike i umota ga u
- *    `<img src="...">`, pa se umjesto znaka vidio samo alt tekst ("Termini — biznis logo").
+ *    `<img src="...">`, pa se umjesto znaka vidio samo alt tekst ("NađiTermin — biznis logo").
  *    Za `Htmlable` isti sablon ispisuje sadrzaj kao inline HTML.
  *
  * 2. Boja i velicina idu kroz `style`, ne kroz Tailwind klase. Panel ucitava ISKLJUCIVO Filamentov
@@ -48,7 +48,7 @@ final class PanelBrand
         return new HtmlString(Blade::render(
             <<<'BLADE'
             <x-brand-mark class="" style="height: 100%; width: auto; flex: none; color: var(--primary-600)" />
-            <span style="align-self: center; margin-inline-start: 0.5rem; letter-spacing: -0.035em; font-weight: 650; font-size: 1.125rem; white-space: nowrap">{{ $name }}</span>
+            <span style="align-self: center; margin-inline-start: 0.5rem; font-family: var(--dh-font-display, inherit); letter-spacing: -0.035em; font-weight: 750; font-size: 1.25rem; white-space: nowrap">{{ $name }}</span>
             BLADE,
             ['name' => Config::string('app.name')],
         ));
