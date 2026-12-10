@@ -202,9 +202,6 @@ final class DemoSeeder extends Seeder
     ];
 
     /**
-     * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, katalog: string, team: list<array{0: string, 1: string}>}  $spec
-     */
-    /**
      * Demo biznisi rade na najvecem planu (aktivna pretplata bez kraja perioda): bez toga bi
      * dobili `free` ogranicenja (jedan clan tima) i seeder bi pukao na drugom clanu tima.
      */
@@ -216,6 +213,9 @@ final class DemoSeeder extends Seeder
         ));
     }
 
+    /**
+     * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, katalog: string, team: list<array{0: string, 1: string}>}  $spec
+     */
     private function dodatniBiznis(array $spec): void
     {
         $organizacija = Organization::query()->updateOrCreate(
