@@ -909,6 +909,24 @@ CREATE TABLE marketing_consents (
 );
 CREATE UNIQUE INDEX marketing_consents_active_idx ON marketing_consents (organization_id, patient_identity_id, purpose) WHERE revoked_at IS NULL;
 
+-- Migracija 0001_01_01_000083: API kljucevi po biznisu (samo SHA-256 tajne; RLS u sekciji 13).
+CREATE TABLE api_keys (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL,
+  prefix text NOT NULL,
+  key_hash text NOT NULL,
+  scopes jsonb NOT NULL DEFAULT '[]',
+  rate_limit_per_minute integer NOT NULL DEFAULT 60 CHECK (rate_limit_per_minute BETWEEN 1 AND 600),
+  expires_at timestamptz NOT NULL,
+  last_used_at timestamptz,
+  revoked_at timestamptz,
+  created_by_user_id uuid REFERENCES users(id),
+  rotated_from_id uuid REFERENCES api_keys(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX api_keys_org_idx ON api_keys (organization_id, revoked_at);
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
@@ -1911,6 +1929,12 @@ CREATE POLICY tenant_isolation ON intake_consents
 ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON commission_rules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE api_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON api_keys
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

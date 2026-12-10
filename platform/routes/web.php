@@ -6,6 +6,7 @@ use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
 use App\Http\Controllers\Public\AccountDeletionController;
+use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\DepositPaymentController;
@@ -38,7 +39,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingPageController::class)->name('home');
 
 Route::get('/sitemap.xml', function () {
-    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust')];
+    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
     $slugs = Location::withoutTenantScope()->where('public_listed', true)->whereNotNull('public_slug')->orderBy('public_slug')->limit(5000)->pluck('public_slug');
 
     foreach ($slugs as $slug) {
@@ -178,6 +179,10 @@ Route::middleware(['signed', 'throttle:public'])->group(function (): void {
     Route::get('/odjava-poruka/{organization}/{identity}', [MarketingOptOutController::class, 'show'])->whereUuid(['organization', 'identity'])->name('marketing.optout');
     Route::post('/odjava-poruka/{organization}/{identity}', [MarketingOptOutController::class, 'store'])->whereUuid(['organization', 'identity'])->name('marketing.optout.store');
 });
+
+// Javna API dokumentacija generisana iz openapi.yaml (nikad rucno pisana lista); sirovi ugovor je na /api-docs/openapi.yaml.
+Route::get('/api-docs', [ApiDocsController::class, 'index'])->middleware('throttle:public')->name('public.api-docs');
+Route::get('/api-docs/openapi.yaml', [ApiDocsController::class, 'contract'])->middleware('throttle:public')->name('public.api-docs.contract');
 
 Route::view('/privatnost-i-sigurnost', 'public.trust')->name('public.trust');
 

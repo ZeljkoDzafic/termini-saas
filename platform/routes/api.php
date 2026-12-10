@@ -30,6 +30,9 @@ require __DIR__.'/patients.php';
 // organizacija kao eksplicitan parametar; vidi komentar u samom fajlu.
 require __DIR__.'/staff.php';
 
+// Integracioni API biznisa: autentikacija API kljucem (api.key:<dozvola>), ne Sanctum tokenom i ne sesijom.
+require __DIR__.'/integration.php';
+
 // Callback platnog provajdera — NEAUTENTIKOVAN vanjski POST. Namjerno u api.php, ne web.php:
 // "web" grupa bi vanjski POST bez CSRF tokena odbila sa 419 i callback nikad ne bi stigao.
 // Potpis se verifikuje PRIJE ijedne izmjene stanja (vidi PaymentCallbackController).

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuditRequest;
+use App\Http\Middleware\AuthenticateApiKey;
 use App\Http\Middleware\RequireTenant;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
@@ -76,6 +77,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => ResolveTenant::class,
             'tenant.required' => RequireTenant::class,
             'cache.control' => SetCacheControlHeader::class,
+            // Integracioni API biznisa (port iz dental-saas PX-43): api.key:<dozvola>
+            'api.key' => AuthenticateApiKey::class,
             // ADR-0018: Laravel 11+ NE registruje Sanctumove middleware aliase automatski (u
             // starijim verzijama je to radio Kernel::$middlewareAliases). Bez ovoga
             // `abilities:staff` u routes/staff.php baca "Target class [abilities] does not

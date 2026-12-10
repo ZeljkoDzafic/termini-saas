@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Authorization\Support;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
+use App\Models\ApiKey;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\BookingLink;
@@ -348,6 +349,15 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'type' => 'percent',
                 'value' => '10.00',
+            ]),
+            ApiKey::class => ApiKey::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test kljuc',
+                'prefix' => 'abcd1234',
+                'key_hash' => hash('sha256', 'test-secret'),
+                'scopes' => ['locations:read'],
+                'expires_at' => CarbonImmutable::now()->addDays(30),
+                'created_at' => CarbonImmutable::now(),
             ]),
             MarketingConsent::class => MarketingConsent::create([
                 'organization_id' => $organizationId,
