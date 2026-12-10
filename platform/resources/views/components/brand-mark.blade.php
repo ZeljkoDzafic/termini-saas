@@ -1,11 +1,13 @@
 @props(['class' => 'h-9 w-9'])
 
 {{--
-    Termini brand mark: calendar + check. Same file used in header/footer/icon contexts.
-    Color inherits via currentColor so it works on light and dark backgrounds.
+    Termini znak: indigo plocica sa "T" slozenim od dva termin-bloka i koralnom tackom (zauzet
+    termin). Boja plocice nasljedjuje currentColor pa radi na svijetloj i tamnoj podlozi.
+    Geometrija je ista kao public/icons/icon.svg (512 -> 32 jedinica); PNG ikone se crtaju iz nje.
 --}}
 <svg {{ $attributes->merge(['class' => $class]) }} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <rect x="4.5" y="6.5" width="23" height="21" rx="6" fill="currentColor"/>
-    <path d="M10 4.5v4M22 4.5v4M8 11.5h16" stroke="#fff" stroke-opacity=".72" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="m11.2 18 3.2 3.3 6.4-6.8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect width="32" height="32" rx="7" fill="currentColor"/>
+    <rect x="7.5" y="9.25" width="17" height="4.5" rx="2.25" fill="#fff"/>
+    <rect x="13.75" y="9.25" width="4.5" height="13.5" rx="2.25" fill="#fff"/>
+    <circle cx="22" cy="21" r="2.25" fill="#ff8a68"/>
 </svg>
