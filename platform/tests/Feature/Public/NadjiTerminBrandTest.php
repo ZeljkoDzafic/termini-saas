@@ -33,7 +33,9 @@ final class NadjiTerminBrandTest extends TestCase
 
         $this->assertIsArray($manifest);
         $this->assertSame('NađiTermin', $manifest['name']);
-        $purposes = array_column($manifest['icons'], 'purpose');
+        $icons = $manifest['icons'] ?? [];
+        $this->assertIsArray($icons);
+        $purposes = array_column($icons, 'purpose');
         $this->assertContains('maskable', $purposes);
     }
 
