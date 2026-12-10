@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Throwable;
@@ -125,6 +126,7 @@ final class DeployCheck extends Command
         $this->checkRlsIsFailClosed();
         $this->checkAuditPartitions();
         $this->checkRedis();
+        $this->checkPrivacyJobs();
 
         $this->newLine();
 
@@ -292,6 +294,29 @@ final class DeployCheck extends Command
         $this->components->warn(
             'Bez RLS (izolacija samo Eloquent scope + policy, vidi docs/product/RLS-COVERAGE.md): '.implode(', ', self::SCOPE_ONLY_TABLES)
         );
+    }
+
+    /**
+     * Privatnost (port iz dental-saas): zakazani poslovi za brisanje naloga, retention i ponovni termin moraju postojati
+     * u rasporedu; politika TOTP-a za vlasnika i retention `--apply` su odluke, pa samo upozoravaju.
+     */
+    private function checkPrivacyJobs(): void
+    {
+        $this->components->info('Privatnost i zakazani poslovi');
+
+        $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
+
+        foreach (['accounts:process-deletions', 'documents:retention-review', 'clients:recall-invites'] as $command) {
+            $this->assert("{$command} je u rasporedu", $commands->contains(fn (string $c): bool => str_contains($c, $command)));
+        }
+
+        if (config('auth.owner_totp_required') !== true) {
+            $this->components->warn('STAFF_OWNER_TOTP_REQUIRED nije ukljucen: TOTP za vlasnika je preporuka, ne obaveza (odluka vlasnika proizvoda, T-0002).');
+        }
+
+        if (config('retention.apply') !== true) {
+            $this->components->warn('RETENTION_APPLY=false: retention prolaz samo broji (dry-run). Rokovi cuvanja nisu potvrdjeni.');
+        }
     }
 
     private function checkAuditPartitions(): void

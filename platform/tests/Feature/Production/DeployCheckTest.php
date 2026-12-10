@@ -55,4 +55,17 @@ final class DeployCheckTest extends TestCase
             $this->assertGreaterThan(0, (int) $row->policies, $row->relname.' nema nijednu politiku.');
         }
     }
+
+    public function test_gate_reports_privacy_jobs_as_scheduled_and_warns_about_open_decisions(): void
+    {
+        config(['auth.owner_totp_required' => false, 'retention.apply' => false]);
+
+        $this->artisanCommand('deploy:check')
+            ->expectsOutputToContain('accounts:process-deletions je u rasporedu')
+            ->expectsOutputToContain('documents:retention-review je u rasporedu')
+            ->expectsOutputToContain('clients:recall-invites je u rasporedu')
+            ->expectsOutputToContain('STAFF_OWNER_TOTP_REQUIRED nije ukljucen')
+            ->expectsOutputToContain('RETENTION_APPLY=false')
+            ->run();
+    }
 }
