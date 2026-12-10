@@ -1,5 +1,5 @@
 <x-layouts.public :title="__('ui.review_title')">
-    <div class="bg-[#f5f5f7] min-h-[70vh]">
+    <div class="bg-canvas-100 min-h-[70vh]">
         <div class="mx-auto max-w-xl px-4 py-14">
             <div class="rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/[.04]">
                 <p class="text-sm font-semibold text-brand-700">{{ $practice }}</p>

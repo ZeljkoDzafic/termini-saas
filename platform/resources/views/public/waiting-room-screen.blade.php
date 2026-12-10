@@ -12,7 +12,7 @@
     <meta http-equiv="refresh" content="15">
     <title>{{ PracticeLang::t('practice.waiting_room.tv_title') }}</title>
     <style>
-        html, body { margin: 0; height: 100%; background: #000; color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+        html, body { margin: 0; height: 100%; background: #000; color: #f7f5f2; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
         main { box-sizing: border-box; height: 100%; padding: 4vh 4vw; display: flex; flex-direction: column; gap: 3vh; }
         header { display: flex; justify-content: space-between; align-items: baseline; }
         h1 { margin: 0; font-size: 4.2vh; font-weight: 700; letter-spacing: -.02em; }

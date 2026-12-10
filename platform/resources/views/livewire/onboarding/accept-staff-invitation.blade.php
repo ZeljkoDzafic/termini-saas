@@ -1,5 +1,5 @@
 @php $input = 'w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600'; @endphp
-<div class="bg-[#f5f5f7] min-h-[70vh]">
+<div class="bg-canvas-100 min-h-[70vh]">
     <div class="mx-auto max-w-md px-4 py-14 sm:py-20">
         <div class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/[.04]">
             @if (! $invitation)

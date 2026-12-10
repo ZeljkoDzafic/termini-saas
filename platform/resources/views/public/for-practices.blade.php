@@ -27,13 +27,12 @@
         .dh-float.d2 { animation-delay: -2s; } .dh-float.d3 { animation-delay: -4s; }
         @keyframes dh-float { 50% { transform: translateY(-8px); } }
         @media (prefers-reduced-motion: reduce) { .dh-float { animation: none; } }
-        .dh-shot { box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 30px 80px -30px rgba(13,26,49,.45); }
+        .dh-shot { box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 30px 80px -30px rgba(29,29,74,.45); }
     </style>
 
     {{-- ─── Hero ─────────────────────────────────────────────────────────────────────────── --}}
     <section class="relative overflow-hidden bg-white">
-        <div aria-hidden="true" class="pointer-events-none absolute -top-48 left-1/2 h-[42rem] w-[64rem] -translate-x-1/2 rounded-full bg-gradient-to-b from-brand-100/80 via-brand-50/50 to-transparent blur-3xl"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-40" style="background-image: radial-gradient(rgba(22,41,74,.09) 1px, transparent 1px); background-size: 24px 24px; mask-image: linear-gradient(to bottom, black, transparent 70%);"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-40" style="background-image: radial-gradient(rgba(29,29,74,.09) 1px, transparent 1px); background-size: 24px 24px; mask-image: linear-gradient(to bottom, black, transparent 70%);"></div>
 
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28 text-center">
             <p class="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-900/10 backdrop-blur">
@@ -41,11 +40,11 @@
             </p>
             <h1 class="mt-6 text-[2.9rem] leading-[1.02] sm:text-7xl lg:text-[5.5rem] font-bold tracking-[-0.045em] text-brand-950 text-balance">
                 {{ __('ui.b2b_hero_title') }}
-                <span class="block bg-gradient-to-r from-brand-700 via-brand-500 to-cyan-500 bg-clip-text text-transparent">{{ __('ui.b2b_hero_accent') }}</span>
+                <span class="block text-brand-600">{{ __('ui.b2b_hero_accent') }}</span>
             </h1>
             <p class="mx-auto mt-7 max-w-2xl text-lg sm:text-xl leading-relaxed text-stone-500 text-pretty">{{ __('ui.b2b_hero_body') }}</p>
             <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
-                <a href="{{ route('signup.practice') }}" class="rounded-2xl bg-brand-950 px-7 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(13,26,49,.6)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.b2b_signup_cta') }}</a>
+                <a href="{{ route('signup.practice') }}" class="rounded-2xl bg-brand-950 px-7 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(29,29,74,.6)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.b2b_signup_cta') }}</a>
                 <a href="#funkcije" class="rounded-2xl bg-white px-7 py-4 text-base font-semibold text-brand-950 ring-1 ring-black/[.08] transition hover:bg-stone-50">{{ __('ui.b2b_cta_secondary') }} ↓</a>
                 <a href="#cijene" class="rounded-2xl px-7 py-4 text-base font-semibold text-brand-700 transition hover:text-brand-950">{{ __('ui.b2b_nav_pricing') }} →</a>
             </div>
@@ -73,15 +72,15 @@
                     </div>
                 </div>
 
-                <div class="dh-float absolute -left-4 top-16 hidden rounded-2xl bg-white/90 px-4 py-3 text-left shadow-[0_20px_50px_-20px_rgba(13,26,49,.45)] ring-1 ring-black/[.05] backdrop-blur md:block lg:-left-12">
+                <div class="dh-float absolute -left-4 top-16 hidden rounded-2xl bg-white/90 px-4 py-3 text-left shadow-[0_20px_50px_-20px_rgba(29,29,74,.45)] ring-1 ring-black/[.05] backdrop-blur md:block lg:-left-12">
                     <p class="flex items-center gap-2 text-sm font-semibold text-brand-950"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">✓</span>{{ __('ui.b2b_float_confirmed') }}</p>
                     <p class="mt-1 pl-9 text-xs text-stone-500">{{ __('ui.b2b_float_confirmed_sub') }}</p>
                 </div>
-                <div class="dh-float d2 absolute -left-6 bottom-24 hidden rounded-2xl bg-white/90 px-4 py-3 text-left shadow-[0_20px_50px_-20px_rgba(13,26,49,.45)] ring-1 ring-black/[.05] backdrop-blur lg:block lg:-left-16">
+                <div class="dh-float d2 absolute -left-6 bottom-24 hidden rounded-2xl bg-white/90 px-4 py-3 text-left shadow-[0_20px_50px_-20px_rgba(29,29,74,.45)] ring-1 ring-black/[.05] backdrop-blur lg:block lg:-left-16">
                     <p class="text-xs font-semibold text-stone-400">{{ __('ui.b2b_float_waiting') }}</p>
                     <p class="mt-1 flex gap-4 text-sm"><span><b class="text-lg text-blue-600">2</b> <span class="text-stone-500">·</span></span><span><b class="text-lg text-amber-500">2</b> <span class="text-stone-500">·</span></span><span><b class="text-lg text-emerald-500">1</b></span></p>
                 </div>
-                <div class="dh-float d3 absolute right-24 -top-6 hidden rounded-2xl bg-white/90 px-4 py-3 text-left shadow-[0_20px_50px_-20px_rgba(13,26,49,.45)] ring-1 ring-black/[.05] backdrop-blur lg:block">
+                <div class="dh-float d3 absolute right-24 -top-6 hidden rounded-2xl bg-white/90 px-4 py-3 text-left shadow-[0_20px_50px_-20px_rgba(29,29,74,.45)] ring-1 ring-black/[.05] backdrop-blur lg:block">
                     <p class="text-xs font-semibold text-stone-400">{{ __('ui.b2b_float_paid') }}</p>
                     <p class="text-lg font-bold tabular-nums text-brand-950">50,00 KM</p>
                 </div>
@@ -90,7 +89,7 @@
     </section>
 
     {{-- ─── Traka povjerenja ─────────────────────────────────────────────────────────────── --}}
-    <section class="overflow-hidden border-y border-black/[.05] bg-[#f5f5f7] py-5" aria-label="{{ __('ui.b2b_security_eyebrow') }}">
+    <section class="overflow-hidden border-y border-black/[.05] bg-canvas-100 py-5" aria-label="{{ __('ui.b2b_security_eyebrow') }}">
         <div class="dh-marquee">
             @foreach ([...$trust, ...$trust] as $item)
                 <span class="flex shrink-0 items-center gap-2.5 text-sm font-medium text-stone-600" @if ($loop->index >= count($trust)) aria-hidden="true" @endif>
@@ -110,8 +109,8 @@
             </div>
             <div class="mt-16 grid gap-5 md:grid-cols-3">
                 @foreach ([[1, 'from-blue-500 to-indigo-600', 'M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z'], [2, 'from-rose-500 to-red-600', 'M12 8v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'], [3, 'from-emerald-500 to-teal-600', 'M8 12h8M8 8h8m-8 8h5M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z']] as [$n, $gradient, $path])
-                    <div class="rounded-3xl bg-[#f5f5f7] p-8">
-                        <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br {{ $gradient }} text-white shadow-lg">
+                    <div class="rounded-3xl bg-canvas-100 p-8">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $path }}"/></svg>
                         </span>
                         <h3 class="mt-6 text-xl font-semibold tracking-tight text-brand-950">{{ __('ui.b2b_network_'.$n.'_title') }}</h3>
@@ -123,7 +122,7 @@
     </section>
 
     {{-- ─── Funkcije: pravi ekrani, naizmjenicno ─────────────────────────────────────────── --}}
-    <section id="funkcije" class="bg-[#f5f5f7]">
+    <section id="funkcije" class="bg-canvas-100">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
             <p class="text-center text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.b2b_features_eyebrow') }}</p>
             <div class="mt-16 space-y-28">
@@ -154,7 +153,7 @@
                     @endforeach
                 </div>
             </div>
-            <div aria-hidden="true" class="mx-auto w-full max-w-sm rounded-[2rem] bg-[#f5f5f7] p-6">
+            <div aria-hidden="true" class="mx-auto w-full max-w-sm rounded-[2rem] bg-canvas-100 p-6">
                 <div class="space-y-3">
                     <div class="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-violet-500 px-4 py-2.5 text-sm text-white">{{ trans('notifications.appointment_reminder_with_practice', ['time' => now()->addDay()->format('d.m.Y.').' u 09:30', 'practice' => 'Osmijeh']) }}</div>
                     <div class="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-violet-500 px-4 py-2.5 text-sm text-white">{{ trans('notifications.appointment_respond', ['url' => parse_url(url('/'), PHP_URL_HOST).'/termin/…']) }}</div>
@@ -166,7 +165,6 @@
 
     {{-- ─── Sigurnost ────────────────────────────────────────────────────────────────────── --}}
     <section class="relative overflow-hidden bg-brand-950">
-        <div aria-hidden="true" class="pointer-events-none absolute -left-32 -top-32 h-[30rem] w-[30rem] rounded-full bg-brand-600/30 blur-3xl"></div>
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
             <p class="text-sm font-semibold tracking-wide text-accent-300">{{ __('ui.b2b_security_eyebrow') }}</p>
             <h2 class="mt-3 max-w-3xl text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-white text-balance">{{ __('ui.b2b_security_title') }}</h2>
@@ -208,7 +206,7 @@
             </div>
 
             <div class="mt-10 flex justify-center">
-                <div class="inline-flex rounded-full bg-[#f5f5f7] p-1 ring-1 ring-black/[.04]" role="radiogroup" aria-label="{{ __('ui.b2b_pricing_currency') }}">
+                <div class="inline-flex rounded-full bg-canvas-100 p-1 ring-1 ring-black/[.04]" role="radiogroup" aria-label="{{ __('ui.b2b_pricing_currency') }}">
                     @foreach ($currencies as $code => $c)
                         <button type="button" role="radio" x-on:click="cur = @js($code)" x-bind:aria-checked="cur === @js($code)" aria-checked="{{ $code === $currency ? 'true' : 'false' }}"
                                 class="rounded-full px-4 py-1.5 text-sm font-semibold transition"
@@ -222,8 +220,8 @@
                 @foreach ($pricing['plans'] as $key => $plan)
                     <div data-plan="{{ $key }}" @class([
                         'relative flex flex-col rounded-3xl p-8',
-                        'bg-brand-950 text-white shadow-[0_30px_80px_-30px_rgba(13,26,49,.6)] lg:-my-3 lg:py-11' => $plan['featured'],
-                        'bg-[#f5f5f7] text-brand-950' => ! $plan['featured'],
+                        'bg-brand-950 text-white shadow-[0_30px_80px_-30px_rgba(29,29,74,.6)] lg:-my-3 lg:py-11' => $plan['featured'],
+                        'bg-canvas-100 text-brand-950' => ! $plan['featured'],
                     ])>
                         @if ($plan['featured'])
                             <span class="absolute -top-3 left-8 rounded-full bg-accent-600 px-3 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">{{ __('ui.b2b_plan_popular') }}</span>
@@ -272,7 +270,7 @@
                 @endforeach
             </div>
 
-            <div class="mt-14 rounded-3xl bg-[#f5f5f7] p-8 sm:p-10">
+            <div class="mt-14 rounded-3xl bg-canvas-100 p-8 sm:p-10">
                 <h3 class="text-lg font-semibold text-brand-950">{{ __('ui.b2b_pricing_all_features') }}</h3>
                 <ul class="mt-5 grid gap-x-8 gap-y-3 text-[15px] text-stone-700 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach (range(1, 6) as $n)
@@ -285,7 +283,7 @@
     </section>
 
     {{-- ─── FAQ ──────────────────────────────────────────────────────────────────────────── --}}
-    <section class="bg-[#f5f5f7]">
+    <section class="bg-canvas-100">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-24 sm:py-28">
             <h2 class="text-center text-4xl font-bold tracking-[-0.04em] text-brand-950">{{ __('ui.b2b_faq_title') }}</h2>
             <div class="mt-12 space-y-3">
@@ -308,7 +306,7 @@
             <h2 class="text-4xl sm:text-6xl font-bold tracking-[-0.045em] text-brand-950 text-balance">{{ __('ui.b2b_final_title') }}</h2>
             <p class="mx-auto mt-5 max-w-xl text-lg text-stone-500">{{ __('ui.b2b_final_body') }}</p>
             <div class="mt-10 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('signup.practice') }}" class="inline-flex rounded-2xl bg-brand-950 px-8 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(13,26,49,.6)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.b2b_signup_cta') }}</a>
+                <a href="{{ route('signup.practice') }}" class="inline-flex rounded-2xl bg-brand-950 px-8 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(29,29,74,.6)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.b2b_signup_cta') }}</a>
                 <a href="{{ url('/practice/login') }}" class="inline-flex rounded-2xl bg-white px-8 py-4 text-base font-semibold text-brand-950 ring-1 ring-black/10 transition hover:bg-stone-50">{{ __('ui.b2b_cta_primary') }}</a>
             </div>
         </div>

@@ -1,4 +1,4 @@
-<div class="bg-[#f5f5f7] min-h-[70vh]">
+<div class="bg-canvas-100 min-h-[70vh]">
     <div class="mx-auto max-w-2xl px-4 sm:px-6 py-10">
         <p class="text-sm font-semibold text-brand-700">{{ $location->name }}</p>
         <h1 class="mt-1 text-3xl font-bold tracking-[-0.03em] text-brand-950">{{ __('ui.intake_title') }}</h1>

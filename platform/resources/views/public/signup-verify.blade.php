@@ -1,5 +1,5 @@
 <x-layouts.public :title="__('signup.verify_title')">
-    <div class="bg-[#f5f5f7] min-h-[60vh]">
+    <div class="bg-canvas-100 min-h-[60vh]">
         <div class="mx-auto max-w-md px-4 py-16">
             <div class="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-black/[.04]">
                 @if ($token)

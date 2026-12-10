@@ -1,4 +1,4 @@
-<div class="bg-[#f5f5f7] min-h-[70vh]">
+<div class="bg-canvas-100 min-h-[70vh]">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-14">
 
         <a href="{{ route('public.practice-profile', ['slug' => $location->public_slug]) }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-brand-700">← {{ $location->name }}</a>
@@ -22,7 +22,7 @@
                     @foreach ($done['deposit']['fields'] as $name => $value)
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                     @endforeach
-                    <button type="submit" class="rounded-xl bg-brand-950 px-6 py-3 text-sm font-semibold text-white">{{ __('ui.book_deposit_pay') }}</button>
+                    <button type="submit" class="rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">{{ __('ui.book_deposit_pay') }}</button>
                 </form>
             </div>
         @elseif ($done !== null)
@@ -34,7 +34,7 @@
                 <p class="mx-auto mt-3 max-w-md text-stone-600">{{ __($done['status'] === 'confirmed' ? 'ui.book_done_confirmed_body' : 'ui.book_done_requested_body', ['time' => $done['time'], 'practice' => $location->name]) }}</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
                     @if ($patient)
-                        <a href="{{ route('patient.portal') }}" class="rounded-xl bg-brand-950 px-5 py-3 text-sm font-semibold text-white">{{ __('ui.book_portal_link') }}</a>
+                        <a href="{{ route('patient.portal') }}" class="rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">{{ __('ui.book_portal_link') }}</a>
                     @endif
                     <a href="{{ route('public.practice-profile', ['slug' => $location->public_slug]) }}" class="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-950 ring-1 ring-black/10">{{ $location->name }}</a>
                 </div>
@@ -107,7 +107,7 @@
                     <section class="rounded-3xl bg-white p-6 sm:p-7 shadow-sm ring-1 ring-black/[.04]">
                         <h2 class="flex items-center gap-3 text-lg font-semibold text-brand-950"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-950 text-xs font-bold text-white">3</span>{{ __('ui.book_step_details') }}</h2>
 
-                        <div class="mt-5 rounded-2xl bg-[#f5f5f7] px-5 py-4">
+                        <div class="mt-5 rounded-2xl bg-canvas-100 px-5 py-4">
                             <p class="text-sm text-stone-500">{{ $service->name }}</p>
                             <p class="text-lg font-semibold text-brand-950">{{ $selected->translatedFormat('l, d.m.Y.') }} · {{ $selected->format('H:i') }}</p>
                             <p class="text-sm text-stone-500">{{ $location->name }}</p>

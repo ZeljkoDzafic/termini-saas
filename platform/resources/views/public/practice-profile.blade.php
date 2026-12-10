@@ -13,7 +13,7 @@
                     <img src="{{ $profile['logo_url'] }}" alt="{{ $profile['name'] }}" @class(['h-20 w-20 shrink-0 rounded-2xl bg-white object-contain p-1.5 shadow-sm ring-1 ring-black/5', '-mt-16 ring-4 ring-white shadow-lg' => ! empty($profile['cover_url'])])>
                 @else
                     {{-- Bez logotipa: inicijali, isti znak kao na karticama u imeniku i na pocetnoj. --}}
-                    <span aria-hidden="true" class="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-xl font-semibold text-white shadow-sm sm:flex">{{ collect(preg_split('/\s+/', trim(preg_replace('/[^\pL\s]/u', ' ', $profile['name']))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('') }}</span>
+                    <span aria-hidden="true" class="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-xl font-semibold text-white shadow-sm sm:flex">{{ collect(preg_split('/\s+/', trim(preg_replace('/[^\pL\s]/u', ' ', $profile['name']))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('') }}</span>
                 @endif
                 <div>
                     @if ($profile['sponsored'])
@@ -42,14 +42,14 @@
                 </div>
                 <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-stretch">
                 @if (! empty($profile['services']))
-                    <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="inline-flex items-center justify-center rounded-2xl bg-brand-950 px-7 py-3.5 text-base font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,26,49,.7)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.book_cta') }}</a>
+                    <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="inline-flex items-center justify-center rounded-2xl bg-brand-950 px-7 py-3.5 text-base font-semibold text-white shadow-[0_10px_24px_-14px_rgba(29,29,74,.7)] transition hover:bg-brand-800 active:scale-[.98]">{{ __('ui.book_cta') }}</a>
                 @endif
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="bg-[#f5f5f7]">
+    <div class="bg-canvas-100">
     <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid lg:grid-cols-3 gap-10">
 
         <div class="lg:col-span-2 space-y-12">

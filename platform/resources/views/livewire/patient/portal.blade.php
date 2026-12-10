@@ -14,7 +14,7 @@
                 <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
             </span>
             <p class="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-stone-600">{{ __('ui.portal_no_patient_record') }}</p>
-            <a href="{{ route('public.directory') }}" class="mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-950 px-6 text-sm font-semibold text-white transition hover:bg-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+            <a href="{{ route('public.directory') }}" class="mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-700 transition hover:bg-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                 {{ __('ui.nav_find_practice') }}
             </a>
         </div>
@@ -41,7 +41,7 @@
 
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-lg font-semibold text-stone-900">{{ __('ui.portal_upcoming') }}</h2>
-                <a href="{{ route('public.directory') }}" class="rounded-xl bg-brand-950 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">{{ __('ui.book_cta') }}</a>
+                <a href="{{ route('public.directory') }}" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">{{ __('ui.book_cta') }}</a>
             </div>
 
             @forelse ($upcoming as $appointment)
