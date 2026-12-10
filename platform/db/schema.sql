@@ -34,6 +34,9 @@ CREATE TABLE users (
   has_email_authentication boolean NOT NULL DEFAULT false,
   -- Migracija 0001_01_01_000039: izuzetak od dvostepene prijave po korisniku.
   mfa_exempt boolean NOT NULL DEFAULT false,
+  -- Migracija 0001_01_01_000082: TOTP (tajna i recovery kodovi su sifrovani u aplikaciji).
+  app_authentication_secret text,
+  app_authentication_recovery_codes text,
   CONSTRAINT users_mfa_flags_check CHECK (NOT (mfa_required AND mfa_exempt))
 );
 

@@ -8,6 +8,7 @@ use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Shared\Pages\Profile;
 use App\Http\Controllers\Practice\PracticeDocumentController;
 use App\Http\Controllers\Practice\PracticeMediaPreviewController;
+use App\Http\Middleware\RequireOwnerTotp;
 use App\Http\Middleware\RequireTenant;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetUiLocale;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Support\Branding\BrandPalette;
 use App\Support\Branding\PanelBrand;
 use App\Support\Branding\PanelDesign;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
@@ -61,7 +63,11 @@ final class PracticePanelProvider extends PanelProvider
             // Dvostepena prijava osoblja (kod na e-mail). Obavezna kad je
             // config('auth.staff_mfa_required') ukljucen (produkcija); lokalno i u testovima iskljucena.
             ->multiFactorAuthentication(
-                [EmailAuthentication::make()->codeExpiryMinutes(10)],
+                [
+                    EmailAuthentication::make()->codeExpiryMinutes(10),
+                    // TOTP (port iz dentala, T-0002): QR kod, recovery kodovi, ugradjeno ogranicenje pokusaja (5).
+                    AppAuthentication::make()->recoverable()->brandName(Config::string('app.name')),
+                ],
                 isRequired: fn (): bool => self::mfaRequired(),
             )
             // Profil: korisnik sam ukljucuje/iskljucuje kod na e-mail (App\Filament\Shared\Pages\Profile).
@@ -143,7 +149,9 @@ final class PracticePanelProvider extends PanelProvider
             // update zahtjeve postavlja ResolveTenantForLivewireUpdate na samoj update ruti.
             ->persistentMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            // Vlasnik bez TOTP-a (kad config to trazi) vodi se na profil.
+            ->authMiddleware([RequireOwnerTotp::class]);
     }
 
     /**
