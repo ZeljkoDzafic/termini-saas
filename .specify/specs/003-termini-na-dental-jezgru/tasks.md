@@ -27,23 +27,15 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [~] C04 T-06 vidžet + QR: QR i kratki link sa UTM gotovi; vidžet je već postojao.
 - [x] C05 T-07 CRM klijenata (oznake, bilješke, lojalnost, segmenti, nedolasci).
 - [x] C06 T-08 prepiska (uz termin, šabloni, masovne obavijesti uz opt-in).
-- [ ] C07 T-11 SaaS planovi, probni period, limiti.
-- [ ] C03 T-03 limit rezervacija po danu.
-- [ ] C04 T-06 vidžet + QR.
-- [ ] C05 T-07 CRM klijenata.
-- [ ] C06 T-08 prepiska.
 - [x] C07 T-11 SaaS planovi, probni period, limiti.
 
 ## Faza D — Diferencijatori
 
 - [ ] D01 T-04 segmentirane usluge (jak model: booking transakcija).
 - [ ] D02 T-05 varijante i upitnik.
-- [ ] D03 T-09 paketi i bonovi.
-- [ ] D04 T-10 depozit.
 - [~] D05 T-12 Google Calendar sync: adapter + OAuth + push/pull iza feature flag-a, testirano fake-om; nije pokrenuto protiv pravog Googlea.
 - [x] D03 T-09 paketi i bonovi.
 - [x] D04 T-10 depozit.
-- [ ] D05 T-12 Google Calendar sync.
 - [ ] D06 Mobilna app (Flutter) za klijente i vlasnika nad istim API-jem.
 
 ## Faza E — Produkcija
@@ -51,6 +43,15 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] E01 Coolify projekat "termini" (app, worker, scheduler, migrate, clamav), baza na DB serveru, backup, GlitchTip, Uptime Kuma.
 - [ ] E02 Domen, e-mail (SMTP/Brevo), SMS (Infobip), Telegram/Viber bot.
 - [ ] E03 Pravni tekstovi (impressum, privatnost, uslovi) sa podacima Technetis s.p.
+
+## Stanje 2026-12-10 (PR #1-#4 merge-ovani u `main`)
+
+- PR #1 `chore/termini-p0-cleanup`: zeleni CI (Pint, PHPStan), neutralni tekstovi, fiskalna stavka, `DEPLOYMENT.md` (A04-A05 djelimično, A07, B01).
+- PR #2 `feature/termini-billing-plans-deposits`: planovi, probni period i limiti (C07/T-11, P2-03), depozit (D04/T-10, migracija 000042), paketi i bonovi (D03/T-09, migracija 000043).
+- PR #3 `feature/termini-booking-crm-calendar`: limiti rezervacija (C03), QR i kratki link (C04, migracija 000045), CRM (C05, migracija 000046), prepiska (C06), ponude sa liste čekanja, odgovor na recenziju (000049), online sastanak (000050), ICS i Google Calendar sync adapter (D05, 000051), messaging tabele (000052).
+- PR #4 `feature/termini-design-locale`: Termini identitet (indigo + koral), logo i PWA ikone, javna tamna tema, sr latinica kao podrazumijevana, landing za uslužne djelatnosti.
+- Otvoreno (nastavak u spec 004): C01/C02 djelatnost i način potvrde, D01/D02 segmentirane usluge i varijante, D05 provjera na pravom Googleu, D06 mobilna app, faza E (produkcija), A06 puni zeleni CI, RLS za `waitlist_entries` i `reviews`, cjenovna odluka (`docs/product/OPEN-DECISIONS.md`).
+- Faze 1-4 plana do produkcije ispod: duplirani stari redovi uklonjeni; vrijedi označeno stanje.
 
 ## Stanje 2026-12-09
 
@@ -103,12 +104,9 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 ### Faza 4 — diferencijatori
 - [ ] P4-01 segmentirane usluge (jak model)
-- [ ] P4-02 depozit na online rezervaciji
-- [ ] P4-03 paketi i poklon-bonovi
 - [~] P4-04 Google Calendar sync (adapter, flag; nije verifikovano na pravom Googleu)
 - [x] P4-02 depozit na online rezervaciji
 - [x] P4-03 paketi i poklon-bonovi
-- [ ] P4-04 Google Calendar sync
 - [ ] P4-05 mobilna app (Flutter)
 
 ## Grana feature/termini-booking-crm-calendar (2026-12-09)
