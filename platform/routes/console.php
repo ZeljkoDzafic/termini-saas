@@ -59,3 +59,6 @@ Schedule::command('deposits:expire-unpaid')->everyFiveMinutes()->withoutOverlapp
 
 // T-09: bonovi i paketi kojima je istekao rok prelaze u `expired` (idempotentno).
 Schedule::command('billing:expire-vouchers-and-packages')->dailyAt('03:30')->withoutOverlapping(60);
+
+// Brisanje naloga: po isteku grace perioda (config/privacy.php) nalog se anonimizira; idempotentno.
+Schedule::command('accounts:process-deletions')->dailyAt('04:10')->withoutOverlapping(60);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Livewire\Patient;
 
 use App\Domain\Consent\ConsentGrantService;
+use App\Domain\Privacy\AccountDeletionBlockedException;
+use App\Domain\Privacy\AccountDeletionService;
 use App\Domain\Scheduling\AppointmentCannotBeCancelledException;
 use App\Domain\Scheduling\PatientPortalAppointments;
 use App\Models\AccessAuditLog;
@@ -42,9 +44,14 @@ class PatientPortal extends Component
 
     public ?string $notice = null;
 
+    /** Potvrda brisanja naloga: klijent upisuje frazu AccountDeletionService::CONFIRMATION_PHRASE. */
+    public string $deleteConfirmation = '';
+
+    public ?string $deleteError = null;
+
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['appointments', 'consents', 'access'], true) ? $tab : 'appointments';
+        $this->tab = in_array($tab, ['appointments', 'consents', 'access', 'privacy'], true) ? $tab : 'appointments';
         $this->notice = null;
     }
 
@@ -99,6 +106,51 @@ class PatientPortal extends Component
         }
     }
 
+    /**
+     * Zahtjev za brisanje naloga iz portala: zakazuje brisanje uz grace period (otkazivo), ne brise odmah.
+     */
+    public function requestDeletion(): void
+    {
+        $user = Auth::user();
+        $this->deleteError = null;
+
+        if (! $user instanceof User) {
+            return;
+        }
+
+        if (trim($this->deleteConfirmation) !== AccountDeletionService::CONFIRMATION_PHRASE) {
+            $this->deleteError = __('privacy.portal_delete_wrong_phrase', ['phrase' => AccountDeletionService::CONFIRMATION_PHRASE]);
+
+            return;
+        }
+
+        try {
+            $request = app(AccountDeletionService::class)->scheduleForUser($user, 'portal');
+        } catch (AccountDeletionBlockedException $blocked) {
+            $this->deleteError = __('privacy.blocked_'.$blocked->reason);
+
+            return;
+        }
+
+        $this->deleteConfirmation = '';
+        $this->notice = __('privacy.portal_delete_scheduled', ['date' => $request->scheduled_for?->timezone('Europe/Sarajevo')->format('d.m.Y.')]);
+    }
+
+    public function cancelDeletion(): void
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof User) {
+            return;
+        }
+
+        $open = app(AccountDeletionService::class)->open($user);
+
+        if ($open !== null && app(AccountDeletionService::class)->cancel($open->id)) {
+            $this->notice = __('privacy.portal_delete_cancelled');
+        }
+    }
+
     public function render(): View
     {
         $patientId = $this->patientIdentityId();
@@ -111,6 +163,7 @@ class PatientPortal extends Component
             'consents' => $patientId === null ? [] : $this->consents($patientId),
             'accessLog' => $patientId === null ? [] : $this->accessLog($patientId),
             'reviewedIds' => $reviewedIds,
+            'pendingDeletion' => Auth::user() instanceof User ? app(AccountDeletionService::class)->open(Auth::user()) : null,
         ]);
     }
 

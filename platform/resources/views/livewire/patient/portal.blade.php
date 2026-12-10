@@ -20,7 +20,7 @@
         </div>
     @else
         <nav class="flex gap-2 border-b border-stone-200 mb-6" role="tablist">
-            @foreach (['appointments' => __('ui.portal_tab_appointments'), 'consents' => __('ui.portal_tab_consents'), 'access' => __('ui.portal_tab_access')] as $key => $label)
+            @foreach (['appointments' => __('ui.portal_tab_appointments'), 'consents' => __('ui.portal_tab_consents'), 'access' => __('ui.portal_tab_access'), 'privacy' => __('privacy.panel_nav')] as $key => $label)
                 <button type="button" wire:click="setTab('{{ $key }}')" role="tab"
                         @class([
                             'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition',
@@ -133,6 +133,28 @@
             @empty
                 <p class="text-stone-600">{{ __('ui.portal_no_consents') }}</p>
             @endforelse
+
+        @elseif ($tab === 'privacy')
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-stone-50 px-4 py-3">
+                <p class="text-sm font-medium text-stone-800">{{ __('privacy.portal_export_title') }}</p>
+                <a href="{{ route('patient.data-download') }}" class="shrink-0 rounded-lg bg-brand-950 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">{{ __('privacy.portal_export_button') }}</a>
+            </div>
+
+            <div class="rounded-xl border border-stone-200 bg-white px-4 py-4">
+                <h2 class="font-semibold text-stone-900">{{ __('privacy.portal_delete_title') }}</h2>
+                @if ($pendingDeletion?->status === 'scheduled')
+                    <p class="mt-2 text-sm text-stone-600">{{ __('privacy.portal_delete_scheduled', ['date' => $pendingDeletion->scheduled_for?->timezone('Europe/Sarajevo')->format('d.m.Y.')]) }}</p>
+                    <button type="button" wire:click="cancelDeletion" class="mt-3 rounded-lg bg-brand-950 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">{{ __('privacy.portal_delete_cancel') }}</button>
+                @else
+                    <p class="mt-2 text-sm text-stone-600">{{ __('privacy.portal_delete_intro', ['days' => \App\Domain\Privacy\AccountDeletionService::graceDays()]) }}</p>
+                    <label class="mt-3 block text-sm text-stone-700" for="deleteConfirmation">{{ __('privacy.portal_delete_phrase', ['phrase' => \App\Domain\Privacy\AccountDeletionService::CONFIRMATION_PHRASE]) }}</label>
+                    <input id="deleteConfirmation" type="text" wire:model="deleteConfirmation" autocomplete="off" class="mt-1 w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2">
+                    @if ($deleteError)
+                        <p class="mt-2 text-sm text-red-700" role="alert">{{ $deleteError }}</p>
+                    @endif
+                    <button type="button" wire:click="requestDeletion" class="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">{{ __('privacy.portal_delete_submit') }}</button>
+                @endif
+            </div>
 
         @else
             {{-- Klijent mora moći vidjeti ko je pristupao njegovim podacima. --}}

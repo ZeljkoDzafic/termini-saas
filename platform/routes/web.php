@@ -5,6 +5,7 @@ use App\Http\Controllers\Patient\AppointmentCalendarController;
 use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
+use App\Http\Controllers\Public\AccountDeletionController;
 use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\DepositPaymentController;
@@ -159,6 +160,17 @@ Route::get('/pacijent', fn () => redirect('/klijent', 301));
 Route::get('/pacijent/moji-podaci', PatientDataDownloadController::class)
     ->middleware(['auth', 'throttle:public'])
     ->name('patient.data-download');
+
+// Zahtjev za brisanje naloga (klijent, osoblje, vlasnik). Forma odgovara ISTO za svaku adresu; link iz poruke je
+// potpisan i vremenski ogranicen, GET samo prikazuje stranicu, a brisanje se zakazuje tek POST-om (jednokratno).
+Route::get('/brisanje-naloga', [AccountDeletionController::class, 'form'])->middleware('throttle:public')->name('account-deletion.form');
+Route::post('/brisanje-naloga', [AccountDeletionController::class, 'request'])->middleware('throttle:account-deletion')->name('account-deletion.request');
+Route::middleware(['signed', 'throttle:public'])->group(function (): void {
+    Route::get('/brisanje-naloga/potvrda/{deletionRequest}', [AccountDeletionController::class, 'showConfirm'])->whereUuid('deletionRequest')->name('account-deletion.confirm');
+    Route::post('/brisanje-naloga/potvrda/{deletionRequest}', [AccountDeletionController::class, 'confirm'])->whereUuid('deletionRequest')->name('account-deletion.confirm.store');
+    Route::get('/brisanje-naloga/otkazi/{deletionRequest}', [AccountDeletionController::class, 'showCancel'])->whereUuid('deletionRequest')->name('account-deletion.cancel');
+    Route::post('/brisanje-naloga/otkazi/{deletionRequest}', [AccountDeletionController::class, 'cancel'])->whereUuid('deletionRequest')->name('account-deletion.cancel.store');
+});
 
 Route::view('/privatnost-i-sigurnost', 'public.trust')->name('public.trust');
 

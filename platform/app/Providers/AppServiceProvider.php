@@ -238,6 +238,17 @@ class AppServiceProvider extends ServiceProvider
             ));
         });
 
+        // Javni zahtjev za brisanje naloga: po IP-u I po adresi (hash), da se ne moze ni zatrpati tudji sandučić
+        // ni skenirati postojanje naloga. Odgovor je isti za svaku adresu (vidi AccountDeletionService).
+        RateLimiter::for('account-deletion', static function (Request $request): array {
+            $email = $request->input('email');
+
+            return [
+                Limit::perHour(10)->by('ip|'.($request->ip() ?? 'unknown')),
+                Limit::perHour(3)->by('mail|'.hash('sha256', is_string($email) ? mb_strtolower(trim($email)) : 'no-email')),
+            ];
+        });
+
         // Singleton tenant konteksta koji BelongsToTenant global scope i tenancy middleware
         // dijele u toku istog requesta/joba (app/Support/Tenancy).
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);

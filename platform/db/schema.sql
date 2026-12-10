@@ -872,6 +872,25 @@ CREATE TABLE staff_devices (
   UNIQUE (user_id, token_hash)
 );
 
+-- Migracija 0001_01_01_000080: zahtjev za brisanje naloga (grace period); globalna tabela, nije tenant.
+CREATE TABLE account_deletion_requests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id),
+  kind text NOT NULL CHECK (kind IN ('client', 'staff', 'owner')),
+  source text NOT NULL CHECK (source IN ('public_page', 'portal', 'panel')),
+  status text NOT NULL DEFAULT 'awaiting_confirmation'
+    CHECK (status IN ('awaiting_confirmation', 'scheduled', 'cancelled', 'completed', 'blocked')),
+  email_hash char(64),
+  blocked_reason text,
+  requested_at timestamptz NOT NULL DEFAULT now(),
+  confirmed_at timestamptz,
+  scheduled_for timestamptz,
+  cancelled_at timestamptz,
+  completed_at timestamptz
+);
+CREATE UNIQUE INDEX account_deletion_requests_open_idx ON account_deletion_requests (user_id) WHERE status IN ('awaiting_confirmation', 'scheduled');
+CREATE INDEX account_deletion_requests_due_idx ON account_deletion_requests (scheduled_for) WHERE status = 'scheduled';
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
