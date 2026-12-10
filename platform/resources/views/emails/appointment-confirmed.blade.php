@@ -2,8 +2,8 @@
      bez usluge i bez klinickog sadrzaja (pravilo 7). --}}
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
-<body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0d1a31;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;padding:32px 12px;">
+<body style="margin:0;padding:0;background:#f7f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d1d4a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f5f2;padding:32px 12px;">
     <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;padding:36px 32px;">
             <tr><td>
@@ -21,7 +21,7 @@
 
                 @if ($respondUrl)
                     <p style="margin:28px 0 12px;font-size:15px;color:#44403c;">{{ __('ui.email_confirmed_respond') }}</p>
-                    <a href="{{ $respondUrl }}" style="display:inline-block;background:#0d1a31;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;">{{ __('ui.email_confirmed_respond_cta') }}</a>
+                    <a href="{{ $respondUrl }}" style="display:inline-block;background:#1d1d4a;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;">{{ __('ui.email_confirmed_respond_cta') }}</a>
                 @endif
 
                 <p style="margin:28px 0 0;font-size:14px;color:#78716c;">

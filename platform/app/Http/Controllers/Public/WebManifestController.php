@@ -68,8 +68,8 @@ final class WebManifestController extends Controller
             'start_url' => $startUrl,
             'scope' => $scope,
             'display' => 'standalone',
-            'background_color' => '#faf8f3',
-            'theme_color' => '#16294a',
+            'background_color' => '#f7f5f2',
+            'theme_color' => '#5b5bd6',
             'lang' => app()->getLocale(),
             // SVG prvi (ostar na svakoj rezoluciji), PNG kao rezerva: stariji Android launcheri
             // ignorisu SVG maskable ikonu i bez PNG-a prikazu generican bijeli krug sa slovom.

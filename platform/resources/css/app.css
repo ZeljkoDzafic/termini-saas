@@ -4,80 +4,72 @@
 @import "@fontsource-variable/inter/opsz.css";
 
 /*
- * Design system za javni frontend (landing/direktorijum/profil/hitna pomoć) — jedini kanonski
- * izvor `brand`/`accent` palete. Sve `bg-brand-600`, `text-accent-500` itd. u Blade fajlovima
- * čitaju odavde, pa se identitet mijenja na jednom mjestu.
+ * Termini identitet — jedini kanonski izvor `brand`/`accent` palete za javni web. Sve
+ * `bg-brand-600`, `text-accent-600` itd. u Blade fajlovima citaju odavde.
  *
- * PALETA (2026-08-15). Ranije je bila teal (#178a7c) na hladnoj sivoj — ista kombinacija koju
- * koristi i sestrinski proizvod mojpsihoterapeut.app (teal + gray), pa su dva različita brenda
- * izgledala kao isti proizvod. Zato:
+ *   brand   — indigo/violet (#5B5BD6 = brand-600). Ranije ink-navy + mesing, ista kombinacija kao
+ *             sestrinski proizvodi (Moj Zubar, autoskola); Termini sada ima vlastitu boju.
+ *             600 nosi dugmad i linkove (5.3:1 sa bijelim tekstom), 950 je tamna sekcija/footer.
+ *   accent  — topli koralni ton, STEDLJIVO: nadnaslovi, ikone, sitni naglasci. 600 (#b9482a) je
+ *             5.2:1 na bijeloj podlozi pa je dozvoljen za sitan tekst.
+ *   canvas  — topla neutralna podloga (kao papir), uz topli `stone` tekst. Bijele kartice
+ *             ostaju cista bijela i lagano "leze" na toploj osnovi.
  *
- *   brand   — duboka ink-navy. Nosi povjerenje i kliničku ozbiljnost, a nije ni približno
- *             tealu; 900/950 su dovoljno tamni da tamne sekcije djeluju kao mastilo, ne kao
- *             siva. Namjerno blago desaturirana da ne izgleda kao default Bootstrap plava.
- *   accent  — topla mesingana. Koristi se ŠTEDLJIVO (tanke linije, sitni naglasci, brojevi
- *             koraka). Zlato na mastilu je ono što razliku između "SaaS šablon" i "premium"
- *             pravi jeftinije nego bilo koja ilustracija — ali samo dok je suzdržano.
- *   canvas  — topla ivory podloga umjesto hladne `stone-50`. Papirnata, ne ekranska; čini
- *             bijele kartice da izgledaju kao da leže na nečemu, umjesto da se stapaju.
+ * Panel paleta mora ostati identicna: app/Support/Branding/BrandPalette.php i
+ * resources/css/filament/panel.css (--dh-accent/--dh-ink).
  */
 @theme {
     /* Isti stack kao Filament paneli (panel.css --dh-font): javni sajt i aplikacija izgledaju kao
        jedan proizvod. SF Pro na Apple uredjajima, self-hostovani Inter svuda drugdje. */
     --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", Roboto, sans-serif;
 
-    /* Ink navy — primarna */
-    --color-brand-50: #f2f6fc;
-    --color-brand-100: #e3ecf8;
-    --color-brand-200: #c7d9f0;
-    --color-brand-300: #9bbbe2;
-    --color-brand-400: #6795cf;
-    --color-brand-500: #4174b8;
-    --color-brand-600: #2f5a9a;
-    --color-brand-700: #28497c;
-    --color-brand-800: #253e67;
-    --color-brand-900: #16294a;
-    --color-brand-950: #0d1a31;
+    /* Indigo — primarna */
+    --color-brand-50: #f4f4fe;
+    --color-brand-100: #e9e9fc;
+    --color-brand-200: #d4d4f8;
+    --color-brand-300: #b4b4f0;
+    --color-brand-400: #8d8de6;
+    --color-brand-500: #7070dc;
+    --color-brand-600: #5b5bd6;
+    --color-brand-700: #4a4abf;
+    --color-brand-800: #3c3c9b;
+    --color-brand-900: #2f2f78;
+    --color-brand-950: #1d1d4a;
 
-    /* Mesing — akcenat, štedljivo */
-    --color-accent-50: #fbf8ef;
-    --color-accent-100: #f5edd4;
-    --color-accent-200: #ecd9a4;
-    --color-accent-300: #dfbf6d;
-    --color-accent-400: #d4a746;
-    --color-accent-500: #c28f30;
-    /* 600/700 potamnjeni (2026-12): #a37127 je na bijelom imao 4.2:1 — ispod WCAG AA za sitne
-       nadnaslove (eyebrow) koji se upravo u ovoj boji pisu. #8a5e1f = 5.6:1, #74501f = 7:1. */
-    --color-accent-600: #8a5e1f;
-    --color-accent-700: #74501f;
-    --color-accent-800: #6d4423;
-    --color-accent-900: #5c3921;
+    /* Koral — akcenat, stedljivo */
+    --color-accent-50: #fff5f1;
+    --color-accent-100: #ffe7de;
+    --color-accent-200: #ffcdbd;
+    --color-accent-300: #ffac92;
+    --color-accent-400: #f5876a;
+    --color-accent-500: #e5683f;
+    --color-accent-600: #b9482a;
+    --color-accent-700: #9a3b23;
+    --color-accent-800: #7e3220;
+    --color-accent-900: #66291c;
 
-    /* Podloga stranice. Ranije topla ivory, ali su sekcije vec bile hladna #f5f5f7 i `stone-*`,
-       pa su se na istoj stranici mijesale tri razlicite "bijele" (vidljiv sav izmedju zaglavlja i
-       heroja). Sada je jedna neutralna skala, ista kao `--dh-canvas` u Filament panelima. */
-    --color-canvas-50: #fbfbfd;
-    --color-canvas-100: #f5f5f7;
-    --color-canvas-200: #ececf0;
-    --color-canvas-300: #d2d2d7;
+    /* Topla neutralna podloga stranice. */
+    --color-canvas-50: #fcfbf9;
+    --color-canvas-100: #f7f5f2;
+    --color-canvas-200: #efece7;
+    --color-canvas-300: #dedad3;
 
     /*
-     * Neutralna siva. Tailwind `stone` je topla (zuckasta) siva i, uz hladnu #f5f5f7 podlogu,
-     * davala je blago prljav ton tekstu i cipovima. Skala je preslikana na Apple sistemske sive,
-     * pa sve postojece `text-stone-500`, `bg-stone-100` klase dobijaju isti, cist ton bez
-     * diranja ijednog Blade fajla. Kontrast na bijelom: 500 = 5.0:1, 600 = 7.9:1 (AA za tekst).
+     * Topla neutralna siva (preslikava Tailwind `stone` pa sve postojece `text-stone-*`,
+     * `bg-stone-*` klase dobijaju isti ton bez diranja Blade fajlova).
+     * Kontrast na bijelom: 500 = 5.4:1, 600 = 8.2:1 (AA za tekst).
      */
-    --color-stone-50: #fafafc;
-    --color-stone-100: #f2f2f5;
-    --color-stone-200: #e5e5ea;
-    --color-stone-300: #d1d1d6;
-    --color-stone-400: #98989d;
-    --color-stone-500: #6e6e73;
-    --color-stone-600: #515154;
-    --color-stone-700: #3a3a3c;
-    --color-stone-800: #2c2c2e;
-    --color-stone-900: #1d1d1f;
-    --color-stone-950: #111113;
+    --color-stone-50: #faf9f7;
+    --color-stone-100: #f3f1ee;
+    --color-stone-200: #e8e5e0;
+    --color-stone-300: #d6d2cb;
+    --color-stone-400: #8f8a82;
+    --color-stone-500: #6b665f;
+    --color-stone-600: #514d47;
+    --color-stone-700: #3a3733;
+    --color-stone-800: #2b2926;
+    --color-stone-900: #1d1c1a;
+    --color-stone-950: #121110;
 }
 
 /*
@@ -160,3 +152,57 @@
 
 /* Alpine: sakrij elemente dok se Alpine ne inicijalizuje (mobilni meni). */
 [x-cloak] { display: none !important; }
+
+/*
+ * Tamni mod (prefers-color-scheme). Neutralna `stone`/`canvas` skala se u tamnom modu OBRCE —
+ * isti utility (`text-stone-500`, `bg-stone-100`) ostaje ispravan i kao tekst i kao podloga.
+ * Brand skala se NE obrce (500-950 su i podloge tamnih sekcija), pa se samo tekstualne
+ * varijante (`text-brand-*`) i svijetle podloge (`bg-white`, `bg-brand-50/100`) preslikavaju
+ * ciljano. Kontrast teksta na podlozi je ostao iznad AA (>= 7:1 za stone-500+ na #100f0e).
+ */
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --color-stone-50: #1a1918;
+        --color-stone-100: #232220;
+        --color-stone-200: #2f2d2a;
+        --color-stone-300: #433f3b;
+        --color-stone-400: #8a847b;
+        --color-stone-500: #aaa49b;
+        --color-stone-600: #c4beb5;
+        --color-stone-700: #d9d4cc;
+        --color-stone-800: #e8e4de;
+        --color-stone-900: #f3f0ec;
+        --color-stone-950: #faf8f5;
+        --color-canvas-50: #151413;
+        --color-canvas-100: #100f0e;
+        --color-canvas-200: #1c1b19;
+        --color-canvas-300: #2f2d2a;
+        --dh-surface: #1a1918;
+    }
+
+    .bg-white { background-color: var(--dh-surface); }
+    .bg-white\/75, .bg-white\/95 { background-color: color-mix(in srgb, var(--dh-surface) 78%, transparent); }
+    .bg-brand-50 { background-color: #1f1f3d; }
+    .bg-brand-100 { background-color: #272750; }
+    .ring-brand-100 { --tw-ring-color: #34347a; }
+    .text-brand-950, .text-brand-900, .text-brand-800 { color: #f5f3f0; }
+    .text-brand-700, .text-brand-600 { color: var(--color-brand-300); }
+    .hover\:text-brand-950:hover { color: #fff; }
+    [class*="border-black/"] { border-color: rgba(255, 255, 255, 0.1); }
+    [class*="ring-black/"] { --tw-ring-color: rgba(255, 255, 255, 0.1); }
+    .bg-brand-950 { background-color: #17173a; }
+    ::selection { background: color-mix(in srgb, var(--color-brand-400) 35%, transparent); }
+}
+
+/* Skeleton / loading stanje (Livewire wire:loading i prazna stanja): meki puls, bez bljestavih shimmera. */
+@utility dh-skeleton {
+    background: var(--color-stone-200);
+    border-radius: 0.75rem;
+    animation: dh-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dh-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
