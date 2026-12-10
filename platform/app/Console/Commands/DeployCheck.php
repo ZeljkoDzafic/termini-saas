@@ -53,6 +53,7 @@ final class DeployCheck extends Command
         'crm_settings',
         'custom_presets',
         'documents',
+        'intake_consents',
         'inventory_items',
         'inventory_movements',
         'invoice_installments',

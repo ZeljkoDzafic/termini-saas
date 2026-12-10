@@ -13,7 +13,7 @@ use Tests\TestCase;
 final class ParityLocaleFilesTest extends TestCase
 {
     /** @var list<string> */
-    private const array FILES = ['vtpl', 'terms', 'deposit_page'];
+    private const array FILES = ['vtpl', 'terms', 'deposit_page', 'intake_forms'];
 
     /** @var list<string> */
     private const array LOCALES = ['bs', 'sr', 'sr-Cyrl', 'hr', 'sl', 'mk', 'en'];

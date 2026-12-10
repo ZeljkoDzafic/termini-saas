@@ -25,7 +25,7 @@
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
                             <label for="i-dob" class="mb-1 block text-sm font-medium text-stone-800">{{ __('ui.intake_dob') }}</label>
-                            <input id="i-dob" type="date" wire:model="dateOfBirth" autocomplete="bday" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600">
+                            <input id="i-dob" type="date" wire:model="dateOfBirth" autocomplete="bday" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600">
                             @error('dateOfBirth') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                         </div>
                         <div>
@@ -34,24 +34,49 @@
                             @error('contact') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                         </div>
                     </div>
-                    <div>
-                        <label for="i-reason" class="mb-1 block text-sm font-medium text-stone-800">{{ __('ui.intake_reason') }}</label>
-                        <input id="i-reason" type="text" wire:model="reason" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600">
-                    </div>
                 </section>
 
-                <section class="space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/[.04]">
-                    <h2 class="text-lg font-semibold text-brand-950">{{ __('ui.intake_health') }}</h2>
-                    <p class="text-sm text-stone-500">{{ __('ui.intake_health_note') }}</p>
-                    <div>
-                        <label for="i-allergies" class="mb-1 block text-sm font-medium text-stone-800">{{ __('ui.intake_allergies') }}</label>
-                        <input id="i-allergies" type="text" wire:model="allergies" placeholder="{{ __('ui.intake_allergies_hint') }}" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600">
-                    </div>
-                    <div>
-                        <label for="i-notes" class="mb-1 block text-sm font-medium text-stone-800">{{ __('ui.intake_notes') }}</label>
-                        <textarea id="i-notes" wire:model="notes" rows="3" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 focus:border-brand-600 focus:ring-brand-600"></textarea>
-                    </div>
-                </section>
+                @php($infoFields = array_values(array_filter($definition['fields'], fn ($f) => ! $f['health'] && $f['type'] !== 'consent')))
+                @php($healthFields = array_values(array_filter($definition['fields'], fn ($f) => $f['health'])))
+                @php($consentFields = array_values(array_filter($definition['fields'], fn ($f) => $f['type'] === 'consent')))
+
+                @if ($infoFields !== [])
+                    <section class="space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/[.04]">
+                        <h2 class="text-lg font-semibold text-brand-950">{{ $definition['title'] }}</h2>
+                        @foreach ($infoFields as $field)
+                            @include('livewire.public.partials.intake-field', ['field' => $field])
+                        @endforeach
+                    </section>
+                @endif
+
+                @if ($healthFields !== [])
+                    <section class="space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/[.04]">
+                        <h2 class="text-lg font-semibold text-brand-950">{{ __('ui.intake_health') }}</h2>
+                        <p class="text-sm text-stone-500">{{ __('intake_forms.health_optional') }}</p>
+                        @foreach ($consentFields as $field)
+                            @if (($field['scope'] ?? null) === 'health')
+                                <label class="flex items-start gap-3 text-sm text-stone-700">
+                                    <input type="checkbox" wire:model.live="consents.{{ $field['code'] }}" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
+                                    <span>{{ $field['label'] }}</span>
+                                </label>
+                            @endif
+                        @endforeach
+                        @if ($consents[collect($consentFields)->firstWhere('scope', 'health')['code'] ?? ''] ?? false)
+                            @foreach ($healthFields as $field)
+                                @include('livewire.public.partials.intake-field', ['field' => $field])
+                            @endforeach
+                        @endif
+                    </section>
+                @endif
+
+                @foreach ($consentFields as $field)
+                    @if (($field['scope'] ?? null) !== 'health')
+                        <label class="flex items-start gap-3 px-1 text-sm text-stone-600">
+                            <input type="checkbox" wire:model="consents.{{ $field['code'] }}" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
+                            <span>{{ $field['label'] }}</span>
+                        </label>
+                    @endif
+                @endforeach
 
                 <div class="hidden" aria-hidden="true"><input type="text" wire:model="website" tabindex="-1" autocomplete="off"></div>
                 <label class="flex items-start gap-3 px-1 text-sm text-stone-600">

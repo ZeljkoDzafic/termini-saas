@@ -828,6 +828,24 @@ CREATE TABLE voucher_templates (
 );
 CREATE UNIQUE INDEX voucher_templates_preset_key_idx ON voucher_templates (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
+-- Migracija 0001_01_01_000073 (spec 004 X15): saglasnosti uz samoprijavu, verzionisane i opozive.
+CREATE TABLE intake_consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_intake_id uuid NOT NULL REFERENCES patient_intakes(id),
+  patient_identity_id uuid REFERENCES patient_identities(id),
+  scope text NOT NULL CHECK (scope ~ '^[a-z][a-z0-9_]{1,39}$'),
+  consent_version text NOT NULL CHECK (char_length(consent_version) BETWEEN 1 AND 40),
+  text_sha256 char(64) NOT NULL,
+  locale varchar(8) NOT NULL,
+  granted_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz,
+  revoked_reason text CHECK (revoked_reason IS NULL OR char_length(revoked_reason) <= 300),
+  revoked_by_user_id uuid REFERENCES users(id),
+  UNIQUE (patient_intake_id, scope)
+);
+CREATE INDEX intake_consents_org_idx ON intake_consents (organization_id, scope, granted_at);
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
@@ -1802,6 +1820,12 @@ CREATE POLICY tenant_isolation ON preset_forms
 ALTER TABLE voucher_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE voucher_templates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON voucher_templates
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE intake_consents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE intake_consents FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON intake_consents
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

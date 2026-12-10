@@ -22,6 +22,7 @@ use App\Models\CustomPreset;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
+use App\Models\IntakeConsent;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
 use App\Models\Invoice;
@@ -331,6 +332,15 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'preset_key' => 'general',
                 'applied_at' => now(),
+            ]),
+            IntakeConsent::class => IntakeConsent::create([
+                'organization_id' => $organizationId,
+                'patient_intake_id' => $this->create(PatientIntake::class, $organizationId)->getKey(),
+                'scope' => 'privacy',
+                'consent_version' => 'test-1',
+                'text_sha256' => str_repeat('a', 64),
+                'locale' => 'bs',
+                'granted_at' => now()->utc(),
             ]),
             VoucherTemplate::class => VoucherTemplate::create([
                 'organization_id' => $organizationId,
