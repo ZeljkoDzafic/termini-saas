@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Audit\AuditEvent;
+use App\Support\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -19,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -34,6 +39,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property bool $mfa_exempt
  * @property bool $is_platform_admin
  * @property bool $has_email_authentication
+ * @property string|null $app_authentication_secret
+ * @property list<string>|null $app_authentication_recovery_codes
  * @property CarbonImmutable $created_at
  * @property-read Collection<int, OrganizationMembership> $organizationMemberships
  * @property-read Provider|null $provider
@@ -45,7 +52,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read Collection<int, Guardianship> $guardianshipsAsGuardian
  * @property-read Collection<int, AccessAuditLog> $actedAccessAuditLogs
  */
-class User extends Model implements AuthenticatableContract, AuthorizableContract, FilamentUser, HasEmailAuthentication, HasName
+class User extends Model implements AuthenticatableContract, AuthorizableContract, FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication, HasName
 {
     use Authenticatable;
     use Authorizable;
@@ -67,6 +74,8 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     /** @var list<string> */
     protected $hidden = [
         'password_hash',
+        'app_authentication_secret',
+        'app_authentication_recovery_codes',
     ];
 
     /** @var list<string> */
@@ -87,6 +96,8 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
             'mfa_exempt' => 'boolean',
             'is_platform_admin' => 'boolean',
             'has_email_authentication' => 'boolean',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
             'created_at' => 'immutable_datetime',
         ];
     }
@@ -116,10 +127,20 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
             throw new \InvalidArgumentException("Nepoznat MFA mod: {$mode}");
         }
 
+        $previous = $this->mfaMode();
+
         $this->forceFill([
             'mfa_required' => $mode === self::MFA_ALWAYS,
             'mfa_exempt' => $mode === self::MFA_OFF,
         ])->save();
+
+        if ($previous === $mode) {
+            return;
+        }
+
+        // Ustav §4: iskljucivanje (ili promjena) kontrole prijave mora imati trag ko je i kad promijenio politiku.
+        // Jedna putanja za panel i `users:mfa`; izvrsilac je prijavljeni korisnik, a bez njega (CLI) ostaje null.
+        $this->auditSecondFactor('user.mfa_policy_changed', ['previous_mode' => $previous, 'new_mode' => $mode], selfIsActor: false);
     }
 
     /**
@@ -141,6 +162,12 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
             return false;
         }
 
+        // Korisnik koji je sam ukljucio e-mail kod ili TOTP na profilu ne smije imati alternativnu prijavu samo
+        // lozinkom (klijentski web, mobilni token) ni kad globalno pravilo nije ukljuceno (port iz dentala).
+        if ($this->has_email_authentication === true || $this->hasAppAuthentication()) {
+            return true;
+        }
+
         return (bool) config('auth.staff_mfa_required')
             && ($this->is_platform_admin || $this->hasActiveOrganizationMembership());
     }
@@ -149,6 +176,78 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     {
         // Izuzet korisnik ne dobija izazov za kod ni ako ga je ranije sam ukljucio.
         return $this->has_email_authentication === true && $this->mfa_exempt !== true;
+    }
+
+    /**
+     * TOTP (Filament AppAuthentication, migracija 000082). Tajna i recovery kodovi nikad ne idu u audit ni
+     * log; audit nosi samo cinjenicu i izvor promjene.
+     */
+    public function hasAppAuthentication(): bool
+    {
+        return is_string($this->app_authentication_secret) && $this->app_authentication_secret !== '' && $this->mfa_exempt !== true;
+    }
+
+    public function getAppAuthenticationSecret(): ?string
+    {
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[\SensitiveParameter] ?string $secret): void
+    {
+        $had = $this->hasAppAuthentication();
+
+        $this->forceFill(['app_authentication_secret' => $secret])->save();
+
+        if ($had !== $this->hasAppAuthentication()) {
+            $this->auditSecondFactor($secret === null ? 'user.totp_disabled' : 'user.totp_enabled');
+        }
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return (string) $this->email;
+    }
+
+    /** @return list<string>|null heshirani recovery kodovi */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    /** @param list<string>|null $codes */
+    public function saveAppAuthenticationRecoveryCodes(#[\SensitiveParameter] ?array $codes): void
+    {
+        $before = $this->app_authentication_recovery_codes;
+
+        $this->forceFill(['app_authentication_recovery_codes' => $codes])->save();
+
+        if ($codes !== null && is_array($before) && count($codes) < count($before)) {
+            $this->auditSecondFactor('user.totp_recovery_code_used');
+        } elseif ($codes !== null && $before !== $codes && $this->hasAppAuthentication()) {
+            $this->auditSecondFactor('user.totp_recovery_codes_issued');
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $context
+     */
+    private function auditSecondFactor(string $action, array $context = [], bool $selfIsActor = true): void
+    {
+        $actorId = Auth::id();
+        $logger = app(AuditLogger::class);
+        $logger->record(new AuditEvent(
+            action: $action,
+            resourceType: 'users',
+            resourceId: (string) $this->id,
+            patientIdentityId: null,
+            purpose: 'administration',
+            consentGrantId: null,
+            result: 'success',
+            context: ['via' => app()->runningInConsole() && $actorId === null ? 'cli' : 'panel'] + $context,
+            actorUserId: is_string($actorId) ? $actorId : ($selfIsActor ? (string) $this->id : null),
+        ));
+        // Odmah, ne tek na kraju HTTP zahtjeva: CLI nema AuditRequest middleware.
+        $logger->flush();
     }
 
     public function toggleEmailAuthentication(bool $condition): void

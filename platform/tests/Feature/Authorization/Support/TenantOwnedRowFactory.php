@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Authorization\Support;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
+use App\Models\ApiKey;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\BookingLink;
@@ -33,6 +34,7 @@ use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
 use App\Models\LocationOpeningHour;
 use App\Models\LoyaltyLedgerEntry;
+use App\Models\MarketingConsent;
 use App\Models\Message;
 use App\Models\MessageTemplate;
 use App\Models\MessageThread;
@@ -347,6 +349,22 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'type' => 'percent',
                 'value' => '10.00',
+            ]),
+            ApiKey::class => ApiKey::create([
+                'organization_id' => $organizationId,
+                'name' => 'Test kljuc',
+                'prefix' => 'abcd1234',
+                'key_hash' => hash('sha256', 'test-secret'),
+                'scopes' => ['locations:read'],
+                'expires_at' => CarbonImmutable::now()->addDays(30),
+                'created_at' => CarbonImmutable::now(),
+            ]),
+            MarketingConsent::class => MarketingConsent::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'purpose' => MarketingConsent::PURPOSE_BIRTHDAY,
+                'source' => MarketingConsent::SOURCE_PRACTICE,
+                'notice_version' => 'test-1',
             ]),
             VoucherTemplate::class => VoucherTemplate::create([
                 'organization_id' => $organizationId,

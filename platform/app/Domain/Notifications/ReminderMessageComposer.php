@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Notifications\Marketing\MarketingOptOutLink;
 use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Domain\Scheduling\PatientResponseService;
 use App\Domain\Scheduling\PostVisitService;
@@ -175,9 +176,19 @@ final readonly class ReminderMessageComposer
             $text = trans('notifications.recall_invite', ['practice' => $name, 'url' => $url], 'bs');
         }
 
+        // Marketinska poruka: nosi link za odjavu (potpisan, POST opoziva pristanak).
+        $optout = $appointment->patient_identity_id !== null
+            ? MarketingOptOutLink::url($appointment->organization_id, $appointment->patient_identity_id)
+            : null;
+        $body = is_string($text) ? $text : $url;
+
+        if ($optout !== null) {
+            $body .= ' '.MarketingOptOutLink::line($appointment->organization_id, $appointment->patient_identity_id ?? '', $locale);
+        }
+
         return new OutboundMessage(
             templateKey: RecallInviteService::TEMPLATE,
-            text: is_string($text) ? $text : $url,
+            text: $body,
             parameters: [$name, $url],
         );
     }

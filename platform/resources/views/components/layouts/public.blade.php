@@ -124,6 +124,7 @@
                 <a href="{{ route('legal.privatnost') }}" class="hover:text-white transition">{{ __('ui.legal_privacy') }}</a>
                 <a href="{{ route('legal.kolacici') }}" class="hover:text-white transition">{{ __('ui.legal_cookies') }}</a>
                 <a href="{{ route('legal.impressum') }}" class="hover:text-white transition">{{ __('ui.legal_impressum') }}</a>
+                <a href="{{ route('account-deletion.form') }}" class="hover:text-white transition">{{ __('privacy.footer_link') }}</a>
             </p>
         </div>
     </footer>

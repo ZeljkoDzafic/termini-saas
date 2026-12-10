@@ -5,11 +5,14 @@ use App\Http\Controllers\Patient\AppointmentCalendarController;
 use App\Http\Controllers\Patient\PatientDataDownloadController;
 use App\Http\Controllers\PatientAuthController;
 use App\Http\Controllers\ProviderCalendarFeedController;
+use App\Http\Controllers\Public\AccountDeletionController;
+use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\DepositPaymentController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LocaleController;
+use App\Http\Controllers\Public\MarketingOptOutController;
 use App\Http\Controllers\Public\MessageThreadController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
@@ -36,7 +39,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingPageController::class)->name('home');
 
 Route::get('/sitemap.xml', function () {
-    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust')];
+    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
     $slugs = Location::withoutTenantScope()->where('public_listed', true)->whereNotNull('public_slug')->orderBy('public_slug')->limit(5000)->pluck('public_slug');
 
     foreach ($slugs as $slug) {
@@ -159,6 +162,27 @@ Route::get('/pacijent', fn () => redirect('/klijent', 301));
 Route::get('/pacijent/moji-podaci', PatientDataDownloadController::class)
     ->middleware(['auth', 'throttle:public'])
     ->name('patient.data-download');
+
+// Zahtjev za brisanje naloga (klijent, osoblje, vlasnik). Forma odgovara ISTO za svaku adresu; link iz poruke je
+// potpisan i vremenski ogranicen, GET samo prikazuje stranicu, a brisanje se zakazuje tek POST-om (jednokratno).
+Route::get('/brisanje-naloga', [AccountDeletionController::class, 'form'])->middleware('throttle:public')->name('account-deletion.form');
+Route::post('/brisanje-naloga', [AccountDeletionController::class, 'request'])->middleware('throttle:account-deletion')->name('account-deletion.request');
+Route::middleware(['signed', 'throttle:public'])->group(function (): void {
+    Route::get('/brisanje-naloga/potvrda/{deletionRequest}', [AccountDeletionController::class, 'showConfirm'])->whereUuid('deletionRequest')->name('account-deletion.confirm');
+    Route::post('/brisanje-naloga/potvrda/{deletionRequest}', [AccountDeletionController::class, 'confirm'])->whereUuid('deletionRequest')->name('account-deletion.confirm.store');
+    Route::get('/brisanje-naloga/otkazi/{deletionRequest}', [AccountDeletionController::class, 'showCancel'])->whereUuid('deletionRequest')->name('account-deletion.cancel');
+    Route::post('/brisanje-naloga/otkazi/{deletionRequest}', [AccountDeletionController::class, 'cancel'])->whereUuid('deletionRequest')->name('account-deletion.cancel.store');
+});
+
+// Odjava od marketinskih poruka biznisa (link u poruci). Potpis bez isteka; GET samo prikazuje, POST opoziva.
+Route::middleware(['signed', 'throttle:public'])->group(function (): void {
+    Route::get('/odjava-poruka/{organization}/{identity}', [MarketingOptOutController::class, 'show'])->whereUuid(['organization', 'identity'])->name('marketing.optout');
+    Route::post('/odjava-poruka/{organization}/{identity}', [MarketingOptOutController::class, 'store'])->whereUuid(['organization', 'identity'])->name('marketing.optout.store');
+});
+
+// Javna API dokumentacija generisana iz openapi.yaml (nikad rucno pisana lista); sirovi ugovor je na /api-docs/openapi.yaml.
+Route::get('/api-docs', [ApiDocsController::class, 'index'])->middleware('throttle:public')->name('public.api-docs');
+Route::get('/api-docs/openapi.yaml', [ApiDocsController::class, 'contract'])->middleware('throttle:public')->name('public.api-docs.contract');
 
 Route::view('/privatnost-i-sigurnost', 'public.trust')->name('public.trust');
 

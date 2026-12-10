@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Filament;
 
+use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Domain\Notifications\ReminderMessageComposer;
 use App\Domain\Scheduling\AppointmentLifecycleService;
 use App\Domain\Scheduling\RecallInviteService;
 use App\Filament\Practice\Pages\Recall;
+use App\Models\MarketingConsent;
 use App\Models\NotificationLog;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
@@ -37,7 +39,9 @@ final class PracticeRecallTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-01-12 09:00', 'Europe/Sarajevo'));
         $practice = $this->makeBookablePractice();
         $this->actAs($practice);
-        $old = $this->bookFor($practice, $this->makePatient($practice['organization'], 'Stari Pacijent'), CarbonImmutable::parse('2026-01-13 10:00', 'Europe/Sarajevo'));
+        $stari = $this->makePatient($practice['organization'], 'Stari Pacijent');
+        app(MarketingConsentService::class)->grant($stari->id, MarketingConsent::SOURCE_PRACTICE, MarketingConsent::PURPOSE_RECALL);
+        $old = $this->bookFor($practice, $stari, CarbonImmutable::parse('2026-01-13 10:00', 'Europe/Sarajevo'));
         $lifecycle = app(AppointmentLifecycleService::class);
         $lifecycle->start($old);
         $lifecycle->complete($old);

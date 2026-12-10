@@ -45,3 +45,18 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
   - Stanje (grana competitive-parity-code): ADR `docs/architecture/adr/T-0001-passive-phases-variants-group-multiresource.md` (nije implementirano u jezgru, rizik booking transakcije).
 - [ ] X25 Marketplace SEO (imenik, structured data, sitemap) | 3-5 | K | indeksirani profili
 - [ ] X26 Z8 Zajednički Billing/Fiscalization paket (tek kad prva jurisdikcija ide u produkciju) | 3-5 | K | ispravke bez cherry-picka
+
+## Prenos iz dental-saas (grana port-from-dental)
+
+Matrica funkcija: [`docs/product/PORT-FROM-DENTAL.md`](../../../docs/product/PORT-FROM-DENTAL.md). Svaka kartica ima scenarij, pravilo
+autorizacije, model podataka, audit događaj i acceptance test (Ustav §8); tenant tabele imaju RLS + fixture + tenant-isolation test.
+
+- [x] X27 Listener `SelectActiveOrganizationOnLogin` se izvršavao dvaput | 0,25 | K | `ListenerRegistrationTest`
+- [x] X28 Brisanje naloga (klijent, osoblje, vlasnik) + izvoz vlasnika: javna stranica, potpisan jednokratan link (POST), grace period, anonimizacija, blokade | 4 | K | `AccountDeletionTest`, `DataExportTest` (migracija 000080); rokovi i granice brisanja NEPOTVRĐENI (advokat)
+- [x] X29 Marketinski pristanak (zasebna tabela, RLS, opoziv, audit, verzija) + rođendanske i recall poruke samo uz pristanak | 3 | K | `MarketingConsentTest`, RLS fixture (000081); tekst pristanka čeka advokata; portal/booking forma za samostalno davanje pristanka NIJE građena
+- [x] X30 TOTP za osoblje, recovery kodovi, politika za vlasnika | 2 | K | `StaffTotpTest`, `StaffMfaTest` (000082, T-0002)
+- [x] X31 API ključevi po biznisu + `openapi.yaml` + `/api-docs` + test usklađenosti ruta | 4 | K | `ApiKeyTest`, `OpenApiContractTest`, `ApiDocsPageTest` (000083, T-0003); ugovor ne opisuje oblike odgovora, samo operacije i parametre
+- [x] X32 Retention review/report i admin pregled | 1 | K | `DocumentRetentionReviewTest`, `DocumentRetentionReportTest`; rokovi NEPOTVRĐENI
+- [x] X33 Obavijest o neovjerenoj fiskalizaciji, runbook povrede podataka, `deploy:check` dopune | 1 | K | `PracticeFiscalNoticeTest`, `DeployCheckTest`
+- [ ] X34 Klijent samostalno daje/opoziva marketinski pristanak u portalu i na formi za zakazivanje (traži cross-tenant politike nad `marketing_consents`) | 2 | K | tenant A/B test pod ne-privilegovanom ulogom
+- [ ] X35 TOTP na klijentskom/mobilnom login putu (danas ostaje e-mail kod) i WebAuthn | 2 | K | -

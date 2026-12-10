@@ -35,6 +35,9 @@
                             · {{ PracticeLang::choice('practice.recall.months_option', $row['months']) }}
                         </p>
                     </div>
+                    @unless ($row['consented'])
+                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold" data-dh-tone="orange" style="background:var(--dh-tone-soft);color:var(--dh-tone-text)">{{ __('marketing.recall_no_consent') }}</span>
+                    @endunless
                     @if ($row['invited_at'])
                         <span class="rounded-full px-2.5 py-1 text-xs font-semibold" data-dh-tone="green" style="background:var(--dh-tone-soft);color:var(--dh-tone-text)">
                             {{ PracticeLang::t('practice.recall.invited') }} {{ $row['invited_at']->setTimezone($tz)->format('d.m.') }}

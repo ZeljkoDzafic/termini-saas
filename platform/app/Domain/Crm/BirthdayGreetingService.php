@@ -6,16 +6,20 @@ namespace App\Domain\Crm;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Messaging\ClientMessageSender;
+use App\Domain\Notifications\Marketing\MarketingOptOutLink;
 use App\Domain\Notifications\OutboundMessage;
 use App\Domain\Notifications\ReminderLocaleResolver;
+use App\Models\MarketingConsent;
 use App\Models\Organization;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Automatska rodjendanska cestitka (opcionalno + bonus bodovi). Salje se SAMO klijentima sa
- * pristankom za marketing (`marketing_opt_in`) kod biznisa koji je ukljucio cestitke, jednom
+ * vazecim pristankom (`marketing_consents`, namjena birthday_greeting) kod biznisa koji je ukljucio cestitke, jednom
  * godisnje (`birthday_greeted_year`), kroz messaging kaskadu. Poruka nosi samo ime biznisa.
  * Datum rodjenja je sifrovan u globalnom identitetu; poredi se u PHP-u (29. feb -> 28. feb
  * u godinama bez prestupnog dana).
@@ -46,7 +50,13 @@ final class BirthdayGreetingService
         $sent = 0;
         $records = OrganizationPatientRecord::query()
             ->where('status', 'active')
-            ->where('marketing_opt_in', true)
+            // Samo uz VAZECI pristanak za namjenu rodjendanske cestitke (marketing_consents, port iz dental-saas PX-13).
+            ->whereExists(fn (Builder $q) => $q->select(DB::raw(1))
+                ->from('marketing_consents as mc')
+                ->whereColumn('mc.patient_identity_id', 'organization_patient_records.patient_identity_id')
+                ->whereColumn('mc.organization_id', 'organization_patient_records.organization_id')
+                ->where('mc.purpose', MarketingConsent::PURPOSE_BIRTHDAY)
+                ->whereNull('mc.revoked_at'))
             ->where(fn ($q) => $q->whereNull('birthday_greeted_year')->orWhere('birthday_greeted_year', '<', $today->year))
             ->with('patientIdentity.user')
             ->get();
@@ -62,6 +72,7 @@ final class BirthdayGreetingService
             $name = trim((string) ($organization->public_name ?? $organization->legal_name));
             $text = trans('growth.messages.birthday', ['practice' => $name], $locale);
             $text = is_string($text) && ! str_starts_with($text, 'growth.') ? $text : trans('growth.messages.birthday', ['practice' => $name], 'bs');
+            $text .= ' '.MarketingOptOutLink::line($organization->id, $patient->id, $locale);
 
             if (! $this->sender->send($organization->id, $patient, new OutboundMessage(self::TEMPLATE, (string) $text, [$name]), self::TEMPLATE)) {
                 continue;

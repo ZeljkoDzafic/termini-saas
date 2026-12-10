@@ -15,6 +15,7 @@ use App\Domain\Crm\InsufficientLoyaltyPointsException;
 use App\Domain\Crm\LoyaltyService;
 use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Messaging\ClientMessageSender;
+use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Domain\Scheduling\AppointmentLifecycleService;
 use App\Domain\Scheduling\NoShowService;
 use App\Domain\Scheduling\PublicBookingService;
@@ -24,6 +25,7 @@ use App\Models\ClientNote;
 use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\LoyaltyLedgerEntry;
+use App\Models\MarketingConsent;
 use App\Models\Organization;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
@@ -201,8 +203,8 @@ final class ClientCrmTest extends TestCase
         [$practice, $record] = $this->clientWithRecord('1990-05-17');
         $noConsent = $this->recordFor($practice, 'Bez pristanka', '1990-05-17');
         $other = $this->recordFor($practice, 'Drugi dan', '1990-06-01');
-        $record->forceFill(['marketing_opt_in' => true])->save();
-        $other->forceFill(['marketing_opt_in' => true])->save();
+        $this->grantBirthdayConsent($record);
+        $this->grantBirthdayConsent($other);
         $organization = Organization::query()->findOrFail($practice['organization']->id);
         $service = app(BirthdayGreetingService::class);
         $today = CarbonImmutable::parse('2026-05-17 09:00:00');
@@ -222,13 +224,38 @@ final class ClientCrmTest extends TestCase
         $this->assertSame(1, $service->run($organization, $today->addYear()->setMonth(5)->setDay(17)));
     }
 
+    public function test_birthday_greeting_needs_a_valid_consent_row_not_just_the_legacy_flag_and_stops_after_revoke(): void
+    {
+        $sender = new RecordingClientMessageSender;
+        $this->app->instance(ClientMessageSender::class, $sender);
+        [$practice, $record] = $this->clientWithRecord('1990-05-17');
+        $record->forceFill(['marketing_opt_in' => true])->save();
+        app(CrmSettingsRepository::class)->forOrganization($practice['organization']->id)->forceFill(['birthday_greeting_enabled' => true])->save();
+        $organization = Organization::query()->findOrFail($practice['organization']->id);
+        $today = CarbonImmutable::parse('2026-05-17 09:00:00');
+
+        $this->assertSame(0, app(BirthdayGreetingService::class)->run($organization, $today), 'sama zastavica bez pristanka ne salje');
+
+        $this->grantBirthdayConsent($record);
+        app(MarketingConsentService::class)->revokeAll($record->patient_identity_id);
+
+        $this->assertSame(0, app(BirthdayGreetingService::class)->run($organization, $today), 'opozvan pristanak ne salje');
+        $this->assertFalse((bool) $record->refresh()->marketing_opt_in);
+        $this->assertSame([], $sender->sent);
+    }
+
+    private function grantBirthdayConsent(OrganizationPatientRecord $record): void
+    {
+        app(MarketingConsentService::class)->grantAll($record->patient_identity_id, MarketingConsent::SOURCE_PRACTICE);
+    }
+
     public function test_failed_delivery_does_not_mark_greeted(): void
     {
         $sender = new RecordingClientMessageSender;
         $sender->succeed = false;
         $this->app->instance(ClientMessageSender::class, $sender);
         [$practice, $record] = $this->clientWithRecord('1990-05-17');
-        $record->forceFill(['marketing_opt_in' => true])->save();
+        $this->grantBirthdayConsent($record);
         app(CrmSettingsRepository::class)->forOrganization($practice['organization']->id)->forceFill(['birthday_greeting_enabled' => true])->save();
 
         $count = app(BirthdayGreetingService::class)->run(Organization::query()->findOrFail($practice['organization']->id), CarbonImmutable::parse('2026-05-17'));

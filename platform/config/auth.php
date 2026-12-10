@@ -61,4 +61,11 @@ return [
      * Produkcija: true (deploy:check to provjerava). Lokalno i u testovima: false.
      */
     'staff_mfa_required' => (bool) env('STAFF_MFA_REQUIRED', true),
+
+    /*
+     * Port iz dental-saas PX-34: vlasnik biznisa (aktivno `owner_admin` clanstvo) mora imati TOTP (aplikaciju za
+     * provjeru), ne samo kod na e-mail. Dok ga ne podesi, panel ga vodi na profil. Podrazumijevano iskljuceno;
+     * odluka vlasnika proizvoda (T-0002).
+     */
+    'owner_totp_required' => (bool) env('STAFF_OWNER_TOTP_REQUIRED', false),
 ];

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Practice\Resources\Invoices\Pages\CreateInvoice;
+use App\Filament\Practice\Resources\Invoices\Pages\ListInvoices;
+use App\Filament\Practice\Resources\Invoices\Pages\ViewInvoice;
+use App\Filament\Practice\Support\FiscalNotice;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Shared\Pages\Profile;
 use App\Http\Controllers\Practice\PracticeDocumentController;
 use App\Http\Controllers\Practice\PracticeMediaPreviewController;
+use App\Http\Middleware\RequireOwnerTotp;
 use App\Http\Middleware\RequireTenant;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetUiLocale;
@@ -15,6 +20,7 @@ use App\Models\User;
 use App\Support\Branding\BrandPalette;
 use App\Support\Branding\PanelBrand;
 use App\Support\Branding\PanelDesign;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
@@ -61,7 +67,11 @@ final class PracticePanelProvider extends PanelProvider
             // Dvostepena prijava osoblja (kod na e-mail). Obavezna kad je
             // config('auth.staff_mfa_required') ukljucen (produkcija); lokalno i u testovima iskljucena.
             ->multiFactorAuthentication(
-                [EmailAuthentication::make()->codeExpiryMinutes(10)],
+                [
+                    EmailAuthentication::make()->codeExpiryMinutes(10),
+                    // TOTP (port iz dentala, T-0002): QR kod, recovery kodovi, ugradjeno ogranicenje pokusaja (5).
+                    AppAuthentication::make()->recoverable()->brandName(Config::string('app.name')),
+                ],
                 isRequired: fn (): bool => self::mfaRequired(),
             )
             // Profil: korisnik sam ukljucuje/iskljucuje kod na e-mail (App\Filament\Shared\Pages\Profile).
@@ -81,6 +91,13 @@ final class PracticePanelProvider extends PanelProvider
                     // Ime pod kojim se ikonica pojavi na iOS home screenu — iz APP_NAME, ne
                     // zakucano, da se poklopi sa manifestom i sa ostatkom brendinga.
                     .'<meta name="apple-mobile-web-app-title" content="'.e(Config::string('app.name').' — '.__('ui.manifest_practice_suffix')).'">',
+            )
+            // Fiskalizacija nije ovjerena dok adapter nije ukljucen: obavijest na stranicama naplate
+            // (App\Filament\Practice\Support\FiscalNotice). Samo informacija, ne dira fiskalizaciju.
+            ->renderHook(
+                PanelsRenderHook::PAGE_START,
+                fn (): string => FiscalNotice::render(),
+                scopes: [ListInvoices::class, ViewInvoice::class, CreateInvoice::class],
             )
             // Brend paleta umjesto Filament defaulta (ranije Amber). Panel je i dalje isti
             // proizvod kao javni web, pa ne smije izgledati kao tudja aplikacija cim se osoblje
@@ -143,7 +160,9 @@ final class PracticePanelProvider extends PanelProvider
             // update zahtjeve postavlja ResolveTenantForLivewireUpdate na samoj update ruti.
             ->persistentMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            // Vlasnik bez TOTP-a (kad config to trazi) vodi se na profil.
+            ->authMiddleware([RequireOwnerTotp::class]);
     }
 
     /**

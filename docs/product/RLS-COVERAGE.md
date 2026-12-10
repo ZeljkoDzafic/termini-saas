@@ -6,6 +6,13 @@ Ovo je pregled za ljudski pregled, ne definitivan sigurnosni zaključak.
 (`tests/Feature/Authorization/CrossTenantRlsTest`) čita `information_schema` i pada ako se pojavi tabela sa
 `organization_id` koja nije ni u `RLS_TABLES` ni u `DeployCheck::SCOPE_ONLY_TABLES`.
 
+## Dodano u grani port-from-dental
+
+`marketing_consents` (000081) i `api_keys` (000083) imaju ENABLE + FORCE + politiku `tenant_isolation` i nalaze se u `RLS_TABLES`;
+fixture u `TenantOwnedRowFactory`. `account_deletion_requests` (000080) nema `organization_id` (globalna, vezana za `users`) pa nije tenant tabela.
+Javna odjava (`MarketingOptOutController`) i brisanje naloga (`AccountAnonymizer`) otvaraju po biznisu transakciju sa
+`termini.organization_id`, isto kao `PatientExportService`; nepotvrđeno pod ne-privilegovanom ulogom na stagingu.
+
 ## Tabele bez RLS (izolacija samo Eloquent scope + policy)
 
 `document_links, engagement_schedules, invoices, location_closures, location_languages, location_opening_hours,

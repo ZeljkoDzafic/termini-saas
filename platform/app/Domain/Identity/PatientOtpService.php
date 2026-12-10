@@ -92,6 +92,15 @@ final class PatientOtpService
         return true;
     }
 
+    /**
+     * Ponistava izdat, a neiskoristen izazov (npr. pri brisanju naloga), da novi token/sesija ne
+     * nastane poslije toga.
+     */
+    public function revoke(User $user): void
+    {
+        Cache::forget($this->cacheKey($user));
+    }
+
     private function cacheKey(User $user): string
     {
         return "patient-otp:{$user->id}";

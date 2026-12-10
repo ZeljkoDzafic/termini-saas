@@ -1,0 +1,497 @@
+openapi: 3.1.0
+info:
+  title: NađiTermin API
+  version: 1.0.0
+  description: |
+    Ugovor javnog, klijentskog, API sloja za osoblje i integracionog API-ja biznisa. Webhookovi provajdera (placanja,
+    pretplate, Telegram, Viber, Infobip) i /up nisu u ugovoru (oblik tijela diktira treca strana).
+    Test OpenApiContractTest pada ako ruta nije ovdje. Ovaj dokument NIJE pravna ni SLA garancija.
+servers:
+  - url: https://nadjitermin.com
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Sanctum token (klijent: sposobnost patient; osoblje: sposobnost staff).'
+    apiKeyAuth:
+      type: http
+      scheme: bearer
+      description: 'API kljuc biznisa (format ntk.<organizacija>.<kljuc>.<tajna>) ili zaglavlje X-Api-Key; tajna se prikazuje samo jednom pri izdavanju.'
+  parameters:
+    OrganizationId:
+      name: organization_id
+      in: query
+      required: true
+      description: Biznis u cije ime se radi (dokazuje se aktivnim clanstvom).
+      schema: {type: string, format: uuid}
+paths:
+  /public/practices:
+    get:
+      summary: 'Pretraga javnih biznisa (grad ili koordinate, usluga, jezik, otvoreno sada, cijena)'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: city, in: query, schema: {type: string, maxLength: 255}}
+        - {name: lat, in: query, description: 'Obavezan uz lng. Koordinate se ne cuvaju ni ne loguju.', schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: lng, in: query, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: radius_km, in: query, schema: {type: number, minimum: 1, maximum: 100}}
+        - {name: service, in: query, schema: {type: string, maxLength: 255}}
+        - {name: lang, in: query, schema: {type: string, minLength: 2, maxLength: 2}}
+        - {name: open_now, in: query, schema: {type: boolean}}
+        - {name: accepting_new_patients, in: query, schema: {type: boolean}}
+        - {name: price_min, in: query, schema: {type: number, minimum: 0}}
+        - {name: price_max, in: query, schema: {type: number, minimum: 0}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: 'Stranica rezultata'
+        '422':
+          description: 'Nevalidan upit (potreban grad ili koordinate)'
+        '429':
+          description: 'Previse zahtjeva'
+  /public/practices/{slug}:
+    get:
+      summary: 'Javni profil biznisa'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: 'Javni profil'
+        '404':
+          description: 'Biznis nije javno dostupan'
+  /public/slots:
+    get:
+      summary: 'Slobodni termini za lokaciju i uslugu (najvise 31 dan)'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: location_id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: service_id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: to, in: query, schema: {type: string, format: date-time}}
+      responses:
+        '200':
+          description: 'Lista slobodnih termina'
+        '404':
+          description: 'Lokacija ili usluga nije javno dostupna'
+        '422':
+          description: 'Nevalidan upit'
+  /public/widget/{slug}:
+    get:
+      summary: 'Podaci za ugradivi widget zakazivanja (kratko kesirano)'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+        - {name: lang, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: 'Podaci widgeta'
+        '404':
+          description: 'Biznis nije javno dostupan'
+  /patient/token:
+    post:
+      summary: 'Prijava klijenta za mobilni token (lozinka; moze zahtijevati e-mail kod)'
+      tags: [Client]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string}
+                device_name: {type: string, maxLength: 64}
+      responses:
+        '200':
+          description: 'authenticated (token) ili otp_required (login_token)'
+        '401':
+          description: 'Pogresan e-mail ili lozinka'
+        '429':
+          description: 'Previse pokusaja'
+    delete:
+      summary: 'Opoziv tokena klijenta (odjava)'
+      tags: [Client]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'revoked'
+        '401':
+          description: 'Nije prijavljen'
+  /patient/token/verify:
+    post:
+      summary: 'Drugi korak prijave klijenta (kod iz e-maila)'
+      tags: [Client]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login_token, code]
+              properties:
+                login_token: {type: string}
+                code: {type: string}
+                device_name: {type: string, maxLength: 64}
+      responses:
+        '200':
+          description: 'Token'
+        '401':
+          description: 'Pogresan ili istekao kod'
+        '429':
+          description: 'Previse pokusaja'
+  /patient/me:
+    get:
+      summary: 'Moj profil klijenta: saglasnosti i opcije dijeljenja'
+      tags: [Client]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'Profil'
+        '401':
+          description: 'Nije prijavljen'
+  /patients/{patientId}/consents:
+    post:
+      summary: 'Klijent daje saglasnost za dijeljenje podataka izmedju biznisa'
+      tags: [Client]
+      security:
+        - bearerAuth: []
+      parameters:
+        - {name: patientId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipient_organization_id, scopes, purpose, notice_version]
+              properties:
+                recipient_organization_id: {type: string, format: uuid}
+                source_organization_ids: {type: array, items: {type: string, format: uuid}}
+                scopes: {type: array, minItems: 1, items: {type: string}}
+                purpose: {type: string, enum: [treatment]}
+                notice_version: {type: string}
+                valid_until: {type: string, format: date-time, nullable: true}
+      responses:
+        '201':
+          description: 'Saglasnost kreirana'
+        '403':
+          description: 'Nije vas identitet'
+        '422':
+          description: 'Nevalidno'
+  /patients/{patientId}/consents/{consentId}/revoke:
+    post:
+      summary: 'Klijent opoziva saglasnost'
+      tags: [Client]
+      security:
+        - bearerAuth: []
+      parameters:
+        - {name: patientId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: consentId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 'Opozvano'
+        '403':
+          description: 'Nije vas identitet'
+        '404':
+          description: 'Saglasnost ne postoji'
+  /patients/{patientId}/export:
+    get:
+      summary: 'Izvoz vlastitih podataka klijenta (JSON); izvoz se auditira'
+      tags: [Client]
+      security:
+        - bearerAuth: []
+      parameters:
+        - {name: patientId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 'Podaci klijenta: identitet, zapisi po biznisu sa terminima, trag pristupa'
+        '403':
+          description: 'Nije vas identitet'
+  /staff/token:
+    post:
+      summary: 'Prijava osoblja za mobilnu aplikaciju (lozinka; moze zahtijevati kod)'
+      tags: [Staff]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string}
+                device_name: {type: string, maxLength: 64}
+      responses:
+        '200':
+          description: 'authenticated ili otp_required'
+        '401':
+          description: 'Pogresan e-mail ili lozinka'
+        '429':
+          description: 'Previse pokusaja'
+    delete:
+      summary: 'Opoziv tokena osoblja'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'revoked'
+        '401':
+          description: 'Nije prijavljen'
+  /staff/token/verify:
+    post:
+      summary: 'Drugi korak prijave osoblja'
+      tags: [Staff]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login_token, code]
+              properties:
+                login_token: {type: string}
+                code: {type: string}
+                device_name: {type: string, maxLength: 64}
+      responses:
+        '200':
+          description: 'Token'
+        '401':
+          description: 'Pogresan ili istekao kod'
+        '429':
+          description: 'Previse pokusaja'
+  /staff/engagements:
+    get:
+      summary: 'Biznisi u kojima korisnik radi (bez organization_id)'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'Lista'
+        '401':
+          description: 'Nije prijavljen'
+  /staff/devices:
+    post:
+      summary: 'Registracija push tokena uredjaja (iza MOBILE_PUSH_ENABLED)'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform, token]
+              properties:
+                platform: {type: string, enum: [android, ios]}
+                token: {type: string, minLength: 20, maxLength: 4096}
+      responses:
+        '201':
+          description: 'Registrovano'
+        '404':
+          description: 'Push nije ukljucen'
+    delete:
+      summary: 'Uklanjanje push tokena uredjaja'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'Uklonjeno'
+        '404':
+          description: 'Push nije ukljucen'
+  /staff/patients:
+    get:
+      summary: 'Lista klijenata biznisa (pretraga)'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+        - {name: search, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: 'Lista'
+        '403':
+          description: 'Nije clan biznisa'
+  /staff/patients/{record}:
+    get:
+      summary: 'Klijent biznisa (sazetak)'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+        - {name: record, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 'Sazetak'
+        '404':
+          description: 'Ne postoji'
+  /staff/patients/{record}/photos:
+    post:
+      summary: 'Otpremanje fotografije uz klijenta'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+        - {name: record, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: {type: string, format: binary}
+                note: {type: string, maxLength: 300}
+      responses:
+        '201':
+          description: 'Sacuvano'
+        '422':
+          description: 'Nevalidan fajl'
+  /staff/locations:
+    get:
+      summary: 'Lokacije biznisa'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: 'Lista'
+  /staff/appointments:
+    get:
+      summary: 'Termini lokacije za dan'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+        - {name: location_id, in: query, schema: {type: string, format: uuid}}
+        - {name: date, in: query, schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: 'Termini'
+        '404':
+          description: 'Lokacija ne postoji'
+  /staff/appointments/{appointment}/confirm:
+    post:
+      summary: 'Potvrda termina (iste provjere dostupnosti kao u panelu)'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+        - {name: appointment, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 'Potvrdjeno'
+        '409':
+          description: 'Termin vise nije dostupan'
+        '422':
+          description: 'Ne moze se potvrditi'
+  /staff/appointments/{appointment}/cancel:
+    post:
+      summary: 'Otkazivanje termina'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+        - {name: appointment, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 'Otkazano'
+        '422':
+          description: 'Ne moze se otkazati'
+  /staff/blocks:
+    get:
+      summary: 'Blokade (odsustva) osoblja'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: 'Lista'
+    post:
+      summary: 'Nova blokada osoblja'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [starts_at, ends_at]
+              properties:
+                starts_at: {type: string, format: date-time}
+                ends_at: {type: string, format: date-time}
+                type: {type: string, enum: [annual_leave, sick, training, other]}
+                note: {type: string, maxLength: 300}
+      responses:
+        '201':
+          description: 'Kreirano'
+        '403':
+          description: 'Nije pruzalac'
+  /integration/locations:
+    get:
+      summary: 'Lokacije biznisa (API kljuc, dozvola locations:read)'
+      tags: [Integration]
+      security:
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: 'Lista lokacija'
+        '401':
+          description: 'Neispravan, istekao ili opozvan kljuc'
+        '403':
+          description: 'Kljuc nema dozvolu'
+        '429':
+          description: 'Rate limit kljuca'
+  /integration/appointments:
+    get:
+      summary: 'Zauzetost termina lokacije za dan, bez podataka o klijentu (API kljuc, dozvola appointments:read)'
+      tags: [Integration]
+      security:
+        - apiKeyAuth: []
+      parameters:
+        - {name: location_id, in: query, schema: {type: string, format: uuid}}
+        - {name: date, in: query, schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: 'Termini (id, vrijeme, status, provider_id)'
+        '401':
+          description: 'Neispravan, istekao ili opozvan kljuc'
+        '403':
+          description: 'Kljuc nema dozvolu'
+        '404':
+          description: 'Lokacija ne postoji'
+        '429':
+          description: 'Rate limit kljuca'

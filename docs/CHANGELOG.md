@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-10 (grana port-from-dental, nije spojeno)
+
+Prenos iz dental-saas (PR #33/#34) onoga što važi za uslužne djelatnosti; tabela statusa u
+[`docs/product/PORT-FROM-DENTAL.md`](product/PORT-FROM-DENTAL.md). Pravne tvrdnje (tekstovi pristanka, rokovi čuvanja i brisanja,
+obaveza prijave povrede) NISU potvrđene i traže advokata.
+
+- Ispravljeno dvostruko izvršavanje listenera pri prijavi (auto-discovery + `Event::listen`); test `ListenerRegistrationTest`.
+- Brisanje naloga (klijent, osoblje, vlasnik): javna stranica `/brisanje-naloga` sa istim odgovorom za svaku adresu, potpisan
+  vremenski ogranicen link koji zakazuje brisanje tek POST-om (jednokratno), grace period (`ACCOUNT_DELETION_GRACE_DAYS`, 14),
+  otkazivanje, `accounts:process-deletions`, anonimizacija, blokade (nadolazeci termini, aktivna placena pretplata) (migracija 000080).
+  Tab "Podaci i privatnost" u klijentskom portalu i stranica u panelu; izvoz podataka vlasnika biznisa; izvoz klijenta dopunjen terminima.
+- Marketinski pristanak (`marketing_consents`, RLS, opoziv, audit, verzija teksta; 000081); rođendanske čestitke i pozivi za ponovni termin
+  (`clients:recall-invites`) samo uz pristanak, potpisan link za odjavu (POST opoziva) u obje poruke; stari opt-in prepisan samo za rođendan.
+- TOTP drugi faktor osoblja sa recovery kodovima, `STAFF_OWNER_TOTP_REQUIRED` + `RequireOwnerTotp` (000082, ADR T-0002, nova zavisnost
+  `bacon/bacon-qr-code`); samostalno uključen e-mail kod/TOTP vrijedi i na klijentskoj/mobilnoj prijavi; promjena MFA politike se auditira.
+- API ključevi po biznisu (hash, scope, istek, rotacija, audit, rate limit po ključu; 000083, ADR T-0003) i integracioni API;
+  `openapi.yaml` (nije ranije postojao), javna `/api-docs` generisana iz ugovora i test koji pada ako ruta nije u ugovoru.
+- Retention: `documents:retention-review` (dry-run), `documents:retention-report`, pregled za platform admina.
+- Obavijest o neovjerenoj fiskalizaciji na stranicama naplate; runbook `docs/operations/BREACH-RESPONSE.md`; `deploy:check` provjerava
+  da su poslovi privatnosti zakazani i upozorava na otvorene odluke.
+- Nije preneseno: ZZJZ okvir, AI nacrt bilješke, DICOM/lab nalozi (zdravstveni domen / pravilo 11 AGENTS.md). Nije verifikovano: Flutter, CI,
+  vizuelni pregled novih stranica, produkcijski env.
+
 ## 2026-12-10 (grana nadjitermin-brand-design)
 
 - Ime proizvoda: "Termini" postaje **NađiTermin** (nadjitermin.com) u konfiguraciji (`APP_NAME`, mail from, plaćanja, SMS/Viber sender),

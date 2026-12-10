@@ -34,6 +34,9 @@ CREATE TABLE users (
   has_email_authentication boolean NOT NULL DEFAULT false,
   -- Migracija 0001_01_01_000039: izuzetak od dvostepene prijave po korisniku.
   mfa_exempt boolean NOT NULL DEFAULT false,
+  -- Migracija 0001_01_01_000082: TOTP (tajna i recovery kodovi su sifrovani u aplikaciji).
+  app_authentication_secret text,
+  app_authentication_recovery_codes text,
   CONSTRAINT users_mfa_flags_check CHECK (NOT (mfa_required AND mfa_exempt))
 );
 
@@ -871,6 +874,58 @@ CREATE TABLE staff_devices (
   last_seen_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (user_id, token_hash)
 );
+
+-- Migracija 0001_01_01_000080: zahtjev za brisanje naloga (grace period); globalna tabela, nije tenant.
+CREATE TABLE account_deletion_requests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id),
+  kind text NOT NULL CHECK (kind IN ('client', 'staff', 'owner')),
+  source text NOT NULL CHECK (source IN ('public_page', 'portal', 'panel')),
+  status text NOT NULL DEFAULT 'awaiting_confirmation'
+    CHECK (status IN ('awaiting_confirmation', 'scheduled', 'cancelled', 'completed', 'blocked')),
+  email_hash char(64),
+  blocked_reason text,
+  requested_at timestamptz NOT NULL DEFAULT now(),
+  confirmed_at timestamptz,
+  scheduled_for timestamptz,
+  cancelled_at timestamptz,
+  completed_at timestamptz
+);
+CREATE UNIQUE INDEX account_deletion_requests_open_idx ON account_deletion_requests (user_id) WHERE status IN ('awaiting_confirmation', 'scheduled');
+CREATE INDEX account_deletion_requests_due_idx ON account_deletion_requests (scheduled_for) WHERE status = 'scheduled';
+
+-- Migracija 0001_01_01_000081: marketinski pristanak po biznisu i namjeni (RLS, vidi sekciju 13).
+CREATE TABLE marketing_consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  purpose text NOT NULL CHECK (purpose IN ('birthday_greeting', 'recall')),
+  source text NOT NULL CHECK (source IN ('patient_portal', 'in_practice', 'legacy_import')),
+  notice_version text NOT NULL,
+  recorded_by_user_id uuid REFERENCES users(id),
+  granted_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz,
+  revoked_by_user_id uuid REFERENCES users(id)
+);
+CREATE UNIQUE INDEX marketing_consents_active_idx ON marketing_consents (organization_id, patient_identity_id, purpose) WHERE revoked_at IS NULL;
+
+-- Migracija 0001_01_01_000083: API kljucevi po biznisu (samo SHA-256 tajne; RLS u sekciji 13).
+CREATE TABLE api_keys (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  name text NOT NULL,
+  prefix text NOT NULL,
+  key_hash text NOT NULL,
+  scopes jsonb NOT NULL DEFAULT '[]',
+  rate_limit_per_minute integer NOT NULL DEFAULT 60 CHECK (rate_limit_per_minute BETWEEN 1 AND 600),
+  expires_at timestamptz NOT NULL,
+  last_used_at timestamptz,
+  revoked_at timestamptz,
+  created_by_user_id uuid REFERENCES users(id),
+  rotated_from_id uuid REFERENCES api_keys(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX api_keys_org_idx ON api_keys (organization_id, revoked_at);
 
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
@@ -1874,6 +1929,18 @@ CREATE POLICY tenant_isolation ON intake_consents
 ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON commission_rules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE api_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON api_keys
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE marketing_consents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_consents FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON marketing_consents
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
