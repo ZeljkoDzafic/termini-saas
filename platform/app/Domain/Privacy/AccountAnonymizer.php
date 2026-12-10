@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Privacy;
 
+use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Consent\ConsentGrantService;
 use App\Domain\Identity\PatientApiTokenService;
 use App\Domain\Identity\PatientOtpService;
@@ -28,16 +29,22 @@ use Illuminate\Support\Str;
  *
  * Sta se uklanja: e-mail, telefon, lozinka, API tokeni, sesije, uredjaji, kanali za poruke, aktivne
  * saglasnosti, marketinski pristanci, bilješke o klijentu, ime/datum rodjenja/kontakt u globalnom
- * identitetu, javno ime clana tima, veze ka kalendarima. Sta ostaje: termini, racuni i uplate biznisa
- * (poslovni i racunovodstveni zapisi biznisa; rok i granice cuvanja NISU pravno potvrdjeni), te
- * `users` red bez ikakvih licnih podataka jer ga referenciraju append-only audit i istorijski zapisi
- * (Ustav §4). Poruke u prepisci (message_threads) i recenzije ostaju vezane za anonimni identitet.
+ * identitetu, javno ime clana tima, veze ka kalendarima. Sadrzaj koji klijent ili biznis o njemu drzi u slobodnom
+ * tekstu se ANONIMIZUJE po pravilu, ne brise: tekst poruka u prepisci se zamjenjuje oznakom (smjer, vrijeme i
+ * razgovor ostaju), naslov razgovora se uklanja, komentar recenzije se uklanja a ocjena i odgovor biznisa ostaju
+ * (agregati i evidencija biznisa), a podaci u neprihvacenim zahtjevima za prijavu (ime, datum rodjenja, kontakt,
+ * upitnik) se uklanjaju. Sta ostaje: termini, racuni i uplate biznisa (poslovni i racunovodstveni zapisi biznisa;
+ * rok i granice cuvanja NISU pravno potvrdjeni), te `users` red bez ikakvih licnih podataka jer ga referenciraju
+ * append-only audit i istorijski zapisi (Ustav §4). Dokumenti (datoteke) i evidencija obavijesti nisu obuhvaceni.
  *
  * `organization_patient_records`, `client_notes` i sl. su pod FORCE RLS: za svaku organizaciju se otvara
  * transakcija sa PostgreSQL i aplikacionim tenant kontekstom (isti obrazac kao PatientExportService).
  */
 final class AccountAnonymizer
 {
+    /** Oznaka koja zamjenjuje anonimizovan tekst (poruke, naziv u zahtjevu za prijavu). */
+    public const string REMOVED_TEXT = '[sadržaj uklonjen]';
+
     public function __construct(
         private readonly PatientApiTokenService $tokens,
         private readonly PatientOtpService $otp,
@@ -114,7 +121,7 @@ final class AccountAnonymizer
      */
     public function anonymize(User $user): array
     {
-        $counts = ['revoked_consents' => 0, 'removed_channels' => 0, 'closed_organizations' => 0, 'ended_memberships' => 0, 'removed_notes' => 0];
+        $counts = ['revoked_consents' => 0, 'removed_channels' => 0, 'closed_organizations' => 0, 'ended_memberships' => 0, 'removed_notes' => 0, 'anonymized_messages' => 0, 'anonymized_reviews' => 0, 'scrubbed_intakes' => 0];
 
         $this->tokens->revokeAll($user);
         $this->otp->revoke($user);
@@ -184,6 +191,8 @@ final class AccountAnonymizer
                 $counts['revoked_consents']++;
             });
 
+        DB::table('channel_opt_in_tokens')->where('patient_identity_id', $identity->id)->delete();
+
         $removedChannels = PatientChannelIdentity::query()->where('patient_identity_id', $identity->id)->delete();
         $counts['removed_channels'] += is_int($removedChannels) ? $removedChannels : 0;
 
@@ -192,7 +201,9 @@ final class AccountAnonymizer
                 continue;
             }
 
-            $counts['removed_notes'] += $this->inOrganizationInt($organizationId, function () use ($organizationId, $identity): int {
+            $counts['removed_notes'] += $this->inOrganizationInt($organizationId, function () use ($organizationId, $identity, &$counts): int {
+                $counts = $this->anonymizeFreeText($organizationId, $identity->id, $counts);
+
                 $notes = DB::table('client_notes')
                     ->where('organization_id', $organizationId)
                     ->where('patient_identity_id', $identity->id)
@@ -229,6 +240,49 @@ final class AccountAnonymizer
             'contact_enc' => null,
             'national_id_hash' => null,
         ])->save();
+
+        return $counts;
+    }
+
+    /**
+     * Anonimizacija slobodnog teksta vezanog za identitet kod JEDNOG biznisa (poziva se u kontekstu biznisa/RLS).
+     *
+     * @param  array<string, int>  $counts
+     * @return array<string, int>
+     */
+    private function anonymizeFreeText(string $organizationId, string $identityId, array $counts): array
+    {
+        $placeholder = EncryptedBinary::encrypt(self::REMOVED_TEXT);
+
+        $threadIds = DB::table('message_threads')
+            ->where('organization_id', $organizationId)
+            ->where('patient_identity_id', $identityId)
+            ->pluck('id')
+            ->all();
+
+        if ($threadIds !== []) {
+            $counts['anonymized_messages'] += DB::table('messages')
+                ->where('organization_id', $organizationId)
+                ->whereIn('thread_id', $threadIds)
+                ->update(['body_enc' => $placeholder]);
+            DB::table('message_threads')->whereIn('id', $threadIds)->update(['subject' => null]);
+        }
+
+        $counts['anonymized_reviews'] += DB::table('reviews')
+            ->where('organization_id', $organizationId)
+            ->where('patient_identity_id', $identityId)
+            ->whereNotNull('comment')
+            ->update(['comment' => null]);
+
+        $counts['scrubbed_intakes'] += DB::table('patient_intakes')
+            ->where('organization_id', $organizationId)
+            ->where('patient_identity_id', $identityId)
+            ->update([
+                'legal_name_enc' => $placeholder,
+                'date_of_birth_enc' => null,
+                'contact_enc' => null,
+                'questionnaire_enc' => null,
+            ]);
 
         return $counts;
     }

@@ -4,26 +4,36 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Privacy;
 
+use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Integration\ApiKeyService;
 use App\Domain\Notifications\Marketing\MarketingOptOutLink;
+use App\Domain\Privacy\AccountAnonymizer;
 use App\Domain\Privacy\AccountDeletionService;
 use App\Models\AccountDeletionRequest;
+use App\Models\Appointment;
 use App\Models\ClientNote;
 use App\Models\Location;
 use App\Models\MarketingConsent;
+use App\Models\Message;
+use App\Models\MessageThread;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
+use App\Models\PatientIntake;
 use App\Models\PracticeRelationship;
+use App\Models\Review;
 use App\Models\User;
+use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Tests\Feature\Authorization\Support\TenantOwnedRowFactory;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\Support\RestrictedDatabaseRole;
 use Tests\TestCase;
@@ -125,6 +135,76 @@ final class NewFlowsRestrictedRoleTest extends TestCase
         $this->asOwner();
         $this->assertSame('closed', Organization::query()->whereKey($organization->id)->value('status'));
         $this->assertSame(0, DB::table('locations')->where('organization_id', $organization->id)->where('public_listed', true)->count());
+    }
+
+    public function test_account_deletion_anonymizes_messages_reviews_and_intakes_instead_of_deleting_them(): void
+    {
+        $user = User::create(['email' => 'rls-tekst-'.Str::random(6).'@test.test', 'password_hash' => Hash::make('lozinka123'), 'locale' => 'bs']);
+        $identity = PatientIdentity::create(['user_id' => $user->id]);
+        $bystander = PatientIdentity::create([]);
+        $factory = new TenantOwnedRowFactory;
+        $ids = [];
+
+        foreach ([$this->makeOrganization(), $this->makeOrganization()] as $organization) {
+            $locationId = $factory->create(Location::class, $organization->id)->getKey();
+            $this->assertIsString($locationId);
+
+            foreach ([['mine', $identity], ['other', $bystander]] as [$who, $patient]) {
+                $appointment = Appointment::create([
+                    'organization_id' => $organization->id, 'location_id' => $locationId, 'patient_identity_id' => $patient->id,
+                    'slot' => new TimeRange(CarbonImmutable::now()->subDays(3), CarbonImmutable::now()->subDays(3)->addHour()), 'status' => 'completed',
+                ]);
+                $thread = MessageThread::create(['organization_id' => $organization->id, 'patient_identity_id' => $patient->id, 'subject' => 'Tajna tema '.$who, 'status' => 'open']);
+                $message = Message::create(['organization_id' => $organization->id, 'thread_id' => $thread->id, 'direction' => 'in', 'body_enc' => EncryptedBinary::encrypt('Tajni tekst '.$who)]);
+                $reply = Message::create(['organization_id' => $organization->id, 'thread_id' => $thread->id, 'direction' => 'out', 'body_enc' => EncryptedBinary::encrypt('Odgovor '.$who)]);
+                $review = Review::create(['organization_id' => $organization->id, 'patient_identity_id' => $patient->id, 'appointment_id' => $appointment->id, 'rating' => 4, 'comment' => 'Komentar '.$who, 'verified_visit' => true, 'status' => 'published', 'business_reply' => 'Hvala']);
+                $intake = PatientIntake::create(['organization_id' => $organization->id, 'location_id' => $locationId, 'legal_name_enc' => EncryptedBinary::encrypt('Ime '.$who), 'date_of_birth_enc' => EncryptedBinary::encrypt('1990-01-01'), 'contact_enc' => EncryptedBinary::encrypt('061'), 'questionnaire_enc' => EncryptedBinary::encrypt('{"q":1}'), 'patient_identity_id' => $patient->id]);
+                $ids[] = [$who, $thread->id, $message->id, $reply->id, $review->id, $intake->id];
+            }
+        }
+
+        $request = AccountDeletionRequest::query()->create([
+            'user_id' => $user->id, 'kind' => AccountDeletionRequest::KIND_CLIENT, 'source' => 'public_page',
+            'status' => AccountDeletionRequest::AWAITING, 'email_hash' => AccountDeletionService::emailHash((string) $user->email), 'requested_at' => now(),
+        ]);
+        $this->asRestricted();
+        $this->post(URL::temporarySignedRoute('account-deletion.confirm', now()->addMinutes(30), ['deletionRequest' => $request->id]))->assertOk();
+        $this->travel(AccountDeletionService::graceDays() + 1)->days();
+        $this->asRestricted();
+        $this->artisanCommand('accounts:process-deletions')->assertSuccessful();
+        $this->asOwner();
+
+        foreach ($ids as [$who, $thread, $message, $reply, $review, $intake]) {
+            // Redovi ostaju (nista se ne brise); mijenja se samo sadrzaj, i samo za anonimizovanog klijenta.
+            $this->assertNotNull(DB::table('message_threads')->where('id', $thread)->first());
+            $this->assertNotNull(DB::table('messages')->where('id', $message)->first());
+            $this->assertNotNull(DB::table('reviews')->where('id', $review)->first());
+            $this->assertNotNull(DB::table('patient_intakes')->where('id', $intake)->first());
+            $subject = DB::table('message_threads')->where('id', $thread)->value('subject');
+            $comment = DB::table('reviews')->where('id', $review)->value('comment');
+            $inbound = EncryptedBinary::decrypt(DB::table('messages')->where('id', $message)->value('body_enc'));
+            $outbound = EncryptedBinary::decrypt(DB::table('messages')->where('id', $reply)->value('body_enc'));
+            $intakeRow = DB::table('patient_intakes')->where('id', $intake)->first();
+            $this->assertNotNull($intakeRow);
+
+            if ($who === 'mine') {
+                $this->assertNull($subject);
+                $this->assertNull($comment);
+                $this->assertSame(AccountAnonymizer::REMOVED_TEXT, $inbound);
+                $this->assertSame(AccountAnonymizer::REMOVED_TEXT, $outbound);
+                $this->assertSame(AccountAnonymizer::REMOVED_TEXT, EncryptedBinary::decrypt($intakeRow->legal_name_enc));
+                $this->assertNull($intakeRow->contact_enc);
+                $this->assertNull($intakeRow->date_of_birth_enc);
+                $this->assertNull($intakeRow->questionnaire_enc);
+                $this->assertSame(4, (int) DB::table('reviews')->where('id', $review)->value('rating'), 'ocjena ostaje');
+                $this->assertSame('Hvala', DB::table('reviews')->where('id', $review)->value('business_reply'));
+            } else {
+                $this->assertSame('Tajna tema other', $subject);
+                $this->assertSame('Komentar other', $comment);
+                $this->assertSame('Tajni tekst other', $inbound);
+                $this->assertSame('Ime other', EncryptedBinary::decrypt($intakeRow->legal_name_enc));
+            }
+        }
     }
 
     public function test_api_key_authenticates_and_is_tenant_scoped_under_restricted_role(): void
