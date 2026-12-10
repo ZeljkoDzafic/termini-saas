@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $online_meeting_url
  * @property DepositType $deposit_type
  * @property string $deposit_value
+ * @property string|null $color
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
@@ -65,6 +66,7 @@ class Service extends Model
         'emergency',
         'emergency_reserve_slots_per_day',
         'aftercare_instructions',
+        'color',
         'max_bookings_per_day',
         'min_notice_minutes',
         'max_advance_days',

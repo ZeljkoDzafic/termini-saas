@@ -66,6 +66,24 @@ final class PracticeCalendarPageTest extends TestCase
             ->assertSee('--dh-provider: '.ProviderColor::for((string) $practiceA['provider']->id), false);
     }
 
+    public function test_service_color_marks_the_event_and_events_without_color_stay_unchanged(): void
+    {
+        $practice = $this->makeBookablePractice();
+        $start = $this->tomorrowAt('10:00');
+        $this->bookFor($practice, $this->makePatient($practice['organization'], 'Boja Klijent'), $start);
+        $this->bookFor($practice, $this->makePatient($practice['organization'], 'Bez Boje'), $this->tomorrowAt('12:00'));
+        $this->actAs($practice);
+
+        $component = Livewire::test(Calendar::class, ['date' => $start->toDateString()]);
+        $this->assertStringNotContainsString('--dh-service:', $component->html());
+
+        $practice['service']->forceFill(['color' => '#ff5a36'])->save();
+        $html = Livewire::test(Calendar::class, ['date' => $start->toDateString()])->html();
+
+        $this->assertStringContainsString('--dh-service: #ff5a36', $html);
+        $this->assertStringContainsString('dh-cal-event-dot', $html);
+    }
+
     public function test_print_schedule_lists_day_with_contact_and_without_other_tenants(): void
     {
         $practiceA = $this->makeBookablePractice();
@@ -236,7 +254,7 @@ final class PracticeCalendarPageTest extends TestCase
 
     public function test_overlapping_events_share_column_width(): void
     {
-        $base = ['id' => 'x', 'column' => 'c', 'top' => 0.0, 'height' => 10.0, 'time' => '', 'patient' => '', 'service' => '', 'provider' => null, 'status' => '', 'class' => '', 'tone' => 'blue', 'url' => '', 'compact' => false, 'movable' => false, 'lane' => 0, 'lanes' => 1];
+        $base = ['id' => 'x', 'column' => 'c', 'top' => 0.0, 'height' => 10.0, 'time' => '', 'patient' => '', 'service' => '', 'serviceColor' => null, 'provider' => null, 'status' => '', 'class' => '', 'tone' => 'blue', 'url' => '', 'compact' => false, 'movable' => false, 'lane' => 0, 'lanes' => 1];
 
         $events = Calendar::assignLanes([
             ['startMin' => 600, 'endMin' => 630] + $base,

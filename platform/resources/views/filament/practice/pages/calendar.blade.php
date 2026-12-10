@@ -64,6 +64,7 @@
         .dh-cal-event-line { display: flex; gap: .375rem; min-width: 0; white-space: nowrap; }
         .dh-cal-event-time { font-variant-numeric: tabular-nums; opacity: .8; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .dh-cal-event-patient { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dh-label); }
+        .dh-cal-event-dot { display: inline-block; flex: none; width: .5rem; height: .5rem; margin-block: .25rem; margin-inline-end: .25rem; border-radius: 9999px; background: var(--dh-service); }
         .dh-cal-event-meta { opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .dh-cal-event.is-compact { justify-content: center; padding-block: 0; }
         .dh-cal-now { position: absolute; left: 0; right: 0; z-index: 7; height: 2px; background: var(--dh-red); pointer-events: none; }
@@ -247,7 +248,7 @@
                                    title="{{ $event['time'] }} · {{ $event['patient'] }} · {{ $event['service'] }} · {{ $event['status'] }}">
                                     @if ($mode === 'week')
                                         {{-- Uska kolona: ime prvo (vrijeme se vidi iz polozaja), detalji u title. --}}
-                                        <span class="dh-cal-event-patient">{{ $event['patient'] }}</span>
+                                        @if (! empty($event['serviceColor']))<span class="dh-cal-event-dot" style="--dh-service: {{ $event['serviceColor'] }}" title="{{ $event['service'] }}"></span>@endif<span class="dh-cal-event-patient">{{ $event['patient'] }}</span>
                                         @if (! $event['compact'] && $event['height'] >= 40)
                                             <span class="dh-cal-event-time">{{ $event['time'] }}</span>
                                             @if ($event['lanes'] === 1 && $event['height'] >= 50)
@@ -260,7 +261,7 @@
                                         @php($twoLines = ! $event['compact'] && $event['height'] >= 40)
                                         <span class="dh-cal-event-line">
                                             <span class="dh-cal-event-time">{{ $event['time'] }}</span>
-                                            <span class="dh-cal-event-patient">{{ $event['patient'] }}</span>
+                                            @if (! empty($event['serviceColor']))<span class="dh-cal-event-dot" style="--dh-service: {{ $event['serviceColor'] }}" title="{{ $event['service'] }}"></span>@endif<span class="dh-cal-event-patient">{{ $event['patient'] }}</span>
                                             @if (! $twoLines && ! $event['compact'] && $event['service'] !== '')
                                                 <span class="dh-cal-event-meta">· {{ $event['service'] }}</span>
                                             @endif
