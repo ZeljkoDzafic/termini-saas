@@ -198,7 +198,7 @@
     }
 
     .bg-white { background-color: var(--dh-surface); }
-    .bg-white\/75, .bg-white\/95 { background-color: color-mix(in srgb, var(--dh-surface) 78%, transparent); }
+    .bg-white\/75, .bg-white\/80, .bg-white\/90, .bg-white\/95 { background-color: color-mix(in srgb, var(--dh-surface) 78%, transparent); }
     .bg-brand-50 { background-color: #1f1f3d; }
     .bg-brand-100 { background-color: #272750; }
     .ring-brand-100 { --tw-ring-color: #34347a; }
@@ -341,7 +341,7 @@
 }
 .nt-card__cover img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
 .nt-card__initials {
-    position: relative; margin-bottom: -1.5rem; display: flex; height: 3.5rem; width: 3.5rem; align-items: center; justify-content: center;
+    position: relative; margin-bottom: 1.1rem; display: flex; height: 3.5rem; width: 3.5rem; align-items: center; justify-content: center;
     border-radius: 1.1rem; background: var(--color-white); color: var(--cover-fg, var(--color-brand-900));
     font-family: var(--font-display); font-weight: 750; font-size: 1.3rem; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .35);
 }

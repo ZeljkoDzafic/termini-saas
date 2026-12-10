@@ -110,7 +110,7 @@
                             <div class="nt-card__cover nt-cover-{{ $i % 6 }}">
                                 <span aria-hidden="true" class="nt-card__initials">{{ $practice['initials'] }}</span>
                             </div>
-                            <div class="flex flex-1 flex-col px-6 pb-6 pt-9">
+                            <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
                                 <h3 class="truncate text-xl font-bold tracking-tight text-brand-950">{{ $practice['name'] }}</h3>
                                 <p class="text-sm text-stone-600">{{ $practice['city'] }}</p>
                                 <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">

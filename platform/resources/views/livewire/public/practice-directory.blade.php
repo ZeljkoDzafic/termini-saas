@@ -142,7 +142,7 @@
                                 <span class="absolute right-4 top-4 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">{{ $result->sponsoredDisclosureLabel ?? 'Sponsored' }}</span>
                             @endif
                         </div>
-                        <div class="flex flex-1 flex-col px-6 pb-6 pt-9">
+                        <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
                             <h3 class="text-xl font-bold leading-snug tracking-tight text-brand-950">
                                 @if ($profile)<a href="{{ $profile }}" class="hover:underline">{{ $result->name }}</a>@else{{ $result->name }}@endif
                             </h3>
