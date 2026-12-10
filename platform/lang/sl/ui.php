@@ -175,6 +175,7 @@ return [
 
     // Pocetna stranica, redizajn (spec 002 / dizajn sistem)
     'landing_eyebrow' => 'Storitvena podjetja v regiji',
+    'landing_verticals' => 'Saloni|Frizerji|Fizioterapija|Kozmetika|Wellness',
     'landing_search_placeholder' => 'V katerem mestu iščete termin?',
     'landing_search_button' => 'Išči',
     'landing_popular_cities' => 'Priljubljeno',

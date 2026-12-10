@@ -2,7 +2,7 @@
     $input = 'w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600';
     $label = 'mb-1 block text-sm font-medium text-stone-800';
 @endphp
-<div class="bg-[#f5f5f7] min-h-[70vh]">
+<div class="bg-canvas-100 min-h-[70vh]">
     <div class="mx-auto max-w-md px-4 py-14 sm:py-20">
         <h1 class="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-brand-950">{{ __('signup.patient_title') }}</h1>
         <p class="mt-3 text-stone-500">{{ __('signup.patient_intro') }}</p>

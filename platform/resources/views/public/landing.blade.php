@@ -14,26 +14,31 @@
 
     {{-- ─── Hero ──────────────────────────────────────────────────────────────────────────── --}}
     <section class="relative overflow-hidden bg-white">
-        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-[36rem] max-w-5xl rounded-full bg-gradient-to-b from-brand-100/70 via-brand-50/40 to-transparent blur-3xl"></div>
 
         <div class="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28 pb-16 text-center">
             <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.landing_eyebrow') }}</p>
             <h1 class="mt-5 text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-7xl font-bold tracking-[-0.035em] text-brand-950 text-balance">
                 {{ __('ui.landing_hero_title') }}
-                <span class="block bg-gradient-to-r from-brand-600 via-brand-500 to-brand-700 bg-clip-text text-transparent">{{ __('ui.landing_hero_title_accent') }}</span>
+                <span class="block text-brand-600">{{ __('ui.landing_hero_title_accent') }}</span>
             </h1>
             <p class="mx-auto mt-7 max-w-2xl text-lg sm:text-xl leading-relaxed text-stone-500 text-pretty">
                 {{ __('ui.landing_hero_body', ['brand' => $brand]) }}
             </p>
 
+            <ul class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm font-medium text-brand-800" aria-label="{{ __('ui.landing_eyebrow') }}">
+                @foreach (explode('|', __('ui.landing_verticals')) as $vertical)
+                    <li class="rounded-full bg-brand-50 px-3.5 py-1.5 ring-1 ring-inset ring-brand-100">{{ $vertical }}</li>
+                @endforeach
+            </ul>
+
             {{-- Pretraga direktno iz heroja: isti parametar kao imenik (`?city=`). --}}
-            <form action="{{ url('/biznisi') }}" method="get" class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_12px_40px_-12px_rgba(13,26,49,.25)] transition focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_12px_40px_-12px_rgba(13,26,49,.25)]">
+            <form action="{{ url('/biznisi') }}" method="get" class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_12px_40px_-12px_rgba(29,29,74,.25)] transition focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_12px_40px_-12px_rgba(29,29,74,.25)]">
                 <label for="hero-city" class="sr-only">{{ __('ui.filter_city') }}</label>
                 <svg class="ml-3 h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input id="hero-city" name="city" type="text" autocomplete="address-level2"
                        placeholder="{{ __('ui.landing_search_placeholder') }}"
                        class="min-w-0 flex-1 border-0 bg-transparent px-2 py-3 text-base text-brand-950 placeholder:text-stone-400 focus:outline-none focus:ring-0">
-                <button type="submit" class="min-h-11 rounded-xl bg-brand-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800 active:scale-[.98]">
+                <button type="submit" class="min-h-11 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">
                     {{ __('ui.landing_search_button') }}
                 </button>
             </form>
@@ -53,7 +58,7 @@
         {{-- Brojke iz imenika --}}
         @if ($hasPractices)
             <div class="relative mx-auto max-w-4xl px-4 pb-20">
-                <dl class="grid grid-cols-3 divide-x divide-stone-200 rounded-3xl bg-[#f5f5f7] py-7">
+                <dl class="grid grid-cols-3 divide-x divide-stone-200 rounded-3xl bg-canvas-100 py-7">
                     @foreach ([['practices', 'landing_stat_practices'], ['dentists', 'landing_stat_dentists'], ['cities', 'landing_stat_cities']] as [$key, $label])
                         <div class="px-3 text-center">
                             <dt class="sr-only">{{ __('ui.'.$label) }}</dt>
@@ -68,7 +73,7 @@
 
     {{-- ─── Biznisi na platformi ───────────────────────────────────────────────────────────── --}}
     @if ($showcase['featured'] !== [])
-        <section class="bg-[#f5f5f7]">
+        <section class="bg-canvas-100">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
@@ -81,9 +86,9 @@
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($showcase['featured'] as $practice)
                         <a href="{{ url('/biznisi/'.$practice['slug']) }}"
-                           class="group flex flex-col rounded-3xl bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(0,0,0,.04),0_20px_40px_-20px_rgba(13,26,49,.25)]">
+                           class="group flex flex-col rounded-3xl bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.04),0_2px_6px_rgba(0,0,0,.03)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(0,0,0,.04),0_20px_40px_-20px_rgba(29,29,74,.25)]">
                             <div class="flex items-start gap-4">
-                                <span aria-hidden="true" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-base font-semibold text-white shadow-sm">{{ $practice['initials'] }}</span>
+                                <span aria-hidden="true" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-base font-semibold text-white shadow-sm">{{ $practice['initials'] }}</span>
                                 <div class="min-w-0 flex-1">
                                     <h3 class="truncate text-lg font-semibold tracking-tight text-brand-950">{{ $practice['name'] }}</h3>
                                     <p class="text-sm text-stone-500">{{ $practice['city'] }}</p>
@@ -128,7 +133,7 @@
     </section>
 
     {{-- ─── Šta nudimo: bento ─────────────────────────────────────────────────────────────── --}}
-    <section id="ponuda" class="bg-[#f5f5f7]">
+    <section id="ponuda" class="bg-canvas-100">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
             <div class="mx-auto max-w-3xl text-center">
                 <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.nav_what_we_offer') }}</p>
@@ -157,7 +162,7 @@
                 </div>
 
                 {{-- Podsjetnici preko kanala koje klijenti vec koriste --}}
-                <div class="flex flex-col rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-8 text-white lg:col-span-2">
+                <div class="flex flex-col rounded-3xl bg-brand-700 p-8 text-white lg:col-span-2">
                     <x-feature-icon name="reminders" class="h-7 w-7" />
                     <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ __('ui.landing_feature_reminders_title') }}</h3>
                     <p class="mt-2 text-base leading-relaxed text-white/90">{{ __('ui.landing_feature_reminders_body') }}</p>
@@ -173,7 +178,6 @@
 
                 {{-- Privatnost --}}
                 <div class="relative overflow-hidden rounded-3xl bg-brand-950 p-8 text-white lg:col-span-3">
-                    <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-brand-600/25 blur-3xl"></div>
                     <svg class="h-7 w-7 text-accent-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                     <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ __('ui.landing_bento_privacy_title') }}</h3>
                     <p class="mt-2 max-w-md text-base leading-relaxed text-brand-200/80">{{ __('ui.landing_bento_privacy_body') }}</p>
@@ -206,14 +210,14 @@
             </div>
             <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach (['record', 'audit', 'location', 'eu'] as $key)
-                    <div class="rounded-3xl bg-[#f5f5f7] p-6">
+                    <div class="rounded-3xl bg-canvas-100 p-6">
                         <h3 class="text-lg font-semibold tracking-tight text-brand-950">{{ __('trust.'.$key.'_t') }}</h3>
                         <p class="mt-2 text-[15px] leading-relaxed text-stone-500">{{ __('trust.'.$key.'_b') }}</p>
                     </div>
                 @endforeach
             </div>
             <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a href="{{ route('public.trust') }}" class="inline-flex items-center rounded-xl bg-brand-950 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-brand-800 active:scale-[.98]">{{ __('trust.landing_cta') }} →</a>
+                <a href="{{ route('public.trust') }}" class="inline-flex items-center rounded-xl bg-brand-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">{{ __('trust.landing_cta') }} →</a>
                 <a href="{{ route('legal.privatnost') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-950">{{ __('ui.legal_privacy') }}</a>
                 <a href="{{ route('legal.uslovi') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-950">{{ __('ui.legal_terms') }}</a>
             </div>
@@ -222,7 +226,6 @@
 
     {{-- ─── Za biznise ─────────────────────────────────────────────────────────────────── --}}
     <section class="relative overflow-hidden bg-brand-950">
-        <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-brand-600/30 blur-3xl"></div>
         <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:grid-cols-2">
             <div>
                 <p class="text-sm font-semibold tracking-wide text-accent-300">{{ __('ui.landing_practice_eyebrow') }}</p>
@@ -250,7 +253,7 @@
 
             {{-- Prikaz kalendara iz panela (staticna ilustracija istog vizuelnog jezika). --}}
             <div aria-hidden="true" class="rounded-[1.75rem] bg-white/[.06] p-3 ring-1 ring-white/10 backdrop-blur">
-                <div class="rounded-2xl bg-[#f5f5f7] p-4 shadow-2xl">
+                <div class="rounded-2xl bg-canvas-100 p-4 shadow-2xl">
                     <div class="flex items-center justify-between">
                         <span class="text-lg font-bold tracking-tight text-brand-950">{{ __('ui.landing_mock_today') }}</span>
                         <span class="flex gap-1 rounded-lg bg-black/[.06] p-0.5 text-[11px] font-semibold"><span class="rounded-md bg-white px-2 py-0.5 shadow-sm">D</span><span class="px-2 py-0.5 text-stone-500">7</span></span>

@@ -17,29 +17,29 @@ namespace App\Support\Branding;
 final class BrandPalette
 {
     /**
-     * Ink navy — ista skala kao `--color-brand-*` u app.css.
+     * Indigo — ista skala kao `--color-brand-*` u app.css (600 = #5B5BD6).
      *
      * @return array<int, string>
      */
     public static function ink(): array
     {
         return [
-            50 => '242, 246, 252',
-            100 => '227, 236, 248',
-            200 => '199, 217, 240',
-            300 => '155, 187, 226',
-            400 => '103, 149, 207',
-            500 => '65, 116, 184',
-            600 => '47, 90, 154',
-            700 => '40, 73, 124',
-            800 => '37, 62, 103',
-            900 => '22, 41, 74',
-            950 => '13, 26, 49',
+            50 => '244, 244, 254',
+            100 => '233, 233, 252',
+            200 => '212, 212, 248',
+            300 => '180, 180, 240',
+            400 => '141, 141, 230',
+            500 => '112, 112, 220',
+            600 => '91, 91, 214',
+            700 => '74, 74, 191',
+            800 => '60, 60, 155',
+            900 => '47, 47, 120',
+            950 => '29, 29, 74',
         ];
     }
 
     /**
-     * Mesing — isto kao `--color-accent-*`. Koristi se kao Filament `warning`, ne kao `primary`:
+     * Koral (ranije mesing) — isto kao `--color-accent-*`. Koristi se kao Filament `warning`, ne kao `primary`:
      * zlato na velikim povrsinama (dugmad, aktivne stavke menija) prelazi u kic, a Filament
      * `primary` boji bas to.
      *
@@ -48,17 +48,17 @@ final class BrandPalette
     public static function brass(): array
     {
         return [
-            50 => '251, 248, 239',
-            100 => '245, 237, 212',
-            200 => '236, 217, 164',
-            300 => '223, 191, 109',
-            400 => '212, 167, 70',
-            500 => '194, 143, 48',
-            600 => '163, 113, 39',
-            700 => '131, 85, 36',
-            800 => '109, 68, 35',
-            900 => '92, 57, 33',
-            950 => '61, 36, 22',
+            50 => '255, 245, 241',
+            100 => '255, 231, 222',
+            200 => '255, 205, 189',
+            300 => '255, 172, 146',
+            400 => '245, 135, 106',
+            500 => '229, 104, 63',
+            600 => '185, 72, 42',
+            700 => '154, 59, 35',
+            800 => '126, 50, 32',
+            900 => '102, 41, 28',
+            950 => '66, 26, 18',
         ];
     }
 
@@ -71,7 +71,7 @@ final class BrandPalette
      * Skala namjerno NIJE ravnomjerna: svijetli kraj (50-600) su neutralne Apple sistemske sive,
      * iste kao `--color-stone-*`/`--color-canvas-*` u app.css i `--dh-*` tokeni u panel.css
      * (2026-12: ranije topla ivory, koja je curila kroz filter-trake, prazna stanja i separatore
-     * i odudarala od hladne #f5f5f7 podloge). Tamni kraj (700-950) je ink navy iz
+     * i odudarala od hladne #f7f5f2 podloge). Tamni kraj (700-950) je ink navy iz
      * `--color-brand-*` — Filament bas `gray-950` koristi za osnovni tekst, pa naslovi u panelu
      * ispadnu iste boje kao naslovi na javnom webu.
      *
@@ -80,17 +80,17 @@ final class BrandPalette
     public static function slate(): array
     {
         return [
-            50 => '250, 250, 252',
-            100 => '242, 242, 245',
-            200 => '229, 229, 234',
-            300 => '209, 209, 214',
-            400 => '152, 152, 157',
-            500 => '110, 110, 115',
-            600 => '81, 81, 84',
-            700 => '58, 65, 82',
-            800 => '38, 47, 67',
-            900 => '22, 41, 74',
-            950 => '13, 26, 49',
+            50 => '250, 249, 247',
+            100 => '243, 241, 238',
+            200 => '232, 229, 224',
+            300 => '214, 210, 203',
+            400 => '143, 138, 130',
+            500 => '107, 102, 95',
+            600 => '81, 77, 71',
+            700 => '58, 55, 51',
+            800 => '43, 41, 38',
+            900 => '29, 28, 26',
+            950 => '18, 17, 16',
         ];
     }
 }

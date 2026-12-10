@@ -2,7 +2,7 @@
  * Widget za online zakazivanje (spec 002 PX-19).
  *
  * Ugradnja na sajt biznisa:
- *   <script src="https://<platforma>/widget.js" data-termini="<javni-slug>" data-lang="bs" async></script>
+ *   <script src="https://<platforma>/widget.js" data-termini="<javni-slug>" data-lang="sr" async></script>
  *   (legacy: data-dentalhub je i dalje podrzan)
  *
  * Prikazuje javne usluge, cijene i prva slobodna vremena. Klik otvara stranicu za zakazivanje na
@@ -20,7 +20,7 @@
     if (!slug) return;
 
     var base = new URL(script.src).origin;
-    var lang = script.getAttribute('data-lang') || document.documentElement.lang || 'bs';
+    var lang = script.getAttribute('data-lang') || document.documentElement.lang || 'sr';
     var host = document.createElement('div');
     host.className = 'termini-widget';
     script.parentNode.insertBefore(host, script.nextSibling);
@@ -29,11 +29,11 @@
 
     var css = [
         ':host{all:initial}',
-        '.w{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0d1a31;background:#fff;border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 50px -25px rgba(13,26,49,.35);padding:22px;max-width:560px;box-sizing:border-box}',
+        '.w{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d4a;background:#fff;border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 50px -25px rgba(29,29,74,.35);padding:22px;max-width:560px;box-sizing:border-box}',
         '.h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}',
         '.t{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0}',
         '.p{font-size:13px;color:#78716c;margin:2px 0 0}',
-        '.b{display:inline-block;background:#0d1a31;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;white-space:nowrap}',
+        '.b{display:inline-block;background:#5b5bd6;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;white-space:nowrap}',
         '.s{border-top:1px solid #f0efed;padding:12px 0}',
         '.r{display:flex;justify-content:space-between;gap:12px;align-items:baseline}',
         '.n{font-weight:600;font-size:15px}',

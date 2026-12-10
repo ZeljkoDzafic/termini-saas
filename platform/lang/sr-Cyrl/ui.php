@@ -179,6 +179,7 @@ return [
 
     // Pocetna stranica, redizajn (spec 002 / dizajn sistem)
     'landing_eyebrow' => 'Услужни бизниси у региону',
+    'landing_verticals' => 'Салони|Фризери|Физиотерапија|Козметика|Велнес',
     'landing_search_placeholder' => 'У ком граду тражите термин?',
     'landing_search_button' => 'Претражи',
     'landing_popular_cities' => 'Популарно',

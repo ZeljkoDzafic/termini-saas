@@ -48,7 +48,7 @@ final class PanelBrand
         return new HtmlString(Blade::render(
             <<<'BLADE'
             <x-brand-mark class="" style="height: 100%; width: auto; flex: none; color: var(--primary-600)" />
-            <span style="align-self: center; margin-inline-start: 0.5rem; letter-spacing: -0.02em; white-space: nowrap">{{ $name }}</span>
+            <span style="align-self: center; margin-inline-start: 0.5rem; letter-spacing: -0.035em; font-weight: 650; font-size: 1.125rem; white-space: nowrap">{{ $name }}</span>
             BLADE,
             ['name' => Config::string('app.name')],
         ));

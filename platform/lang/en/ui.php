@@ -176,6 +176,7 @@ return [
 
     // Pocetna stranica, redizajn (spec 002 / dizajn sistem)
     'landing_eyebrow' => 'Service businesses across the region',
+    'landing_verticals' => 'Salons|Barbers|Physiotherapy|Beauty|Wellness',
     'landing_search_placeholder' => 'Which city are you looking in?',
     'landing_search_button' => 'Search',
     'landing_popular_cities' => 'Popular',

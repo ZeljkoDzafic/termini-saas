@@ -134,4 +134,4 @@ Ovo nije pitanje troška nego sigurnosti. Tiho cross-tenant curenje je klasa gre
 
 ## Jezik
 
-Dokumentacija je na bosanskom jeziku (latinica). Kod, identifikatori, nazivi klasa/tabela/kolona su na engleskom. Korisnički tekstovi (UI, notifikacije, javni sadržaj) su lokalizovani: bs, sr, sr-Cyrl, hr, sl, mk, en; skup ključeva mora biti identičan u svih 7 jezika (`PracticeLocaleParityTest`).
+Dokumentacija je na bosanskom jeziku (latinica). Kod, identifikatori, nazivi klasa/tabela/kolona su na engleskom. Korisnički tekstovi (UI, notifikacije, javni sadržaj) su lokalizovani: bs, sr, sr-Cyrl, hr, sl, mk, en; skup ključeva mora biti identičan u svih 7 jezika (`PracticeLocaleParityTest`). Podrazumijevani jezik je srpski latinica (`sr`: `APP_LOCALE`, `SetUiLocale::FALLBACK_LOCALE`, widget); ćirilica (`sr-Cyrl`) samo kad je izričito izabrana. `lang/sr/*` mora biti isključivo latinica (`SerbianScriptTest`).

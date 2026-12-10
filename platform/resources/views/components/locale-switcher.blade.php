@@ -44,7 +44,7 @@
         </svg>
     </summary>
 
-    <div class="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-black/[.06] bg-white/95 py-1.5 backdrop-blur-xl shadow-[0_4px_6px_-2px_rgba(13,26,49,.08),0_20px_40px_-12px_rgba(13,26,49,.25)]">
+    <div class="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-black/[.06] bg-white/95 py-1.5 backdrop-blur-xl shadow-[0_4px_6px_-2px_rgba(29,29,74,.08),0_20px_40px_-12px_rgba(29,29,74,.25)]">
         <p class="px-3.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">{{ __('ui.locale_switch_label') }}</p>
         @foreach (SetUiLocale::selectable() as $locale)
             <form method="POST" action="{{ route('locale.store') }}">

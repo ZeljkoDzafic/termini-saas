@@ -1,9 +1,9 @@
 @php
-    // Isti jezik forme kao registracija pacijenta/ordinacije: kartica na #f5f5f7, polja 44px+.
+    // Isti jezik forme kao registracija pacijenta/ordinacije: kartica na #f7f5f2, polja 44px+.
     $input = 'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] text-brand-950 transition';
     $label = 'mb-1.5 block text-sm font-medium text-stone-800';
 @endphp
-<div class="bg-[#f5f5f7] min-h-[70vh]">
+<div class="bg-canvas-100 min-h-[70vh]">
 <div class="mx-auto max-w-md px-4 sm:px-6 py-14 sm:py-20">
     <h1 class="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-brand-950">{{ __('ui.portal_login_title') }}</h1>
     <p class="mt-3 text-stone-500">{{ __('ui.portal_login_subtitle') }}</p>

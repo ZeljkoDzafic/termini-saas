@@ -16,7 +16,11 @@
     @endif
     <link rel="manifest" href="{{ url('/manifest.webmanifest') }}">
     <link rel="icon" href="{{ url('/icons/icon.svg') }}" type="image/svg+xml">
-    <meta name="theme-color" content="#16294a">
+    <link rel="icon" href="{{ url('/icons/favicon-32.png') }}" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="{{ url('/icons/apple-touch-icon.png') }}">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#5b5bd6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1d1d4a" media="(prefers-color-scheme: dark)">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script>
@@ -32,7 +36,7 @@
     <header class="sticky top-0 z-40 border-b border-black/[.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150" x-data="{ menu: false }">
         <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
             <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2 sm:gap-2.5 whitespace-nowrap text-[17px] sm:text-lg font-semibold tracking-tight text-brand-950">
-                <x-brand-mark class="h-8 w-8 text-brand-700" />
+                <x-brand-mark class="h-8 w-8 text-brand-600" />
                 {{ $brand }}
             </a>
             {{-- Puna navigacija tek od xl (1280px): na tabletu bi se tekst lomio u dva reda. --}}
@@ -55,7 +59,7 @@
                 <button type="button" class="xl:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-700 transition hover:bg-stone-100" x-on:click="menu = ! menu" :aria-expanded="menu" aria-controls="dh-mobile-menu" aria-label="Menu">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path x-show="! menu" d="M4 7h16M4 12h16M4 17h16"/><path x-show="menu" d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
-                <a href="{{ url('/biznisi') }}" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full bg-brand-950 px-3.5 sm:px-5 text-[13px] sm:text-sm font-semibold text-white transition hover:bg-brand-800 active:scale-[.98]">
+                <a href="{{ url('/biznisi') }}" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full bg-brand-600 px-3.5 sm:px-5 text-[13px] sm:text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">
                     {{ __('ui.nav_find_appointment') }}
                 </a>
             </div>
@@ -80,7 +84,7 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <div class="flex items-center gap-2.5 font-semibold text-white mb-3 tracking-tight">
-                    <x-brand-mark class="h-7 w-7 text-accent-300" />
+                    <x-brand-mark class="h-7 w-7 text-brand-500" />
                     {{ $brand }}
                 </div>
                 <p class="text-sm leading-relaxed text-brand-200/70">{{ __('ui.footer_tagline') }}</p>

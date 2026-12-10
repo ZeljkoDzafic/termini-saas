@@ -23,7 +23,6 @@
 
 <x-layouts.public :title="__('trust.title')" :description="__('trust.intro')">
     <section class="relative overflow-hidden bg-white">
-        <div aria-hidden="true" class="pointer-events-none absolute -top-48 left-1/2 h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-gradient-to-b from-brand-100/80 via-brand-50/40 to-transparent blur-3xl"></div>
         <div class="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pt-20 pb-14 sm:pt-28 text-center">
             <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('trust.eyebrow') }}</p>
             <h1 class="mt-4 text-5xl sm:text-7xl font-bold tracking-[-0.045em] text-brand-950 text-balance">{{ __('trust.title') }}</h1>
@@ -35,8 +34,8 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-24">
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($items as [$key, $path, $gradient])
-                    <article @class(['rounded-3xl p-8', 'bg-[#f5f5f7]' => ! $loop->last, 'bg-gradient-to-br from-brand-50 to-[#f5f5f7] sm:col-span-2 lg:col-span-3 lg:flex lg:items-center lg:gap-8' => $loop->last]) data-trust="{{ $key }}">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br {{ $gradient }} text-white shadow-lg">
+                    <article @class(['rounded-3xl p-8', 'bg-canvas-100' => ! $loop->last, 'bg-brand-50 sm:col-span-2 lg:col-span-3 lg:flex lg:items-center lg:gap-8' => $loop->last]) data-trust="{{ $key }}">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $path }}"/></svg>
                         </span>
                         <div @class(['lg:mt-0' => $loop->last])>
@@ -73,7 +72,7 @@
         </div>
     </section>
 
-    <section class="bg-[#f5f5f7]">
+    <section class="bg-canvas-100">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-20">
             <details class="group rounded-3xl bg-white p-8 ring-1 ring-black/[.04] open:shadow-sm" id="tehnicke-odluke">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-semibold text-brand-950">

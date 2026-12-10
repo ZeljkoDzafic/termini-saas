@@ -2,7 +2,7 @@
     $input = 'w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600';
     $label = 'mb-1 block text-sm font-medium text-stone-800';
 @endphp
-<div class="bg-[#f5f5f7] min-h-[80vh]">
+<div class="bg-canvas-100 min-h-[80vh]">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.1fr]">
         <div>
             <p class="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-800">{{ __('ui.b2b_trial_badge') }}</p>

@@ -22,21 +22,21 @@
     --dh-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
     --dh-font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
 
-    --dh-canvas: #f5f5f7;
+    --dh-canvas: #f7f5f2;
     --dh-surface: #ffffff;
-    --dh-surface-2: #fbfbfd;
+    --dh-surface-2: #fcfbf9;
     --dh-glass: rgba(255, 255, 255, 0.72);
-    --dh-label: #1d1d1f;
-    --dh-label-2: #6e6e73;
-    --dh-label-3: #86868b;
+    --dh-label: #1d1c1a;
+    --dh-label-2: #6b665f;
+    --dh-label-3: #857f77;
     --dh-separator: rgba(0, 0, 0, 0.08);
     --dh-fill: rgba(120, 120, 128, 0.12);
     --dh-fill-soft: rgba(120, 120, 128, 0.07);
 
-    --dh-accent: #2f5a9a;
-    --dh-ink: #16294a;
+    --dh-accent: #5b5bd6;
+    --dh-ink: #1d1d4a;
     --dh-on-ink: #ffffff;
-    --dh-brass: #c28f30;
+    --dh-brass: #e5683f;
 
     --dh-blue: #007aff;
     --dh-teal: #30b0c7;
@@ -62,21 +62,21 @@
 }
 
 .dark {
-    --dh-canvas: #000000;
-    --dh-surface: #1c1c1e;
-    --dh-surface-2: #2c2c2e;
-    --dh-glass: rgba(28, 28, 30, 0.72);
-    --dh-label: #f5f5f7;
-    --dh-label-2: #a1a1a6;
-    --dh-label-3: #6e6e73;
+    --dh-canvas: #0f0e0d;
+    --dh-surface: #1a1918;
+    --dh-surface-2: #262523;
+    --dh-glass: rgba(26, 25, 24, 0.72);
+    --dh-label: #f5f3f0;
+    --dh-label-2: #aaa59d;
+    --dh-label-3: #77726a;
     --dh-separator: rgba(255, 255, 255, 0.1);
     --dh-fill: rgba(120, 120, 128, 0.24);
     --dh-fill-soft: rgba(120, 120, 128, 0.14);
 
-    --dh-accent: #6795cf;
-    --dh-ink: #f5f5f7;
+    --dh-accent: #8d8de6;
+    --dh-ink: #f5f3f0;
     --dh-on-ink: #000000;
-    --dh-brass: #d4a746;
+    --dh-brass: #f5876a;
 
     --dh-blue: #0a84ff;
     --dh-teal: #40c8e0;
@@ -572,9 +572,7 @@ a.fi-wi-stats-overview-stat:hover {
 /* ─── Prijava ─────────────────────────────────────────────────────────────────────────────── */
 
 .fi-simple-layout {
-    background:
-        radial-gradient(60rem 40rem at 50% -10%, color-mix(in srgb, var(--dh-accent) 10%, transparent), transparent 70%),
-        var(--dh-canvas);
+    background: var(--dh-canvas);
 }
 
 .fi-simple-main {

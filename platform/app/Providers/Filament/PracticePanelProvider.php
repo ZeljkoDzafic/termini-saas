@@ -75,8 +75,8 @@ final class PracticePanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<link rel="manifest" href="'.url('/practice-manifest.webmanifest').'">'
-                    .'<meta name="theme-color" content="#16294a">'
-                    .'<link rel="apple-touch-icon" href="'.url('/icons/icon.svg').'">'
+                    .'<meta name="theme-color" content="#5b5bd6">'
+                    .'<link rel="apple-touch-icon" href="'.url('/icons/apple-touch-icon.png').'">'
                     .'<meta name="apple-mobile-web-app-capable" content="yes">'
                     // Ime pod kojim se ikonica pojavi na iOS home screenu — iz APP_NAME, ne
                     // zakucano, da se poklopi sa manifestom i sa ostatkom brendinga.

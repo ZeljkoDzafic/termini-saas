@@ -15,7 +15,7 @@ use App\Models\PatientIdentity;
  *   1. `users.locale` pacijenta (eksplicitna preferenca onoga ko ce poruku procitati);
  *   2. drzava LOKACIJE termina (`locations.country_code`) — pacijent bez portalskog naloga nema
  *      nikakvu izjavljenu preferencu, a ordinacija koju je izabrao je najbolji dostupan signal;
- *   3. `app.locale` (bs).
+ *   3. `app.locale` (sr).
  *
  * ZASTO NE `Accept-Language`/sesija (za razliku od App\Http\Middleware\SetUiLocale): podsjetnik
  * se salje iz schedulera, satima nakon sto je pacijent zatvorio browser — nema zahtjeva, nema

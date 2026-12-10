@@ -6,9 +6,9 @@
 @endphp
 
 <x-layouts.public :title="__('growth.reschedule.title')">
-    <section class="bg-[#f5f5f7] min-h-[70vh] flex items-start justify-center px-4 py-16 sm:py-24">
+    <section class="bg-canvas-100 min-h-[70vh] flex items-start justify-center px-4 py-16 sm:py-24">
         <div class="w-full max-w-md">
-            <div class="rounded-3xl bg-white p-8 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_60px_-24px_rgba(13,26,49,.25)]">
+            <div class="rounded-3xl bg-white p-8 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_60px_-24px_rgba(29,29,74,.25)]">
                 <p class="text-sm font-semibold text-accent-600">{{ __('growth.reschedule.title') }}</p>
                 <p class="mt-2 font-semibold text-brand-950">{{ $organization->public_name ?? $organization->legal_name }}</p>
                 @if ($current)
@@ -34,7 +34,7 @@
                                     @foreach ($slots as $slot)
                                         <label class="cursor-pointer">
                                             <input type="radio" name="slot" value="{{ $slot['starts_at'] }}" class="peer sr-only" required>
-                                            <span class="inline-block rounded-xl px-3 py-2 text-sm font-semibold tabular-nums ring-1 ring-stone-200 peer-checked:bg-brand-950 peer-checked:text-white peer-focus-visible:ring-2">{{ $slot['label'] }}</span>
+                                            <span class="inline-block rounded-xl px-3 py-2 text-sm font-semibold tabular-nums ring-1 ring-stone-200 peer-checked:bg-brand-600 peer-checked:text-white transition hover:bg-brand-700 peer-focus-visible:ring-2">{{ $slot['label'] }}</span>
                                         </label>
                                     @endforeach
                                 </div>
