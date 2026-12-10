@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * db/schema.sql sekcija 06.
  *
  * @property string $id
+ * @property string|null $preset_key
  * @property string $organization_id
  * @property string $name
  * @property string $category
@@ -71,6 +72,7 @@ class Service extends Model
         'online_meeting_url',
         'deposit_type',
         'deposit_value',
+        'preset_key',
     ];
 
     protected function casts(): array

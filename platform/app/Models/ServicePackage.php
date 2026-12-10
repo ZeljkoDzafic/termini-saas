@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * db/schema.sql sekcija 09 (service_packages): ponuda paketa termina (npr. 5 termina za 200 KM).
  *
  * @property string $id
+ * @property string|null $preset_key
  * @property string $organization_id
  * @property string|null $service_id
  * @property string $name
@@ -37,7 +38,7 @@ class ServicePackage extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'service_id', 'name', 'sessions', 'price', 'currency', 'validity_days', 'active'];
+    protected $fillable = ['organization_id', 'service_id', 'name', 'sessions', 'price', 'currency', 'validity_days', 'active', 'preset_key'];
 
     protected function casts(): array
     {

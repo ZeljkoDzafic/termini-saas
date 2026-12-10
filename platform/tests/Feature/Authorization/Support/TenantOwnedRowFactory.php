@@ -18,6 +18,7 @@ use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\ClientTagAssignment;
 use App\Models\CrmSettings;
+use App\Models\CustomPreset;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
@@ -43,6 +44,8 @@ use App\Models\PracticeMedia;
 use App\Models\PracticeNotice;
 use App\Models\PracticeRelationship;
 use App\Models\PracticeTeamMember;
+use App\Models\PresetApplication;
+use App\Models\PresetForm;
 use App\Models\PriceItem;
 use App\Models\Provider;
 use App\Models\ProviderAbsence;
@@ -316,6 +319,23 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'patient_identity_id' => $this->patientIdentity($organizationId)->id,
                 'service_id' => $this->service($organizationId)->id,
+            ]),
+            CustomPreset::class => CustomPreset::create([
+                'organization_id' => $organizationId,
+                'preset_key' => 'custom_test',
+                'name' => 'Test preset',
+                'definition' => ['key' => 'custom_test'],
+            ]),
+            PresetApplication::class => PresetApplication::create([
+                'organization_id' => $organizationId,
+                'preset_key' => 'general',
+                'applied_at' => now(),
+            ]),
+            PresetForm::class => PresetForm::create([
+                'organization_id' => $organizationId,
+                'preset_key' => 'general',
+                'form_key' => 'intake',
+                'definition' => ['title' => 'Test', 'fields' => []],
             ]),
             default => throw new InvalidArgumentException(sprintf(
                 '%s nema registrovanu fixture definiciju u %s — dodaj granu u create() (novi tenant-owned model).',

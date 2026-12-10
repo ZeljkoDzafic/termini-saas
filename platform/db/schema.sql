@@ -361,8 +361,11 @@ CREATE TABLE resources (
   resource_type text NOT NULL CHECK (resource_type IN ('chair','room','equipment')),
   name text NOT NULL,
   capabilities jsonb NOT NULL DEFAULT '[]',
-  active boolean NOT NULL DEFAULT true
+  active boolean NOT NULL DEFAULT true,
+  -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
 );
+CREATE UNIQUE INDEX resources_preset_key_idx ON resources (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
 
 CREATE TABLE resource_blocks (
@@ -489,8 +492,11 @@ CREATE TABLE services (
     (deposit_type = 'none' AND deposit_value = 0)
     OR (deposit_type = 'fixed' AND deposit_value > 0)
     OR (deposit_type = 'percent' AND deposit_value > 0 AND deposit_value <= 100)
-  )
+  ),
+  -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
 );
+CREATE UNIQUE INDEX services_preset_key_idx ON services (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
 
 -- Migracija 0001_01_01_000045: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
@@ -602,8 +608,11 @@ CREATE TABLE client_tags (
   name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 40),
   color text NOT NULL DEFAULT 'gray' CHECK (color IN ('gray', 'primary', 'success', 'warning', 'danger', 'info')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (organization_id, name)
+  UNIQUE (organization_id, name),
+  -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
 );
+CREATE UNIQUE INDEX client_tags_preset_key_idx ON client_tags (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
 CREATE TABLE client_tag_assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -713,8 +722,11 @@ CREATE TABLE message_templates (
   body text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
   created_by_user_id uuid REFERENCES users(id),
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (organization_id, name)
+  UNIQUE (organization_id, name),
+  -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
 );
+CREATE UNIQUE INDEX message_templates_preset_key_idx ON message_templates (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
 CREATE TABLE message_threads (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -756,6 +768,48 @@ CREATE TABLE bulk_messages (
   completed_at timestamptz
 );
 CREATE INDEX bulk_messages_org_idx ON bulk_messages (organization_id, created_at);
+
+-- Migracija 0001_01_01_000060: konfigurabilni presetovi djelatnosti (spec 005). preset_flags je globalni
+-- platformski prekidac (nije tenant tabela); ostale tri su pod RLS-om.
+CREATE TABLE preset_flags (
+  preset_key text PRIMARY KEY CHECK (preset_key ~ '^[a-z][a-z0-9_]{1,39}$'),
+  enabled boolean NOT NULL DEFAULT true,
+  updated_by_user_id uuid REFERENCES users(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE custom_presets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  preset_key text NOT NULL CHECK (preset_key ~ '^custom_[a-z0-9_]{1,32}$'),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  definition jsonb NOT NULL,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, preset_key)
+);
+
+CREATE TABLE preset_applications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  preset_key text NOT NULL,
+  sections jsonb NOT NULL DEFAULT '[]',
+  groups jsonb NOT NULL DEFAULT '[]',
+  summary jsonb NOT NULL DEFAULT '{}',
+  applied_by_user_id uuid REFERENCES users(id),
+  applied_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX preset_applications_org_idx ON preset_applications (organization_id, preset_key, applied_at);
+
+CREATE TABLE preset_forms (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  preset_key text NOT NULL,
+  form_key text NOT NULL CHECK (form_key ~ '^[a-z][a-z0-9_]{1,39}$'),
+  definition jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, preset_key, form_key)
+);
 
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
@@ -1062,8 +1116,11 @@ CREATE TABLE service_packages (
   currency char(3) NOT NULL DEFAULT 'BAM',
   validity_days integer CHECK (validity_days IS NULL OR validity_days BETWEEN 1 AND 3650),
   active boolean NOT NULL DEFAULT true,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
 );
+CREATE UNIQUE INDEX service_packages_preset_key_idx ON service_packages (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 CREATE INDEX service_packages_org_idx ON service_packages (organization_id, active, name);
 
 CREATE TABLE client_packages (
@@ -1696,6 +1753,24 @@ CREATE POLICY tenant_isolation ON reviews
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 CREATE POLICY published_public_read ON reviews FOR SELECT USING (status = 'published');
+
+ALTER TABLE custom_presets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE custom_presets FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON custom_presets
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE preset_applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE preset_applications FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON preset_applications
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE preset_forms ENABLE ROW LEVEL SECURITY;
+ALTER TABLE preset_forms FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON preset_forms
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)

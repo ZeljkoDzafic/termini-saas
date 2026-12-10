@@ -69,6 +69,26 @@
                         <p class="mt-1 text-xs text-stone-500">{{ __('signup.password_hint') }}</p>
                         @error('password') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
+                    <fieldset class="space-y-2">
+                        <legend class="mb-1 block text-sm font-medium text-stone-800">{{ __('presets.ui.pick_heading') }}</legend>
+                        <p class="text-xs text-stone-500">{{ __('presets.ui.pick_hint') }}</p>
+                        <div class="grid gap-2 sm:grid-cols-2" role="radiogroup">
+                            @foreach ($presetCards as $card)
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-300 px-3.5 py-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                                    <input type="radio" wire:model.live="preset" value="{{ $card['key'] }}" class="mt-1 text-brand-600 focus:ring-brand-600">
+                                    <span><span class="block font-semibold text-brand-950">{{ $card['name'] }}</span><span class="mt-0.5 block text-xs text-stone-500">{{ \Illuminate\Support\Str::limit($card['description'], 110) }}</span></span>
+                                </label>
+                            @endforeach
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-dashed border-stone-300 px-3.5 py-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                                <input type="radio" wire:model.live="preset" value="" class="mt-1 text-brand-600 focus:ring-brand-600">
+                                <span class="font-medium text-stone-700">{{ __('presets.ui.signup_none') }}</span>
+                            </label>
+                        </div>
+                        @if ($preset !== '')
+                            <p class="text-xs text-stone-500">{{ __('presets.ui.signup_note') }}</p>
+                        @endif
+                        @error('preset') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
+                    </fieldset>
                     <div class="hidden" aria-hidden="true"><input type="text" wire:model="website" tabindex="-1" autocomplete="off"></div>
                     <label class="flex items-start gap-3 rounded-xl bg-stone-50 px-4 py-3 text-sm text-stone-700">
                         <input type="checkbox" wire:model="is_dentist" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">

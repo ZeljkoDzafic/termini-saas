@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * db/schema.sql sekcija 06 (message_templates): tekst koji osoblje ubacuje u odgovor ili masovnu obavijest.
  *
  * @property string $id
+ * @property string|null $preset_key
  * @property string $organization_id
  * @property string $name
  * @property string $body
@@ -30,7 +31,7 @@ class MessageTemplate extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'name', 'body', 'created_by_user_id'];
+    protected $fillable = ['organization_id', 'name', 'body', 'created_by_user_id', 'preset_key'];
 
     protected function casts(): array
     {
