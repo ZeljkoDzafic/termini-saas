@@ -151,7 +151,7 @@ class PublicProfile extends Page
 
                 return $member instanceof PracticeTeamMember
                     ? ['display_name' => $member->display_name, 'role' => $member->role, 'title' => $member->title, 'short_bio' => $member->short_bio, 'public' => $member->public]
-                    : ['role' => 'dental_nurse', 'public' => true];
+                    : ['role' => 'assistant', 'public' => true];
             })
             ->schema([
                 TextInput::make('display_name')->label(PracticeLang::t('practice.public_profile.member_name'))->required()->maxLength(120),

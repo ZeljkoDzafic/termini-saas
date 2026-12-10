@@ -117,7 +117,7 @@ RUN mkdir -p \
 # env varijable stizu iz Coolify-ja tek na runtime, pa bi `config:cache` u build koraku zapekao
 # prazne vrijednosti. Skripta na kraju predaje kontrolu originalnom frankenphp entrypointu, pa
 # `command:` override-i iz docker-compose.prod.yml (horizon, schedule:work) rade nepromijenjeno.
-COPY docker/entrypoint.sh /usr/local/bin/dentalhub-entrypoint
-RUN chmod +x /usr/local/bin/dentalhub-entrypoint
-ENTRYPOINT ["dentalhub-entrypoint"]
+COPY docker/entrypoint.sh /usr/local/bin/termini-entrypoint
+RUN chmod +x /usr/local/bin/termini-entrypoint
+ENTRYPOINT ["termini-entrypoint"]
 CMD ["--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]

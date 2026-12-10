@@ -51,3 +51,11 @@ Schedule::command('waitlist:expire-offers')->everyFiveMinutes()->withoutOverlapp
 
 // Kalendar: uvoz zauzeca iz Google kalendara pruzaoca (radi samo uz feature flag i kredencijale).
 Schedule::command('calendar:sync-pull')->everyTenMinutes()->withoutOverlapping(10);
+// P2-03: istekao probni period -> Free plan (idempotentno, jednom dnevno je dovoljno).
+Schedule::command('subscriptions:expire-trials')->dailyAt('02:30')->withoutOverlapping(60);
+
+// T-10: termin koji ceka depozit se oslobadja kad istekne rok za uplatu (idempotentno).
+Schedule::command('deposits:expire-unpaid')->everyFiveMinutes()->withoutOverlapping(10);
+
+// T-09: bonovi i paketi kojima je istekao rok prelaze u `expired` (idempotentno).
+Schedule::command('billing:expire-vouchers-and-packages')->dailyAt('03:30')->withoutOverlapping(60);

@@ -6,7 +6,7 @@ return [
     'nav' => 'Privatnost i sigurnost',
     'eyebrow' => 'Privatnost i sigurnost',
     'title' => 'Kako čuvamo vaše podatke',
-    'intro' => 'Zdravstveni podaci najosjetljiviji su podaci koje imate. Ovo nisu obećanja, nego pravila ugrađena u sam sustav i provjerena automatskim testovima pri svakoj izmjeni programa.',
+    'intro' => 'Podaci vaših klijenata najosjetljiviji su podaci koje imate. Ovo nisu obećanja, nego pravila ugrađena u sam sustav i provjerena automatskim testovima pri svakoj izmjeni programa.',
     'record_t' => 'Jedan klijent, odvojeni zapisi',
     'record_b' => 'Karton kod svakog biznisa pripada tom biznisu. Drugi biznis ga ne vidi, čak ni kad ste isti klijent, osim ako vi date saglasnost. Saglasnost možete povući u bilo kojem trenutku.',
     'isolation_t' => 'Biznisi su odvojeni u samoj bazi',

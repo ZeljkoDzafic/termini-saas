@@ -28,6 +28,11 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] C05 T-07 CRM klijenata (oznake, bilješke, lojalnost, segmenti, nedolasci).
 - [x] C06 T-08 prepiska (uz termin, šabloni, masovne obavijesti uz opt-in).
 - [ ] C07 T-11 SaaS planovi, probni period, limiti.
+- [ ] C03 T-03 limit rezervacija po danu.
+- [ ] C04 T-06 vidžet + QR.
+- [ ] C05 T-07 CRM klijenata.
+- [ ] C06 T-08 prepiska.
+- [x] C07 T-11 SaaS planovi, probni period, limiti.
 
 ## Faza D — Diferencijatori
 
@@ -36,6 +41,9 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] D03 T-09 paketi i bonovi.
 - [ ] D04 T-10 depozit.
 - [~] D05 T-12 Google Calendar sync: adapter + OAuth + push/pull iza feature flag-a, testirano fake-om; nije pokrenuto protiv pravog Googlea.
+- [x] D03 T-09 paketi i bonovi.
+- [x] D04 T-10 depozit.
+- [ ] D05 T-12 Google Calendar sync.
 - [ ] D06 Mobilna app (Flutter) za klijente i vlasnika nad istim API-jem.
 
 ## Faza E — Produkcija
@@ -47,16 +55,35 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 ## Stanje 2026-12-09
 
 - [x] A01–A03 prenos jezgra i uklanjanje kliničkog domena (main).
-- [~] A04–A05 rebrand: rute i panel gotovi; ostaci u prevodima → P1-01.
+- [~] A04–A05 rebrand: rute i panel gotovi. Branch `chore/termini-p0-cleanup`: korisnički vidljivi tekstovi u svih 7 jezika (bs, hr, sr, sr-Cyrl, sl, mk, en) očišćeni od stomatoloških pojmova, uklonjeni dental članci uputstava (odontogram, laboratorija, saglasnosti), uklonjeni neiskorišteni odontogram ključevi. Ostaje: interni nazivi (uloga `dentist`, `team_role_dental_*`, `portal_scope_dental_history`, `OwnerAsDentistService`, `resource_type=chair`, kodovi kategorija usluga, `Clinical` namespace, komentari u kodu), "ordinacija/Practice" u nazivima ruta panela, preostali `practice`/MKB-10/dijagnoze izvještaji, `me` jezik (nije dodan).
 - [x] B01 pravila rezervacije (minimalna najava, najviše dana unaprijed) — migracija 000041.
 - [x] B02 idempotentnost: postoji (PublicBookingService vraća isti termin za dupli zahtjev + exclusion constraint).
 - [x] B04 lista čekanja: postoji u jezgru.
+- [x] A07 (djelimično) demo seeder: frizerski salon (glavni demo) + 4 dodatna biznisa sa katalozima frizer/kozmetika/fizioterapija (`DemoSeeder`); `DemoScheduleSeeder` ispravljen da koristi demo-salon-glow (ranije je tražio nepostojeći slug).
+- [x] Fiskalizacija: `generic_item_name` neutralan (`Usluga`), poreske oznake isključivo iz konfiguracije i uz potvrdu ovlaštenog servisera; nijedna jurisdikcija nije uključena.
+- [x] CI: Postgres servis usklađen s `phpunit.xml` (`termini` / `termini_testing`); Pint zelen.
+- [x] `docs/operations/DEPLOYMENT.md` napisan (referenciran iz CI/deploy komentara).
+- [ ] A06 puni zeleni CI: lokalno su pokrenuti Pint i PHPStan; PHPUnit rezultat vidi izvještaj; `db/schema.sql` drift job i `deploy:check` nisu pokrenuti.
+- [x] T-11 / P2-03 planovi (`config/plans.php`: free, start, pro, business; limiti osoblja i lokacija se čitaju iz
+  `config/pricing.php`), probni period 30 dana, limiti (osoblje, lokacije, termini mjesečno, poruke podsjetnika i
+  kanali), funkcije po planu (depozit, bonovi, paketi). `EntitlementService` je fail-closed na Free (istekao probni
+  period, otkazana ili nepoznata pretplata, biznis bez pretplate). Tvrda granica je Eloquent observer na
+  kreiranju; panel pokazuje poruku prije snimanja. Stranica "Plan i potrošnja" + platform panel "Pretplate".
+  Nema prave naplate pretplate: bez konfigurisanog gateway-a plan dodjeljuje platform admin. Odluka o cijenama
+  ostaje vlasniku (`config/pricing.php`).
+- [x] T-10 / P4-02 depozit (migracija 000042): po usluzi fiksni iznos ili %, status `held` do uplate (rok
+  `locations.deposit_hold_minutes`, najviše 15 min), plaćanje kroz postojeći gateway sloj, povrat po
+  `patient_cancel_notice_hours`, uplata se prebacuje na račun završenog termina. Radi samo uz podešen gateway i plan
+  sa funkcijom. Monri/Skrill integracije nemaju refund pa je povrat `refund_pending` dok osoblje ne potvrdi isplatu.
+- [x] T-09 / P4-03 paketi i poklon-bonovi (migracija 000043): ponuda paketa, prodaja klijentu, bon sa kodom i saldom,
+  istek, iskorištenje pri naplati računa (`payments.method` voucher/package), dnevnici samo za dopisivanje.
+  Otvoreno: paket se troši pri naplati računa, ne automatski pri rezervaciji (spec T-09 acceptance).
 
 ## Plan do produkcije (detalji: docs/product/PLAN-DO-PRODUKCIJE.md)
 
 ### Faza 1 — testiranje
-- [ ] P1-01 ukloniti stomatološki tekst iz prevoda i view-ova
-- [ ] P1-02 demo seeder: salon, kozmetika, fizioterapija
+- [~] P1-01 ukloniti stomatološki tekst iz prevoda i view-ova (prevodi i uputstva gotovi; ostaci su interni nazivi, vidi Stanje)
+- [x] P1-02 demo seeder: salon, kozmetika, fizioterapija
 - [ ] P1-03 Coolify projekat termini + baza + backup + GlitchTip + Kuma
 - [ ] P1-04 deploy:check zelen na serveru
 - [ ] P1-05 smoke test kroz preglednik sa snimcima
@@ -64,7 +91,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 ### Faza 2 — light produkcija
 - [ ] P2-01 e-mail i SMS nalog, Telegram/Viber bot
 - [ ] P2-02 domen, HTTPS, pravni tekstovi
-- [ ] P2-03 planovi, probni period 30 dana, limiti
+- [x] P2-03 planovi, probni period 30 dana, limiti
 - [ ] P2-04 onboarding po djelatnosti (T-01)
 - [ ] P2-05 marketing stranica /za-biznise sa poređenjem i cijenama
 
@@ -79,6 +106,9 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] P4-02 depozit na online rezervaciji
 - [ ] P4-03 paketi i poklon-bonovi
 - [~] P4-04 Google Calendar sync (adapter, flag; nije verifikovano na pravom Googleu)
+- [x] P4-02 depozit na online rezervaciji
+- [x] P4-03 paketi i poklon-bonovi
+- [ ] P4-04 Google Calendar sync
 - [ ] P4-05 mobilna app (Flutter)
 
 ## Grana feature/termini-booking-crm-calendar (2026-12-09)

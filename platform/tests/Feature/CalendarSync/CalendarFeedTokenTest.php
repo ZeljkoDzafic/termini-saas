@@ -58,7 +58,10 @@ final class CalendarFeedTokenTest extends TestCase
         $this->actAs($b);
         // Isti (globalni) pruzalac radi i u biznisu B.
         $engagementB = $this->makeEngagement($a['provider'], $b['organization'], $b['location']);
-        $this->makeEngagementSchedule($engagementB, $b['location'], 4, '08:00:00', '16:00:00');
+        // Svi dani u sedmici (kao u fixture-u): test ne smije zavisiti od dana kad se pokrece.
+        for ($weekday = 0; $weekday <= 6; $weekday++) {
+            $this->makeEngagementSchedule($engagementB, $b['location'], $weekday, '08:00:00', '16:00:00');
+        }
         $this->bookFor(['engagement' => $engagementB, 'service' => $b['service'], 'location' => $b['location']] + $b, $this->makePatient($b['organization'], 'Klijent B'), $this->tomorrowAt('11:00'));
         $this->actAs($a);
         $this->bookFor($a, $this->makePatient($a['organization'], 'Klijent A'), $this->tomorrowAt('10:00'));

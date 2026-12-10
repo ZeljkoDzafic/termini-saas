@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BookingMode;
+use App\Enums\DepositType;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $max_advance_days
  * @property string|null $online_meeting_provider
  * @property string|null $online_meeting_url
+ * @property DepositType $deposit_type
+ * @property string $deposit_value
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
@@ -66,6 +69,8 @@ class Service extends Model
         'max_advance_days',
         'online_meeting_provider',
         'online_meeting_url',
+        'deposit_type',
+        'deposit_value',
     ];
 
     protected function casts(): array
@@ -82,6 +87,8 @@ class Service extends Model
             'max_bookings_per_day' => 'integer',
             'min_notice_minutes' => 'integer',
             'max_advance_days' => 'integer',
+            'deposit_type' => DepositType::class,
+            'deposit_value' => 'decimal:2',
         ];
     }
 

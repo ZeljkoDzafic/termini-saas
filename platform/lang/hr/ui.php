@@ -365,26 +365,6 @@ return [
     'directory_all_cities' => 'Svi gradovi',
     'directory_change' => 'Promijeni',
 
-    // Naslovna: odontogram u ponudi
-    'landing_teeth_badge' => 'Povijest usluga na jednom mjestu',
-    'landing_teeth_title' => 'Vidite što je rađeno i što slijedi.',
-    'landing_teeth_body' => 'Svaka usluga, datum i napomena ostaju zabilježeni. Klijent isto vidi u svom portalu, s planom što slijedi.',
-    'landing_teeth_timeline' => 'Što je učinjeno',
-    'landing_teeth_implant' => 'Tretman lica',
-    'landing_teeth_crown' => 'Njega i stiliziranje',
-    'landing_teeth_filling' => 'Kratki tretman',
-    'landing_teeth_crown_planned' => 'Sljedeći termin, planirano',
-
-    // Portal: Moji zubi (odontogram)
-    'portal_tab_teeth' => 'Moja povijest',
-    'portal_teeth_intro' => 'Vaša povijest usluga kako ju je upisala tvrtka. Isprekidano je planirano.',
-    'portal_teeth_history' => 'Što je učinjeno',
-    'portal_teeth_empty' => 'Još nema upisanih usluga.',
-
-    // /za-biznise: odontogram
-    'b2b_teeth_title' => 'Povijest usluga koja se puni klikom.',
-    'b2b_teeth_body' => 'Odaberite uslugu, datum i napomenu. Sve je odmah vidljivo, s poviješću i autorom. Klijent isto vidi u svom portalu.',
-
     // Poslije posjete: ocjena (spec 002)
     'review_title' => 'Kako je prošao posjet?',
     'review_visit_on' => 'Posjet :date',
@@ -509,4 +489,10 @@ return [
     'portal_share_submit' => 'Podijeli povijest',
     'portal_share_done' => 'Povijest je podijeljena. Tvrtka sada može vidjeti odabrane podatke.',
     'portal_share_invalid' => 'Odaberite tvrtku i barem jednu stavku.',
+    'book_unavailable' => 'Online zakazivanje kod ove tvrtke trenutačno nije dostupno. Nazovite tvrtku.',
+    'book_deposit_note' => 'Za ovu uslugu traži se depozit od :amount. Termin se potvrđuje nakon uplate.',
+    'book_deposit_title' => 'Još jedan korak: uplatite depozit',
+    'book_deposit_body' => 'Termin :time je rezerviran do :until. Uplatite depozit od :amount da biste ga potvrdili.',
+    'book_deposit_pay' => 'Uplati depozit',
+    'book_deposit_policy' => 'Depozit se vraća ako otkažete najmanje :hours h prije termina.',
 ];

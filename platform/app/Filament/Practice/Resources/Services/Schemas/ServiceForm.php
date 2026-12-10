@@ -6,6 +6,7 @@ namespace App\Filament\Practice\Resources\Services\Schemas;
 
 use App\Domain\OnlineMeetings\MeetingUrlValidator;
 use App\Enums\BookingMode;
+use App\Enums\DepositType;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Support\Catalog\ServiceCategory;
 use Closure;
@@ -24,6 +25,17 @@ use Filament\Schemas\Schema;
  */
 class ServiceForm
 {
+    /**
+     * @return array<string, string>
+     */
+    private static function depositTypes(): array
+    {
+        return array_combine(
+            DepositType::values(),
+            array_map(fn (DepositType $type): string => PracticeLang::t('practice.deposits.types.'.$type->value), DepositType::cases()),
+        );
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -127,6 +139,28 @@ class ServiceForm
                                     $fail(PracticeLang::t('growth.meeting.url_invalid'));
                                 }
                             }),
+                    ]),
+                Section::make(PracticeLang::t('practice.deposits.fields.deposit_type'))
+                    ->columns(2)
+                    ->schema([
+                        Select::make('deposit_type')
+                            ->label(PracticeLang::t('practice.deposits.fields.deposit_type'))
+                            ->options(self::depositTypes())
+                            ->default(DepositType::None->value)
+                            ->live()
+                            ->required(),
+                        TextInput::make('deposit_value')
+                            ->label(PracticeLang::t('practice.deposits.fields.deposit_value'))
+                            ->helperText(PracticeLang::t('practice.deposits.hints.deposit_value'))
+                            ->numeric()
+                            ->minValue(0.01)
+                            ->maxValue(fn (callable $get): float => $get('deposit_type') === DepositType::Percent->value ? 100.0 : 99999999.99)
+                            ->step('0.01')
+                            ->default(0)
+                            ->visible(fn (callable $get): bool => $get('deposit_type') !== DepositType::None->value)
+                            ->required(fn (callable $get): bool => $get('deposit_type') !== DepositType::None->value)
+                            // CHECK u bazi: bez depozita je iznos uvijek 0.
+                            ->dehydrateStateUsing(fn (mixed $state, callable $get): mixed => $get('deposit_type') === DepositType::None->value ? 0 : $state),
                     ]),
                 Section::make(PracticeLang::t('practice.service.aftercare'))
                     ->description(PracticeLang::t('practice.service.aftercare_hint'))

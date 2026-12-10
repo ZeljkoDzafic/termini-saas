@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Enums\AppointmentStatus;
 use App\Enums\NotificationChannel;
 use App\Models\Appointment;
@@ -122,6 +123,12 @@ final class AppointmentReminderService
         $start = $appointment->slot->start;
 
         if ($start === null || $appointment->patient_identity_id === null) {
+            return null;
+        }
+
+        // P2-03: kanal mora biti u planu biznisa i stati u mjesecnu kvotu poruka (e-mail nije ogranicen).
+        // Preskocen podsjetnik ne pravi red u dnevniku, pa se ne broji ni kao poslan.
+        if (! app(EntitlementService::class)->allowsReminder($appointment->organization_id, $channel)) {
             return null;
         }
 

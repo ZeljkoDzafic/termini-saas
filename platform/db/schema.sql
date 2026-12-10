@@ -89,7 +89,7 @@ CREATE TABLE locations (
   CONSTRAINT locations_booking_min_notice_minutes_check CHECK (booking_min_notice_minutes BETWEEN 0 AND 10080),
   booking_max_advance_days integer NOT NULL DEFAULT 90,
   CONSTRAINT locations_booking_max_advance_days_check CHECK (booking_max_advance_days BETWEEN 1 AND 730),
-  -- Migracija 0001_01_01_000042: limit termina po danu i pravila samostalnog otkaza/pomjeranja.
+  -- Migracija 0001_01_01_000044: limit termina po danu i pravila samostalnog otkaza/pomjeranja.
   max_bookings_per_day smallint,
   CONSTRAINT locations_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000),
   patient_self_cancel boolean NOT NULL DEFAULT true,
@@ -98,6 +98,9 @@ CREATE TABLE locations (
   CONSTRAINT locations_patient_reschedule_notice_hours_check CHECK (patient_reschedule_notice_hours BETWEEN 0 AND 720),
   patient_max_reschedules smallint NOT NULL DEFAULT 2,
   CONSTRAINT locations_patient_max_reschedules_check CHECK (patient_max_reschedules BETWEEN 0 AND 20),
+  -- Migracija 0001_01_01_000042: koliko minuta termin ceka uplatu depozita prije nego se oslobodi (najvise 15, spec 003 T-10).
+  deposit_hold_minutes integer NOT NULL DEFAULT 15,
+  CONSTRAINT locations_deposit_hold_minutes_check CHECK (deposit_hold_minutes BETWEEN 5 AND 15),
   -- Migracija 0001_01_01_000026 (spec 002 PX-19): origin-i sajta ordinacije za widget (CORS).
   widget_origins jsonb NOT NULL DEFAULT '[]',
   CONSTRAINT locations_widget_origins_array_check CHECK (jsonb_typeof(widget_origins) = 'array'),
@@ -261,7 +264,7 @@ CREATE TABLE provider_engagements (
   booking_enabled boolean NOT NULL DEFAULT true,
   accepting_new_patients boolean NOT NULL DEFAULT false,
   age_groups text[] NOT NULL DEFAULT '{}',
-  -- Migracija 0001_01_01_000042: limit termina po danu za pruzaoca na ovoj lokaciji (NULL = bez limita).
+  -- Migracija 0001_01_01_000044: limit termina po danu za pruzaoca na ovoj lokaciji (NULL = bez limita).
   max_bookings_per_day smallint,
   CONSTRAINT provider_engagements_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000)
 );
@@ -326,7 +329,7 @@ CREATE TABLE provider_absences (
   cross_practice_shared boolean NOT NULL DEFAULT false,
   note text,
   created_at timestamptz NOT NULL DEFAULT now(),
-  -- Migracija 0001_01_01_000049: zauzece uvezeno iz vanjskog kalendara (npr. Google) postaje odsustvo.
+  -- Migracija 0001_01_01_000051: zauzece uvezeno iz vanjskog kalendara (npr. Google) postaje odsustvo.
   source text CHECK (source IS NULL OR source IN ('google')),
   external_id text,
   CHECK (lower(slot) < upper(slot))
@@ -399,7 +402,7 @@ CREATE TABLE organization_patient_records (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Migracija 0001_01_01_000030: zadnji pregled anamneze (upozorenje kad je stariji od godinu dana).
   anamnesis_reviewed_at timestamptz,
-  -- Migracija 0001_01_01_000044: CRM brojaci i pristanak (odrzavaju ih servisi, vidi Domain/Crm).
+  -- Migracija 0001_01_01_000046: CRM brojaci i pristanak (odrzavaju ih servisi, vidi Domain/Crm).
   visit_count integer NOT NULL DEFAULT 0 CHECK (visit_count >= 0),
   last_visit_at timestamptz,
   no_show_count integer NOT NULL DEFAULT 0 CHECK (no_show_count >= 0),
@@ -467,21 +470,30 @@ CREATE TABLE services (
     CHECK (emergency_reserve_slots_per_day >= 0),
   -- Migracija 0001_01_01_000028: upute nakon zahvata, samo iza potpisanog linka (pravilo 7).
   aftercare_instructions text,
-  -- Migracija 0001_01_01_000042: limit po danu i prepisana pravila najave/horizonta za uslugu (NULL = pravilo lokacije).
+  -- Migracija 0001_01_01_000044: limit po danu i prepisana pravila najave/horizonta za uslugu (NULL = pravilo lokacije).
   max_bookings_per_day smallint,
   CONSTRAINT services_max_bookings_per_day_check CHECK (max_bookings_per_day IS NULL OR max_bookings_per_day BETWEEN 1 AND 1000),
   min_notice_minutes integer,
   CONSTRAINT services_min_notice_minutes_check CHECK (min_notice_minutes IS NULL OR min_notice_minutes BETWEEN 0 AND 10080),
   max_advance_days integer,
   CONSTRAINT services_max_advance_days_check CHECK (max_advance_days IS NULL OR max_advance_days BETWEEN 1 AND 730),
-  -- Migracija 0001_01_01_000048: video-sastanak online usluge (salje se u potvrdi termina).
+  -- Migracija 0001_01_01_000050: video-sastanak online usluge (salje se u potvrdi termina).
   online_meeting_provider text CHECK (online_meeting_provider IS NULL OR online_meeting_provider IN ('zoom', 'meet', 'jitsi', 'teams', 'other')),
   online_meeting_url text CHECK (online_meeting_url IS NULL OR (online_meeting_url ~ '^https://' AND char_length(online_meeting_url) <= 500)),
-  CONSTRAINT services_online_meeting_consistency_check CHECK (online_meeting_url IS NULL OR online_meeting_provider IS NOT NULL)
+  CONSTRAINT services_online_meeting_consistency_check CHECK (online_meeting_url IS NULL OR online_meeting_provider IS NOT NULL),
+  -- Migracija 0001_01_01_000042: depozit pri online rezervaciji (fiksni iznos ili posto cijene).
+  deposit_type text NOT NULL DEFAULT 'none',
+  CONSTRAINT services_deposit_type_check CHECK (deposit_type IN ('none', 'fixed', 'percent')),
+  deposit_value numeric(10,2) NOT NULL DEFAULT 0,
+  CONSTRAINT services_deposit_value_check CHECK (
+    (deposit_type = 'none' AND deposit_value = 0)
+    OR (deposit_type = 'fixed' AND deposit_value > 0)
+    OR (deposit_type = 'percent' AND deposit_value > 0 AND deposit_value <= 100)
+  )
 );
 
 
--- Migracija 0001_01_01_000043: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
+-- Migracija 0001_01_01_000045: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
 -- oznakama. Pored tenant_isolation politike, `code_lookup` (SELECT) dozvoljava anonimnom posjetiocu da
 -- procita samo red ciji kod vec poznaje (sesijski parametar termini.booking_link_code).
 CREATE TABLE booking_links (
@@ -516,9 +528,9 @@ CREATE TABLE appointments (
   created_at timestamptz NOT NULL DEFAULT now(),
   -- Migracija 0001_01_01_000024 (spec 002 PX-14): pacijent potvrdio dolazak linkom iz podsjetnika.
   patient_confirmed_at timestamptz,
-  -- Migracija 0001_01_01_000042: koliko je puta klijent sam pomjerio termin (limit lokacije).
+  -- Migracija 0001_01_01_000044: koliko je puta klijent sam pomjerio termin (limit lokacije).
   reschedule_count smallint NOT NULL DEFAULT 0,
-  -- Migracija 0001_01_01_000043: odakle je termin stigao (kratki link i UTM kopija u trenutku rezervacije).
+  -- Migracija 0001_01_01_000045: odakle je termin stigao (kratki link i UTM kopija u trenutku rezervacije).
   booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
   utm jsonb,
   CHECK (lower(slot) < upper(slot))
@@ -558,7 +570,7 @@ CREATE TABLE waitlist_entries (
   status text NOT NULL DEFAULT 'waiting'
     CHECK (status IN ('waiting','offered','booked','expired','cancelled')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  -- Migracija 0001_01_01_000045: automatska ponuda oslobodjenog termina (slot, osoblje, rok, da li je poruka dostavljena).
+  -- Migracija 0001_01_01_000047: automatska ponuda oslobodjenog termina (slot, osoblje, rok, da li je poruka dostavljena).
   offered_slot tstzrange,
   offered_provider_id uuid REFERENCES providers(id),
   offered_at timestamptz,
@@ -569,7 +581,7 @@ CREATE TABLE waitlist_entries (
 CREATE INDEX waitlist_entries_offer_expiry_idx ON waitlist_entries (offer_expires_at) WHERE status = 'offered';
 
 
--- Migracija 0001_01_01_000044: CRM klijenata. Sve je vlasnistvo biznisa (RLS); biljeske su sifrovane;
+-- Migracija 0001_01_01_000046: CRM klijenata. Sve je vlasnistvo biznisa (RLS); biljeske su sifrovane;
 -- loyalty_ledger je dnevnik samo za dopisivanje (stanje je zbir, kesirano u organization_patient_records).
 CREATE TABLE crm_settings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -647,7 +659,7 @@ CREATE TABLE client_segments (
 CREATE INDEX client_segments_org_idx ON client_segments (organization_id, name);
 
 
--- Migracija 0001_01_01_000049: kalendar osoblja u Google/Apple/Outlook. ICS feed iza tajnog opozivog tokena
+-- Migracija 0001_01_01_000051: kalendar osoblja u Google/Apple/Outlook. ICS feed iza tajnog opozivog tokena
 -- (token_lookup SELECT politika za anonimni kalendarski klijent), veze sa vanjskim kalendarom (OAuth tokeni
 -- sifrovani) i veze termin <-> vanjski dogadjaj.
 CREATE TABLE calendar_feed_tokens (
@@ -691,7 +703,7 @@ CREATE TABLE calendar_event_links (
   UNIQUE (connection_id, appointment_id)
 );
 
--- Migracija 0001_01_01_000050: prepiska klijent <-> biznis uz termin, sabloni poruka i masovne obavijesti
+-- Migracija 0001_01_01_000052: prepiska klijent <-> biznis uz termin, sabloni poruka i masovne obavijesti
 -- segmentu (samo klijentima sa pristankom za marketing). Tekst poruka je sifrovan; kroz SMS/OTT ide samo
 -- obavijest sa potpisanim linkom.
 CREATE TABLE message_templates (
@@ -808,7 +820,7 @@ CREATE TABLE reviews (
     CHECK (status IN ('pending','published','rejected','removed')),
   published_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  -- Migracija 0001_01_01_000047: javni odgovor biznisa i prijava recenzije platformi na provjeru.
+  -- Migracija 0001_01_01_000049: javni odgovor biznisa i prijava recenzije platformi na provjeru.
   business_reply text CHECK (business_reply IS NULL OR char_length(business_reply) BETWEEN 1 AND 1000),
   business_reply_at timestamptz,
   flagged_at timestamptz,
@@ -906,7 +918,8 @@ CREATE TABLE payments (
   currency char(3) NOT NULL DEFAULT 'BAM',
   -- Migracija 0001_01_01_000016: 'wallet' za digitalne novcanike (Skrill) — Monri je karticni
   -- gateway pa ostaje 'card', ali novcanik pod 'card' bi bio netacna finansijska klasifikacija.
-  method text NOT NULL CHECK (method IN ('card','cash','bank_transfer','insurance','wallet')),
+  -- Migracija 0001_01_01_000043: 'voucher' i 'package' (iskoristenje poklon bona / termina iz paketa).
+  method text NOT NULL CHECK (method IN ('card','cash','bank_transfer','insurance','wallet','voucher','package')),
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','completed','failed','refunded')),
   paid_at timestamptz,
@@ -1013,6 +1026,127 @@ CREATE TRIGGER inventory_movements_append_only BEFORE UPDATE OR DELETE ON invent
 CREATE UNIQUE INDEX idx_payments_provider_reference
   ON payments (provider_reference)
   WHERE provider_reference IS NOT NULL;
+
+-- Migracija 0001_01_01_000042 (spec 003 T-10): depozit pri online rezervaciji. Jedan depozit po
+-- terminu; uplata ide na sopstveni racun (invoice_id), a kad se izda racun za zavrseni termin
+-- prebacuje se na njega (applied_invoice_id). pending -> paid -> applied | refund_pending ->
+-- refunded | forfeited; pending -> expired.
+CREATE TABLE appointment_deposits (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  appointment_id uuid NOT NULL UNIQUE REFERENCES appointments(id),
+  invoice_id uuid NOT NULL REFERENCES invoices(id),
+  payment_id uuid REFERENCES payments(id),
+  applied_invoice_id uuid REFERENCES invoices(id),
+  amount numeric(10,2) NOT NULL CHECK (amount > 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'applied', 'refund_pending', 'refunded', 'forfeited', 'expired')),
+  resolution text,
+  expires_at timestamptz NOT NULL,
+  paid_at timestamptz,
+  resolved_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX appointment_deposits_org_status_idx ON appointment_deposits (organization_id, status, expires_at);
+CREATE INDEX appointment_deposits_invoice_idx ON appointment_deposits (invoice_id);
+
+-- Migracija 0001_01_01_000043 (spec 003 T-09): paketi termina i poklon bonovi. package_redemptions i
+-- voucher_transactions su dnevnici samo za dopisivanje (trigger odbija UPDATE i DELETE).
+CREATE TABLE service_packages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  service_id uuid REFERENCES services(id),
+  name text NOT NULL,
+  sessions integer NOT NULL CHECK (sessions BETWEEN 2 AND 100),
+  price numeric(10,2) NOT NULL CHECK (price > 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  validity_days integer CHECK (validity_days IS NULL OR validity_days BETWEEN 1 AND 3650),
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX service_packages_org_idx ON service_packages (organization_id, active, name);
+
+CREATE TABLE client_packages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  service_package_id uuid NOT NULL REFERENCES service_packages(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  service_id uuid REFERENCES services(id),
+  name text NOT NULL,
+  sessions_total integer NOT NULL CHECK (sessions_total > 0),
+  sessions_remaining integer NOT NULL,
+  session_value numeric(10,2) NOT NULL CHECK (session_value > 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'exhausted', 'expired', 'cancelled')),
+  expires_at timestamptz,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (sessions_remaining BETWEEN 0 AND sessions_total)
+);
+CREATE INDEX client_packages_client_idx ON client_packages (organization_id, patient_identity_id, status);
+
+CREATE TABLE package_redemptions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  client_package_id uuid NOT NULL REFERENCES client_packages(id),
+  type text NOT NULL CHECK (type IN ('sale', 'redeem', 'restore', 'expire', 'cancel')),
+  sessions integer NOT NULL CHECK (sessions <> 0),
+  balance_after integer NOT NULL CHECK (balance_after >= 0),
+  invoice_id uuid REFERENCES invoices(id),
+  payment_id uuid REFERENCES payments(id),
+  note text,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX package_redemptions_package_idx ON package_redemptions (client_package_id, created_at);
+
+CREATE TABLE vouchers (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  code text NOT NULL,
+  initial_amount numeric(10,2) NOT NULL CHECK (initial_amount > 0),
+  balance numeric(10,2) NOT NULL CHECK (balance >= 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'redeemed', 'expired', 'cancelled')),
+  expires_at timestamptz,
+  recipient_name text,
+  buyer_patient_identity_id uuid REFERENCES patient_identities(id),
+  note text,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, code),
+  CHECK (balance <= initial_amount)
+);
+CREATE INDEX vouchers_org_status_idx ON vouchers (organization_id, status, expires_at);
+
+CREATE TABLE voucher_transactions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  voucher_id uuid NOT NULL REFERENCES vouchers(id),
+  type text NOT NULL CHECK (type IN ('issue', 'redeem', 'expire', 'cancel')),
+  amount numeric(10,2) NOT NULL CHECK (amount <> 0),
+  balance_after numeric(10,2) NOT NULL CHECK (balance_after >= 0),
+  invoice_id uuid REFERENCES invoices(id),
+  payment_id uuid REFERENCES payments(id),
+  note text,
+  created_by_user_id uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX voucher_transactions_voucher_idx ON voucher_transactions (voucher_id, created_at);
+
+CREATE FUNCTION package_redemptions_append_only() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'package_redemptions je dnevnik: izmjena i brisanje nisu dozvoljeni, koristite korekciju';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER package_redemptions_append_only BEFORE UPDATE OR DELETE ON package_redemptions FOR EACH ROW EXECUTE FUNCTION package_redemptions_append_only();
+
+CREATE FUNCTION voucher_transactions_append_only() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'voucher_transactions je dnevnik: izmjena i brisanje nisu dozvoljeni, koristite korekciju';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER voucher_transactions_append_only BEFORE UPDATE OR DELETE ON voucher_transactions FOR EACH ROW EXECUTE FUNCTION voucher_transactions_append_only();
 
 
 CREATE TABLE subscriptions (
@@ -1396,6 +1530,42 @@ CREATE POLICY tenant_isolation ON inventory_items
 ALTER TABLE inventory_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventory_movements FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON inventory_movements
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE appointment_deposits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE appointment_deposits FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON appointment_deposits
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE service_packages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE service_packages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON service_packages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE client_packages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_packages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON client_packages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE package_redemptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE package_redemptions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON package_redemptions
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE vouchers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vouchers FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON vouchers
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE voucher_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE voucher_transactions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON voucher_transactions
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

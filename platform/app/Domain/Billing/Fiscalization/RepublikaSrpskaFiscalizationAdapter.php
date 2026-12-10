@@ -37,7 +37,7 @@ use Carbon\CarbonImmutable;
  *    poslovnog prostora, IBFM/oznaka fiskalnog modula)?
  *  - TODO: Sta je tacno trajni "broj fiskalnog racuna" u RS i kako se formira?
  *  - TODO: Postupak storniranja/reklamacije vec fiskalizovanog racuna (nije implementiran).
- *  - TODO: PDV status zdravstvene usluge u RS i tacna oznaka poreske stope.
+ *  - TODO: Tacna oznaka poreske stope u RS (bira se konfiguracijom, potvrdjuje ovlasteni serviser).
  *  - TODO (produktno, ne tehnicki): da li se za RS trazi i drugaciji format/jezik racuna
  *    (cirilica)? Fiskalni payload to ne nosi, ali stampani racun moze.
  *
@@ -76,8 +76,8 @@ final class RepublikaSrpskaFiscalizationAdapter extends HttpFiscalizationAdapter
                 'total_amount' => $fields['total_amount'],
                 'currency' => $fields['currency'],
                 'issued_at' => $fields['issued_at'],
-                // TODO (ovlasteni serviser RS): oznaka poreske stope/oslobodjenja za zdravstvenu
-                // uslugu u RS nije potvrdjena — dolazi iz konfiguracije, ne iz koda.
+                // TODO (ovlasteni serviser RS): oznaka poreske stope/oslobodjenja u RS nije
+                // potvrdjena — dolazi iz konfiguracije, ne iz koda.
                 'tax_label' => $settings->required('tax_label'),
             ],
             headers: array_filter(['X-Api-Key' => $settings->optional('api_key')]),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing;
 
+use App\Domain\Billing\Deposits\DepositService;
 use App\Domain\Billing\Exceptions\InvalidInvoiceTransitionException;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentStatus;
@@ -108,7 +109,9 @@ final class CollectPaymentService
     {
         return in_array($invoice->status, [InvoiceStatus::Issued, InvoiceStatus::Overdue], true)
             && bccomp(self::numeric($invoice->total_amount), '0', 2) > 0
-            && bccomp(self::balance($invoice), '0', 2) <= 0;
+            && bccomp(self::balance($invoice), '0', 2) <= 0
+            // Racun depozita ceka ishod (primjena na racun termina, povrat ili istek), ne fiskalizaciju.
+            && ! DepositService::isOpenDepositInvoice($invoice);
     }
 
     public function retryFiscalization(Invoice $invoice): bool

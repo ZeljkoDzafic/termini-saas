@@ -10,17 +10,17 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      *
      * Pravilo (quickstart.md, Ustav §7): SVI podaci uneseni ovim seederom moraju biti
-     * sintetički. Nikad ne unositi realne pacijente, licence ili kontakt podatke, ni u
+     * sintetički. Nikad ne unositi realne klijente, licence ili kontakt podatke, ni u
      * lokalnom/demo okruženju.
      *
      * TODO (T001-T003 su obim ovog fajla samo kao placeholder; stvarno punjenje ide u
      * kasnijim taskovima iz tasks.md, npr. T101+). Kreirati 5 demo persona iz
      * .specify/specs/001-core-platform/quickstart.md:
      *   - platform.admin@example.test (platformski administrator)
-     *   - owner@example.test          (vlasnik/administrator ordinacije)
-     *   - dentist@example.test        (stomatolog/provider)
-     *   - reception@example.test      (recepcija ordinacije)
-     *   - patient@example.test        (pacijent)
+     *   - owner@example.test          (vlasnik/administrator biznisa)
+     *   - dentist@example.test        (pružalac usluge/provider)
+     *   - reception@example.test      (recepcija biznisa)
+     *   - patient@example.test        (klijent)
      */
     public function run(): void
     {

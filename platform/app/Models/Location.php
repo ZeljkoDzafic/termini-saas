@@ -44,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $patient_self_reschedule
  * @property int $patient_reschedule_notice_hours
  * @property int $patient_max_reschedules
+ * @property int $deposit_hold_minutes
  * @property list<string> $widget_origins
  * @property string|null $google_review_url
  * @property-read Collection<int, LocationLanguage> $languages
@@ -133,6 +134,7 @@ class Location extends Model
         'patient_self_reschedule',
         'patient_reschedule_notice_hours',
         'patient_max_reschedules',
+        'deposit_hold_minutes',
         'widget_origins',
         'google_review_url',
     ];
@@ -155,6 +157,7 @@ class Location extends Model
             'patient_self_reschedule' => 'boolean',
             'patient_reschedule_notice_hours' => 'integer',
             'patient_max_reschedules' => 'integer',
+            'deposit_hold_minutes' => 'integer',
             'widget_origins' => 'array',
         ];
     }

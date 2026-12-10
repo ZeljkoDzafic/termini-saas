@@ -6,12 +6,14 @@ namespace Tests\Feature\Authorization\Support;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\Appointment;
+use App\Models\AppointmentDeposit;
 use App\Models\BookingLink;
 use App\Models\BulkMessage;
 use App\Models\CalendarConnection;
 use App\Models\CalendarEventLink;
 use App\Models\CalendarFeedToken;
 use App\Models\ClientNote;
+use App\Models\ClientPackage;
 use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\ClientTagAssignment;
@@ -33,6 +35,7 @@ use App\Models\MessageTemplate;
 use App\Models\MessageThread;
 use App\Models\NotificationLog;
 use App\Models\OrganizationPatientRecord;
+use App\Models\PackageRedemption;
 use App\Models\PatientIdentity;
 use App\Models\PatientIntake;
 use App\Models\Payment;
@@ -49,9 +52,12 @@ use App\Models\Resource;
 use App\Models\ResourceBlock;
 use App\Models\Review;
 use App\Models\Service;
+use App\Models\ServicePackage;
 use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
+use App\Models\Voucher;
+use App\Models\VoucherTransaction;
 use App\Models\WaitlistEntry;
 use App\Support\Database\Values\TimeRange;
 use Carbon\CarbonImmutable;
@@ -85,6 +91,30 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'location_id' => $this->location($organizationId)->id,
                 'slot' => $this->slot(),
+            ]),
+            AppointmentDeposit::class => AppointmentDeposit::create([
+                'organization_id' => $organizationId,
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'invoice_id' => $this->invoice($organizationId)->id,
+                'amount' => '20.00',
+                'expires_at' => CarbonImmutable::now()->addHour(),
+            ]),
+            ClientPackage::class => $this->clientPackage($organizationId),
+            PackageRedemption::class => PackageRedemption::create([
+                'organization_id' => $organizationId,
+                'client_package_id' => $this->clientPackage($organizationId)->id,
+                'type' => 'sale',
+                'sessions' => 5,
+                'balance_after' => 5,
+            ]),
+            ServicePackage::class => $this->servicePackage($organizationId),
+            Voucher::class => $this->voucher($organizationId),
+            VoucherTransaction::class => VoucherTransaction::create([
+                'organization_id' => $organizationId,
+                'voucher_id' => $this->voucher($organizationId)->id,
+                'type' => 'issue',
+                'amount' => '50.00',
+                'balance_after' => '50.00',
             ]),
             Document::class => $this->document($organizationId),
             DocumentLink::class => DocumentLink::create([
@@ -377,6 +407,42 @@ final class TenantOwnedRowFactory
         return $this->cache[$organizationId]['invoice'] ??= Invoice::create([
             'organization_id' => $organizationId,
             'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+        ]);
+    }
+
+    private function servicePackage(string $organizationId): ServicePackage
+    {
+        /** @var ServicePackage */
+        return $this->cache[$organizationId]['service_package'] ??= ServicePackage::create([
+            'organization_id' => $organizationId,
+            'name' => 'Paket 5',
+            'sessions' => 5,
+            'price' => '200.00',
+        ]);
+    }
+
+    private function clientPackage(string $organizationId): ClientPackage
+    {
+        /** @var ClientPackage */
+        return $this->cache[$organizationId]['client_package'] ??= ClientPackage::create([
+            'organization_id' => $organizationId,
+            'service_package_id' => $this->servicePackage($organizationId)->id,
+            'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+            'name' => 'Paket 5',
+            'sessions_total' => 5,
+            'sessions_remaining' => 5,
+            'session_value' => '40.00',
+        ]);
+    }
+
+    private function voucher(string $organizationId): Voucher
+    {
+        /** @var Voucher */
+        return $this->cache[$organizationId]['voucher'] ??= Voucher::create([
+            'organization_id' => $organizationId,
+            'code' => strtoupper(Str::random(12)),
+            'initial_amount' => '50.00',
+            'balance' => '50.00',
         ]);
     }
 

@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Livewire\Public;
 
+use App\Domain\Billing\Deposits\DepositNotPayableException;
+use App\Domain\Billing\Deposits\DepositService;
+use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Domain\BookingChannels\BookingAttribution;
 use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Domain\Scheduling\PublicBookingService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
+use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
+use App\Filament\Practice\Support\BillingPresenter;
+use App\Models\Appointment;
 use App\Models\Location;
 use App\Models\PatientIdentity;
 use App\Models\Service;
@@ -64,7 +70,11 @@ class BookAppointment extends Component
 
     public ?string $error = null;
 
-    /** @var array{status: string, time: string}|null */
+    /**
+     * `deposit` je ispunjen kad termin ceka uplatu depozita (hostovana forma provajdera).
+     *
+     * @var array{status: string, time: string, deposit?: array{method: string, url: string, fields: array<string, string>, amount: string, until: string, hours: int}}|null
+     */
     public ?array $done = null;
 
     public function mount(string $slug): void
@@ -172,6 +182,12 @@ class BookAppointment extends Component
             $this->error = __('ui.book_slot_taken');
 
             return;
+        } catch (PlanLimitExceededException) {
+            // Kvota termina plana biznisa je puna: neutralna poruka, klijentu ne treba plan biznisa.
+            $this->slot = null;
+            $this->error = __('ui.book_unavailable');
+
+            return;
         } catch (Throwable $e) {
             report($e);
             $this->error = __('ui.book_slot_taken');
@@ -182,6 +198,43 @@ class BookAppointment extends Component
         $this->done = [
             'status' => $appointment->status->value,
             'time' => $start->setTimezone($location->timezone)->translatedFormat('l, d.m.Y. \u H:i'),
+        ];
+
+        // T-10: usluga sa depozitom ostavlja termin na cekanju do uplate depozita.
+        if ($patient instanceof PatientIdentity && $appointment->status === AppointmentStatus::Held) {
+            $this->startDepositPayment($booking, $appointment, $patient, $location);
+        }
+    }
+
+    private function startDepositPayment(PublicBookingService $booking, Appointment $appointment, PatientIdentity $patient, Location $location): void
+    {
+        try {
+            $checkout = $booking->depositCheckout($appointment, $patient, Auth::user()?->email);
+        } catch (Throwable $e) {
+            if (! $e instanceof DepositNotPayableException) {
+                report($e);
+            }
+
+            // Bez uplate nema potvrde: termin se odmah oslobadja da ne ostane zauzet.
+            $booking->releaseDeposit($appointment);
+            $this->done = null;
+            $this->slot = null;
+            $this->error = __('ui.book_unavailable');
+
+            return;
+        }
+
+        if ($checkout === null || $this->done === null) {
+            return;
+        }
+
+        $this->done['deposit'] = [
+            'method' => $checkout->redirect->method,
+            'url' => $checkout->redirect->url,
+            'fields' => $checkout->redirect->fields,
+            'amount' => BillingPresenter::money($checkout->amount, $checkout->currency),
+            'until' => $checkout->expiresAt->setTimezone($location->timezone)->format('H:i'),
+            'hours' => $checkout->refundNoticeHours,
         ];
     }
 
@@ -234,21 +287,29 @@ class BookAppointment extends Component
     }
 
     /**
-     * @return array<string, array{name: string, duration: int, request: bool}>
+     * @return array<string, array{name: string, duration: int, request: bool, deposit: string|null}>
      */
     private function services(Location $location): array
     {
+        $deposits = app(DepositService::class);
+
         return Service::withoutTenantScope()
             ->where('organization_id', $location->organization_id)
             ->where('public', true)
             ->where('booking_mode', '!=', BookingMode::StaffOnly->value)
             ->orderBy('name')
             ->get()
-            ->mapWithKeys(fn (Service $s): array => [(string) $s->id => [
-                'name' => $s->name,
-                'duration' => $s->duration_min,
-                'request' => $s->booking_mode !== BookingMode::Direct,
-            ]])
+            ->mapWithKeys(function (Service $s) use ($deposits, $location): array {
+                // Samo `direct` usluge se placaju depozitom odmah; zahtjev potvrdjuje osoblje.
+                $requirement = $s->booking_mode === BookingMode::Direct ? $deposits->requirementFor($s, $location) : null;
+
+                return [(string) $s->id => [
+                    'name' => $s->name,
+                    'duration' => $s->duration_min,
+                    'request' => $s->booking_mode !== BookingMode::Direct,
+                    'deposit' => $requirement !== null ? BillingPresenter::money($requirement->amount, $requirement->currency) : null,
+                ]];
+            })
             ->all();
     }
 

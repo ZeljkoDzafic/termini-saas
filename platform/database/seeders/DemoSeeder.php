@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\LanguageProficiency;
+use App\Enums\SubscriptionStatus;
 use App\Models\EngagementSchedule;
 use App\Models\Location;
 use App\Models\LocationLanguage;
@@ -17,6 +18,7 @@ use App\Models\ProviderLanguage;
 use App\Models\ProviderProfile;
 use App\Models\Resource;
 use App\Models\Service;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Support\Authorization\Role;
 use App\Support\Database\Values\DateRange;
@@ -27,7 +29,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Demo biznis + osoblje + klijent, za prezentaciju i za prvi klik kroz aplikaciju.
+ * Demo biznisi + osoblje + klijent, za prezentaciju i za prvi klik kroz aplikaciju: frizerski salon
+ * (glavni demo), kozmetički studio i fizioterapija, svaki sa vlastitim katalogom usluga.
  *
  * Pokretanje:
  *
@@ -79,7 +82,7 @@ final class DemoSeeder extends Seeder
         $lozinka = $this->lozinka();
 
         $organizacija = Organization::query()->updateOrCreate(
-            ['legal_name' => 'Demo Osmijeh d.o.o.'],
+            ['legal_name' => 'Demo Salon Glow d.o.o.'],
             [
                 'public_name' => 'Salon Glow',
                 'country_code' => 'BA',
@@ -89,6 +92,8 @@ final class DemoSeeder extends Seeder
                 'status' => 'active',
             ],
         );
+
+        $this->demoPretplata($organizacija);
 
         // Sve ispod organizacije je tenant-owned (`BelongsToTenant`), a taj trait BACA izuzetak
         // ako TenantContext nije postavljen — i na citanju i na upisu. Seeder ne prolazi kroz
@@ -101,7 +106,7 @@ final class DemoSeeder extends Seeder
                 $this->radnoVrijeme($organizacija, $lokacija);
                 $this->jeziciLokacije($organizacija, $lokacija);
                 $nalozi = $this->nalozi($organizacija, $lokacija, $lozinka);
-                $this->rasporedOrdinacije($organizacija, $lokacija);
+                $this->rasporedBiznisa($organizacija, $lokacija);
 
                 return [$lokacija, $nalozi];
             },
@@ -121,50 +126,104 @@ final class DemoSeeder extends Seeder
      * Sinteticki biznisi za imenik: izmisljeni nazivi i ljudi, priblizne koordinate centra
      * grada, telefoni iz rezervisanog opsega (+387 xx 000 0xx).
      *
-     * @var list<array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, team: list<array{0: string, 1: string}>}>
+     * @var list<array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, katalog: string, team: list<array{0: string, 1: string}>}>
      */
     private const array DODATNI_BIZNISI = [
         [
             'legal' => 'Demo Studio Glow BL d.o.o.', 'public' => 'Studio Glow Banja Luka', 'slug' => 'demo-studio-glow-banja-luka',
             'city' => 'Banja Luka', 'municipality' => 'Banja Luka', 'street' => 'Kralja Petra I Karađorđevića 15', 'postal' => '78000',
             'subdivision' => 'BA-SRP', 'lat' => 44.772182, 'lng' => 17.191000, 'phone' => '+387 51 000 001', 'emergency' => true,
-            'languages' => ['sr', 'en'], 'team' => [['Jelena Marković', 'stilista'], ['Nemanja Savić', 'barber']],
+            'languages' => ['sr', 'en'], 'katalog' => 'frizer', 'team' => [['Jelena Marković', 'stilista'], ['Nemanja Savić', 'barber']],
         ],
         [
             'legal' => 'Demo Studio Neretva d.o.o.', 'public' => 'Studio Neretva', 'slug' => 'demo-studio-neretva-mostar',
             'city' => 'Mostar', 'municipality' => 'Mostar', 'street' => 'Maršala Tita 120', 'postal' => '88000',
             'subdivision' => 'BA-BIH', 'lat' => 43.343033, 'lng' => 17.807894, 'phone' => '+387 36 000 002', 'emergency' => false,
-            'languages' => ['bs', 'hr', 'en', 'de'], 'team' => [['Ivana Kovačević', 'kozmetičar'], ['Adnan Hadžić', 'maser']],
+            'languages' => ['bs', 'hr', 'en', 'de'], 'katalog' => 'kozmetika', 'team' => [['Ivana Kovačević', 'kozmetičar'], ['Adnan Hadžić', 'maser']],
         ],
         [
             'legal' => 'Demo Studio Tuzla d.o.o.', 'public' => 'Studio Tuzla', 'slug' => 'demo-studio-tuzla',
             'city' => 'Tuzla', 'municipality' => 'Tuzla', 'street' => 'Turalibegova 8', 'postal' => '75000',
             'subdivision' => 'BA-BIH', 'lat' => 44.538483, 'lng' => 18.676540, 'phone' => '+387 35 000 003', 'emergency' => true,
-            'languages' => ['bs', 'en'], 'team' => [['Lejla Mujić', 'terapeut']],
+            'languages' => ['bs', 'en'], 'katalog' => 'fizioterapija', 'team' => [['Lejla Mujić', 'fizioterapeut']],
         ],
         [
             'legal' => 'Demo Studio Centar d.o.o.', 'public' => 'Studio Centar', 'slug' => 'demo-studio-centar-zenica',
             'city' => 'Zenica', 'municipality' => 'Zenica', 'street' => 'Masarykova 22', 'postal' => '72000',
             'subdivision' => 'BA-BIH', 'lat' => 44.203882, 'lng' => 17.907816, 'phone' => '+387 32 000 004', 'emergency' => false,
-            'languages' => ['bs', 'de'], 'team' => [['Haris Zubić', 'stilista'], ['Selma Begić', 'kozmetičar']],
+            'languages' => ['bs', 'de'], 'katalog' => 'frizer', 'team' => [['Haris Zubić', 'stilista'], ['Selma Begić', 'kozmetičar']],
         ],
         [
             'legal' => 'Demo Studio Una d.o.o.', 'public' => 'Studio Una', 'slug' => 'demo-studio-una-bihac',
             'city' => 'Bihać', 'municipality' => 'Bihać', 'street' => 'Bosanska 5', 'postal' => '77000',
             'subdivision' => 'BA-BIH', 'lat' => 44.816667, 'lng' => 15.870000, 'phone' => '+387 37 000 005', 'emergency' => false,
-            'languages' => ['bs', 'en', 'de'], 'team' => [['Emir Kurtović', 'stilista']],
+            'languages' => ['bs', 'en', 'de'], 'katalog' => 'frizer', 'team' => [['Emir Kurtović', 'stilista']],
         ],
     ];
 
     /**
-     * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, team: list<array{0: string, 1: string}>}  $spec
+     * Katalozi usluga po djelatnosti. `tip` je ResourceType (chair/room/equipment); kategorija je
+     * kod iz App\Support\Catalog\ServiceCategory (prikazuje se prevedena). Cijene se ne seeduju:
+     * demo cjenovnik se puni akcijom "Učitaj standardni cjenovnik" (stavke "nakon pregleda").
+     *
+     * @var array<string, array{resursi: list<string>, tip: string, usluge: list<array{0: string, 1: string, 2: int, 3: string}>}>
      */
+    private const array KATALOZI = [
+        'frizer' => [
+            'resursi' => ['Radno mjesto 1', 'Radno mjesto 2'],
+            'tip' => 'chair',
+            'usluge' => [
+                ['Žensko šišanje', 'general', 45, 'direct'],
+                ['Muško šišanje i brada', 'general', 30, 'direct'],
+                ['Farbanje kose', 'restorative', 90, 'direct'],
+                ['Konsultacije', 'general', 30, 'indirect'],
+            ],
+        ],
+        'kozmetika' => [
+            'resursi' => ['Kabina 1', 'Kabina 2'],
+            'tip' => 'room',
+            'usluge' => [
+                ['Tretman lica', 'cosmetic', 60, 'direct'],
+                ['Manikir', 'hygiene', 45, 'direct'],
+                ['Depilacija voskom', 'hygiene', 30, 'direct'],
+                ['Obrve i trepavice', 'cosmetic', 45, 'indirect'],
+            ],
+        ],
+        'fizioterapija' => [
+            'resursi' => ['Kabinet 1', 'Kabinet 2'],
+            'tip' => 'room',
+            'usluge' => [
+                ['Fizioterapija (tretman)', 'periodontics', 45, 'direct'],
+                ['Masaža 30 min', 'hygiene', 30, 'direct'],
+                ['Masaža 60 min', 'hygiene', 60, 'direct'],
+                ['Prvi pregled i konsultacije', 'general', 30, 'indirect'],
+            ],
+        ],
+    ];
+
+    /**
+     * @param  array{legal: string, public: string, slug: string, city: string, municipality: string, street: string, postal: string, subdivision: string, lat: float, lng: float, phone: string, emergency: bool, languages: list<string>, katalog: string, team: list<array{0: string, 1: string}>}  $spec
+     */
+    /**
+     * Demo biznisi rade na najvecem planu (aktivna pretplata bez kraja perioda): bez toga bi
+     * dobili `free` ogranicenja (jedan clan tima) i seeder bi pukao na drugom clanu tima.
+     */
+    private function demoPretplata(Organization $organizacija): void
+    {
+        app(TenantContext::class)->runFor($organizacija->id, fn () => Subscription::query()->updateOrCreate(
+            ['organization_id' => $organizacija->id],
+            ['plan_code' => 'pro', 'status' => SubscriptionStatus::Active, 'seats' => 10],
+        ));
+    }
+
     private function dodatniBiznis(array $spec): void
     {
         $organizacija = Organization::query()->updateOrCreate(
             ['legal_name' => $spec['legal']],
             ['public_name' => $spec['public'], 'country_code' => 'BA', 'subdivision_code' => $spec['subdivision'], 'status' => 'active'],
         );
+
+        $this->demoPretplata($organizacija);
 
         app(TenantContext::class)->runFor($organizacija->id, function () use ($organizacija, $spec): void {
             $lokacija = Location::query()->updateOrCreate(
@@ -224,7 +283,7 @@ final class DemoSeeder extends Seeder
                 );
             }
 
-            $this->rasporedLokacije($organizacija, $lokacija);
+            $this->rasporedLokacije($organizacija, $lokacija, $spec['katalog']);
         });
     }
 
@@ -247,7 +306,7 @@ final class DemoSeeder extends Seeder
             ['public_slug' => self::LOCATION_SLUG],
             [
                 'organization_id' => $organizacija->id,
-                'name' => 'Osmijeh — Centar',
+                'name' => 'Salon Glow — Centar',
                 'timezone' => 'Europe/Sarajevo',
                 'street' => 'Zmaja od Bosne 4',
                 'city' => 'Sarajevo',
@@ -444,18 +503,18 @@ final class DemoSeeder extends Seeder
      * drugi član tima (bez naloga, da kalendar ima dvije kolone), dva radna mjesta, cetiri usluge
      * i sedmicni raspored jednak radnom vremenu lokacije.
      *
-     * Pacijenti i termini NISU ovdje — za njih postoji opcioni DemoScheduleSeeder.
+     * Klijenti i termini NISU ovdje — za njih postoji opcioni DemoScheduleSeeder.
      */
-    public function rasporedOrdinacije(Organization $organizacija, Location $lokacija): void
+    public function rasporedBiznisa(Organization $organizacija, Location $lokacija): void
     {
         $drugi = Provider::query()->updateOrCreate(
-            ['display_name' => 'Marko Kovacevic', 'user_id' => null],
+            ['display_name' => 'Marko Kovačević', 'user_id' => null],
             [
-                'professional_title' => 'specijalista ortodoncije',
+                'professional_title' => 'barber',
                 'years_experience' => 8,
                 'profile_status' => 'published',
                 'accepting_new_patients' => true,
-                'specialties' => ['ortodoncija'],
+                'specialties' => ['brijanje', 'muško šišanje'],
             ],
         );
 
@@ -471,14 +530,14 @@ final class DemoSeeder extends Seeder
             ],
         );
 
-        $this->rasporedLokacije($organizacija, $lokacija);
+        $this->rasporedLokacije($organizacija, $lokacija, 'frizer');
     }
 
     /**
-     * Sedmicni raspored svih angazmana jednak radnom vremenu lokacije, dvije stolice i katalog
-     * usluga — minimum da engine nadje slobodne termine (spec 002).
+     * Sedmicni raspored svih angazmana jednak radnom vremenu lokacije, dva radna mjesta i katalog
+     * usluga za datu djelatnost (KATALOZI) — minimum da engine nadje slobodne termine (spec 002).
      */
-    private function rasporedLokacije(Organization $organizacija, Location $lokacija): void
+    private function rasporedLokacije(Organization $organizacija, Location $lokacija, string $katalog): void
     {
         $radno = LocationOpeningHour::query()->where('location_id', $lokacija->id)->get();
 
@@ -496,19 +555,14 @@ final class DemoSeeder extends Seeder
             }
         }
 
-        foreach (['Stolica 1', 'Stolica 2'] as $naziv) {
+        ['resursi' => $resursi, 'tip' => $tip, 'usluge' => $usluge] = self::KATALOZI[$katalog];
+
+        foreach ($resursi as $naziv) {
             Resource::query()->updateOrCreate(
                 ['location_id' => $lokacija->id, 'name' => $naziv],
-                ['organization_id' => $organizacija->id, 'resource_type' => 'chair'],
+                ['organization_id' => $organizacija->id, 'resource_type' => $tip],
             );
         }
-
-        $usluge = [
-            ['Pregled i konsultacije', 'general', 30, 'direct'],
-            ['Osnovni tretman', 'restorative', 45, 'direct'],
-            ['Uklanjanje kamenca', 'hygiene', 45, 'direct'],
-            ['Tretman', 'hygiene', 30, 'indirect'],
-        ];
 
         foreach ($usluge as [$naziv, $kategorija, $trajanje, $nacin]) {
             Service::query()->updateOrCreate(

@@ -36,6 +36,9 @@
              radi identicno. -->
         <env name="MAIL_MAILER" value="array"/>
         <env name="STAFF_MFA_REQUIRED" value="false"/>
+        <!-- Biznis bez pretplate je u produkciji na Free planu (fail-closed); testovi koji ne govore o planovima
+             rade na neogranicenom, a testovi planova kreiraju pretplatu ili podese config('plans.unsubscribed_plan'). -->
+        <env name="PLANS_UNSUBSCRIBED_PLAN" value="business"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

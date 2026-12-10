@@ -25,8 +25,13 @@ declare(strict_types=1);
  * fakturu bez prijavljenog prometa. Nema tihog no-op fallbacka.
  *
  * Za FBiH, RS i MK `endpoint` je LOKALNI fiskalni servis/uredjaj ili middleware ovlastenog
- * servisera na mrezi ordinacije (offline, uredjaj-orijentisan model) — nikad javni drzavni endpoint.
+ * servisera na mrezi biznisa (offline, uredjaj-orijentisan model) — nikad javni drzavni endpoint.
  * Za Srbiju `endpoint` je L-PFR (lokalni) ili V-PFR (kod Poreske uprave), zavisno od `pfr_type`.
+ *
+ * POREZNE OZNAKE (`tax_label` / `vat_label`) I NAZIV GENERICKE STAVKE: njihove vrijednosti nisu
+ * zakucane i ne smiju se izvoditi iz vrste djelatnosti; svaka jurisdikcija ih dobija iskljucivo iz
+ * konfiguracije, a ispravnost MORA potvrditi ovlasteni serviser / poreska uprava prije ukljucenja.
+ * Nijedna jurisdikcija nije ukljucena po defaultu.
  *
  * Tajne (PIN bezbjednosnog elementa, API kljucevi) idu kroz secrets manager i env, NIKAD u repo
  * (AGENTS.md "Gdje NE smijes pisati").
@@ -47,8 +52,9 @@ return [
             // Oznaka fiskalnog uredjaja/modula i PDV/ID broj obveznika — oba obavezna (fail-closed).
             'device_id' => env('FISCALIZATION_BA_FBIH_DEVICE_ID'),
             'tax_number' => env('FISCALIZATION_BA_FBIH_TAX_NUMBER'),
-            // Oznaka poreske stope/oslobodjenja za zdravstvenu uslugu — TACNA vrijednost je poresko
-            // pitanje za ovlastenog servisera, zato konfiguracija bez default vrijednosti.
+            // Oznaka poreske stope/oslobodjenja koja se salje na fiskalni racun. Vrijednost se bira
+            // KONFIGURACIJOM, ne pretpostavkom o vrsti djelatnosti; tacnu oznaku MORA potvrditi
+            // ovlasteni serviser / poreska uprava. Bez default vrijednosti (fail-closed).
             'tax_label' => env('FISCALIZATION_BA_FBIH_TAX_LABEL'),
             'operator_id' => env('FISCALIZATION_BA_FBIH_OPERATOR_ID'),
             'business_unit' => env('FISCALIZATION_BA_FBIH_BUSINESS_UNIT'),
@@ -93,8 +99,9 @@ return [
             'security_header_name' => env('FISCALIZATION_RS_SECURITY_HEADER_NAME', 'PAC'),
             // PIN bezbjednosnog elementa (kartice). TAJNA — samo iz secrets managera.
             'secure_element_pin' => env('FISCALIZATION_RS_SECURE_ELEMENT_PIN'),
-            // Oznaka poreske stope. Zdravstvene usluge su u principu PDV-oslobodjene, ali KOJA
-            // oznaka se salje je poresko pitanje — obavezno, bez default vrijednosti.
+            // Oznaka poreske stope. KOJA oznaka se salje zavisi od djelatnosti i poreskog statusa
+            // obveznika i bira se konfiguracijom; MORA je potvrditi ovlasteni serviser. Obavezno,
+            // bez default vrijednosti (fail-closed).
             'vat_label' => env('FISCALIZATION_RS_VAT_LABEL'),
             // TODO: mapiranje App\Enums\PaymentMethod -> PFR paymentType NIJE implementirano;
             // trenutno se salje ova jedna vrijednost. Prijavljena rupa, vidi adapter.
@@ -104,10 +111,12 @@ return [
             'cashier_id' => env('FISCALIZATION_RS_CASHIER_ID'),
             /*
              * Ustav §7: srbijanski model zahtijeva stavke na racunu, a naziv stavke cjenovnika u ovom
-             * sistemu moze nositi klinicki opis. Zato se salje JEDNA genericka stavka sa ukupnim
-             * iznosom — ovaj naziv. Nikad naziv stavke cjenovnika, nikad naziv usluge.
+             * sistemu moze nositi opis koji otkriva osjetljive podatke o klijentu. Zato se salje JEDNA
+             * genericka stavka sa ukupnim iznosom — ovaj naziv. Nikad naziv stavke cjenovnika, nikad
+             * naziv usluge. Neutralan default ("Usluga"); biznis ga moze promijeniti env varijablom,
+             * ali naziv i pripadajucu poresku oznaku mora potvrditi ovlasteni serviser.
              */
-            'generic_item_name' => env('FISCALIZATION_RS_GENERIC_ITEM_NAME', 'Stomatoloska usluga'),
+            'generic_item_name' => env('FISCALIZATION_RS_GENERIC_ITEM_NAME', 'Usluga'),
         ],
 
         /*

@@ -6,6 +6,7 @@ use App\Domain\Availability\AvailabilityOpenNowResolver;
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\NullFiscalizationAdapter;
+use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\CalendarSync\ExternalCalendar;
 use App\Domain\CalendarSync\GoogleCalendarAdapter;
 use App\Domain\Directory\Contracts\OpenNowResolver;
@@ -25,6 +26,8 @@ use App\Http\Middleware\ResolveTenantForLivewireUpdate;
 use App\Listeners\SelectActiveOrganizationOnLogin;
 use App\Models\AccessAuditLog;
 use App\Models\Appointment;
+use App\Models\AppointmentDeposit;
+use App\Models\ClientPackage;
 use App\Models\ConsentGrant;
 use App\Models\Document;
 use App\Models\Guardianship;
@@ -47,10 +50,15 @@ use App\Models\ProviderProfile;
 use App\Models\Resource;
 use App\Models\Review;
 use App\Models\Service;
+use App\Models\ServicePackage;
 use App\Models\SponsoredCampaign;
+use App\Models\Subscription;
 use App\Models\User;
+use App\Models\Voucher;
 use App\Policies\AccessAuditLogPolicy;
+use App\Policies\AppointmentDepositPolicy;
 use App\Policies\AppointmentPolicy;
+use App\Policies\ClientPackagePolicy;
 use App\Policies\ConsentGrantPolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\GuardianshipPolicy;
@@ -69,8 +77,11 @@ use App\Policies\ProviderLicensePolicy;
 use App\Policies\ProviderProfilePolicy;
 use App\Policies\ResourcePolicy;
 use App\Policies\ReviewPolicy;
+use App\Policies\ServicePackagePolicy;
 use App\Policies\ServicePolicy;
 use App\Policies\SponsoredCampaignPolicy;
+use App\Policies\SubscriptionPolicy;
+use App\Policies\VoucherPolicy;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
@@ -273,6 +284,22 @@ class AppServiceProvider extends ServiceProvider
         // samo SensitiveModelObserver citanje, autor/vrijeme vec nose na redu, ne dupliraju se
         // ovdje pisanim audit logom).
         OrganizationPatientRecord::observe(ChangeAuditObserver::class);
+        // P2-03: promjene pretplate/plana (probni period, promjena plana, istek) se audituju.
+        Subscription::observe(ChangeAuditObserver::class);
+
+        // P2-03: ogranicenja plana (clanovi tima, lokacije, termini/mjesec) su tvrda granica na
+        // kreiranju, pa je ne moze zaobici nijedan ulaz (panel, javno zakazivanje, API, servisi).
+        // T-10: svaka promjena depozita (uplata, povrat, zadrzavanje, istek) se audituje.
+        AppointmentDeposit::observe(ChangeAuditObserver::class);
+        // T-09: ponuda i prodaja paketa te izdavanje/iskoristenje bonova (stanje, rok, status) se
+        // audituju; dnevnici package_redemptions/voucher_transactions su dodatno append-only u bazi.
+        ServicePackage::observe(ChangeAuditObserver::class);
+        ClientPackage::observe(ChangeAuditObserver::class);
+        Voucher::observe(ChangeAuditObserver::class);
+
+        Location::observe(EnforcePlanLimits::class);
+        ProviderEngagement::observe(EnforcePlanLimits::class);
+        Appointment::observe(EnforcePlanLimits::class);
 
         // tasks.md T004 Zadatak 3: policy klase delegiraju na AccessEvaluator (app/Support/Authorization).
         // Horizon (/horizon) je u produkciji zatvoren za sve dok ovaj gate ne kaze drugacije:
@@ -294,6 +321,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Service::class, ServicePolicy::class);
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(SponsoredCampaign::class, SponsoredCampaignPolicy::class);
+        Gate::policy(Subscription::class, SubscriptionPolicy::class);
+        Gate::policy(AppointmentDeposit::class, AppointmentDepositPolicy::class);
+        Gate::policy(ServicePackage::class, ServicePackagePolicy::class);
+        Gate::policy(ClientPackage::class, ClientPackagePolicy::class);
+        Gate::policy(Voucher::class, VoucherPolicy::class);
         Gate::policy(ProviderEngagement::class, ProviderEngagementPolicy::class);
         Gate::policy(ProviderProfile::class, ProviderProfilePolicy::class);
         Gate::policy(ProviderLanguage::class, ProviderLanguagePolicy::class);

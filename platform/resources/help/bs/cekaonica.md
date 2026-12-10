@@ -1,7 +1,7 @@
 # Čekaonica i Moj dan
 
-**Čekaonica** prikazuje današnje pacijente u kolonama: očekuje se, u čekaonici, kod doktora, završeno. Dugmad „Stigao“, „Započni“ i „Završi“ pomjeraju pacijenta dalje.
+**Čekaonica** prikazuje današnje klijente u kolonama: očekuje se, u čekaonici, kod pružaoca usluge, završeno. Dugmad „Stigao“, „Započni“ i „Završi“ pomjeraju klijenta dalje.
 
-- **Ekran za TV:** dugme „Ekran za TV“ daje link koji otvorite na televizoru u čekaonici. Prikazuju se samo inicijali.
-- **Moj dan:** stomatolog vidi svoje današnje pacijente, sljedećeg pacijenta i upozorenja (alergije, stara anamneza).
-- **Vlasnik koji je i stomatolog:** na „Moj dan“ kliknite „Radim i kao stomatolog“.
+- **Ekran za TV:** dugme „Ekran za TV“ daje link koji otvorite na televizoru u prostoru za čekanje. Prikazuju se samo inicijali.
+- **Moj dan:** pružalac usluge vidi svoje današnje klijente, sljedećeg klijenta i napomene za tim.
+- **Vlasnik koji i sam radi sa klijentima:** na „Moj dan“ kliknite „Radim i kao pružalac usluge“.
