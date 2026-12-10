@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'nav' => 'Provizije osebja',
+    'rules_nav' => 'Pravila provizij',
+    'rule' => 'pravilo provizije',
+    'provider' => 'Osebje',
+    'any_provider' => 'Vse osebje',
+    'service' => 'Storitev',
+    'any_service' => 'Vse storitve',
+    'type' => 'Vrsta',
+    'type_percent' => 'Odstotek plačil',
+    'type_fixed' => 'Fiksno na termin',
+    'value' => 'Vrednost',
+    'active' => 'Aktivno',
+    'export' => 'Izvozi CSV',
+    'period' => 'Obdobje',
+    'this_month' => 'Ta mesec',
+    'last_month' => 'Prejšnji mesec',
+    'this_year' => 'To leto',
+    'summary' => 'Obračun po osebju',
+    'basis_note' => 'Osnova so zaključeni termini v obdobju; odstotek se računa od zaključenih plačil na računih terminov. Obračun je informativen, izplačilo je odločitev podjetja.',
+    'none' => 'V obdobju ni zaključenih terminov.',
+    'appointments' => 'Termini',
+    'base' => 'Osnova',
+    'commission' => 'Provizija',
+    'csv_header' => 'Datum;Osebje;Storitev;Valuta;Osnova;Pravilo;Provizija',
+];

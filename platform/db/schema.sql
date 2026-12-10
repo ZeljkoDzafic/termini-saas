@@ -846,6 +846,20 @@ CREATE TABLE intake_consents (
 );
 CREATE INDEX intake_consents_org_idx ON intake_consents (organization_id, scope, granted_at);
 
+-- Migracija 0001_01_01_000074 (spec 004 X14): provizije osoblja po usluzi i/ili osoblju.
+CREATE TABLE commission_rules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  provider_id uuid REFERENCES providers(id),
+  service_id uuid REFERENCES services(id),
+  type text NOT NULL CHECK (type IN ('percent', 'fixed')),
+  value numeric(10,2) NOT NULL CHECK (value >= 0),
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (type <> 'percent' OR value <= 100)
+);
+CREATE UNIQUE INDEX commission_rules_scope_idx ON commission_rules (organization_id, COALESCE(provider_id, '00000000-0000-0000-0000-000000000000'::uuid), COALESCE(service_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE active;
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
@@ -1826,6 +1840,12 @@ CREATE POLICY tenant_isolation ON voucher_templates
 ALTER TABLE intake_consents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE intake_consents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON intake_consents
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON commission_rules
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

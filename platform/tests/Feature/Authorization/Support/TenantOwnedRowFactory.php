@@ -17,6 +17,7 @@ use App\Models\ClientPackage;
 use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\ClientTagAssignment;
+use App\Models\CommissionRule;
 use App\Models\CrmSettings;
 use App\Models\CustomPreset;
 use App\Models\Document;
@@ -341,6 +342,11 @@ final class TenantOwnedRowFactory
                 'text_sha256' => str_repeat('a', 64),
                 'locale' => 'bs',
                 'granted_at' => now()->utc(),
+            ]),
+            CommissionRule::class => CommissionRule::create([
+                'organization_id' => $organizationId,
+                'type' => 'percent',
+                'value' => '10.00',
             ]),
             VoucherTemplate::class => VoucherTemplate::create([
                 'organization_id' => $organizationId,
