@@ -49,7 +49,7 @@ use UnitEnum;
  * SensitiveModelObserver.
  */
 /**
- * @phpstan-type CalendarEvent array{id: string, column: string, top: float, height: float, startMin: int, endMin: int, time: string, patient: string, service: string, provider: ?string, status: string, class: string, tone: string, url: string, compact: bool, movable: bool, lane: int, lanes: int}
+ * @phpstan-type CalendarEvent array{id: string, column: string, top: float, height: float, startMin: int, endMin: int, time: string, patient: string, service: string, serviceColor: ?string, provider: ?string, status: string, class: string, tone: string, url: string, compact: bool, movable: bool, lane: int, lanes: int}
  */
 class Calendar extends Page
 {
@@ -475,6 +475,7 @@ class Calendar extends Page
             'time' => $start->format('H:i').' – '.$end->format('H:i'),
             'patient' => PracticeOptions::patientLabel($appointment->patientIdentity),
             'service' => $appointment->service->name ?? PracticeLang::t('practice.appointment.fields.service_missing'),
+            'serviceColor' => $appointment->service?->color,
             'provider' => $appointment->provider->display_name ?? null,
             'color' => ProviderColor::for($appointment->provider_id),
             'status' => AppointmentStatusPresenter::label($appointment->status),

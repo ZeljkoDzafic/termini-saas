@@ -10,6 +10,7 @@ use App\Enums\DepositType;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Support\Catalog\ServiceCategory;
 use Closure;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -48,6 +49,20 @@ class ServiceForm
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
+                        TextInput::make('resource_quantity')
+                            ->label(__('portal_self.resource_quantity'))
+                            ->helperText(__('portal_self.resource_quantity_help'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(10)
+                            ->default(1)
+                            ->required(),
+                        ColorPicker::make('color')
+                            ->label(__('portal_self.service_color'))
+                            ->helperText(__('portal_self.service_color_help'))
+                            ->regex('/^#[0-9a-fA-F]{6}$/')
+                            ->nullable(),
                         TextInput::make('category')
                             ->label(PracticeLang::t('practice.ui.kategorija'))
                             // Prijedlozi su prevedeni nazivi; slobodan unos ostaje moguc.

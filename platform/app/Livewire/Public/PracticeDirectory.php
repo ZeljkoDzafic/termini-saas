@@ -11,6 +11,7 @@ use App\Domain\Directory\Search\PracticeSearchResultPage;
 use App\Domain\Directory\Search\PracticeSearchService;
 use App\Domain\Directory\Search\PracticeSearchSort;
 use App\Domain\Directory\Search\RadiusSearch;
+use App\Domain\Presets\PresetRegistry;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Location;
@@ -41,6 +42,10 @@ final class PracticeDirectory extends Component
 
     public string $language = '';
 
+    /** Djelatnost (kljuc vgradjenog preseta); prazno = sve. */
+    #[Url(except: '')]
+    public string $activity = '';
+
     #[Url(except: false)]
     public bool $openNow = false;
 
@@ -70,6 +75,11 @@ final class PracticeDirectory extends Component
     }
 
     public function updatedService(): void
+    {
+        $this->page = 1;
+    }
+
+    public function updatedActivity(): void
     {
         $this->page = 1;
     }
@@ -209,12 +219,29 @@ final class PracticeDirectory extends Component
         return view('livewire.public.practice-directory', [
             'resultPage' => $resultPage,
             'cityGroups' => $groups,
+            'activities' => $this->activities(),
             'popular' => collect($groups)->flatMap(fn (array $g): array => array_map(fn (array $c): array => $c + ['country' => $g['code']], $g['cities']))
                 ->filter(fn (array $c): bool => $c['count'] > 0)
                 ->sortByDesc('count')
                 ->values()
                 ->all(),
         ]);
+    }
+
+    /**
+     * Djelatnosti za filter: vgradjeni presetovi koje je platforma ukljucila (naziv na jeziku posjetioca).
+     *
+     * @return array<string, string>
+     */
+    private function activities(): array
+    {
+        $out = [];
+
+        foreach (app(PresetRegistry::class)->catalog(app()->getLocale(), false) as $card) {
+            $out[$card['key']] = $card['name'];
+        }
+
+        return $out;
     }
 
     private function hasSpatialAnchor(): bool
@@ -230,6 +257,7 @@ final class PracticeDirectory extends Component
             radiusKm: RadiusSearch::DEFAULT_RADIUS_KM,
             service: trim($this->service) !== '' ? trim($this->service) : null,
             language: $this->language !== '' ? $this->language : null,
+            activity: $this->activity !== '' ? $this->activity : null,
             openNow: $this->openNow ? true : null,
             sort: PracticeSearchSort::tryFrom($this->sort) ?? PracticeSearchSort::Relevance,
             page: $this->page,

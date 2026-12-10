@@ -55,8 +55,11 @@ CREATE TABLE organizations (
   default_currency char(3) NOT NULL DEFAULT 'BAM',
   CONSTRAINT organizations_default_currency_check CHECK (default_currency ~ '^[A-Z]{3}$'),
   status text NOT NULL DEFAULT 'pending',
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000091: kljucevi vgradjenih preseta koje je biznis primijenio (filter djelatnosti u imeniku).
+  activity_keys text[] NOT NULL DEFAULT '{}'
 );
+CREATE INDEX organizations_activity_keys_idx ON organizations USING gin (activity_keys);
 
 
 CREATE TABLE locations (
@@ -497,7 +500,11 @@ CREATE TABLE services (
     OR (deposit_type = 'percent' AND deposit_value > 0 AND deposit_value <= 100)
   ),
   -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
-  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  -- Migracija 0001_01_01_000092: boja usluge u kalendaru (#RRGGBB, opciono).
+  color varchar(7) CHECK (color IS NULL OR color ~ '^#[0-9a-fA-F]{6}$'),
+  -- Migracija 0001_01_01_000093 (ADR T-0001, korak 2): koliko RAZLICITIH primarnih resursa (chair) usluga zauzima odjednom.
+  resource_quantity smallint NOT NULL DEFAULT 1 CHECK (resource_quantity BETWEEN 1 AND 10)
 );
 CREATE UNIQUE INDEX services_preset_key_idx ON services (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
@@ -543,7 +550,8 @@ CREATE TABLE appointments (
   booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
   utm jsonb,
   -- Migracija 0001_01_01_000072: paket iz kojeg je termin rezervisan (NULL = placa se redovno).
-  client_package_id uuid REFERENCES client_packages(id),
+  -- FK se dodaje nakon CREATE TABLE client_packages (sekcija 09): tabela se kreira kasnije.
+  client_package_id uuid,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
@@ -900,7 +908,7 @@ CREATE TABLE marketing_consents (
   organization_id uuid NOT NULL REFERENCES organizations(id),
   patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
   purpose text NOT NULL CHECK (purpose IN ('birthday_greeting', 'recall')),
-  source text NOT NULL CHECK (source IN ('patient_portal', 'in_practice', 'legacy_import')),
+  source text NOT NULL CHECK (source IN ('patient_portal', 'in_practice', 'legacy_import', 'online_booking')),
   notice_version text NOT NULL,
   recorded_by_user_id uuid REFERENCES users(id),
   granted_at timestamptz NOT NULL DEFAULT now(),
@@ -1257,6 +1265,7 @@ CREATE TABLE client_packages (
   CHECK (sessions_remaining BETWEEN 0 AND sessions_total)
 );
 CREATE INDEX client_packages_client_idx ON client_packages (organization_id, patient_identity_id, status);
+ALTER TABLE appointments ADD FOREIGN KEY (client_package_id) REFERENCES client_packages(id);
 
 CREATE TABLE package_redemptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1943,6 +1952,38 @@ ALTER TABLE marketing_consents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON marketing_consents
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000090: klijentski portal (cross-tenant, samo vlastiti redovi po termini.patient_identity_id).
+-- Finansijski podaci i termini: samo SELECT. marketing_consents: SELECT/INSERT/UPDATE, bez DELETE.
+CREATE POLICY patient_own_read ON appointments FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON client_packages FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON package_redemptions FOR SELECT
+  USING (EXISTS (SELECT 1 FROM client_packages cp WHERE cp.id = package_redemptions.client_package_id AND cp.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY patient_own_read ON appointment_deposits FOR SELECT
+  USING (EXISTS (SELECT 1 FROM appointments a WHERE a.id = appointment_deposits.appointment_id AND a.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY patient_own_read ON marketing_consents FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_insert ON marketing_consents FOR INSERT
+  WITH CHECK (
+    patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid
+    AND source IN ('patient_portal', 'online_booking')
+    AND revoked_at IS NULL AND revoked_by_user_id IS NULL
+    AND EXISTS (
+      SELECT 1 FROM practice_relationships pr
+      WHERE pr.organization_id = marketing_consents.organization_id
+        AND pr.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid
+        AND pr.status = 'active'
+    )
+  );
+CREATE POLICY patient_own_update ON marketing_consents FOR UPDATE
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid)
+  WITH CHECK (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000094: javni imenik/profil veze objavljene recenzije sa terminom bez tenant konteksta.
+CREATE POLICY public_reviewed_read ON appointments FOR SELECT
+  USING (EXISTS (SELECT 1 FROM reviews rv WHERE rv.appointment_id = appointments.id AND rv.status = 'published'));
 
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)

@@ -33,6 +33,9 @@ final readonly class PracticeSearchQuery
 
     public ?float $priceMax;
 
+    /** Kljuc vgradjenog preseta djelatnosti (organizations.activity_keys), npr. `salon`; null = sve. */
+    public ?string $activity;
+
     public PracticeSearchSort $sort;
 
     public int $page;
@@ -52,6 +55,7 @@ final readonly class PracticeSearchQuery
         PracticeSearchSort $sort = PracticeSearchSort::Relevance,
         int $page = 1,
         int $perPage = 20,
+        ?string $activity = null,
     ) {
         if ($coordinates === null && ($city === null || trim($city) === '')) {
             throw new InvalidArgumentException(
@@ -70,6 +74,7 @@ final readonly class PracticeSearchQuery
         $this->acceptingNewPatients = $acceptingNewPatients;
         $this->priceMin = $priceMin;
         $this->priceMax = $priceMax;
+        $this->activity = $activity !== null && preg_match('/^[a-z][a-z0-9_]{1,39}$/', $activity) === 1 ? $activity : null;
         $this->sort = $sort;
         $this->page = max(1, $page);
         $this->perPage = min(max(1, $perPage), 100);

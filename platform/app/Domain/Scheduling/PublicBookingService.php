@@ -14,15 +14,19 @@ use App\Domain\BookingChannels\BookingLinkResolver;
 use App\Domain\Clinical\Patient\PatientRegistrar;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Crm\ClientBookingGuard;
+use App\Domain\Forms\IntakeFormService;
 use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
 use App\Enums\DepositStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\Location;
+use App\Models\MarketingConsent;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
+use App\Models\PresetForm;
 use App\Models\Provider;
 use App\Models\ProviderEngagement;
 use App\Models\Service;
@@ -31,6 +35,7 @@ use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Online zakazivanje pacijenta sa javnog profila (spec 002 UX-05 / PX-06). Izvor je uvijek
@@ -231,10 +236,30 @@ final class PublicBookingService
     }
 
     /**
-     * @template TResult
+     * Klijent je na formi za zakazivanje sam oznacio pristanak na cestitke i pozive na ponovni termin. Upisuje se u
+     * kontekstu biznisa kod kojeg zakazuje (izvor `online_booking`), uz audit; bez oznake se nista ne upisuje.
+     */
+    public function recordMarketingConsent(Location $location, string $patientIdentityId): void
+    {
+        $this->within($location, fn () => app(MarketingConsentService::class)->grantAll($patientIdentityId, MarketingConsent::SOURCE_ONLINE_BOOKING));
+    }
+
+    /**
+     * Potpisan link na javnu formu prvog dolaska (preset_forms obrazac `intake`) kad biznis ima takvu formu, inace
+     * null. Pokazuje se na potvrdi online zakazivanja; potpis je isti kao na QR kodu na recepciji (`public.intake`).
+     */
+    public function intakeFormUrl(Location $location): ?string
+    {
+        $has = $this->within($location, static fn (): bool => PresetForm::query()->where('form_key', IntakeFormService::FORM_KEY)->exists());
+
+        return $has ? URL::signedRoute('public.intake', ['location' => $location->id]) : null;
+    }
+
+    /**
+     * @template T
      *
-     * @param  \Closure(): TResult  $callback
-     * @return TResult
+     * @param  \Closure(): T  $callback
+     * @return T
      */
     private function within(Location $location, \Closure $callback): mixed
     {

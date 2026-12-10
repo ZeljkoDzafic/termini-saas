@@ -38,11 +38,14 @@ Legenda: **postoji** = već u termini-saasu (ne dira se); **prenosim** = ovaj br
 | 7k | Radiološka galerija / DICOM (ADR-0022) | n/p | Zdravstveni domen. |
 | 7l | Laboratorijski nalozi sa slikama (PR #33) | n/p | Zdravstveni domen. |
 
-## Šta ostaje (nije urađeno u ovom branchu)
+## Šta ostaje (stanje nakon grane close-code-tasks, 2026-12-10)
 
-- Klijent samostalno daje/opoziva marketinski pristanak u portalu i na formi za zakazivanje (traži cross-tenant politike nad `marketing_consents`;
-  danas pristanak bilježi osoblje, a opoziv radi link u poruci ili osoblje). WhatsApp šablon poruke za ponovni termin nema link za odjavu u šablonu.
-- TOTP na klijentskom i mobilnom login putu (ostaje e-mail kod), WebAuthn.
-- Pravni tekstovi: tekst marketinskog pristanka (`birthday-v1`, `recall-v1`), grace period i granice brisanja, rokovi čuvanja, obaveza prijave povrede.
+Detalji: [`docs/CLOSE-CODE-TASKS.md`](../CLOSE-CODE-TASKS.md).
+
+- Urađeno u close-code-tasks: klijent samostalno daje/opoziva marketinški pristanak u portalu i na formi za zakazivanje; RLS provjera pod ne-privilegovanom ulogom
+  za odjavu, brisanje naloga i API ključ; anonimizacija poruka i recenzija; WhatsApp poziv na ponovni termin ima odjavu preko stranice (šablon nepromijenjen).
+- TOTP na klijentskom i mobilnom login putu: odgođeno (ADR `T-0005`); WebAuthn: ne.
+- WhatsApp odgovor "STOP" kao odjava: traži dolazni Meta webhook (treća strana).
+- Pravni tekstovi: tekst marketinskog pristanka (`birthday-v1`, `recall-v1`), grace period i granice brisanja, rokovi čuvanja, obaveza prijave povrede (advokat).
 - AI nacrt odgovora na poruku klijenta: odloženo (nema DPA/provajdera; pravilo 11 AGENTS.md).
-- Provjera pod ne-privilegovanom DB ulogom na stagingu za `marketing_consents`, `api_keys` i tokove koji čitaju cross-tenant (odjava, brisanje naloga).
+- Provjera pod stvarnom produkcijskom DB ulogom na stagingu (testovi koriste ulogu napravljenu u transakciji lokalne baze).

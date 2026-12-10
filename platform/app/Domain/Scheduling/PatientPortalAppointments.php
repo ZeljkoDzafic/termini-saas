@@ -11,6 +11,7 @@ use App\Models\Location;
 use App\Models\PatientIdentity;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -37,13 +38,15 @@ final class PatientPortalAppointments
             return null;
         }
 
-        $appointment = Appointment::withoutTenantScope()
+        // `appointments` je pod RLS-om: bez politike `patient_own_read` (CrossTenantAccess::forPatient) bi ovo pod
+        // produkcijskom DB rolom vratilo 0 redova.
+        $appointment = CrossTenantAccess::forPatient($patient->id, static fn (): ?Appointment => Appointment::withoutTenantScope()
             ->with(['location' => static function (Relation $query): void {
                 $query->withoutGlobalScope('tenant');
             }, 'organization'])
             ->whereKey($appointmentId)
             ->where('patient_identity_id', $patient->id)
-            ->first();
+            ->first());
 
         return $appointment instanceof Appointment ? $appointment : null;
     }
@@ -118,7 +121,7 @@ final class PatientPortalAppointments
         ));
         $this->audit->flush();
 
-        return Appointment::withoutTenantScope()->findOrFail($appointment->id);
+        return CrossTenantAccess::forPatient($patient->id, static fn (): Appointment => Appointment::withoutTenantScope()->findOrFail($appointment->id));
     }
 
     /**

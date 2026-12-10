@@ -53,28 +53,13 @@ final class HoldService
         // buffer_before_min/buffer_after_min DB default je 0, ali Eloquent::create() ne osvjezava
         // model tim defaultom u memoriji — ?? 0 pokriva Service kreiran bez eksplicitnih vrijednosti.
         $blockedWindow = $this->engine->blockedWindowFor($start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
-        // required_capabilities DB default je '[]'::jsonb, ali Eloquent::create() ne osvjezava
-        // model tim defaultom u memoriji — ?? [] pokriva Service kreiran bez eksplicitne vrijednosti.
-        $requiredCapabilities = array_values(array_unique(['chair', ...($service->required_capabilities ?? [])]));
 
-        return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow, $requiredCapabilities): Appointment {
+        return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow): Appointment {
             if (! $this->providerAvailability->isAvailable($engagement, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)) {
                 throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
             }
 
-            $reservedResources = [];
-
-            foreach ($requiredCapabilities as $capability) {
-                $resource = $this->resourceAvailability
-                    ->availableResourcesFor($location, $capability, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)
-                    ->first();
-
-                if ($resource === null) {
-                    throw new SlotNoLongerAvailableException(sprintf('Nema slobodnog resursa za sposobnost "%s" u trazenom terminu.', $capability));
-                }
-
-                $reservedResources[] = $resource;
-            }
+            $reservedResources = ResourceReserver::pick($this->resourceAvailability, $service, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end);
 
             try {
                 $hold = Appointment::create([
@@ -173,12 +158,12 @@ final class HoldService
 
     private function isExclusionViolation(QueryException $e): bool
     {
-        if ($e->getCode() === '23P01') {
+        if (in_array($e->getCode(), ['23P01', '40P01'], true)) {
             return true;
         }
 
         $errorInfo = $e->errorInfo ?? null;
 
-        return is_array($errorInfo) && ($errorInfo[0] ?? null) === '23P01';
+        return is_array($errorInfo) && in_array($errorInfo[0] ?? null, ['23P01', '40P01'], true);
     }
 }

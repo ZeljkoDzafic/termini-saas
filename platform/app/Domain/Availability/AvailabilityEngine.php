@@ -83,7 +83,10 @@ final class AvailabilityEngine
         $firstCapability = true;
 
         foreach ($requiredCapabilities as $capability) {
-            $capabilitySet = $this->resourceAvailability->anyAvailableForCapability($location, $capability, $rangeStart, $rangeEnd);
+            // ADR T-0001 korak 2: primarni resurs moze trebati u vise primjeraka istovremeno (`resource_quantity`).
+            $capabilitySet = $capability === 'chair' && $service->resource_quantity > 1
+                ? $this->resourceAvailability->atLeastAvailableForCapability($location, $capability, $service->resource_quantity, $rangeStart, $rangeEnd)
+                : $this->resourceAvailability->anyAvailableForCapability($location, $capability, $rangeStart, $rangeEnd);
             $resourcePositive = $firstCapability ? $capabilitySet : $resourcePositive->intersect($capabilitySet);
             $firstCapability = false;
         }

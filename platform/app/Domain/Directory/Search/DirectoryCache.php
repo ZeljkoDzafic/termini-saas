@@ -41,10 +41,11 @@ final readonly class DirectoryCache
             : 'city:'.mb_strtolower(trim((string) $query->city));
 
         return implode('|', [
-            'directory-search-v1',
+            'directory-search-v2',
             $geoCell,
             $query->radiusKm,
             $query->service ?? '-',
+            $query->activity ?? '-',
             $query->language ?? '-',
             self::flag($query->openNow),
             self::flag($query->acceptingNewPatients),

@@ -186,10 +186,12 @@ final readonly class ReminderMessageComposer
             $body .= ' '.MarketingOptOutLink::line($appointment->organization_id, $appointment->patient_identity_id ?? '', $locale);
         }
 
+        // WhatsApp: odobreni sablon ima samo {{1}} (biznis) i {{2}} (link) i nema reda za odjavu; izmjena sablona bi
+        // trazila novo odobrenje Mete. Zato {{2}} nosi potpisanu stranicu sa odjavom (i linkom za zakazivanje).
         return new OutboundMessage(
             templateKey: RecallInviteService::TEMPLATE,
             text: $body,
-            parameters: [$name, $url],
+            parameters: [$name, $optout ?? $url],
         );
     }
 }

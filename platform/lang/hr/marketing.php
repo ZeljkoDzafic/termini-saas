@@ -8,5 +8,7 @@ return [
     'optout_submit' => 'Odjavi me',
     'optout_done' => 'Odjavljeni ste. :practice vam više neće slati čestitke ni pozive na ponovni termin. Poruke o vašim terminima i dalje stižu.',
     'recall_no_consent' => 'Bez privole',
+    'optout_book' => 'Zakaži termin kod :practice',
+    'optout_page_hint' => 'Ova stranica je i način da se odjavite od poruka kad kanal poruke ne dopušta poseban link za odjavu.',
 
 ];

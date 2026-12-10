@@ -139,6 +139,12 @@ final readonly class PracticeSearchService
             $bindings[] = '%'.$query->service.'%';
         }
 
+        if ($query->activity !== null) {
+            // Djelatnost iz preseta (organizations.activity_keys): javna kolona, bez tenant konteksta.
+            $wheres[] = 'EXISTS (SELECT 1 FROM organizations o WHERE o.id = l.organization_id AND ? = ANY (o.activity_keys))';
+            $bindings[] = $query->activity;
+        }
+
         if ($query->acceptingNewPatients === true) {
             $wheres[] = 'EXISTS (SELECT 1 FROM provider_engagements pe WHERE pe.location_id = l.id AND pe.accepting_new_patients = true AND pe.booking_enabled = true)';
         }

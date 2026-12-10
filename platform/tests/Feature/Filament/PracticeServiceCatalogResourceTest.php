@@ -105,6 +105,28 @@ final class PracticeServiceCatalogResourceTest extends TestCase
         ]);
     }
 
+    public function test_service_color_round_trips_and_rejects_invalid_value(): void
+    {
+        [$organization, $user] = $this->makeOwnerAdmin();
+
+        $this->actingAs($user);
+        app(TenantContext::class)->set($organization->id);
+        app(CurrentUserContext::class)->set($user->id);
+
+        $base = ['category' => 'Frizura', 'booking_mode' => BookingMode::Direct->value, 'duration_min' => 30, 'buffer_before_min' => 0, 'buffer_after_min' => 0, 'public' => true];
+
+        Livewire::test(CreateService::class)
+            ->fillForm($base + ['name' => 'Obojena usluga', 'color' => '#ff5a36'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertDatabaseHas('services', ['organization_id' => $organization->id, 'name' => 'Obojena usluga', 'color' => '#ff5a36']);
+
+        Livewire::test(CreateService::class)
+            ->fillForm($base + ['name' => 'Kriva boja', 'color' => 'crvena'])
+            ->call('create')
+            ->assertHasFormErrors(['color']);
+    }
+
     private function createServiceFor(Organization $organization, string $name): Service
     {
         return app(TenantContext::class)->runFor(

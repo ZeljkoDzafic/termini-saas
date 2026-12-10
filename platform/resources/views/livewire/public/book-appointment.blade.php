@@ -32,6 +32,9 @@
                 </div>
                 <h2 class="mt-5 text-2xl font-bold tracking-tight text-brand-950">{{ __($done['status'] === 'confirmed' ? 'ui.book_done_confirmed_title' : 'ui.book_done_requested_title') }}</h2>
                 <p class="mx-auto mt-3 max-w-md text-stone-600">{{ __($done['status'] === 'confirmed' ? 'ui.book_done_confirmed_body' : 'ui.book_done_requested_body', ['time' => $done['time'], 'practice' => $location->name]) }}</p>
+                @if (! empty($done['intake_url']))
+                    <p class="mt-6"><a href="{{ $done['intake_url'] }}" class="font-semibold text-brand-700 underline">{{ __('portal_self.booking_intake_link') }}</a></p>
+                @endif
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
                     @if ($patient)
                         <a href="{{ route('patient.portal') }}" class="nt-cta">{{ __('ui.book_portal_link') }}</a>
@@ -135,6 +138,11 @@
                                 @error('privacy') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
                                 <p class="text-sm text-stone-500">{{ __('ui.book_guest_note') }} <a href="{{ route('patient.login-page') }}" class="font-medium text-brand-700 underline">{{ __('ui.book_have_account') }}</a></p>
                             @endif
+
+                            <label class="flex items-start gap-3 text-sm text-stone-600">
+                                <input type="checkbox" wire:model="marketing" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
+                                <span>{{ __('portal_self.booking_marketing') }}</span>
+                            </label>
 
                             @if ($error)
                                 <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-red-200" role="alert">{{ $error }}</p>

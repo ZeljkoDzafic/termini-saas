@@ -42,6 +42,9 @@ class MarketingConsent extends Model
 
     public const string SOURCE_LEGACY = 'legacy_import';
 
+    /** Pristanak sa forme za online zakazivanje (migracija 000090). */
+    public const string SOURCE_ONLINE_BOOKING = 'online_booking';
+
     public $incrementing = false;
 
     protected $keyType = 'string';

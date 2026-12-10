@@ -12,6 +12,10 @@
                         <button type="submit" class="w-full rounded-2xl bg-brand-950 px-6 py-3.5 text-base font-semibold text-white hover:bg-brand-800">{{ __('marketing.optout_submit') }}</button>
                     </form>
                 @endif
+                @if ($bookUrl)
+                    <a href="{{ $bookUrl }}" class="mt-4 inline-block text-sm font-semibold text-brand-700 underline">{{ __('marketing.optout_book', ['practice' => $organization]) }}</a>
+                @endif
+                <p class="mt-6 text-xs text-stone-500">{{ __('marketing.optout_page_hint') }}</p>
             </div>
         </div>
     </div>

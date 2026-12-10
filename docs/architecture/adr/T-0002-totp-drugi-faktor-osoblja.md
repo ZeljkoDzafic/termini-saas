@@ -29,7 +29,7 @@ recovery kodovi, ograničenje pokušaja); za crtanje QR koda treba paket `bacon/
   bez TOTP-a se u panelu biznisa vodi na profil (`RequireOwnerTotp`). Uključenje je odluka vlasnika proizvoda.
 - Korisnik koji je sam uključio e-mail kod ili TOTP ne može zaobići drugi faktor klijentskom web prijavom ni
   mobilnim tokenom (`User::requiresLoginOtp()`); izričit izuzetak administratora (`mfa_exempt`) ostaje jači.
-- Korisnik sa TOTP-om i dalje prolazi e-mail OTP na putevima van panela; TOTP tamo još nije prihvaćen (otvoreno).
+- Korisnik sa TOTP-om i dalje prolazi e-mail OTP na putevima van panela; TOTP tamo nije prihvaćen, vidi `T-0005` (odgođeno, sa sigurnim dizajnom).
 
 ## Posljedice
 
