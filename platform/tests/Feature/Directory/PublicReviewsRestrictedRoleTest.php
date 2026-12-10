@@ -71,7 +71,7 @@ final class PublicReviewsRestrictedRoleTest extends TestCase
         $this->asRestricted();
 
         // Politika izlaze SAMO termin sa objavljenom recenzijom; nista drugo bez konteksta biznisa.
-        $visible = array_map(static fn (object $r): string => $r->id, DB::select('SELECT id FROM appointments'));
+        $visible = DB::table('appointments')->pluck('id')->all();
         $this->assertSame([$appointment->id], $visible);
 
         $page = (new PracticeSearchService(new LocationOpeningHoursOpenNowResolver, new DirectoryCache))
@@ -81,6 +81,8 @@ final class PublicReviewsRestrictedRoleTest extends TestCase
         $this->assertEquals(5.0, $page->items[0]->ratingAverage);
 
         $profile = app(PublicProfileService::class)->findBySlug((string) $location->public_slug);
-        $this->assertSame(1, $profile['reviews']['count']);
+        $reviews = $profile['reviews'];
+        $this->assertIsArray($reviews);
+        $this->assertSame(1, $reviews['count'] ?? null);
     }
 }

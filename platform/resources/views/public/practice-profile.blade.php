@@ -1,4 +1,4 @@
-<x-layouts.public :title="$profile['name']" :description="'Profil biznisa '.$profile['name'].' u gradu '.($profile['city'] ?? '')">
+<x-layouts.public :title="$profile['name']" :description="'Profil biznisa '.$profile['name'].' u gradu '.($profile['city'] ?? '')" :json-ld="\App\Support\Seo\LocalBusinessJsonLd::for($profile, route('public.practice-profile', ['slug' => $profile['public_slug']]))">
 
     <div class="border-b border-black/[.05] bg-white">
         @if (! empty($profile['cover_url']))
