@@ -62,7 +62,7 @@ final class ProviderCalendarFeedTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('BEGIN:VCALENDAR', $body);
-        $this->assertStringContainsString('UID:appointment-'.$appointment->id.'@termini', $body);
+        $this->assertStringContainsString('UID:appointment-'.$appointment->id.'@nadjitermin.com', $body);
         $this->assertStringContainsString('DTSTART:'.$start->utc()->format('Ymd\THis\Z'), $body);
         $this->assertStringContainsString('SUMMARY:Termin — Kontrolni pregled', $body);
         $this->assertStringContainsString('LOCATION:Centar Sarajevo', $body);

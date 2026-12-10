@@ -25,7 +25,7 @@ use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
 
 /**
- * Aplikacija osoblja "Termini Staff" (ADR-0018): prijava samo za osoblje, dnevni raspored,
+ * Aplikacija osoblja "NađiTermin Biznis" (ADR-0018): prijava samo za osoblje, dnevni raspored,
  * fotografija uz karton i RLS varijabla u API zahtjevu.
  *
  * @phpstan-import-type Practice from PracticeSchedulingFixtures

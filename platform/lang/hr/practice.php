@@ -767,7 +767,7 @@ return [
     ],
     'photos' => [
         'title' => 'Fotografije i dokumenti',
-        'description' => 'Fotografije poslane iz aplikacije Termini Pro i drugi dokumenti uz karton.',
+        'description' => 'Fotografije poslane iz aplikacije NađiTermin Biznis i drugi dokumenti uz karton.',
     ],
     'team' => [
         'nav' => 'Tim',

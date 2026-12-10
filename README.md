@@ -1,6 +1,6 @@
-# Termini SaaS
+# NađiTermin (termini-saas)
 
-`termini-saas` je multi-tenant SaaS za online zakazivanje termina u uslužnim djelatnostima: saloni
+`termini-saas` (proizvod u aplikaciji: **NađiTermin**, nadjitermin.com) je multi-tenant SaaS za online zakazivanje termina u uslužnim djelatnostima: saloni
 i frizeri, barberi, kozmetika, fizioterapija, masaža, treninzi i slične djelatnosti.
 
 Od decembra 2026. projekat je izgrađen na jezgru `dental-saas` (tenancy sa RLS-om, autorizacija,
@@ -57,7 +57,7 @@ provjeru drifta između migracija i `db/schema.sql` i gitleaks.
 
 - `platform/` — Laravel aplikacija (API, Filament paneli, javni web)
 - `mobile/` — Flutter klijent (planirano; direktorij još ne postoji)
-- `.specify/` — ustav, specifikacije i zadaci (spec 001 jezgro, 002 iskustvo biznisa, 003 Termini v2)
+- `.specify/` — ustav, specifikacije i zadaci (spec 001 jezgro, 002 iskustvo biznisa, 003 NađiTermin v2)
 - `docs/` — produkt, operacije, arhitektura (ADR)
 - `.github/workflows/` — CI i deploy (Coolify webhook)
 

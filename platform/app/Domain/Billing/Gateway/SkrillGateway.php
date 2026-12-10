@@ -55,7 +55,7 @@ final readonly class SkrillGateway implements PaymentGateway
         private string $cancelUrl,
         private string $callbackUrl,
         private string $language = 'EN',
-        private string $recipientDescription = 'Termini',
+        private string $recipientDescription = 'NađiTermin',
     ) {}
 
     public function identifier(): string

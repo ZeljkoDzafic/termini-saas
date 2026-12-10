@@ -2,7 +2,7 @@
 
 return [
 
-    'name' => env('APP_NAME', 'Termini'),
+    'name' => env('APP_NAME', 'NađiTermin'),
 
     'env' => env('APP_ENV', 'production'),
 

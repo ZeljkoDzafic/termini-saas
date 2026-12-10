@@ -1,5 +1,5 @@
 name: termini_business
-description: "Termini Biznis: mobilna aplikacija za vlasnike i osoblje (raspored, potvrda/otkaz termina, klijenti, blokade vremena)."
+description: "NađiTermin Biznis: mobilna aplikacija za vlasnike i osoblje (raspored, potvrda/otkaz termina, klijenti, blokade vremena)."
 publish_to: "none"
 # PRAVILO VERZIJE: MAJOR.MINOR.PATCH+BUILD. Dio poslije + je Android versionCode; Play odbija
 # upload ako BUILD nije STROGO veci od svakog ranije otpremljenog. Verziju mijenjati samo ovdje.

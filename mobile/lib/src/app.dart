@@ -10,8 +10,8 @@ import 'ui/login_screen.dart';
 import 'ui/org_picker_screen.dart';
 import 'ui/widgets.dart';
 
-class TerminiApp extends StatelessWidget {
-  const TerminiApp({super.key, this.locale});
+class NadjiTerminApp extends StatelessWidget {
+  const NadjiTerminApp({super.key, this.locale});
 
   /// Za testove; u produkciji se prati jezik uredjaja.
   final Locale? locale;

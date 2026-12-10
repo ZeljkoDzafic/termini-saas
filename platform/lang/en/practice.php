@@ -767,7 +767,7 @@ return [
     ],
     'photos' => [
         'title' => 'Photos and documents',
-        'description' => 'Photos sent from the Termini Pro app and other documents in the record.',
+        'description' => 'Photos sent from the NađiTermin Business app and other documents in the record.',
     ],
     'team' => [
         'nav' => 'Team',

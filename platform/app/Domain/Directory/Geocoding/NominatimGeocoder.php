@@ -19,7 +19,7 @@ final readonly class NominatimGeocoder implements GeocoderInterface
     public function __construct(
         private string $baseUrl = 'https://nominatim.openstreetmap.org',
         // Nominatim usage policy zahtijeva prepoznatljiv User-Agent sa kontakt informacijom.
-        private string $userAgent = 'Termini/1.0 (contact: platform@termini.example)',
+        private string $userAgent = 'NađiTermin/1.0 (contact: platform@nadjitermin.com)',
     ) {}
 
     public function geocode(string $addressLine, ?string $city, ?string $countryCode): ?GeocodeResult

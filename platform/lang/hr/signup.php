@@ -33,7 +33,7 @@ return [
     'verify_failed_title' => 'Poveznica nije valjana',
     'verify_invalid' => 'Poveznica je istekla ili je već iskorištena. Registrirajte se ponovno.',
     'verify_exists' => 'Račun s ovim e-mailom već postoji. Prijavite se.',
-    'mail_subject' => 'Potvrdite registraciju na Termini',
+    'mail_subject' => 'Potvrdite registraciju na NađiTermin',
     'mail_practice_intro' => 'Hvala što ste registrirali biznis. Potvrdite e-mail da otvorimo vaš račun.',
     'mail_patient_intro' => 'Hvala na registraciji. Potvrdite e-mail da otvorimo vaš račun klijenta.',
     'mail_confirm' => 'Potvrdi e-mail',

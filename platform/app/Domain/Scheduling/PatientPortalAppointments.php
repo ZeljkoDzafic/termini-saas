@@ -138,11 +138,11 @@ final class PatientPortalAppointments
         return implode("\r\n", [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Termini//Portal//BS',
+            'PRODID:-//NadjiTermin//Portal//BS',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',
-            'UID:'.$appointment->id.'@'.(parse_url(url('/'), PHP_URL_HOST) ?: 'termini'),
+            'UID:'.$appointment->id.'@'.(parse_url(url('/'), PHP_URL_HOST) ?: 'nadjitermin.com'),
             'DTSTAMP:'.$format(now()),
             'DTSTART:'.$format($start),
             'DTEND:'.$format($end),

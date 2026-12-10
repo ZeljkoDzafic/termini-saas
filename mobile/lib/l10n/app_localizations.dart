@@ -109,7 +109,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In bs, this message translates to:
-  /// **'Termini Biznis'**
+  /// **'NađiTermin Biznis'**
   String get appName;
 
   /// No description provided for @loginTitle.

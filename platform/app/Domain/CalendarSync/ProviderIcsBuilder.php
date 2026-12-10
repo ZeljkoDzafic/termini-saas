@@ -20,12 +20,12 @@ final class ProviderIcsBuilder
     /**
      * @param  list<Appointment>  $appointments
      */
-    public function build(array $appointments, string $calendarName = 'Termini'): string
+    public function build(array $appointments, string $calendarName = 'NađiTermin'): string
     {
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Termini//Calendar Feed//BS',
+            'PRODID:-//NadjiTermin//Calendar Feed//BS',
             'CALSCALE:GREGORIAN',
             'X-WR-CALNAME:'.$this->escape($calendarName),
         ];
@@ -47,7 +47,7 @@ final class ProviderIcsBuilder
             }
 
             $lines[] = 'BEGIN:VEVENT';
-            $lines[] = 'UID:appointment-'.$appointment->id.'@termini';
+            $lines[] = 'UID:appointment-'.$appointment->id.'@nadjitermin.com';
             $lines[] = 'DTSTAMP:'.$stamp;
             $lines[] = 'DTSTART:'.$start->utc()->format('Ymd\THis\Z');
             $lines[] = 'DTEND:'.$end->utc()->format('Ymd\THis\Z');
