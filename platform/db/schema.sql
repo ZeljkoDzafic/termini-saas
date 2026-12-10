@@ -55,8 +55,11 @@ CREATE TABLE organizations (
   default_currency char(3) NOT NULL DEFAULT 'BAM',
   CONSTRAINT organizations_default_currency_check CHECK (default_currency ~ '^[A-Z]{3}$'),
   status text NOT NULL DEFAULT 'pending',
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000091: kljucevi vgradjenih preseta koje je biznis primijenio (filter djelatnosti u imeniku).
+  activity_keys text[] NOT NULL DEFAULT '{}'
 );
+CREATE INDEX organizations_activity_keys_idx ON organizations USING gin (activity_keys);
 
 
 CREATE TABLE locations (
@@ -497,7 +500,9 @@ CREATE TABLE services (
     OR (deposit_type = 'percent' AND deposit_value > 0 AND deposit_value <= 100)
   ),
   -- Migracija 0001_01_01_000060: stabilan kljuc preseta ("<preset>:<kod>") za idempotentnu primjenu.
-  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120)
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  -- Migracija 0001_01_01_000092: boja usluge u kalendaru (#RRGGBB, opciono).
+  color varchar(7) CHECK (color IS NULL OR color ~ '^#[0-9a-fA-F]{6}$')
 );
 CREATE UNIQUE INDEX services_preset_key_idx ON services (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 

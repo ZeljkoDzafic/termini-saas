@@ -51,6 +51,12 @@
                     <svg @class(['h-4 w-4', 'text-emerald-600' => ! $this->openNow]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     {{ __('ui.open_now') }}
                 </button>
+                <select wire:model.live="activity" aria-label="{{ __('portal_self.filter_activity') }}" class="dh-select min-h-11 rounded-full border-0 bg-white py-2 pl-4 pr-9 text-sm font-semibold text-stone-700 ring-1 ring-black/10 hover:ring-black/20 focus:ring-brand-400">
+                    <option value="">{{ __('portal_self.filter_activity') }}</option>
+                    @foreach ($activities as $key => $label)
+                        <option value="{{ $key }}">{{ $label }}</option>
+                    @endforeach
+                </select>
                 <select wire:model.live="language" aria-label="{{ __('ui.all_languages') }}" class="dh-select min-h-11 rounded-full border-0 bg-white py-2 pl-4 pr-9 text-sm font-semibold text-stone-700 ring-1 ring-black/10 hover:ring-black/20 focus:ring-brand-400">
                     <option value="">{{ __('ui.all_languages') }}</option>
                     @foreach (\App\Support\Languages\LanguageLabel::options() as $code => $label)

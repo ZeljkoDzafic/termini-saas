@@ -52,6 +52,22 @@ final class PresetApplier
     ) {}
 
     /**
+     * Javni atribut djelatnosti za imenik: kljuc vgradjenog preseta se dodaje u `organizations.activity_keys`
+     * (custom_* preseti nisu javni pojam). Idempotentno.
+     */
+    private function recordActivity(string $organizationId, string $presetKey): void
+    {
+        if (! array_key_exists($presetKey, $this->registry->builtin())) {
+            return;
+        }
+
+        DB::update(
+            'UPDATE organizations SET activity_keys = (SELECT COALESCE(array_agg(DISTINCT k ORDER BY k), \'{}\') FROM unnest(activity_keys || ARRAY[?]::text[]) AS k) WHERE id = ?',
+            [$presetKey, $organizationId],
+        );
+    }
+
+    /**
      * @throws PresetException
      */
     public function plan(string $organizationId, string $presetKey, PresetSelection $selection): PresetPlan
@@ -92,6 +108,8 @@ final class PresetApplier
                 'applied_by_user_id' => $actorUserId,
                 'applied_at' => now(),
             ]);
+
+            $this->recordActivity($organizationId, $presetKey);
 
             $this->audit->record(new AuditEvent(
                 action: 'presets.applied',
