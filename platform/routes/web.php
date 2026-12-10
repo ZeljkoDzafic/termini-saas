@@ -27,12 +27,30 @@ use App\Livewire\Patient\PatientPortal;
 use App\Livewire\Public\BookAppointment;
 use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
+use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Javni marketing/direktorijum frontend — bez auth/tenant middleware-a, isto obrazlozenje kao
 // "/public/*" JSON API (routes/api.php): mora biti dostupan anonimno, bez izuzetka.
 Route::get('/', LandingPageController::class)->name('home');
+
+Route::get('/sitemap.xml', function () {
+    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust')];
+    $slugs = Location::withoutTenantScope()->where('public_listed', true)->whereNotNull('public_slug')->orderBy('public_slug')->limit(5000)->pluck('public_slug');
+
+    foreach ($slugs as $slug) {
+        $urls[] = route('public.practice-profile', ['slug' => $slug]);
+    }
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+
+    foreach ($urls as $url) {
+        $xml .= '<url><loc>'.e($url).'</loc></url>';
+    }
+
+    return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml']);
+})->name('sitemap');
 
 Route::view('/za-biznise', 'public.for-practices')->name('public.for-practices');
 Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');

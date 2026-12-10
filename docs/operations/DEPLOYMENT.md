@@ -53,7 +53,7 @@ Repo je nastao iz `dental-saas` jezgra. Zaostala imena su ujednačena na `termin
   `termini` / `termini_testing`, pa je raniji `dentalhub` Postgres servis u CI-ju bio nesaglasan s
   njima; sada su usklađeni.
 - Produkcijski korisnik baze je `termini_app` (vidi dolje), što se ovim nije mijenjalo.
-- ICS feedovi koriste novi `UID` domen (`@termini`); pretplatnici na stare feedove mogu jednom
+- ICS feedovi koriste novi `UID` domen (`@nadjitermin.com`); pretplatnici na stare feedove mogu jednom
   vidjeti duple stavke dok se kalendar ne osvježi.
 
 ## Jedna aplikaciona rola
@@ -185,3 +185,28 @@ obaraju boot. Lokalni `docker-compose.yml` postavlja `APP_PRODUCTION_BOOT=false`
   i test `DeployCheckTest`.
 - Taskovi `P1-03` / `P1-04` (Coolify projekat, `deploy:check` zelen na serveru) u
   `.specify/specs/003-termini-na-dental-jezgru/tasks.md` još nisu urađeni.
+
+
+## Prebacivanje na nadjitermin.com
+
+Koraci za vlasnika (kod je spreman: ime, ICS UID, widget i e-mail adresa već koriste `nadjitermin.com`).
+
+1. **Domen**: registrovati `nadjitermin.com` (i po želji `nadjitermin.ba`, `.rs`, `.hr` kao preusmjerenja).
+2. **DNS** (kod registrara ili Cloudflarea): `A`/`AAAA` za `nadjitermin.com` na Coolify server; `CNAME www` na `nadjitermin.com`.
+3. **Coolify**: u servisu `app` postaviti domen `https://nadjitermin.com` (Let's Encrypt automatski); dodati `https://www.nadjitermin.com`
+   sa redirectom na apex (301). `SERVER_NAME` u compose fajlu ostaje `:80`. Stari host (ako je ikad postojao) ostaje samo kao 301 na novi.
+4. **Env varijable** (Coolify): `APP_URL=https://nadjitermin.com`, `APP_NAME="NađiTermin"`, `MAIL_FROM_ADDRESS=no-reply@nadjitermin.com`,
+   `MAIL_FROM_NAME="${APP_NAME}"`, `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN=` (prazno), `PAYMENTS_BRAND_NAME=NađiTermin`,
+   `INFOBIP_SENDER_ID=NadjiTermin` (do 11 znakova; mora biti registrovan kod operatera), `VIBER_SENDER_NAME=NađiTermin`.
+   U produkciji aplikacija prihvata samo Host `nadjitermin.com` i `www.nadjitermin.com` (`trustHosts` u `bootstrap/app.php`).
+   Sanctum `stateful` je namjerno prazan (nema SPA/cookie moda), pa nema posebne CORS/Sanctum domene; CORS za widget ide po
+   origin-ima koje biznis registruje na lokaciji.
+5. **E-mail DNS** (za domenu pošiljaoca, kod provajdera e-pošte): `SPF` (`v=spf1 include:<provajder> ~all`), `DKIM` (CNAME/TXT koje daje
+   provajder), `DMARC` (`_dmarc` TXT, počni sa `v=DMARC1; p=none; rua=mailto:dmarc@nadjitermin.com`, pa pooštri na `quarantine`),
+   `MX` za `nadjitermin.com` ako se prima pošta (`platform@`, `dmarc@`).
+6. **Integracije**: u Google Cloud OAuth (kalendar) dodati redirect `https://nadjitermin.com/kalendar/google/povratak`; webhook URL-ovi
+   (Telegram: `php artisan telegram:setup`, Viber, Monri/Skrill callbackovi) ponovo registrovati na novom hostu.
+7. **Provjera**: `php artisan deploy:check`, otvoriti `/manifest.webmanifest`, `/robots.txt`, poslati probni e-mail i provjeriti
+   `From`, linkove i SPF/DKIM/DMARC prolaz (npr. mail-tester).
+8. **Widget**: snippet je sada `<script src="https://nadjitermin.com/widget.js" data-nadjitermin="<slug>" async></script>`;
+   `data-termini` i `data-dentalhub` i dalje rade.

@@ -11,6 +11,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ isset($title) ? $title.' — '.$brand : $brand }}</title>
     <meta name="description" content="{{ $description ?? __('ui.meta_description', ['brand' => $brand]) }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $brand }}">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ isset($title) ? $title.' — '.$brand : $brand }}">

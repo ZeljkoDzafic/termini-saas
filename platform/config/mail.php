@@ -100,7 +100,7 @@ return [
     ],
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'noreply@nadjitermin.com'),
+        'address' => env('MAIL_FROM_ADDRESS', 'no-reply@nadjitermin.com'),
         'name' => env('MAIL_FROM_NAME', 'NađiTermin'),
     ],
 
