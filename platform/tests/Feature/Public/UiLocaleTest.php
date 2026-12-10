@@ -99,19 +99,15 @@ final class UiLocaleTest extends TestCase
 
     public function test_public_page_renders_translated_strings_when_locale_changes(): void
     {
-        // Locale se vozi kroz STVARNI signal (Accept-Language header, kroz SetUiLocale
-        // middleware), ne kroz app()->setLocale() prije zahtjeva — middleware locale
-        // razrjesava po zahtjevu, pa bi ga rucni setLocale() svakako pregazio. Napomena:
-        // goli $this->get('/') NIJE "bez signala" — Symfony Request::create() podrazumijevano
-        // ubacuje 'Accept-Language: en-us,en;q=0.5' (fallback bez signala dokazuje
-        // test_middleware_falls_back_to_bosnian_without_any_signal).
-        $this->get('/', ['Accept-Language' => 'bs'])->assertOk()->assertSee('Šta nudimo');
+        // Locale se vozi kroz STVARNI signal (izbor jezika u sesiji, kroz SetUiLocale middleware),
+        // ne kroz app()->setLocale() prije zahtjeva — middleware locale razrjesava po zahtjevu.
+        $this->withSession(['ui_locale' => 'bs'])->get('/')->assertOk()->assertSee('Šta nudimo');
 
-        $this->get('/', ['Accept-Language' => 'hr'])->assertOk()->assertSee('Što nudimo')->assertDontSee('Šta nudimo');
+        $this->withSession(['ui_locale' => 'hr'])->get('/')->assertOk()->assertSee('Što nudimo')->assertDontSee('Šta nudimo');
 
-        $this->get('/', ['Accept-Language' => 'en'])->assertOk()->assertSee('What we offer');
+        $this->withSession(['ui_locale' => 'en'])->get('/')->assertOk()->assertSee('What we offer');
 
-        $this->get('/', ['Accept-Language' => 'sr-Cyrl'])->assertOk()->assertSee('Шта нудимо');
+        $this->withSession(['ui_locale' => 'sr-Cyrl'])->get('/')->assertOk()->assertSee('Шта нудимо');
     }
 
     public function test_middleware_prefers_authenticated_user_locale(): void
@@ -139,30 +135,16 @@ final class UiLocaleTest extends TestCase
         $this->assertSame('sr-Cyrl', app()->getLocale());
     }
 
-    public function test_middleware_uses_accept_language_for_guests(): void
+    public function test_middleware_ignores_browser_language(): void
     {
-        $request = Request::create('/biznisi');
-        $request->headers->set('Accept-Language', 'mk-MK,mk;q=0.9,en;q=0.5');
-
-        $this->runMiddleware($request);
-
-        $this->assertSame('mk', app()->getLocale());
-    }
-
-    public function test_middleware_never_promotes_service_language_to_ui_locale(): void
-    {
-        // 'de' je validan jezik USLUGE (provider_languages/location_languages, ADR-0012),
-        // ali NIJE UI locale — Accept-Language sa samo 'de' pada na osnovni jezik, a 'de' ispred
-        // 'hr' se preskace u korist prvog PODRZANOG jezika.
-        $onlyGerman = Request::create('/biznisi');
-        $onlyGerman->headers->set('Accept-Language', 'de-DE,de;q=0.9');
-        $this->runMiddleware($onlyGerman);
-        $this->assertSame('sr', app()->getLocale());
-
-        $germanThenCroatian = Request::create('/biznisi');
-        $germanThenCroatian->headers->set('Accept-Language', 'de-DE,de;q=0.9,hr;q=0.8');
-        $this->runMiddleware($germanThenCroatian);
-        $this->assertSame('hr', app()->getLocale());
+        // Odluka vlasnika proizvoda 2026-12-10: srpski latinica je prvi jezik za svakoga;
+        // Accept-Language preglednika (engleski, regionalni, cirilica) se ne gleda.
+        foreach (['mk-MK,mk;q=0.9,en;q=0.5', 'en-US,en;q=0.9', 'de-DE,de;q=0.9,hr;q=0.8', 'sr-Cyrl', 'sr-Latn-RS'] as $header) {
+            $request = Request::create('/ordinacije');
+            $request->headers->set('Accept-Language', $header);
+            $this->runMiddleware($request);
+            $this->assertSame('sr', app()->getLocale(), $header);
+        }
     }
 
     public function test_middleware_falls_back_to_serbian_latin_without_any_signal(): void

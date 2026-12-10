@@ -125,7 +125,7 @@ final class PracticePublicProfileTest extends TestCase
         $portrait = app(PracticeMediaService::class)->store($practice['location'], 'portrait', (string) $file->getRealPath(), providerId: $practice['provider']->id);
 
         app(TenantContext::class)->forget();
-        $this->get('/biznisi/'.$slug, ['Accept-Language' => 'bs'])
+        $this->withSession(['ui_locale' => 'bs'])->get('/biznisi/'.$slug)
             ->assertOk()
             ->assertSee('Porodična ordinacija u centru grada.')
             ->assertSee('Amra Sestra')
