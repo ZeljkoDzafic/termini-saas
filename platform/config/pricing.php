@@ -1,16 +1,16 @@
 <?php
 
-// Cjenovnik za ordinacije (/za-ordinacije). Odluka vlasnika proizvoda 2026-12-05:
-// Start 30 KM (1-2 doktora), Ordinacija 60 KM, Klinika 90 KM + 30 KM po dodatnoj lokaciji,
+// Cjenovnik za biznise (/za-biznise). Odluka vlasnika proizvoda 2026-12-10 (nize od dvije ponudjene opcije):
+// Start 25 KM (1-2 osobe), srednji 49 KM, najvisi 89 KM + 25 KM po dodatnoj lokaciji,
 // Start 30 dana besplatno za jednog doktora. Osnovna valuta je KM; EUR, RSD i MKD su okvirni
 // preracuni (1 EUR = 1,95583 KM; RSD i MKD zaokruzeno) i stranica ih tako i oznacava.
 // Mijenja se SAMO ovdje; stranica cita odavde.
 return [
     'currencies' => [
-        'BAM' => ['label' => 'KM', 'start' => 30, 'practice' => 60, 'clinic' => 90, 'extra_location' => 30],
-        'EUR' => ['label' => '€', 'start' => 15, 'practice' => 30, 'clinic' => 45, 'extra_location' => 15],
-        'RSD' => ['label' => 'RSD', 'start' => 1800, 'practice' => 3500, 'clinic' => 5300, 'extra_location' => 1800],
-        'MKD' => ['label' => 'MKD', 'start' => 950, 'practice' => 1850, 'clinic' => 2800, 'extra_location' => 950],
+        'BAM' => ['label' => 'KM', 'start' => 25, 'practice' => 49, 'clinic' => 89, 'extra_location' => 25],
+        'EUR' => ['label' => '€', 'start' => 13, 'practice' => 25, 'clinic' => 45, 'extra_location' => 13],
+        'RSD' => ['label' => 'RSD', 'start' => 1500, 'practice' => 2900, 'clinic' => 5300, 'extra_location' => 1500],
+        'MKD' => ['label' => 'MKD', 'start' => 800, 'practice' => 1550, 'clinic' => 2800, 'extra_location' => 800],
     ],
     // Zadana valuta po jeziku stranice; posjetilac je mijenja preklopnikom.
     'default_currency' => [

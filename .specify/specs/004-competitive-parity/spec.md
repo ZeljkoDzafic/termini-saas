@@ -24,7 +24,7 @@ Booksy, Treatwell) imaju mobilnu aplikaciju i promet klijenata koji imenik bez p
 
 | ID | Priča | Prioritet | Stanje u kodu (provjereno 2026-12-10) |
 | --- | --- | --- | --- |
-| P-01 | Kao vlasnik želim jednu jasnu cijenu pretplate | P0 | konflikt: `config/pricing.php` 30/60/90 KM naspram 25/49/89 KM u `PLAN-DO-PRODUKCIJE.md`; odluka vlasnika (OPEN-DECISIONS) |
+| P-01 | Kao vlasnik želim jednu jasnu cijenu pretplate | P0 | RIJEŠENO 2026-12-10: 25/49/89 KM (niža opcija), `config/pricing.php` usklađen (OPEN-DECISIONS OD-01) |
 | P-02 | Kao biznis želim da tuđi tenant ne može pročitati moju listu čekanja i recenzije | P0 | `waitlist_entries` i `reviews` nemaju RLS politiku (migracija 000013 ih ne pokriva) |
 | P-03 | Kao posjetilac ne želim vidjeti stomatološke pojmove | P0 | prevodi i uputstva očišćeni; ostaju interni nazivi i `PatientIntake` forma |
 | P-04 | Kao vlasnik želim pregledan javni sajt i panel u novoj paleti (indigo + koral), svijetlo i tamno | P0 | paleta u kodu; vizuelni pregled u pregledniku nije urađen |

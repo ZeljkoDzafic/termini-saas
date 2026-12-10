@@ -54,7 +54,7 @@ naplata pretplate; segmentirane usluge (T-04); marketplace SEO.
 | --- | --- |
 | Merge-evi bez CI-ja i vizuelnog pregleda | Z1 prvo; lokalni Docker testovi dok CI ne proradi |
 | Viber Business minimum oko 115 EUR mjesečno | uračunati u cijenu plana; provjeriti aktuelni cjenovnik |
-| Cjenovna nesigurnost (30/60/90 naspram 25/49/89 KM) | odluka vlasnika; do tada ostaje `config/pricing.php` |
+| Cjenovna nesigurnost | riješeno 2026-12-10: 25/49/89 KM u `config/pricing.php` |
 | Naslijeđeni nazivi (`dentist`, `PatientIntake`) cure u UI | audit prevoda; generičke forme (P1) |
 | Podaci o konkurenciji zastarjeli | ponoviti provjeru prije pitch-a |
 | Regulatorne tvrdnje (fiskalizacija) | memo "radi/ne radi/nepoznato" po državi, potvrda poreskog savjetnika |

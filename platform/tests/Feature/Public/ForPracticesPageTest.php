@@ -35,16 +35,16 @@ final class ForPracticesPageTest extends TestCase
     {
         $bs = (string) $this->get('/za-biznise', ['Accept-Language' => 'bs'])->getContent();
         $this->assertStringContainsString('id="cijene"', $bs);
-        foreach (['30', '60', '90'] as $amount) {
+        foreach (['25', '49', '89'] as $amount) {
             $this->assertMatchesRegularExpression('#>'.$amount.'</span> <span[^>]*>KM</span>#', $bs);
         }
-        $this->assertStringContainsString(__('ui.b2b_plan_more_locations', ['price' => '30 KM'], 'bs'), $bs);
+        $this->assertStringContainsString(__('ui.b2b_plan_more_locations', ['price' => '25 KM'], 'bs'), $bs);
         $this->assertStringContainsString(__('ui.b2b_trial_badge', [], 'bs'), $bs);
         $this->assertStringContainsString("cur: 'BAM'", $bs);
 
         $mk = (string) $this->get('/za-biznise', ['Accept-Language' => 'mk'])->getContent();
         $this->assertStringContainsString("cur: 'MKD'", $mk);
-        $this->assertMatchesRegularExpression('#>1\.850</span> <span[^>]*>MKD</span>#', $mk);
+        $this->assertMatchesRegularExpression('#>1\.550</span> <span[^>]*>MKD</span>#', $mk);
 
         $hr = (string) $this->get('/za-biznise', ['Accept-Language' => 'hr'])->getContent();
         $this->assertStringContainsString("cur: 'EUR'", $hr);

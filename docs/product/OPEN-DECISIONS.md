@@ -2,7 +2,9 @@
 
 Status: 2026-12-10. Ovo je pregled za ljudsku odluku, ne preporuka koja se primjenjuje sama.
 
-## OD-01 Cijene pretplate (otvoreno)
+## OD-01 Cijene pretplate (RIJEŠENO 2026-12-10: 25 / 49 / 89 KM, dodatna lokacija 25 KM)
+
+Odluka vlasnika: uzima se niža od dvije ponuđene opcije. `config/pricing.php`, javna stranica i testovi su usklađeni; limiti planova (`doctors`) nisu mijenjani. Tekst ispod je istorijski kontekst odluke.
 
 Dva izvora u repou se razilaze:
 
@@ -14,8 +16,7 @@ Dva izvora u repou se razilaze:
 Sidra konkurencije (`PLAN-KONKURENCIJA-2026-12.md`, nepotvrđeno nezavisno): TerminPlus 20 KM, Buky 49-159 KM.
 Viber Business minimum (oko 115 EUR mjesečno) treba ugraditi u cijenu ako se nudi kao uključen kanal.
 
-Stanje: kod i testovi koriste 30/60/90 KM; ništa nije promijenjeno bez odluke vlasnika. Kad vlasnik odluči,
-mijenjaju se: `config/pricing.php` (iznosi, `doctors`), `config/plans.php` (ključevi `pricing_key` ostaju),
+Stanje (ažurirano 2026-12-10): kod i testovi koriste 25/49/89 KM. Za buduću promjenu cijena mijenjaju se: `config/pricing.php` (iznosi, `doctors`), `config/plans.php` (ključevi `pricing_key` ostaju),
 lang ključevi `b2b_plan_*` u 7 jezika, `tests/Feature/Public/ForPracticesPageTest.php`,
 `tests/Feature/Billing/PlanEntitlementTest.php`, `PLAN-DO-PRODUKCIJE.md`.
 
