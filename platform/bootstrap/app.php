@@ -51,7 +51,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $host = parse_url((string) config('app.url'), PHP_URL_HOST);
 
-            return is_string($host) && $host !== '' ? [preg_quote($host, '/'), preg_quote('www.'.$host, '/')] : [];
+            // Interni hostovi moraju proci: healthcheck kontejnera zove http://127.0.0.1/up, a
+            // bez toga dobija 400, kontejner postaje "unhealthy" i proxy ga skida (503 javno).
+            // Spolja se do njih ne moze: Coolify proxy rutira samo po javnim domenima.
+            $internal = ['localhost', '127\\.0\\.0\\.1'];
+
+            return is_string($host) && $host !== '' ? [preg_quote($host, '/'), preg_quote('www.'.$host, '/'), ...$internal] : [];
         }, subdomains: false);
 
         // Laravelov `auth` middleware neprijavljenog korisnika salje na `route('login')` — ruta
