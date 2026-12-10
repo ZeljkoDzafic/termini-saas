@@ -104,7 +104,7 @@ uključuju bez izmjene presetova.
 - Cijene su BAM i okvirne; za EUR/RSD/MKD preračunavaju se po kursu iz `config/business_presets.php`.
 - Pravila rezervacije lokacije se postavljaju jednom po presetu, a radno vrijeme samo ako lokacija nema nijedan red.
 - `preset_forms` čuva obrasce i CRM polja koje je preset postavio; još nisu povezani sa javnim
-  obrascem prvog dolaska (vidi `tasks.md` O01).
+  obrascem prvog dolaska (O01 riješen: forma `intake` iz preseta pokreće javnu samoprijavu).
 - Platform admin isključuje preset u Platform panelu (Presetovi); isključen preset se ne nudi, a primijenjene stavke ostaju.
 - Vlasnik: Practice panel > Presetovi (sačuvaj trenutnu konfiguraciju, dupliraj, izvezi/uvezi JSON). Format
   izvoza: `{"format": "termini-preset", "schema": 1, "preset": {...}}`.

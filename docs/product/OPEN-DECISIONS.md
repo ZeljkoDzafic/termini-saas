@@ -20,7 +20,7 @@ Stanje (ažurirano 2026-12-10): kod i testovi koriste 25/49/89 KM. Za buduću pr
 lang ključevi `b2b_plan_*` u 7 jezika, `tests/Feature/Public/ForPracticesPageTest.php`,
 `tests/Feature/Billing/PlanEntitlementTest.php`, `PLAN-DO-PRODUKCIJE.md`.
 
-Napomena uz kod (nije dio odluke): `SystemStatus::growth()` računa MRR iz `config('pricing.currencies.BAM')` po
+Napomena uz kod (ispravljeno 2026-12-10, istorijski tekst): `SystemStatus::growth()` računao MRR iz `config('pricing.currencies.BAM')` po
 `plan_code` (`start/pro/business`), a ključevi cijena su `start/practice/clinic`; za `pro` i `business` MRR se
 trenutno računa kao 0. Treba ispraviti kroz `PlanCatalog::monthlyPrice()`.
 

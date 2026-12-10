@@ -27,8 +27,8 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] D01 Ova specifikacija i `docs/product/PRESETS.md`.
 
 ## Otvoreno (sljedeće)
-- [ ] O01 Povezati `preset_forms` sa javnim `PatientIntakeForm` / klijentskim poljima.
-- [ ] O02 Primijeniti terminologiju (`PresetHistory::terminology()`) u labelama panela.
-- [ ] O03 Pasivne faze (T-04), grupni termini, rezervacija dva resursa, upload referenci: kad uđu u jezgro, dodati u `supported_capabilities`.
+- [x] O01 `preset_forms` (obrazac `intake`) pokreće javnu samoprijavu (`IntakeFormService`); zdravstvena polja samo uz saglasnost.
+- [~] O02 Terminologija klijent/pacijent primijenjena na labele kartona (`ClientTerm`); ostale labele panela se postepeno prebacuju (traži ključeve u `lang/*/terms.php`).
+- [ ] O03 (ADR `T-0001`, nije u jezgru) Pasivne faze (T-04), grupni termini, rezervacija dva resursa, upload referenci: kad uđu u jezgro, dodati u `supported_capabilities`.
 - [ ] O04 Pregled prevoda od izvornih govornika (hr, sl, mk); vizuelni pregled kartica i stranice (nije snimljen headless screenshot).
-- [ ] O05 Kreiranje poklon bonova iz `vouchers` prijedloga (trenutno samo savjet u pregledu).
+- [x] O05 Predlošci poklon bonova iz `vouchers` (`voucher_templates`, sekcija `vouchers`, izbor predloška pri izdavanju).
