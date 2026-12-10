@@ -6,9 +6,9 @@ namespace App\Filament\Practice\Resources\OrganizationPatientRecords\Pages;
 
 use App\Domain\Crm\ClientTagService;
 use App\Domain\Notifications\Marketing\MarketingConsentService;
-use App\Models\MarketingConsent;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\OrganizationPatientRecordResource;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\Schemas\OrganizationPatientRecordForm;
+use App\Models\MarketingConsent;
 use App\Models\OrganizationPatientRecord;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Schema;

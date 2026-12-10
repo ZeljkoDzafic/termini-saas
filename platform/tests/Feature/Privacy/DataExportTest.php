@@ -7,11 +7,12 @@ namespace Tests\Feature\Privacy;
 use App\Domain\Consent\PatientExportService;
 use App\Domain\Privacy\AccountDeletionService;
 use App\Domain\Privacy\BusinessExportService;
-use App\Support\Authorization\Role;
 use App\Filament\Practice\Pages\DataPrivacy;
 use App\Models\AccessAuditLog;
 use App\Models\AccountDeletionRequest;
 use App\Models\OrganizationPatientRecord;
+use App\Support\Authorization\Role;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -42,7 +43,7 @@ final class DataExportTest extends TestCase
         $this->actAs($practice);
         $patient = $this->makePatient($practice['organization'], 'Izvozni Klijent');
         $appointment = $this->bookFor($practice, $patient, $this->tomorrowAt());
-        app(\App\Support\Tenancy\TenantContext::class)->forget();
+        app(TenantContext::class)->forget();
 
         $bundle = app(PatientExportService::class)->export($patient);
 
@@ -76,7 +77,7 @@ final class DataExportTest extends TestCase
     {
         $practice = $this->makeBookablePractice();
         $member = $this->makeMember($practice['organization'], Role::Reception);
-        app(\App\Support\Tenancy\TenantContext::class)->set($practice['organization']->id);
+        app(TenantContext::class)->set($practice['organization']->id);
 
         $this->expectException(RuntimeException::class);
         app(BusinessExportService::class)->export($member);
@@ -118,7 +119,7 @@ final class DataExportTest extends TestCase
         $practice = $this->makeBookablePractice();
         $member = $this->makeMember($practice['organization'], Role::Reception);
         $this->actingAs($member);
-        app(\App\Support\Tenancy\TenantContext::class)->set($practice['organization']->id);
+        app(TenantContext::class)->set($practice['organization']->id);
 
         /** @var Testable $page */
         $page = Livewire::test(DataPrivacy::class);

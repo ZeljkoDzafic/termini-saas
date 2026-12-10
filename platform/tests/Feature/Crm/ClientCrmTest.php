@@ -15,6 +15,7 @@ use App\Domain\Crm\InsufficientLoyaltyPointsException;
 use App\Domain\Crm\LoyaltyService;
 use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Messaging\ClientMessageSender;
+use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Domain\Scheduling\AppointmentLifecycleService;
 use App\Domain\Scheduling\NoShowService;
 use App\Domain\Scheduling\PublicBookingService;
@@ -24,6 +25,7 @@ use App\Models\ClientNote;
 use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\LoyaltyLedgerEntry;
+use App\Models\MarketingConsent;
 use App\Models\Organization;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
@@ -235,16 +237,16 @@ final class ClientCrmTest extends TestCase
         $this->assertSame(0, app(BirthdayGreetingService::class)->run($organization, $today), 'sama zastavica bez pristanka ne salje');
 
         $this->grantBirthdayConsent($record);
-        app(\App\Domain\Notifications\Marketing\MarketingConsentService::class)->revokeAll($record->patient_identity_id);
+        app(MarketingConsentService::class)->revokeAll($record->patient_identity_id);
 
         $this->assertSame(0, app(BirthdayGreetingService::class)->run($organization, $today), 'opozvan pristanak ne salje');
         $this->assertFalse((bool) $record->refresh()->marketing_opt_in);
         $this->assertSame([], $sender->sent);
     }
 
-    private function grantBirthdayConsent(\App\Models\OrganizationPatientRecord $record): void
+    private function grantBirthdayConsent(OrganizationPatientRecord $record): void
     {
-        app(\App\Domain\Notifications\Marketing\MarketingConsentService::class)->grantAll($record->patient_identity_id, \App\Models\MarketingConsent::SOURCE_PRACTICE);
+        app(MarketingConsentService::class)->grantAll($record->patient_identity_id, MarketingConsent::SOURCE_PRACTICE);
     }
 
     public function test_failed_delivery_does_not_mark_greeted(): void
