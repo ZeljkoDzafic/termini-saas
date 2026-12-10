@@ -44,19 +44,17 @@ final class SerbianScriptTest extends TestCase
             ->assertDontSee('Šta nudimo');
     }
 
-    public function test_accept_language_maps_scripts_correctly(): void
+    public function test_browser_language_never_changes_the_first_language(): void
     {
-        foreach (['sr', 'sr-RS', 'sr-Latn', 'sr-Latn-RS'] as $header) {
-            $this->get('/', ['Accept-Language' => $header])->assertOk()->assertSee('<html lang="sr"', false)->assertSee('Šta nudimo');
-        }
-
-        foreach (['sr-Cyrl', 'sr-Cyrl-RS'] as $header) {
-            $this->get('/', ['Accept-Language' => $header])->assertOk()->assertSee('<html lang="sr-Cyrl"', false)->assertSee('Шта нудимо');
+        // Odluka vlasnika proizvoda 2026-12-10: jezik preglednika se ne gleda; svako ko nije
+        // izabrao jezik u biracu dobija srpsku latinicu.
+        foreach (['sr-Cyrl', 'sr-Cyrl-RS', 'en-US,en;q=0.9', 'hr', 'mk'] as $header) {
+            $this->flushSession()->get('/', ['Accept-Language' => $header])->assertOk()->assertSee('<html lang="sr"', false)->assertSee('Šta nudimo');
         }
     }
 
     public function test_new_visitor_without_signal_gets_serbian_latin(): void
     {
-        $this->get('/', ['Accept-Language' => ''])->assertOk()->assertSee('<html lang="sr"', false)->assertSee('Šta nudimo');
+        $this->flushSession()->get('/', ['Accept-Language' => ''])->assertOk()->assertSee('<html lang="sr"', false)->assertSee('Šta nudimo');
     }
 }

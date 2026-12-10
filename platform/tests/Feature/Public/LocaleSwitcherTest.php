@@ -34,10 +34,9 @@ final class LocaleSwitcherTest extends TestCase
 
     public function test_default_language_is_serbian_latin(): void
     {
-        // Prazan Accept-Language = "bez ikakvog signala" (curl, bot). Prazan STRING, ne izostavljen
-        // kljuc: TestCase::setUp globalno pinuje 'bs' radi determinizma, pa bi izostavljen header
-        // znacio da ovaj test mjeri taj pin umjesto stvarnog fallbacka.
-        $response = $this->get('/', ['Accept-Language' => '']);
+        // TestCase::setUp pinuje 'bs' u sesiji radi determinizma; flushSession() ga uklanja, pa se
+        // mjeri stvarni default posjetioca koji nije izabrao jezik.
+        $response = $this->flushSession()->get('/', ['Accept-Language' => '']);
 
         // Gleda se `lang` atribut, ne tekst: srpski je ijekavica, pa je ispis gotovo identican
         // bosanskom i ne bi razlikovao ta dva jezika. `lang="sr"` je jedini nedvosmislen dokaz.

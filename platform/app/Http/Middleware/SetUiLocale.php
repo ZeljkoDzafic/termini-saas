@@ -15,9 +15,12 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Redoslijed izvora — prvi pogodak pobjedjuje:
  *   1. prijavljen korisnik: `users.locale` (korisnikova eksplicitna preferenca);
- *   2. gost sa sesijom: `session('ui_locale')` (izbor jezika bez naloga);
- *   3. gost bez izbora: `Accept-Language` zaglavlje browsera;
- *   4. fallback: 'sr' (isto sto i DEFAULT kolone users.locale i config app.locale).
+ *   2. gost sa sesijom: `session('ui_locale')` (izbor jezika u biracu, bez naloga);
+ *   3. svi ostali: 'sr' (srpski, latinica).
+ *
+ * `Accept-Language` preglednika se NE koristi (odluka vlasnika proizvoda, 2026-12-10): srpska
+ * latinica je prvi jezik za svakoga, i za telefon/preglednik na engleskom ili drugom jeziku.
+ * Drugi jezik posjetilac bira sam u biracu jezika, i taj izbor se pamti.
  *
  * Podrzan skup je UiLocale::values() (tacno 6 jezika, FR-011) + 'sr-Cyrl' kao PISMO-varijanta
  * srpskog (cirilica; lang/sr-Cyrl/ui.php) — varijanta pisma NIJE sedmi jezik, pa UiLocale enum
@@ -86,21 +89,6 @@ final class SetUiLocale
                 if ($normalized !== null) {
                     return $normalized;
                 }
-            }
-        }
-
-        // Symfony vraca jezike iz Accept-Language sortirane po q-faktoru, u underscore obliku
-        // (npr. 'sr_Cyrl', 'en_GB') — normalize() to svodi na nas podrzani skup. Oprez: kad je
-        // Accept-Language header odsutan ili prazan, getLanguages() ne vraca prazan niz nego
-        // [Symfony defaultLocale] == ['en'] — bez ove provjere gost bez ikakvog signala
-        // (curl, botovi) bi dobio engleski umjesto FALLBACK_LOCALE.
-        $acceptLanguage = trim((string) $request->headers->get('Accept-Language', ''));
-
-        foreach ($acceptLanguage === '' ? [] : $request->getLanguages() as $candidate) {
-            $normalized = $this->normalize($candidate);
-
-            if ($normalized !== null) {
-                return $normalized;
             }
         }
 

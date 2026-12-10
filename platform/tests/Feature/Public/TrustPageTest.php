@@ -22,7 +22,7 @@ final class TrustPageTest extends TestCase
     public function test_trust_page_renders_in_every_locale_with_legal_links(): void
     {
         foreach (['sr', 'sr-Cyrl', 'bs', 'hr', 'sl', 'mk', 'en'] as $locale) {
-            $html = (string) $this->get('/privatnost-i-sigurnost', ['Accept-Language' => $locale])
+            $html = (string) $this->withSession(['ui_locale' => $locale])->get('/privatnost-i-sigurnost')
                 ->assertOk()
                 ->assertSee(__('trust.title', [], $locale))
                 ->assertSee(__('trust.tech_8', [], $locale))
@@ -37,7 +37,7 @@ final class TrustPageTest extends TestCase
 
     public function test_landing_and_footer_link_to_trust_page(): void
     {
-        $this->get('/', ['Accept-Language' => 'bs'])
+        $this->withSession(['ui_locale' => 'bs'])->get('/')
             ->assertOk()
             ->assertSee(__('trust.landing_title', [], 'bs'))
             ->assertSee('/privatnost-i-sigurnost', false);
