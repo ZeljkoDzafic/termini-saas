@@ -24,6 +24,7 @@ use App\Models\Resource;
 use App\Models\Service;
 use App\Models\ServicePackage;
 use App\Models\User;
+use App\Models\VoucherTemplate;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -195,6 +196,26 @@ final class PresetApplierTest extends TestCase
             $this->assertSame(Service::query()->where('preset_key', 'physio:therapy_45')->value('id'), $package->service_id);
             $this->assertNotNull(Service::query()->where('preset_key', 'tattoo:tattoo_small')->value('aftercare_instructions'));
         });
+    }
+
+    public function test_voucher_amounts_become_templates_on_plans_with_vouchers(): void
+    {
+        [$pro] = $this->business('pro');
+        config(['plans.unsubscribed_plan' => 'free']);
+        [$free] = $this->business();
+
+        $this->applier()->apply($pro->id, 'salon', PresetSelection::all('bs'));
+        $again = $this->applier()->apply($pro->id, 'salon', PresetSelection::all('bs'));
+        $freePlan = $this->applier()->apply($free->id, 'salon', PresetSelection::all('bs'));
+
+        app(TenantContext::class)->runFor($pro->id, function (): void {
+            $this->assertSame([30.0, 50.0, 100.0], VoucherTemplate::query()->orderBy('amount')->get()->map(fn (VoucherTemplate $t): float => (float) $t->amount)->all());
+            $this->assertSame('Poklon bon 30 BAM', VoucherTemplate::query()->where('preset_key', 'salon:30')->firstOrFail()->name);
+        });
+        $this->assertSame(0, $again->counts()['create']);
+
+        app(TenantContext::class)->runFor($free->id, fn () => $this->assertSame(0, VoucherTemplate::query()->count()));
+        $this->assertContains('plan_feature', array_map(fn (PresetPlanItem $i): ?string => $i->reason, $freePlan->skipped()));
     }
 
     public function test_unsupported_capabilities_are_skipped_until_core_supports_them(): void

@@ -27,6 +27,9 @@ return [
     // ne smiju sadrzati zdravstvena pitanja (PresetValidator).
     'health_allowed' => ['physio', 'massage_spa', 'tattoo'],
 
+    // Verzija teksta saglasnosti uz samoprijavu (spec 004 X15); mijenja se kad se promijeni tekst saglasnosti.
+    'intake_consent_version' => '2026-12-1',
+
     // Podrazumijevane sekcije pri samoprijavi biznisa (vlasnik ih kasnije moze dopuniti).
-    'signup_sections' => ['services', 'resources', 'rules', 'messages', 'tags', 'forms', 'packages'],
+    'signup_sections' => ['services', 'resources', 'rules', 'messages', 'tags', 'forms', 'packages', 'vouchers'],
 ];

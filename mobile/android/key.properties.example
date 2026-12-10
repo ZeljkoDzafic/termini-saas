@@ -1,0 +1,5 @@
+# Kopirati u android/key.properties (NE komitovati) i popuniti. Vrijednosti ne idu u repo.
+storeFile=
+storePassword=
+keyAlias=
+keyPassword=

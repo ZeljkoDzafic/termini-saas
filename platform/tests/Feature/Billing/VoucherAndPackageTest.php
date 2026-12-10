@@ -255,7 +255,8 @@ final class VoucherAndPackageTest extends TestCase
         $invoice->forceFill(['appointment_id' => $appointment->id])->save();
 
         $this->assertReason(PackageException::WRONG_SERVICE, fn () => app(PackageService::class)->redeem($package, $invoice));
-        $this->assertSame(3, $package->refresh()->sessions_remaining);
+        // Jedan termin je rezervisan pri zakazivanju (spec 004 X19); naplata ga ne umanjuje ponovo.
+        $this->assertSame(2, $package->refresh()->sessions_remaining);
     }
 
     public function test_package_expiry_restore_and_cancel(): void

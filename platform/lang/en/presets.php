@@ -32,6 +32,7 @@ return [
         'terminology_patient' => 'Terminology: patient',
         'services_count' => ':count services',
         'vouchers_hint' => 'Suggested gift voucher amounts: :amounts',
+        'voucher_template_name' => 'Gift voucher :amount',
         'applied_before' => 'Applied before',
         'custom_heading' => 'My presets',
         'custom_none' => 'You have no custom presets yet.',
@@ -69,6 +70,7 @@ return [
         'packages' => 'Packages',
         'tags' => 'Client tags',
         'forms' => 'Forms and fields',
+        'vouchers' => 'Gift vouchers (templates)',
     ],
     'rules' => [
         'booking_rules' => 'Booking rules',

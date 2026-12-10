@@ -17,11 +17,13 @@ use App\Models\ClientPackage;
 use App\Models\ClientSegment;
 use App\Models\ClientTag;
 use App\Models\ClientTagAssignment;
+use App\Models\CommissionRule;
 use App\Models\CrmSettings;
 use App\Models\CustomPreset;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
+use App\Models\IntakeConsent;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
 use App\Models\Invoice;
@@ -60,6 +62,7 @@ use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
 use App\Models\Voucher;
+use App\Models\VoucherTemplate;
 use App\Models\VoucherTransaction;
 use App\Models\WaitlistEntry;
 use App\Support\Database\Values\TimeRange;
@@ -330,6 +333,25 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'preset_key' => 'general',
                 'applied_at' => now(),
+            ]),
+            IntakeConsent::class => IntakeConsent::create([
+                'organization_id' => $organizationId,
+                'patient_intake_id' => $this->create(PatientIntake::class, $organizationId)->getKey(),
+                'scope' => 'privacy',
+                'consent_version' => 'test-1',
+                'text_sha256' => str_repeat('a', 64),
+                'locale' => 'bs',
+                'granted_at' => now()->utc(),
+            ]),
+            CommissionRule::class => CommissionRule::create([
+                'organization_id' => $organizationId,
+                'type' => 'percent',
+                'value' => '10.00',
+            ]),
+            VoucherTemplate::class => VoucherTemplate::create([
+                'organization_id' => $organizationId,
+                'name' => 'Bon 50',
+                'amount' => '50.00',
             ]),
             PresetForm::class => PresetForm::create([
                 'organization_id' => $organizationId,

@@ -131,13 +131,23 @@ final class PackageService
             $use = bccomp($value, $due, 2) < 0 ? $value : $due;
 
             $result = $this->collect->collect($target, 'package', $use);
-            $remaining = $locked->sessions_remaining - 1;
 
-            $locked->forceFill([
-                'sessions_remaining' => $remaining,
-                'status' => $remaining === 0 ? ClientPackageStatus::Exhausted : ClientPackageStatus::Active,
-            ])->save();
-            $this->log($locked, 'redeem', -1, $remaining, $target->id, $result['payment']->id);
+            // Termin je vec rezervisan iz ovog paketa pri zakazivanju (PackageReservations): racun se samo
+            // zatvara (`settle`, 0 termina), bez drugog umanjenja.
+            $reserved = $target->appointment_id !== null
+                && Appointment::query()->whereKey($target->appointment_id)->value('client_package_id') === $locked->id;
+
+            if ($reserved) {
+                $this->log($locked, 'settle', 0, $locked->sessions_remaining, $target->id, $result['payment']->id);
+            } else {
+                $remaining = $locked->sessions_remaining - 1;
+
+                $locked->forceFill([
+                    'sessions_remaining' => $remaining,
+                    'status' => $remaining === 0 ? ClientPackageStatus::Exhausted : ClientPackageStatus::Active,
+                ])->save();
+                $this->log($locked, 'redeem', -1, $remaining, $target->id, $result['payment']->id);
+            }
 
             return [$locked, $use, $result];
         });

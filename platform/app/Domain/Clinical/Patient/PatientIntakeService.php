@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Clinical\Patient;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
+use App\Domain\Forms\IntakeConsentService;
 use App\Domain\Identity\CurrentUserContext;
+use App\Models\IntakeConsent;
 use App\Models\Location;
 use App\Models\PatientIdentity;
 use App\Models\PatientIntake;
@@ -25,7 +27,7 @@ use RuntimeException;
  * identiteti drugih ordinacija se nikad ne nude (to bi otkrilo tudje pacijente).
  *
  * @phpstan-type Answers array{reason: string, allergies: string, medications: string, conditions: list<string>, pregnant: bool, notes: string}
- * @phpstan-type Intake array{name: string, date_of_birth: ?string, contact: ?string, answers: Answers}
+ * @phpstan-type Intake array{form: list<array{label: string, value: string, health: bool}>, name: string, date_of_birth: ?string, contact: ?string, answers: Answers}
  */
 final class PatientIntakeService
 {
@@ -62,6 +64,38 @@ final class PatientIntakeService
     }
 
     /**
+     * Samoprijava po generickoj formi (spec 004 X15): odgovori su snapshot sa labelama; saglasnosti
+     * (opseg => prikazani tekst) se upisuju uz verziju i hash teksta.
+     *
+     * @param  array<string, mixed>  $snapshot  rezultat IntakeFormService::snapshot()
+     * @param  array<string, string>  $consents  opseg => tekst saglasnosti koji je klijent vidio
+     */
+    public function submitForm(Location $location, string $name, ?string $dateOfBirth, ?string $contact, array $snapshot, array $consents, string $locale): PatientIntake
+    {
+        return DB::transaction(function () use ($location, $name, $dateOfBirth, $contact, $snapshot, $consents, $locale): PatientIntake {
+            $this->variable->set($location->organization_id);
+
+            return $this->tenant->runFor($location->organization_id, function () use ($location, $name, $dateOfBirth, $contact, $snapshot, $consents, $locale): PatientIntake {
+                $intake = PatientIntake::query()->create([
+                    'organization_id' => $location->organization_id,
+                    'location_id' => $location->id,
+                    'legal_name_enc' => EncryptedBinary::encrypt($name),
+                    'date_of_birth_enc' => EncryptedBinary::encrypt($dateOfBirth),
+                    'contact_enc' => EncryptedBinary::encrypt($contact),
+                    'questionnaire_enc' => EncryptedBinary::encrypt(json_encode($snapshot, JSON_THROW_ON_ERROR)),
+                    'status' => 'pending',
+                ]);
+
+                foreach ($consents as $scope => $text) {
+                    app(IntakeConsentService::class)->grant($intake, $scope, $text, $locale);
+                }
+
+                return $intake;
+            });
+        });
+    }
+
+    /**
      * Desifrovan zahtjev za prikaz osoblju; svako citanje se auditira.
      *
      * @return Intake
@@ -91,7 +125,28 @@ final class PatientIntakeService
         $answers = is_array($decoded) ? $decoded : [];
         $conditions = is_array($answers['conditions'] ?? null) ? array_values(array_filter($answers['conditions'], 'is_string')) : [];
 
+        $form = [];
+
+        if (($answers['v'] ?? 1) === 2 && is_array($answers['fields'] ?? null) && is_array($answers['answers'] ?? null)) {
+            foreach ($answers['fields'] as $field) {
+                if (! is_array($field) || ! is_string($field['code'] ?? null)) {
+                    continue;
+                }
+
+                $value = $answers['answers'][$field['code']] ?? null;
+
+                if (is_string($value) || is_bool($value)) {
+                    $form[] = [
+                        'label' => is_string($field['label'] ?? null) ? $field['label'] : $field['code'],
+                        'value' => is_bool($value) ? ($value ? '✓' : '—') : $value,
+                        'health' => ($field['health'] ?? false) === true,
+                    ];
+                }
+            }
+        }
+
         return [
+            'form' => $form,
             'name' => self::name($intake),
             'date_of_birth' => EncryptedBinary::decrypt($intake->date_of_birth_enc),
             'contact' => EncryptedBinary::decrypt($intake->contact_enc),
@@ -162,8 +217,13 @@ final class PatientIntakeService
                 ['status' => 'active', 'verification_method' => 'intake_reviewed', 'verified_at' => now()],
             );
             $record = $this->registrar->registerAtOrganization($identity, $locked->organization_id);
-            // Pacijent je upravo popunio zdravstveni upitnik, a osoblje ga je pregledalo.
-            $record->forceFill(['anamnesis_reviewed_at' => now()])->save();
+            // Zdravstveni upitnik (opcioni, samo physio/massage_spa/tattoo ili stariji zapisi) pregledan od osoblja.
+            $hasHealth = array_filter($data['form'], static fn (array $f): bool => $f['health']) !== []
+                || ($data['form'] === [] && ($data['answers']['allergies'] !== '' || $data['answers']['conditions'] !== [] || $data['answers']['medications'] !== ''));
+
+            if ($hasHealth) {
+                $record->forceFill(['anamnesis_reviewed_at' => now()])->save();
+            }
 
             $locked->forceFill([
                 'status' => 'accepted',
@@ -172,6 +232,7 @@ final class PatientIntakeService
                 'reviewed_at' => now(),
             ])->save();
 
+            IntakeConsent::query()->where('patient_intake_id', $locked->id)->update(['patient_identity_id' => $identity->id]);
             $this->record($locked, 'patient_intake.accepted', $identity->id);
 
             return $identity;

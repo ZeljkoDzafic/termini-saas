@@ -20,7 +20,14 @@
         </x-filament::section>
 
         <x-filament::section class="lg:col-span-2">
-            <x-slot name="heading">{{ __('practice.intake.section_health') }}</x-slot>
+            <x-slot name="heading">{{ ($data['form'] ?? []) !== [] ? __('intake_forms.form_heading') : __('practice.intake.section_health') }}</x-slot>
+            @if (($data['form'] ?? []) !== [])
+                <dl class="grid gap-4 text-sm sm:grid-cols-2">
+                    @foreach ($data['form'] as $row)
+                        <div class="sm:col-span-2"><dt class="text-gray-500">{{ $row['label'] }}@if ($row['health']) · {{ __('intake_forms.scope_health') }}@endif</dt><dd class="whitespace-pre-line text-gray-950 dark:text-white">{{ $row['value'] }}</dd></div>
+                    @endforeach
+                </dl>
+            @else
             @if ($alerts !== [])
                 <div class="mb-4 rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-800 ring-1 ring-danger-200 dark:bg-danger-500/10 dark:text-danger-300" role="alert">
                     <p class="font-semibold">{{ __('practice.intake.alerts') }}</p>
@@ -33,6 +40,16 @@
                 <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('practice.intake.fields.notes') }}</dt><dd class="whitespace-pre-line text-gray-950 dark:text-white">{{ ($answers['notes'] ?? '') !== '' ? $answers['notes'] : '—' }}</dd></div>
             </dl>
             <p class="mt-4 text-xs text-gray-500">{{ __('practice.intake.copy_hint') }}</p>
+            @endif
+        </x-filament::section>
+
+        <x-filament::section class="lg:col-span-3">
+            <x-slot name="heading">{{ __('intake_forms.consents_heading') }}</x-slot>
+            @forelse ($this->consentRows as $row)
+                <p class="text-sm text-gray-950 dark:text-white">{{ __('intake_forms.consent_row', ['scope' => $row['label'], 'version' => $row['version'], 'date' => $row['granted']]) }}@if ($row['revoked']) <span class="font-semibold text-danger-600">· {{ __('intake_forms.consent_revoked_row', ['date' => $row['revoked']]) }}</span>@endif</p>
+            @empty
+                <p class="text-sm text-gray-500">{{ __('intake_forms.consents_none') }}</p>
+            @endforelse
         </x-filament::section>
     </div>
 </x-filament-panels::page>

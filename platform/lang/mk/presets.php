@@ -32,6 +32,7 @@ return [
         'terminology_patient' => 'Терминологија: пациент',
         'services_count' => ':count услуги',
         'vouchers_hint' => 'Предложени износи на подарок ваучери: :amounts',
+        'voucher_template_name' => 'Подарок бон :amount',
         'applied_before' => 'Применето претходно',
         'custom_heading' => 'Мои пресети',
         'custom_none' => 'Сè уште немате свои пресети.',
@@ -69,6 +70,7 @@ return [
         'packages' => 'Пакети',
         'tags' => 'Ознаки на клиенти',
         'forms' => 'Обрасци и полиња',
+        'vouchers' => 'Подарок бонови (шаблони)',
     ],
     'rules' => [
         'booking_rules' => 'Правила за резервации',

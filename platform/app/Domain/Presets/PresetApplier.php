@@ -17,6 +17,7 @@ use App\Models\PriceItem;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\VoucherTemplate;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Database\Values\DateRange;
@@ -186,6 +187,10 @@ final class PresetApplier
 
         if ($sel->has(PresetSection::Forms)) {
             $items = [...$items, ...$this->forms($presetKey, $preset, $unsupported)];
+        }
+
+        if ($sel->has(PresetSection::Vouchers)) {
+            $items = [...$items, ...$this->vouchers($presetKey, $preset, $currency, $planModel->hasFeature(PlanFeature::Vouchers), $sel->locale)];
         }
 
         return new PresetPlan($items, $preset, $planModel->code);
@@ -490,6 +495,45 @@ final class PresetApplier
     }
 
     /**
+     * Predlosci poklon bonova iz `vouchers` (iznosi u valuti preseta). Bon se izdaje tek iz predloska.
+     *
+     * @param  array<string, mixed>  $preset
+     * @return list<PresetPlanItem>
+     */
+    private function vouchers(string $key, array $preset, string $currency, bool $hasFeature, string $locale): array
+    {
+        $items = [];
+        $section = PresetSection::Vouchers;
+        $from = PresetArr::str($preset, 'currency', 'BAM');
+
+        foreach (is_array($preset['vouchers'] ?? null) ? $preset['vouchers'] : [] as $raw) {
+            if (! is_numeric($raw)) {
+                continue;
+            }
+
+            $amount = $this->pricing->convert((float) $raw, $currency, $from);
+            $code = (string) (int) $raw;
+            $name = PresetLang::t('ui.voucher_template_name', ['amount' => rtrim(rtrim(number_format($amount, 2, '.', ''), '0'), '.').' '.$currency], $locale);
+
+            if (VoucherTemplate::query()->where('preset_key', $key.':'.$code)->exists()) {
+                $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::EXISTS);
+            } elseif (! $hasFeature) {
+                $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::SKIP, 'plan_feature', PlanFeature::Vouchers->value);
+            } else {
+                $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::CREATE, null, null, ['voucher' => [
+                    'name' => $name,
+                    'amount' => number_format($amount, 2, '.', ''),
+                    'currency' => $currency,
+                    'validity_days' => 365,
+                    'active' => true,
+                ]]);
+            }
+        }
+
+        return $items;
+    }
+
+    /**
      * @param  array<string, mixed>  $preset
      */
     private function groupName(array $preset, string $group): string
@@ -547,6 +591,9 @@ final class PresetApplier
                 $serviceCode = PresetArr::str($p, 'service_code');
                 $serviceId = $serviceIds[$serviceCode] ?? Service::query()->where('preset_key', $key.':'.$serviceCode)->value('id');
                 ServicePackage::create([...PresetArr::map($p, 'package'), 'organization_id' => $org, 'service_id' => $serviceId, 'preset_key' => $presetKey]);
+                break;
+            case PresetSection::Vouchers:
+                VoucherTemplate::create([...PresetArr::map($p, 'voucher'), 'organization_id' => $org, 'preset_key' => $presetKey]);
                 break;
             case PresetSection::Forms:
                 PresetForm::create([...PresetArr::map($p, 'form'), 'organization_id' => $org, 'preset_key' => $key]);

@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $patient_confirmed_at
  * @property int $reschedule_count
  * @property string|null $booking_link_id
+ * @property string|null $client_package_id
  * @property array<string, string>|null $utm
  * @property-read Location|null $location
  * @property-read PatientIdentity|null $patientIdentity

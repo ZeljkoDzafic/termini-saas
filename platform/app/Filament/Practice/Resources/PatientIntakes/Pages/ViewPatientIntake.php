@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Filament\Practice\Resources\PatientIntakes\Pages;
 
 use App\Domain\Clinical\Patient\PatientIntakeService;
+use App\Domain\Forms\IntakeConsentService;
 use App\Filament\Practice\Resources\OrganizationPatientRecords\OrganizationPatientRecordResource;
 use App\Filament\Practice\Resources\PatientIntakes\PatientIntakeResource;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeOptions;
+use App\Models\IntakeConsent;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIntake;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Lang;
 use RuntimeException;
 
 /**
@@ -29,9 +34,13 @@ class ViewPatientIntake extends ViewRecord
     /** @var array<string, mixed>|null */
     public ?array $intakeData = null;
 
+    /** @var list<array{id: string, scope: string, label: string, version: string, granted: string, revoked: ?string}> */
+    public array $consentRows = [];
+
     public function mount(int|string $record): void
     {
         parent::mount($record);
+        $this->loadConsents();
 
         $intake = $this->intake();
         $this->intakeData = $intake->status === 'rejected' ? PatientIntakeService::decrypt($intake) : app(PatientIntakeService::class)->read($intake);
@@ -53,9 +62,52 @@ class ViewPatientIntake extends ViewRecord
         return PatientIntakeService::name($this->intake());
     }
 
+    private function loadConsents(): void
+    {
+        $this->consentRows = [];
+
+        foreach (app(IntakeConsentService::class)->forIntake($this->intake()) as $consent) {
+            $key = 'intake_forms.scope_'.$consent->scope;
+            $this->consentRows[] = [
+                'id' => $consent->id,
+                'scope' => $consent->scope,
+                'label' => Lang::has($key) ? PracticeLang::t($key) : $consent->scope,
+                'version' => $consent->consent_version,
+                'granted' => $consent->granted_at->format('d.m.Y.'),
+                'revoked' => $consent->revoked_at?->format('d.m.Y.'),
+            ];
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('revoke_consent')
+                ->label(PracticeLang::t('intake_forms.revoke'))
+                ->icon('heroicon-o-shield-exclamation')
+                ->color('warning')
+                ->visible(fn (): bool => array_filter($this->consentRows, static fn (array $r): bool => $r['revoked'] === null) !== [])
+                ->authorize('update')
+                ->modalDescription(PracticeLang::t('intake_forms.revoke_hint'))
+                ->schema(fn (): array => [
+                    Select::make('consent')
+                        ->label(PracticeLang::t('intake_forms.revoke_select'))
+                        ->options(array_column(array_filter($this->consentRows, static fn (array $r): bool => $r['revoked'] === null), 'label', 'id'))
+                        ->required(),
+                    TextInput::make('reason')->label(PracticeLang::t('intake_forms.revoke_reason'))->maxLength(300),
+                ])
+                ->action(function (array $data): void {
+                    $consent = IntakeConsent::query()->whereKey(is_string($data['consent'] ?? null) ? $data['consent'] : '')->where('patient_intake_id', $this->intake()->id)->first();
+
+                    if (! $consent instanceof IntakeConsent) {
+                        return;
+                    }
+
+                    app(IntakeConsentService::class)->revoke($consent, is_string($data['reason'] ?? null) ? $data['reason'] : null);
+                    $this->intakeData = app(PatientIntakeService::class)->read($this->intake()->refresh());
+                    $this->loadConsents();
+                    Notification::make()->title(PracticeLang::t('intake_forms.revoked_ok'))->success()->send();
+                }),
             Action::make('accept')
                 ->label(PracticeLang::t('practice.intake.accept'))
                 ->icon('heroicon-o-check-circle')

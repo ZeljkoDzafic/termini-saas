@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'nav' => 'Staff commissions',
+    'rules_nav' => 'Commission rules',
+    'rule' => 'commission rule',
+    'provider' => 'Staff member',
+    'any_provider' => 'All staff',
+    'service' => 'Service',
+    'any_service' => 'All services',
+    'type' => 'Type',
+    'type_percent' => 'Percent of payments',
+    'type_fixed' => 'Fixed per appointment',
+    'value' => 'Value',
+    'active' => 'Active',
+    'export' => 'Export CSV',
+    'period' => 'Period',
+    'this_month' => 'This month',
+    'last_month' => 'Last month',
+    'this_year' => 'This year',
+    'summary' => 'Per staff member',
+    'basis_note' => 'Based on completed appointments in the period; percent applies to completed payments on the appointment invoices. Informational only; payout is the business decision.',
+    'none' => 'No completed appointments in the period.',
+    'appointments' => 'Appointments',
+    'base' => 'Base',
+    'commission' => 'Commission',
+    'csv_header' => 'Date;Staff;Service;Currency;Base;Rule;Commission',
+];

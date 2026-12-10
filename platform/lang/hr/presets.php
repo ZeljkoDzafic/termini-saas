@@ -32,6 +32,7 @@ return [
         'terminology_patient' => 'Termin: pacijent',
         'services_count' => ':count usluga',
         'vouchers_hint' => 'Predloženi iznosi poklon bonova: :amounts',
+        'voucher_template_name' => 'Poklon bon :amount',
         'applied_before' => 'Već primijenjeno ranije',
         'custom_heading' => 'Moji presetovi',
         'custom_none' => 'Još nemate vlastitih preseta.',
@@ -69,6 +70,7 @@ return [
         'packages' => 'Paketi',
         'tags' => 'Oznake klijenata',
         'forms' => 'Obrasci i polja',
+        'vouchers' => 'Poklon bonovi (predlošci)',
     ],
     'rules' => [
         'booking_rules' => 'Pravila rezervacije',

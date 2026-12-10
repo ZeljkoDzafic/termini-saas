@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property SubscriptionStatus $status
  * @property int $seats
  * @property TimeRange|null $current_period
+ * @property string|null $provider
+ * @property string|null $provider_reference
  * @property CarbonImmutable $created_at
  * @property-read Organization|null $organization
  */
@@ -41,6 +43,8 @@ class Subscription extends Model
         'status',
         'seats',
         'current_period',
+        'provider',
+        'provider_reference',
     ];
 
     protected function casts(): array

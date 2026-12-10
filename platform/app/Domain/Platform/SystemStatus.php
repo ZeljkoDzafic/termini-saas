@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform;
 
+use App\Domain\Billing\Plans\Plan;
+use App\Domain\Billing\Plans\PlanCatalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -179,14 +181,16 @@ final class SystemStatus
 
         $subs = [];
         $mrr = 0;
-        $prices = (array) config('pricing.currencies.BAM', []);
+        $catalog = app(PlanCatalog::class);
 
         foreach (DB::table('subscriptions')->selectRaw('plan_code, status, count(*) as c')->groupBy('plan_code', 'status')->get() as $row) {
             $plan = self::str($row->plan_code);
             $subs[$plan][self::str($row->status)] = self::int($row->c);
 
             if ($row->status === 'active') {
-                $mrr += self::int($prices[$plan] ?? 0) * self::int($row->c);
+                $found = $catalog->find($plan);
+                $price = $found instanceof Plan ? ($catalog->monthlyPrice($found, 'BAM') ?? 0) : 0;
+                $mrr += $price * self::int($row->c);
             }
         }
 

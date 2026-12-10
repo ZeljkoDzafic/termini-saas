@@ -11,7 +11,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
 - [ ] X04 Z4 Advokat: uslovi, privatnost, DPA, `LEGAL_REVIEWED=true` | 2-5 kal. | T | pisano odobrenje
 - [x] X05 (odlučeno 2026-12-10: 25/49/89 KM) Cjenovna odluka; usklađeno `config/pricing.php`, `config/plans.php`, javnu stranicu, lang (7 jezika), testove, `PLAN-DO-PRODUKCIJE.md` | 0,5 | Č, zatim K | isti iznosi svuda
 - [x] X06 RLS za `waitlist_entries` i `reviews`: migracija 000053 + `db/schema.sql` + tenant-isolation test | 0,5 | K | tenant B ne čita/upisuje
-- [ ] X07 Čišćenje dental ostataka u javnom dijelu (`pricing.php` komentari/ključevi, view `for-practices`, `PatientIntake` naziv u UI) | 1 | K | grep bez dental pojmova u UI/prevodima
+- [~] X07 Čišćenje dental ostataka u javnom dijelu (`pricing.php` komentari/ključevi, view `for-practices`, `PatientIntake` naziv u UI) | 1 | K | grep bez dental pojmova u UI/prevodima
 - [ ] X08 Vizuelni pregled javnog sajta i panela u pregledniku (svijetlo/tamno, indigo + koral) | 0,5 | Č/K | snimci ekrana, kontrast AA
 - [x] X09 PHPStan level max zelen (DemoSeeder tipovi) | 0,25 | K | `phpstan analyse` bez grešaka
 - [x] X10 Pregled Codex komentara na PR #1-#4 (`docs/CODEX_REVIEW_2026-12.md`) | 0,25 | K | dokument s nalazima i statusom
@@ -21,19 +21,27 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
 - [ ] X11 Pilot s 10 biznisa | 10 kal. | Č | 10 aktivnih biznisa s terminima
 - [ ] X12 Z5 Memo o fiskalizaciji po jurisdikciji (FBiH, RS, HR, Srbija) | 2 | Č + T | memo radi/ne radi/nepoznato
 - [ ] X13 Prva fiskalna jurisdikcija iza flag-a | ~10 | K + T | račun ovjeren kod servisera u sandboxu
-- [ ] X14 Provizije osoblja (model, obračun, izvještaj) | 4-5 | K | izvještaj po periodu tačan na testnim podacima
-- [ ] X15 Generičke forme i saglasnosti umjesto `PatientIntake` | 4-6 | K | forma po djelatnosti, bez dental polja
-- [ ] X16 Z7 Monri u produkciji s povratom depozita; dupli callback = jedna uplata | 5-7 | K + T | sandbox plaćanje i povrat
+- [~] X14 Provizije osoblja (model, obračun, izvještaj) | 4-5 | K | izvještaj po periodu tačan na testnim podacima
+  - Stanje (grana competitive-parity-code): kod gotov (migracija 000074, `CommissionCalculator`, pravila + stranica Provizije + CSV, testovi); izvještaj provjeren na testnim podacima. Ostaje pregled formule osnove sa vlasnikom (osnov = završene uplate na računima termina, fiksno po završenom terminu).
+- [~] X15 Generičke forme i saglasnosti umjesto `PatientIntake` | 4-6 | K | forma po djelatnosti, bez dental polja
+  - Stanje (grana competitive-parity-code): kod gotov (migracija 000073, `IntakeFormService`, `IntakeConsentService`, javna forma iz `preset_forms`, saglasnost sa verzijom/hash-em i opozivom, zdravstvena polja samo physio/massage_spa/tattoo uz saglasnost); ostaje čišćenje nekorištenih `ui.intake_*` dental ključeva i pregled tekstova saglasnosti.
+- [~] X16 Z7 Monri u produkciji s povratom depozita; dupli callback = jedna uplata | 5-7 | K + T | sandbox plaćanje i povrat
+  - Stanje (grana competitive-parity-code): `RefundGateway` + fake + `refund_pending` tok gotovi (iza `PAYMENTS_REFUND_DRIVER`); Monri/Skrill adapteri namjerno bacaju dok API dokumentacija nije potvrđena (treća strana).
 - [ ] X17 Podsjetnici bar jednim ugovorenim kanalom u produkciji (Telegram/Viber/SMS) | 2 | K + T | poruka stiže, opt-in i limiti poštovani
 - [ ] X18 Pregled mk/sl prevoda izvornog govornika | 1 | Č | potpisan pregled
-- [ ] X19 Automatsko trošenje paketa pri rezervaciji (otvoreno iz spec 003 T-09) | 2 | K | paket se troši pri potvrdi termina
+- [~] X19 Automatsko trošenje paketa pri rezervaciji (otvoreno iz spec 003 T-09) | 2 | K | paket se troši pri potvrdi termina
+  - Stanje (grana competitive-parity-code): gotovo u kodu (migracija 000072): rezervacija termina iz paketa pri zakazivanju, povrat pri otkazivanju, `settle` pri naplati; no-show ne vraća.
 
 ## P2
 
 - [ ] X20 Z6 Play Console, keystore, zatvoreno testiranje | 2 + 14 kal. | Č | AAB potpisan, testeri uključeni
-- [ ] X21 Mobilna aplikacija (Flutter) ili jači PWA | 15-20 | K | prijava, rezervacija, podsjetnici na uređaju
-- [ ] X22 Google Reserve i Meta Book dugme | 5-8 | K + T | dugme vodi u tok rezervacije
-- [ ] X23 Naplata pretplate (recurring) | 5-7 | K + T | pretplata se obnavlja, neuspjela naplata prelazi u grace/free
-- [ ] X24 Segmentirane usluge (T-04, jak model) | 6-8 | K | jedna rezervacija, više segmenata s resursima
+- [~] X21 Mobilna aplikacija (Flutter) ili jači PWA | 15-20 | K | prijava, rezervacija, podsjetnici na uređaju
+  - Stanje (grana competitive-parity-code): backend gotov (staff API: potvrda, otkaz, blokade, push token iza `MOBILE_PUSH_ENABLED`); Flutter aplikacija u `mobile/` (vidi `mobile/README.md` za verifikaciju). Ostaje Play/keystore (Č).
+- [~] X22 Google Reserve i Meta Book dugme | 5-8 | K + T | dugme vodi u tok rezervacije
+  - Stanje (grana competitive-parity-code): dokumentovan adapter `docs/integrations/RESERVE-ADAPTERS.md`; bez koda (treće strane).
+- [~] X23 Naplata pretplate (recurring) | 5-7 | K + T | pretplata se obnavlja, neuspjela naplata prelazi u grace/free
+  - Stanje (grana competitive-parity-code): kod gotov iza `SUBSCRIPTION_BILLING_DRIVER` (migracija 000076, Stripe adapter, idempotentan webhook, plan samo iz potvrđenog callbacka); nije probano naspram živog Stripe naloga; Monri recurring nije implementiran (treća strana).
+- [~] X24 Segmentirane usluge (T-04, jak model) | 6-8 | K | jedna rezervacija, više segmenata s resursima
+  - Stanje (grana competitive-parity-code): ADR `docs/architecture/adr/T-0001-passive-phases-variants-group-multiresource.md` (nije implementirano u jezgru, rizik booking transakcije).
 - [ ] X25 Marketplace SEO (imenik, structured data, sitemap) | 3-5 | K | indeksirani profili
 - [ ] X26 Z8 Zajednički Billing/Fiscalization paket (tek kad prva jurisdikcija ide u produkciju) | 3-5 | K | ispravke bez cherry-picka

@@ -15,6 +15,9 @@ use App\Domain\Billing\Gateway\OnlinePaymentService;
 use App\Domain\Billing\InvoiceService;
 use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Billing\PriceItemService;
+use App\Domain\Billing\Refunds\FakeRefundGateway;
+use App\Domain\Billing\Refunds\RefundFailedException;
+use App\Domain\Billing\Refunds\RefundGatewaySelector;
 use App\Domain\Billing\SubscriptionService;
 use App\Domain\Scheduling\AppointmentLifecycleService;
 use App\Domain\Scheduling\CancellationService;
@@ -24,6 +27,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\DepositStatus;
 use App\Enums\DepositType;
 use App\Enums\InvoiceStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Practice\Resources\AppointmentDeposits\AppointmentDepositResource;
 use App\Filament\Practice\Resources\AppointmentDeposits\Pages\ListAppointmentDeposits;
@@ -32,6 +36,7 @@ use App\Livewire\Public\BookAppointment;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\Invoice;
+use App\Models\Location;
 use App\Models\PatientIdentity;
 use App\Models\Payment;
 use App\Models\ProviderBusyInterval;
@@ -249,6 +254,52 @@ final class DepositTest extends TestCase
 
         $this->expectException(InvalidDepositTransitionException::class);
         app(DepositService::class)->confirmManualRefund($deposit);
+    }
+
+    public function test_refund_gateway_refunds_automatically_and_failure_keeps_refund_pending(): void
+    {
+        $fake = new FakeRefundGateway;
+        app(RefundGatewaySelector::class)->override($fake);
+        $practice = $this->depositPractice();
+        $practice['location']->forceFill(['patient_cancel_notice_hours' => 1])->save();
+        [, , $appointment] = $this->heldWithCheckout($practice, pay: true);
+        app(TenantContext::class)->set($practice['organization']->id);
+        app(CancellationService::class)->cancel($appointment, 'patient_request', false);
+        $deposit = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->sole();
+
+        $this->assertSame(DepositStatus::Refunded, $deposit->status);
+        $this->assertSame(PaymentStatus::Refunded, Payment::query()->findOrFail($deposit->payment_id)->status);
+        $this->assertCount(1, $fake->calls);
+        $this->assertSame('20.00', $fake->calls[0]['amount']);
+
+        // Provajder odbija ili je nedostupan: depozit ostaje na rucnom povratu, uplata se ne dira.
+        foreach ([new FakeRefundGateway(accept: false), new FakeRefundGateway(throw: true)] as $failing) {
+            app(RefundGatewaySelector::class)->override($failing);
+            [, , $second] = $this->heldWithCheckout($this->depositPractice(), pay: true);
+            app(TenantContext::class)->set($second->organization_id);
+            Location::query()->whereKey($second->location_id)->update(['patient_cancel_notice_hours' => 1]);
+            app(CancellationService::class)->cancel($second->refresh(), 'patient_request', false);
+            $pending = AppointmentDeposit::query()->where('appointment_id', $second->id)->sole();
+            $this->assertSame(DepositStatus::RefundPending, $pending->status);
+            $this->assertSame(PaymentStatus::Completed, Payment::query()->findOrFail($pending->payment_id)->status);
+        }
+
+        app(RefundGatewaySelector::class)->override(null);
+    }
+
+    public function test_refund_selector_is_off_by_default_and_real_adapters_never_fake_success(): void
+    {
+        $payment = new Payment(['method' => PaymentMethod::Card]);
+
+        $this->assertNull((new RefundGatewaySelector)->for($payment), 'bez drivera povrat je rucni');
+
+        config(['payments.refunds.driver' => 'monri']);
+        $cardPayment = new Payment(['method' => PaymentMethod::Card]);
+        $monri = (new RefundGatewaySelector)->for($cardPayment);
+        $this->assertNotNull($monri);
+        $this->assertSame('monri', $monri->identifier());
+        $this->expectException(RefundFailedException::class);
+        $monri->refund($cardPayment, '20.00');
     }
 
     public function test_no_show_forfeits_the_deposit(): void

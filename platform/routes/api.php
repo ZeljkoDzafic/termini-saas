@@ -3,6 +3,7 @@
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\Webhooks\InfobipDeliveryReportController;
+use App\Http\Controllers\Webhooks\SubscriptionWebhookController;
 use App\Http\Controllers\Webhooks\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\ViberWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,11 @@ require __DIR__.'/staff.php';
 Route::post('/webhooks/payments/{gateway}', PaymentCallbackController::class)
     ->middleware('throttle:120,1')
     ->name('payments.callback');
+
+// Naplata pretplate (spec 004 X23): potpisan webhook provajdera; iskljuceno (404) dok nije podesen driver.
+Route::post('/webhooks/subscriptions/{provider}', SubscriptionWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.subscriptions');
 
 // Messaging opt-in webhookovi — NEAUTENTIKOVANI vanjski POST, isti razlozi kao payments callback
 // (api.php a ne web.php: CSRF bi odbio vanjski POST sa 419). Autentikacija je platformska i

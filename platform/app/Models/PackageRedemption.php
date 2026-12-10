@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $balance_after
  * @property string|null $invoice_id
  * @property string|null $payment_id
+ * @property string|null $appointment_id
  * @property string|null $note
  * @property string|null $created_by_user_id
  * @property CarbonImmutable $created_at
@@ -41,7 +42,7 @@ class PackageRedemption extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'client_package_id', 'type', 'sessions', 'balance_after', 'invoice_id', 'payment_id', 'note', 'created_by_user_id'];
+    protected $fillable = ['organization_id', 'client_package_id', 'type', 'sessions', 'balance_after', 'invoice_id', 'payment_id', 'appointment_id', 'note', 'created_by_user_id'];
 
     protected function casts(): array
     {

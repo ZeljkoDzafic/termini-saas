@@ -539,10 +539,13 @@ CREATE TABLE appointments (
   -- Migracija 0001_01_01_000045: odakle je termin stigao (kratki link i UTM kopija u trenutku rezervacije).
   booking_link_id uuid REFERENCES booking_links(id) ON DELETE SET NULL,
   utm jsonb,
+  -- Migracija 0001_01_01_000072: paket iz kojeg je termin rezervisan (NULL = placa se redovno).
+  client_package_id uuid REFERENCES client_packages(id),
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
 CREATE INDEX appointments_booking_link_idx ON appointments (booking_link_id) WHERE booking_link_id IS NOT NULL;
+CREATE INDEX appointments_client_package_idx ON appointments (client_package_id) WHERE client_package_id IS NOT NULL;
 
 
 CREATE TABLE appointment_resources (
@@ -809,6 +812,64 @@ CREATE TABLE preset_forms (
   definition jsonb NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (organization_id, preset_key, form_key)
+);
+
+-- Migracija 0001_01_01_000071: predlosci poklon bonova (spec 005 O05).
+CREATE TABLE voucher_templates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
+  amount numeric(10,2) NOT NULL CHECK (amount > 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  validity_days integer CHECK (validity_days IS NULL OR validity_days BETWEEN 1 AND 3650),
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX voucher_templates_preset_key_idx ON voucher_templates (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+
+-- Migracija 0001_01_01_000073 (spec 004 X15): saglasnosti uz samoprijavu, verzionisane i opozive.
+CREATE TABLE intake_consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_intake_id uuid NOT NULL REFERENCES patient_intakes(id),
+  patient_identity_id uuid REFERENCES patient_identities(id),
+  scope text NOT NULL CHECK (scope ~ '^[a-z][a-z0-9_]{1,39}$'),
+  consent_version text NOT NULL CHECK (char_length(consent_version) BETWEEN 1 AND 40),
+  text_sha256 char(64) NOT NULL,
+  locale varchar(8) NOT NULL,
+  granted_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz,
+  revoked_reason text CHECK (revoked_reason IS NULL OR char_length(revoked_reason) <= 300),
+  revoked_by_user_id uuid REFERENCES users(id),
+  UNIQUE (patient_intake_id, scope)
+);
+CREATE INDEX intake_consents_org_idx ON intake_consents (organization_id, scope, granted_at);
+
+-- Migracija 0001_01_01_000074 (spec 004 X14): provizije osoblja po usluzi i/ili osoblju.
+CREATE TABLE commission_rules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  provider_id uuid REFERENCES providers(id),
+  service_id uuid REFERENCES services(id),
+  type text NOT NULL CHECK (type IN ('percent', 'fixed')),
+  value numeric(10,2) NOT NULL CHECK (value >= 0),
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (type <> 'percent' OR value <= 100)
+);
+CREATE UNIQUE INDEX commission_rules_scope_idx ON commission_rules (organization_id, COALESCE(provider_id, '00000000-0000-0000-0000-000000000000'::uuid), COALESCE(service_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE active;
+
+-- Migracija 0001_01_01_000075 (spec 004 X21): uredjaji osoblja za push; vezano za korisnika, nije tenant tabela.
+CREATE TABLE staff_devices (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id),
+  platform text NOT NULL CHECK (platform IN ('android', 'ios')),
+  token_hash char(64) NOT NULL,
+  token_enc text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_seen_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, token_hash)
 );
 
 -- ============================================================
@@ -1146,8 +1207,10 @@ CREATE TABLE package_redemptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
   client_package_id uuid NOT NULL REFERENCES client_packages(id),
-  type text NOT NULL CHECK (type IN ('sale', 'redeem', 'restore', 'expire', 'cancel')),
-  sessions integer NOT NULL CHECK (sessions <> 0),
+  type text NOT NULL CHECK (type IN ('sale', 'redeem', 'restore', 'expire', 'cancel', 'reserve', 'release', 'settle')),
+  -- Migracija 0001_01_01_000072: reserve/release/settle vezuju zapis za termin; settle ima 0 termina.
+  sessions integer NOT NULL CHECK (sessions <> 0 OR type = 'settle'),
+  appointment_id uuid REFERENCES appointments(id),
   balance_after integer NOT NULL CHECK (balance_after >= 0),
   invoice_id uuid REFERENCES invoices(id),
   payment_id uuid REFERENCES payments(id),
@@ -1215,7 +1278,23 @@ CREATE TABLE subscriptions (
   seats integer NOT NULL DEFAULT 1,
   current_period tstzrange,
   created_at timestamptz NOT NULL DEFAULT now(),
+  -- Migracija 0001_01_01_000076: veza sa pretplatom kod provajdera naplate.
+  provider text,
+  provider_reference text,
   CHECK (current_period IS NULL OR lower(current_period) < upper(current_period))
+);
+CREATE UNIQUE INDEX subscriptions_provider_ref_idx ON subscriptions (provider, provider_reference) WHERE provider_reference IS NOT NULL;
+
+-- Migracija 0001_01_01_000076 (spec 004 X23): obradjeni webhookovi naplate pretplate (idempotentnost).
+CREATE TABLE subscription_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  subscription_id uuid REFERENCES subscriptions(id),
+  provider text NOT NULL,
+  provider_event_id text NOT NULL,
+  type text NOT NULL,
+  outcome text NOT NULL,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_event_id)
 );
 
 
@@ -1753,6 +1832,14 @@ CREATE POLICY tenant_isolation ON reviews
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 CREATE POLICY published_public_read ON reviews FOR SELECT USING (status = 'published');
+-- Migracija 0001_01_01_000070: namjerne cross-tenant rute (platform moderacija, klijentski portal).
+CREATE POLICY platform_admin_access ON reviews
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+CREATE POLICY patient_own_read ON reviews FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON waitlist_entries FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
 
 ALTER TABLE custom_presets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE custom_presets FORCE ROW LEVEL SECURITY;
@@ -1769,6 +1856,24 @@ CREATE POLICY tenant_isolation ON preset_applications
 ALTER TABLE preset_forms ENABLE ROW LEVEL SECURITY;
 ALTER TABLE preset_forms FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON preset_forms
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE voucher_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE voucher_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON voucher_templates
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE intake_consents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE intake_consents FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON intake_consents
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON commission_rules
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

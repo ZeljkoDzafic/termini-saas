@@ -16,6 +16,7 @@ enum PresetSection: string
     case Packages = 'packages';
     case Tags = 'tags';
     case Forms = 'forms';
+    case Vouchers = 'vouchers';
 
     /**
      * @return list<string>

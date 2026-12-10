@@ -29,6 +29,21 @@ return [
      * `recipient_description`). Nikad ne smije sadržavati naziv usluge, dijagnozu ni bilo šta
      * kliničko — samo brend i referenca plaćanja (Ustav §7).
      */
+    /*
+     * Javna stranica uplate depozita (`/depozit/{organizacija}/{termin}`, potpisan link). Iskljucena
+     * dok se eksplicitno ne ukljuci; i kad je ukljucena, uplata se nudi samo uz upotrebljiv provajder.
+     */
+    'deposit_page_enabled' => (bool) env('PAYMENTS_DEPOSIT_PAGE_ENABLED', false),
+
+    /*
+     * Povrat uplate kroz provajdera (App\Domain\Billing\Refunds). Prazno = iskljuceno: povrat depozita
+     * ostaje `refund_pending` i biznis ga vraca rucno. Vrijednosti: `monri`, `skrill`, `fake` (samo van
+     * produkcije). Adapteri za Monri i Skrill cekaju potvrdu API dokumentacije (vidi klase).
+     */
+    'refunds' => [
+        'driver' => env('PAYMENTS_REFUND_DRIVER'),
+    ],
+
     'brand_name' => env('PAYMENTS_BRAND_NAME', 'Termini'),
 
     'urls' => [

@@ -27,7 +27,7 @@ limit podigne; pregled sam radi nad već merge-ovanim kodom.
 | `waitlist_entries` i `reviews` bez RLS politike (izolaciju drži samo Eloquent scope) | `platform/database/migrations/0001_01_01_000053_enable_rls_waitlist_entries_and_reviews.php`, `platform/db/schema.sql` | P1 | ispravljeno; test `tests/Feature/Authorization/WaitlistReviewsRlsTest.php` (pada bez migracije, prolazi s njom) |
 | PHPStan: prijavljeno 8 grešaka u `database/seeders/DemoSeeder.php` | `platform/database/seeders/DemoSeeder.php` | P2 | nije reprodukovano na `origin/main` (`1f074ce`): PHPStan level max prolazi bez grešaka (migrirana baza i bez baze). Vjerovatno stariji lokalni checkout prije commita `99004c0`; nije mijenjano |
 | PHPStan: neupareni `@phpstan-ignore method.notFound` | `platform/tests/Feature/Filament/PracticePatientOverviewTest.php:91` | P3 | ispravljeno (ignore uklonjen); level max zelen |
-| `SystemStatus::growth()` MRR za planove `pro` i `business` je 0 (plan kod `pro` naspram ključ cijene `practice`) | `platform/app/Domain/Platform/SystemStatus.php` | P2 | NIJE ispravljeno, zabilježeno u `docs/product/OPEN-DECISIONS.md` (dodir cjenovne logike) |
+| `SystemStatus::growth()` MRR za planove `pro` i `business` je 0 (plan kod `pro` naspram ključ cijene `practice`) | `platform/app/Domain/Platform/SystemStatus.php` | P2 | ispravljeno kroz `PlanCatalog::monthlyPrice()`; test `tests/Feature/Platform/SystemStatusMrrTest.php` |
 
 ## Napomene i ograničenja
 
@@ -36,3 +36,7 @@ limit podigne; pregled sam radi nad već merge-ovanim kodom.
   (`Filament/Platform/Resources/Reviews/ReviewResource`, `Livewire/Patient/PatientPortal`) trebaju provjeru na stagingu pod
   ne-privilegovanom DB ulogom: lokalni testovi rade kao superuser koji zaobilazi RLS, pa to nije potvrđeno.
 - Drift `db/schema.sql` naspram migracija (CI job `database`) nije pokrenut lokalno; DDL je ručno održan u skladu s ranijim blokovima.
+
+## Dopuna (grana competitive-parity-code)
+
+- Cross-tenant putevi za recenzije i liste čekanja pod ne-privilegovanom ulogom riješeni kroz migraciju 000070 (`CrossTenantAccess`, `PlatformAdminRlsContext`), test pod `SET ROLE`; vidi `docs/product/RLS-COVERAGE.md`. Stvarni staging još nije provjeren.

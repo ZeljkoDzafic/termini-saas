@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Domain\Identity\PatientApiTokenService;
+use App\Http\Controllers\Api\Staff\StaffAppointmentActionController;
+use App\Http\Controllers\Api\Staff\StaffBlockController;
+use App\Http\Controllers\Api\Staff\StaffDeviceController;
 use App\Http\Controllers\Api\Staff\StaffEngagementController;
 use App\Http\Controllers\Api\Staff\StaffPatientController;
 use App\Http\Controllers\Api\Staff\StaffPhotoController;
@@ -41,6 +44,9 @@ Route::middleware(['auth:sanctum', 'abilities:'.PatientApiTokenService::ABILITY_
         // Bez ResolveApiTenant: klijent ovo zove PRVI, prije nego zna koje organizacije postoje
         // za njega. Kontroler sam filtrira po aktivnim clanstvima.
         Route::get('/engagements', StaffEngagementController::class)->name('engagements');
+        // Push token uredjaja: vezan za korisnika (ne za organizaciju); iza `mobile.push_enabled`.
+        Route::post('/devices', [StaffDeviceController::class, 'store'])->middleware('throttle:30,1')->name('devices.store');
+        Route::delete('/devices', [StaffDeviceController::class, 'destroy'])->name('devices.destroy');
 
         Route::middleware(ResolveApiTenant::class)->group(function (): void {
             Route::get('/patients', [StaffPatientController::class, 'index'])->name('patients.index');
@@ -48,5 +54,10 @@ Route::middleware(['auth:sanctum', 'abilities:'.PatientApiTokenService::ABILITY_
             Route::post('/patients/{record}/photos', StaffPhotoController::class)->middleware('throttle:30,1')->name('patients.photos');
             Route::get('/locations', [StaffScheduleController::class, 'locations'])->name('locations');
             Route::get('/appointments', [StaffScheduleController::class, 'appointments'])->name('appointments');
+            // Spec 004 X21: akcije iz mobilne aplikacije (iste policy i servisi kao panel).
+            Route::post('/appointments/{appointment}/confirm', [StaffAppointmentActionController::class, 'confirm'])->whereUuid('appointment')->middleware('throttle:60,1')->name('appointments.confirm');
+            Route::post('/appointments/{appointment}/cancel', [StaffAppointmentActionController::class, 'cancel'])->whereUuid('appointment')->middleware('throttle:60,1')->name('appointments.cancel');
+            Route::get('/blocks', [StaffBlockController::class, 'index'])->name('blocks.index');
+            Route::post('/blocks', [StaffBlockController::class, 'store'])->middleware('throttle:30,1')->name('blocks.store');
         });
     });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Filament\Shared\Pages\Profile;
+use App\Http\Middleware\PlatformAdminRlsContext;
 use App\Http\Middleware\SetUiLocale;
 use App\Models\User;
 use App\Support\Branding\BrandPalette;
@@ -94,6 +95,7 @@ final class PlatformPanelProvider extends PanelProvider
             // Persistent: Livewire `/livewire/update` zahtjevi ponovo provjeravaju prijavu.
             ->authMiddleware([
                 Authenticate::class,
+                PlatformAdminRlsContext::class,
             ], isPersistent: true);
     }
 

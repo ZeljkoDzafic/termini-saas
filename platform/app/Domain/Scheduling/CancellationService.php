@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Billing\Packages\PackageReservations;
 use App\Enums\AppointmentStatus;
 use App\Events\AppointmentCancelled;
 use App\Models\Appointment;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class CancellationService
 {
-    public function __construct(private readonly WaitlistService $waitlist, private readonly ?WaitlistOfferService $offers = null) {}
+    public function __construct(private readonly WaitlistService $waitlist, private readonly ?WaitlistOfferService $offers = null, private readonly ?PackageReservations $packages = null) {}
 
     public function cancel(Appointment $appointment, string $reason = 'patient_request', bool $offerToWaitlist = true): ?WaitlistEntry
     {
@@ -40,6 +41,9 @@ final class CancellationService
                 ->where('appointment_id', $appointment->id)
                 ->where('active', true)
                 ->update(['active' => false]);
+
+            // Termin rezervisan iz paketa se vraca u paket (spec 004 X19).
+            ($this->packages ?? app(PackageReservations::class))->releaseFor($appointment);
         });
 
         event(new AppointmentCancelled((string) $appointment->id, $reason));

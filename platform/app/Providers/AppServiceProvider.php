@@ -7,6 +7,8 @@ use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
+use App\Domain\Billing\Refunds\RefundGatewaySelector;
+use App\Domain\Billing\Subscriptions\SubscriptionGatewaySelector;
 use App\Domain\CalendarSync\ExternalCalendar;
 use App\Domain\CalendarSync\GoogleCalendarAdapter;
 use App\Domain\Directory\Contracts\OpenNowResolver;
@@ -28,6 +30,7 @@ use App\Models\AccessAuditLog;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\ClientPackage;
+use App\Models\CommissionRule;
 use App\Models\ConsentGrant;
 use App\Models\Document;
 use App\Models\Guardianship;
@@ -59,6 +62,7 @@ use App\Policies\AccessAuditLogPolicy;
 use App\Policies\AppointmentDepositPolicy;
 use App\Policies\AppointmentPolicy;
 use App\Policies\ClientPackagePolicy;
+use App\Policies\CommissionRulePolicy;
 use App\Policies\ConsentGrantPolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\GuardianshipPolicy;
@@ -124,6 +128,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(RefundGatewaySelector::class);
+        $this->app->singleton(SubscriptionGatewaySelector::class);
         $this->app->bind(ClamAvScanner::class, fn (): ClamAvScanner => ClamAvScanner::fromConfig());
 
         // ZADATAK 5 (Availability <-> Directory spajanje): AvailabilityOpenNowResolver postaje
@@ -294,6 +300,7 @@ class AppServiceProvider extends ServiceProvider
         // T-09: ponuda i prodaja paketa te izdavanje/iskoristenje bonova (stanje, rok, status) se
         // audituju; dnevnici package_redemptions/voucher_transactions su dodatno append-only u bazi.
         ServicePackage::observe(ChangeAuditObserver::class);
+        CommissionRule::observe(ChangeAuditObserver::class);
         ClientPackage::observe(ChangeAuditObserver::class);
         Voucher::observe(ChangeAuditObserver::class);
 
@@ -324,6 +331,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Subscription::class, SubscriptionPolicy::class);
         Gate::policy(AppointmentDeposit::class, AppointmentDepositPolicy::class);
         Gate::policy(ServicePackage::class, ServicePackagePolicy::class);
+        Gate::policy(CommissionRule::class, CommissionRulePolicy::class);
         Gate::policy(ClientPackage::class, ClientPackagePolicy::class);
         Gate::policy(Voucher::class, VoucherPolicy::class);
         Gate::policy(ProviderEngagement::class, ProviderEngagementPolicy::class);
