@@ -9,6 +9,7 @@ use App\Domain\Billing\Vouchers\VoucherException;
 use App\Domain\Billing\Vouchers\VoucherService;
 use App\Filament\Practice\Resources\Vouchers\VoucherResource;
 use App\Filament\Practice\Support\PracticeLang;
+use App\Models\VoucherTemplate;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -17,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Utilities\Set;
 
 class ListVouchers extends ListRecords
 {
@@ -30,6 +32,22 @@ class ListVouchers extends ListRecords
                 ->icon('heroicon-o-plus')
                 ->authorize(fn (): bool => VoucherResource::canCreate())
                 ->schema([
+                    Select::make('template_id')
+                        ->label(PracticeLang::t('vtpl.voucher_template'))
+                        ->options(fn (): array => VoucherTemplate::query()->where('active', true)->orderBy('amount')->pluck('name', 'id')->all())
+                        ->live()
+                        ->afterStateUpdated(function (mixed $state, Set $set): void {
+                            $template = is_string($state) ? VoucherTemplate::query()->whereKey($state)->first() : null;
+
+                            if ($template instanceof VoucherTemplate) {
+                                $set('amount', $template->amount);
+                                $set('currency', $template->currency);
+
+                                if ($template->validity_days !== null) {
+                                    $set('expires_on', now()->addDays($template->validity_days)->toDateString());
+                                }
+                            }
+                        }),
                     TextInput::make('amount')->label(PracticeLang::t('practice.vouchers.fields.amount'))->numeric()->minValue(0.01)->step('0.01')->required(),
                     Select::make('currency')->label(PracticeLang::t('practice.vouchers.fields.currency'))->options(['BAM' => 'KM', 'EUR' => 'EUR', 'RSD' => 'RSD', 'MKD' => 'MKD'])->default('BAM')->required(),
                     DatePicker::make('expires_on')->label(PracticeLang::t('practice.vouchers.fields.expires_at'))->native(false)->displayFormat('d.m.Y')->minDate(now()->addDay()),

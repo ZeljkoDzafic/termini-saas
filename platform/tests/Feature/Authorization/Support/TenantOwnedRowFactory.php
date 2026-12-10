@@ -60,6 +60,7 @@ use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
 use App\Models\Voucher;
+use App\Models\VoucherTemplate;
 use App\Models\VoucherTransaction;
 use App\Models\WaitlistEntry;
 use App\Support\Database\Values\TimeRange;
@@ -330,6 +331,11 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'preset_key' => 'general',
                 'applied_at' => now(),
+            ]),
+            VoucherTemplate::class => VoucherTemplate::create([
+                'organization_id' => $organizationId,
+                'name' => 'Bon 50',
+                'amount' => '50.00',
             ]),
             PresetForm::class => PresetForm::create([
                 'organization_id' => $organizationId,

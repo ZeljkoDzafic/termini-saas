@@ -811,6 +811,20 @@ CREATE TABLE preset_forms (
   UNIQUE (organization_id, preset_key, form_key)
 );
 
+-- Migracija 0001_01_01_000071: predlosci poklon bonova (spec 005 O05).
+CREATE TABLE voucher_templates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
+  amount numeric(10,2) NOT NULL CHECK (amount > 0),
+  currency char(3) NOT NULL DEFAULT 'BAM',
+  validity_days integer CHECK (validity_days IS NULL OR validity_days BETWEEN 1 AND 3650),
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX voucher_templates_preset_key_idx ON voucher_templates (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+
 -- ============================================================
 -- 07 Dijeljenje i saglasnost
 -- ============================================================
@@ -1777,6 +1791,12 @@ CREATE POLICY tenant_isolation ON preset_applications
 ALTER TABLE preset_forms ENABLE ROW LEVEL SECURITY;
 ALTER TABLE preset_forms FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON preset_forms
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE voucher_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE voucher_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON voucher_templates
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

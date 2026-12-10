@@ -32,6 +32,7 @@ return [
         'terminology_patient' => 'Термин: пацент',
         'services_count' => ':count услуга',
         'vouchers_hint' => 'Предложени износи поклон бонова: :amounts',
+        'voucher_template_name' => 'Поклон бон :amount',
         'applied_before' => 'Већ примењено раније',
         'custom_heading' => 'Моји пресетови',
         'custom_none' => 'Још немате властитих пресета.',
@@ -69,6 +70,7 @@ return [
         'packages' => 'Пакети',
         'tags' => 'Ознаке клијената',
         'forms' => 'Обрасци и поља',
+        'vouchers' => 'Поклон бонови (предлошци)',
     ],
     'rules' => [
         'booking_rules' => 'Правила резервације',

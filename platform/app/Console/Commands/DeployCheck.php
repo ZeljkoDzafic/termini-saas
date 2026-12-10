@@ -71,6 +71,7 @@ final class DeployCheck extends Command
         'reviews',
         'service_packages',
         'staff_invitations',
+        'voucher_templates',
         'voucher_transactions',
         'vouchers',
         'waitlist_entries',

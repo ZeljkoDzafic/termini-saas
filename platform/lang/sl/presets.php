@@ -32,6 +32,7 @@ return [
         'terminology_patient' => 'Izraz: pacijent',
         'services_count' => ':count storitev',
         'vouchers_hint' => 'Predlagani zneski darilnih bonov: :amounts',
+        'voucher_template_name' => 'Darilni bon :amount',
         'applied_before' => 'Že uporabljeno',
         'custom_heading' => 'Moje predloge',
         'custom_none' => 'Še nimate lastnih predlog.',
@@ -69,6 +70,7 @@ return [
         'packages' => 'Paketi',
         'tags' => 'Oznake strank',
         'forms' => 'Obrazci in polja',
+        'vouchers' => 'Darilni boni (predloge)',
     ],
     'rules' => [
         'booking_rules' => 'Pravila rezervacij',

@@ -28,5 +28,5 @@ return [
     'health_allowed' => ['physio', 'massage_spa', 'tattoo'],
 
     // Podrazumijevane sekcije pri samoprijavi biznisa (vlasnik ih kasnije moze dopuniti).
-    'signup_sections' => ['services', 'resources', 'rules', 'messages', 'tags', 'forms', 'packages'],
+    'signup_sections' => ['services', 'resources', 'rules', 'messages', 'tags', 'forms', 'packages', 'vouchers'],
 ];
