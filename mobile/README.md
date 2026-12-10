@@ -1,4 +1,4 @@
-# Termini Biznis (mobilna aplikacija za vlasnike i osoblje)
+# NađiTermin Biznis (mobilna aplikacija za vlasnike i osoblje)
 
 Flutter aplikacija (Material 3, svijetla i tamna tema) za rad sa Laravel API-jem osoblja
 (`/api/staff/*`, Sanctum). applicationId / bundle id: `app.termini.business`.

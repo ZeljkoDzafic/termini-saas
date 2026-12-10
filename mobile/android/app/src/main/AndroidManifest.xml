@@ -2,7 +2,7 @@
     <!-- Jedina permisija: mrezni pristup API-ju (HTTPS). Push/kamera/lokacija nisu potrebni. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Termini Biznis"
+        android:label="NađiTermin Biznis"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

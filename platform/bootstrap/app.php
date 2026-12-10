@@ -42,6 +42,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // eksplicitna CIDR lista.
         $middleware->trustProxies(at: '*');
 
+        // Host header se prihvata samo za domen iz APP_URL (nadjitermin.com) i www; u ostalim okruzenjima (local, testing)
+        // lista je prazna = bez ogranicenja. Sprjecava lazne linkove za reset/potvrdu iz podmetnutog Host zaglavlja.
+        $middleware->trustHosts(at: static function (): array {
+            if (! app()->isProduction()) {
+                return [];
+            }
+
+            $host = parse_url((string) config('app.url'), PHP_URL_HOST);
+
+            return is_string($host) && $host !== '' ? [preg_quote($host, '/'), preg_quote('www.'.$host, '/')] : [];
+        }, subdomains: false);
+
         // Laravelov `auth` middleware neprijavljenog korisnika salje na `route('login')` — ruta
         // tog IMENA ovdje ne postoji (pacijentska prijava se zove `patient.login-page`, osoblje
         // ide kroz Filament). Bez ovoga svaki neprijavljen pogodak na /pacijent baca

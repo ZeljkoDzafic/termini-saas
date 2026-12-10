@@ -1,6 +1,13 @@
 @import "tailwindcss";
-/* Inter (self-hosted, @fontsource) samo kao rezerva za Windows/Android — Apple uredjaji dobijaju
-   SF Pro iz sistemskog stacka i ovaj fajl nikad ne preuzimaju (font se ucitava tek kad se koristi). */
+/*
+ * NadjiTermin tipografija, self-hostovana (@fontsource, bez Google Fonts CDN-a zbog GDPR-a):
+ *  - Bricolage Grotesque: izrazajan zaobljen display (naslovi, sati termina, wordmark)
+ *  - DM Sans: cist sans za tijelo teksta
+ *  - Inter: samo rezerva za cirilicu (sr-Cyrl, mk) koju prva dva fonta ne pokrivaju
+ * Fontovi se preuzimaju samo kad ih stranica koristi (unicode-range po podskupu).
+ */
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/dm-sans/opsz.css";
 @import "@fontsource-variable/inter/opsz.css";
 
 /*
@@ -21,7 +28,8 @@
 @theme {
     /* Isti stack kao Filament paneli (panel.css --dh-font): javni sajt i aplikacija izgledaju kao
        jedan proizvod. SF Pro na Apple uredjajima, self-hostovani Inter svuda drugdje. */
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", Roboto, sans-serif;
+    --font-sans: "DM Sans Variable", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Bricolage Grotesque Variable", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
     /* Indigo — primarna */
     --color-brand-50: #f4f4fe;
@@ -47,6 +55,11 @@
     --color-accent-700: #9a3b23;
     --color-accent-800: #7e3220;
     --color-accent-900: #66291c;
+
+    /* Oblik: velike pilule i zaobljeni blokovi. */
+    --radius-slot: 1rem;
+    --radius-block: 1.75rem;
+    --shadow-pop: 0 14px 34px -14px rgba(29, 29, 74, .38);
 
     /* Topla neutralna podloga stranice. */
     --color-canvas-50: #fcfbf9;
@@ -81,6 +94,7 @@
  */
 @layer base {
     html {
+        font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
@@ -117,8 +131,10 @@
         outline-offset: 2px;
     }
 
-    h1, h2 {
-        letter-spacing: -0.025em;
+    h1, h2, h3 {
+        font-family: var(--font-display);
+        font-optical-sizing: auto;
+        letter-spacing: -0.02em;
         text-wrap: balance;
     }
 
@@ -182,7 +198,7 @@
     }
 
     .bg-white { background-color: var(--dh-surface); }
-    .bg-white\/75, .bg-white\/95 { background-color: color-mix(in srgb, var(--dh-surface) 78%, transparent); }
+    .bg-white\/75, .bg-white\/80, .bg-white\/90, .bg-white\/95 { background-color: color-mix(in srgb, var(--dh-surface) 78%, transparent); }
     .bg-brand-50 { background-color: #1f1f3d; }
     .bg-brand-100 { background-color: #272750; }
     .ring-brand-100 { --tw-ring-color: #34347a; }
@@ -205,4 +221,175 @@
 @keyframes dh-pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.55; }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────────────────────
+ * NadjiTermin komponente: vremenski slotovi, kategorije, kartice biznisa, CTA.
+ * Slot (zaobljena pilula sa satom) je glavni graficki motiv; sve ostalo se gradi oko njega.
+ * ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Obojene plocice djelatnosti. Boje se mijenjaju samo preko --tile-bg/--tile-fg (AA kontrast, vidi
+   docs/design/DESIGN-SYSTEM.md); ikona i tekst nasljedjuju --tile-fg. */
+.nt-tile {
+    --tile-bg: #ebe7e0;
+    --tile-fg: #3a3733;
+    --tile-chip: rgba(255, 255, 255, .6);
+    position: relative;
+    display: flex;
+    min-height: 8.5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    overflow: hidden;
+    border-radius: var(--radius-block);
+    background: var(--tile-bg);
+    color: var(--tile-fg);
+    padding: 1.1rem 1.25rem 1.2rem;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.05rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s;
+}
+.nt-tile:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: var(--shadow-pop); }
+.nt-tile__icon {
+    display: flex; height: 3rem; width: 3rem; align-items: center; justify-content: center;
+    border-radius: 999px; background: var(--tile-chip);
+}
+.nt-tile::after { /* pilula-slot kao dekor u uglu */
+    content: ""; position: absolute; right: -1.1rem; top: .9rem; height: 1.6rem; width: 4.2rem;
+    border-radius: 999px; background: var(--tile-chip); transform: rotate(-12deg);
+}
+.nt-tile[data-cat="salon"]       { --tile-bg: #ffe0d6; --tile-fg: #8a2a12; }
+.nt-tile[data-cat="nails"]       { --tile-bg: #f5ddfb; --tile-fg: #6a1e86; }
+.nt-tile[data-cat="physio"]      { --tile-bg: #cdeee6; --tile-fg: #0b5446; }
+.nt-tile[data-cat="massage_spa"] { --tile-bg: #dcecc6; --tile-fg: #38541a; }
+.nt-tile[data-cat="tattoo"]      { --tile-bg: #2a2740; --tile-fg: #f1ecff; --tile-chip: rgba(255, 255, 255, .12); }
+.nt-tile[data-cat="fitness"]     { --tile-bg: #ffe9a8; --tile-fg: #5f4100; }
+.nt-tile[data-cat="pet_grooming"]{ --tile-bg: #d3e8fb; --tile-fg: #124a7c; }
+.nt-tile[data-cat="tutor"]       { --tile-bg: #dcdcfb; --tile-fg: #2c2c74; }
+.nt-tile[data-cat="general"]     { --tile-bg: #ebe7e0; --tile-fg: #3a3733; }
+
+/* Birac djelatnosti (radio kartice u samoprijavi): ista plocica, stanje preko :has(:checked). */
+.nt-tile-pick { cursor: pointer; min-height: 6.5rem; padding: .9rem 1rem; gap: .75rem; font-size: .95rem; box-shadow: inset 0 0 0 2px transparent; }
+.nt-tile-pick:has(:checked) { box-shadow: inset 0 0 0 3px var(--tile-fg); }
+.nt-tile-pick:has(:focus-visible) { outline: 3px solid var(--color-brand-500); outline-offset: 3px; }
+.nt-tile-pick::after { display: none; }
+.nt-tile-pick:has(:checked)::before {
+    content: ""; position: absolute; right: .8rem; top: .8rem; height: 1.4rem; width: 1.4rem; border-radius: 999px;
+    background: var(--tile-fg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 70% no-repeat;
+    animation: nt-pop .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+/* Slot: zaobljena pilula sa satom. Odabir = indigo ispuna uz kratak "pop". */
+.nt-slot {
+    display: inline-flex; min-height: 2.75rem; min-width: 4.5rem; align-items: center; justify-content: center;
+    border-radius: 999px; padding: 0 1.1rem; cursor: pointer;
+    background: var(--color-white); color: var(--color-brand-900);
+    box-shadow: inset 0 0 0 1.5px var(--color-brand-200);
+    font-family: var(--font-display); font-weight: 650; font-size: 1.02rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+    transition: background-color .18s, color .18s, box-shadow .18s, transform .18s;
+}
+.nt-slot:hover { box-shadow: inset 0 0 0 2px var(--color-brand-500); }
+.nt-slot:active { transform: scale(.94); }
+.nt-slot[aria-pressed="true"], .nt-slot[aria-checked="true"], .nt-slot.is-selected {
+    background: var(--color-brand-600); color: #fff; box-shadow: 0 10px 22px -10px rgba(91, 91, 214, .8);
+    animation: nt-pop .32s cubic-bezier(.3, 1.6, .5, 1);
+}
+.nt-slot[disabled], .nt-slot.is-taken { cursor: not-allowed; background: transparent; color: var(--color-stone-500); box-shadow: inset 0 0 0 1.5px var(--color-stone-200); text-decoration: line-through; }
+.nt-slot:focus-visible { outline: 3px solid var(--color-accent-500); outline-offset: 3px; }
+.nt-slot--accent { background: var(--color-accent-100); color: var(--color-accent-700); box-shadow: none; }
+
+@keyframes nt-pop {
+    0% { transform: scale(.88); }
+    60% { transform: scale(1.07); }
+    100% { transform: scale(1); }
+}
+
+/* Jak CTA "Zakazi": koralna pilula. Bijeli tekst na accent-600 (#b9482a) = 5.2:1. */
+.nt-cta {
+    display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: .5rem;
+    border-radius: 999px; padding: 0 1.6rem; background: var(--color-accent-600); color: #fff;
+    font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: -.005em;
+    box-shadow: 0 12px 24px -12px rgba(185, 72, 42, .75);
+    transition: transform .18s cubic-bezier(.3, 1.5, .5, 1), background-color .18s, box-shadow .18s;
+}
+.nt-cta:hover { background: var(--color-accent-700); transform: translateY(-2px); }
+.nt-cta:active { transform: scale(.97); }
+.nt-cta--lg { min-height: 3.5rem; padding: 0 2.1rem; font-size: 1.1rem; }
+.nt-cta--indigo { background: var(--color-brand-600); box-shadow: 0 12px 24px -12px rgba(91, 91, 214, .8); }
+.nt-cta--indigo:hover { background: var(--color-brand-700); }
+
+.nt-pill {
+    display: inline-flex; min-height: 2.5rem; align-items: center; gap: .4rem; border-radius: 999px; padding: 0 1rem;
+    background: var(--color-white); color: var(--color-stone-700); box-shadow: inset 0 0 0 1.5px var(--color-stone-200);
+    font-weight: 600; font-size: .9rem; transition: box-shadow .18s, background-color .18s;
+}
+.nt-pill:hover { box-shadow: inset 0 0 0 1.5px var(--color-brand-400); }
+
+/* Kartica biznisa: "fotografija" (ili inicijali na obojenoj pozadini) + sadrzaj. */
+.nt-card {
+    display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-block);
+    background: var(--color-white); box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 6px 18px -12px rgba(29, 29, 74, .25);
+    transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), box-shadow .25s;
+}
+.nt-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), var(--shadow-pop); }
+.nt-card__cover {
+    position: relative; display: flex; height: 7.5rem; align-items: flex-end; padding: 0 1.25rem; overflow: hidden;
+    background: var(--cover, var(--color-brand-100)); color: var(--cover-fg, var(--color-brand-900));
+}
+.nt-card__cover img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
+.nt-card__initials {
+    position: relative; margin-bottom: 1.1rem; display: flex; height: 3.5rem; width: 3.5rem; align-items: center; justify-content: center;
+    border-radius: 1.1rem; background: var(--color-white); color: var(--cover-fg, var(--color-brand-900));
+    font-family: var(--font-display); font-weight: 750; font-size: 1.3rem; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .35);
+}
+.nt-cover-0 { --cover: #ffd9cc; --cover-fg: #8a2a12; }
+.nt-cover-1 { --cover: #e1e1fb; --cover-fg: #2c2c74; }
+.nt-cover-2 { --cover: #cdeee6; --cover-fg: #0b5446; }
+.nt-cover-3 { --cover: #ffe9a8; --cover-fg: #5f4100; }
+.nt-cover-4 { --cover: #f5ddfb; --cover-fg: #6a1e86; }
+.nt-cover-5 { --cover: #d3e8fb; --cover-fg: #124a7c; }
+
+/* Skip-link (WCAG 2.4.1): vidljiv tek kad dobije fokus. */
+.nt-skip {
+    position: fixed; left: 1rem; top: -4rem; z-index: 100; border-radius: 999px; background: var(--color-brand-950); color: #fff;
+    padding: .7rem 1.2rem; font-weight: 700; transition: top .15s;
+}
+.nt-skip:focus { top: 1rem; }
+
+/* Wordmark u HTML-u (isti font kao SVG): "Nadji" indigo tezina + "Termin" koral tacka na satu. */
+.nt-wordmark { font-family: var(--font-display); font-weight: 750; letter-spacing: -.03em; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .nt-slot[aria-pressed="true"], .nt-slot[aria-checked="true"], .nt-slot.is-selected, .nt-tile-pick:has(:checked)::before { animation: none; }
+    .nt-tile:hover, .nt-card:hover, .nt-cta:hover { transform: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+    .nt-tile[data-cat="salon"]       { --tile-bg: #4b2418; --tile-fg: #ffc8b8; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="nails"]       { --tile-bg: #3d2147; --tile-fg: #efc4fb; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="physio"]      { --tile-bg: #123d35; --tile-fg: #a9ecdc; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="massage_spa"] { --tile-bg: #2d3d1a; --tile-fg: #cfe7a8; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="tattoo"]      { --tile-bg: #3b3560; --tile-fg: #f1ecff; }
+    .nt-tile[data-cat="fitness"]     { --tile-bg: #483a0c; --tile-fg: #ffe28c; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="pet_grooming"]{ --tile-bg: #17364f; --tile-fg: #b6dcfa; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="tutor"]       { --tile-bg: #292a5c; --tile-fg: #cfcffb; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-tile[data-cat="general"]     { --tile-bg: #2b2926; --tile-fg: #e8e4de; --tile-chip: rgba(255, 255, 255, .1); }
+    .nt-slot { background: var(--dh-surface); color: var(--color-brand-100); box-shadow: inset 0 0 0 1.5px #3c3c7a; }
+    .nt-slot[aria-pressed="true"], .nt-slot[aria-checked="true"], .nt-slot.is-selected { background: var(--color-brand-400); color: #14142e; }
+    .nt-pill { background: var(--dh-surface); color: var(--color-stone-700); }
+    .nt-card { background: var(--dh-surface); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+    .nt-cta { background: var(--color-accent-500); color: #2a0f08; box-shadow: none; }
+    .nt-cta:hover { background: var(--color-accent-400); }
+    .nt-cta--indigo { background: var(--color-brand-400); color: #14142e; }
+    .nt-cover-0 { --cover: #4b2418; --cover-fg: #ffc8b8; }
+    .nt-cover-1 { --cover: #292a5c; --cover-fg: #cfcffb; }
+    .nt-cover-2 { --cover: #123d35; --cover-fg: #a9ecdc; }
+    .nt-cover-3 { --cover: #483a0c; --cover-fg: #ffe28c; }
+    .nt-cover-4 { --cover: #3d2147; --cover-fg: #efc4fb; }
+    .nt-cover-5 { --cover: #17364f; --cover-fg: #b6dcfa; }
+    .nt-card__initials { background: #100f0e; }
+    .nt-skip { background: #fff; color: #1d1d4a; }
 }

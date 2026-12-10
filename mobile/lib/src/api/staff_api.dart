@@ -26,13 +26,13 @@ class StaffApi {
     return ApiException(ApiErrorKind.network);
   }
 
-  Future<LoginResult> login(String email, String password, {String deviceName = 'Termini Biznis'}) async {
+  Future<LoginResult> login(String email, String password, {String deviceName = 'NađiTermin Biznis'}) async {
     final j = await _json(() => _dio.post('/api/staff/token',
         data: {'email': email, 'password': password, 'device_name': deviceName}));
     return LoginResult.fromJson(j);
   }
 
-  Future<LoginResult> verifyOtp(String loginToken, String code, {String deviceName = 'Termini Biznis'}) async {
+  Future<LoginResult> verifyOtp(String loginToken, String code, {String deviceName = 'NađiTermin Biznis'}) async {
     final j = await _json(() => _dio.post('/api/staff/token/verify',
         data: {'login_token': loginToken, 'code': code, 'device_name': deviceName}));
     return LoginResult.fromJson(j);

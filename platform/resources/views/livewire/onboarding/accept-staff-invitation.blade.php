@@ -1,13 +1,13 @@
-@php $input = 'w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600'; @endphp
+@php $input = 'w-full rounded-2xl border border-stone-300 px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:ring-brand-600'; @endphp
 <div class="bg-canvas-100 min-h-[70vh]">
     <div class="mx-auto max-w-md px-4 py-14 sm:py-20">
-        <div class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/[.04]">
+        <div class="rounded-[1.75rem] bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/[.04]">
             @if (! $invitation)
-                <h1 class="text-2xl font-bold tracking-tight text-brand-950">{{ __('signup.invite_invalid_title') }}</h1>
+                <h1 class="text-2xl font-extrabold tracking-tight text-brand-950">{{ __('signup.invite_invalid_title') }}</h1>
                 <p class="mt-3 text-stone-600">{{ __('signup.invite_invalid_body') }}</p>
             @else
                 <p class="text-sm font-semibold text-accent-600">{{ __('signup.invite_title') }}</p>
-                <h1 class="mt-2 text-2xl font-bold tracking-tight text-brand-950">{{ __('signup.invite_heading', ['practice' => $practice]) }}</h1>
+                <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-brand-950">{{ __('signup.invite_heading', ['practice' => $practice]) }}</h1>
                 <p class="mt-3 text-stone-600">{{ __('signup.invite_body', ['role' => __('signup.roles.'.$invitation->role), 'email' => $invitation->email]) }}</p>
 
                 @if ($error)

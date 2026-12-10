@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-10 (grana nadjitermin-brand-design)
+
+- Ime proizvoda: "Termini" postaje **NađiTermin** (nadjitermin.com) u konfiguraciji (`APP_NAME`, mail from, plaćanja, SMS/Viber sender),
+  ICS (`PRODID`, `UID@nadjitermin.com`), lang paketima (7 jezika), Filament brendu, PWA manifestu, mobilnoj aplikaciji ("NađiTermin Biznis"),
+  README i AGENTS. Interni identifikatori i migracije nisu dirani.
+- Novi dizajn: Bricolage Grotesque (display) + DM Sans (tijelo), self-hosted; vremenski slotovi kao glavni motiv, krupne obojene
+  pločice djelatnosti (9 presetova, vlastite SVG ikone), kartice biznisa sa naslovnim blokom/inicijalima, koralni "Zakaži" CTA.
+- Preoblikovano: landing, imenik, profil biznisa, tok zakazivanja, samoprijava sa izborom djelatnosti (pločice), Filament paneli
+  (fontovi, pilule, zaobljen kalendar).
+- Novi wordmark (SVG, tekst pretvoren u staze), znak, favicon, PWA ikone (192/512/maskable/apple-touch) i OG slika 1200x630.
+- A11y: skip-link, fokus, AA kontrasti pločica (vidi `docs/design/DESIGN-SYSTEM.md`).
+
 ## 2026-12-10 (grana competitive-parity-code)
 
 - RLS: `DeployCheck::RLS_TABLES` pokriva sve tenant tabele sa RLS-om, test iz `information_schema`; migracija 000070

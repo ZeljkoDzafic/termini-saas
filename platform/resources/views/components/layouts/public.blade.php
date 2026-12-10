@@ -11,6 +11,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ isset($title) ? $title.' — '.$brand : $brand }}</title>
     <meta name="description" content="{{ $description ?? __('ui.meta_description', ['brand' => $brand]) }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:site_name" content="{{ $brand }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ isset($title) ? $title.' — '.$brand : $brand }}">
+    <meta property="og:description" content="{{ $description ?? __('ui.meta_description', ['brand' => $brand]) }}">
+    <meta property="og:image" content="{{ url('/images/og-nadjitermin.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     @if (! empty($noindex))
         <meta name="robots" content="noindex, nofollow">
     @endif
@@ -30,14 +40,13 @@
         }
     </script>
 </head>
-<body class="min-h-screen bg-canvas-100 text-stone-700 antialiased flex flex-col">
+<body class="min-h-screen bg-canvas-100 text-stone-700 antialiased flex flex-col font-sans">
+    <a href="#sadrzaj" class="nt-skip">{{ __('ui.skip_to_content') }}</a>
 
-
-    <header class="sticky top-0 z-40 border-b border-black/[.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150" x-data="{ menu: false }">
+    <header class="sticky top-0 z-40 border-b border-black/[.06] bg-white/80 backdrop-blur-xl backdrop-saturate-150" x-data="{ menu: false }">
         <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-            <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2 sm:gap-2.5 whitespace-nowrap text-[17px] sm:text-lg font-semibold tracking-tight text-brand-950">
-                <x-brand-mark class="h-8 w-8 text-brand-600" />
-                {{ $brand }}
+            <a href="{{ url('/') }}" class="flex shrink-0 items-center whitespace-nowrap text-brand-950" aria-label="{{ $brand }}">
+                <x-wordmark />
             </a>
             {{-- Puna navigacija tek od xl (1280px): na tabletu bi se tekst lomio u dva reda. --}}
             <div class="hidden xl:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-stone-600">
@@ -59,7 +68,7 @@
                 <button type="button" class="xl:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-700 transition hover:bg-stone-100" x-on:click="menu = ! menu" :aria-expanded="menu" aria-controls="dh-mobile-menu" aria-label="Menu">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path x-show="! menu" d="M4 7h16M4 12h16M4 17h16"/><path x-show="menu" d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
-                <a href="{{ url('/biznisi') }}" class="whitespace-nowrap inline-flex min-h-11 items-center rounded-full bg-brand-600 px-3.5 sm:px-5 text-[13px] sm:text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">
+                <a href="{{ url('/biznisi') }}" class="nt-cta nt-cta--indigo !min-h-11 !px-4 sm:!px-6 !text-[13px] sm:!text-sm whitespace-nowrap max-[479px]:!hidden">
                     {{ __('ui.nav_find_appointment') }}
                 </a>
             </div>
@@ -76,16 +85,15 @@
         </div>
     </header>
 
-    <main class="flex-1">
+    <main id="sadrzaj" class="flex-1" tabindex="-1">
         {{ $slot }}
     </main>
 
     <footer class="bg-brand-950 text-brand-200/80 mt-auto">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-                <div class="flex items-center gap-2.5 font-semibold text-white mb-3 tracking-tight">
-                    <x-brand-mark class="h-7 w-7 text-brand-500" />
-                    {{ $brand }}
+                <div class="mb-3 text-white">
+                    <x-wordmark :dark="true" />
                 </div>
                 <p class="text-sm leading-relaxed text-brand-200/70">{{ __('ui.footer_tagline') }}</p>
             </div>

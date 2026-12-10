@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /practice
+Disallow: /platform
+Disallow: /klijent
+Disallow: /api
+Disallow: /public/
+Allow: /
+
+Sitemap: https://nadjitermin.com/sitemap.xml

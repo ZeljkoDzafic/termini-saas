@@ -52,7 +52,7 @@ final class StaffTokenController
             return response()->json(['status' => 'otp_required', 'login_token' => $user->id]);
         }
 
-        return $this->issued($user, $data['device_name'] ?? 'Termini Staff');
+        return $this->issued($user, $data['device_name'] ?? 'NađiTermin Biznis');
     }
 
     public function verify(Request $request): JsonResponse
@@ -70,7 +70,7 @@ final class StaffTokenController
             return response()->json(['message' => 'Pogresan ili istekao kod.'], 401);
         }
 
-        return $this->issued($user, $data['device_name'] ?? 'Termini Staff');
+        return $this->issued($user, $data['device_name'] ?? 'NađiTermin Biznis');
     }
 
     public function destroy(Request $request): JsonResponse

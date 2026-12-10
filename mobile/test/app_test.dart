@@ -12,7 +12,7 @@ Widget _app(MockAdapter adapter, MemoryTokenStore store) => ProviderScope(
         tokenStoreProvider.overrideWithValue(store),
         httpAdapterProvider.overrideWithValue(adapter),
       ],
-      child: const TerminiApp(locale: Locale('bs')),
+      child: const NadjiTerminApp(locale: Locale('bs')),
     );
 
 void main() {

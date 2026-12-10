@@ -5,5 +5,5 @@ import 'src/app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: TerminiApp()));
+  runApp(const ProviderScope(child: NadjiTerminApp()));
 }

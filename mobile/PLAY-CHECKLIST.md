@@ -1,4 +1,4 @@
-# Play listing checklist: Termini Biznis
+# Play listing checklist: NađiTermin Biznis
 
 Napomena: sve ispod su radni prijedlozi za provjeru. Odgovore u Play Console (posebno Data safety)
 i svaki tekst koji ima pravno znacenje mora potvrditi ovlasteni covjek prije slanja. Ovaj dokument
@@ -6,7 +6,7 @@ nije pravni savjet.
 
 ## Osnovno
 
-- [ ] Ime aplikacije: Termini Biznis
+- [ ] Ime aplikacije: NađiTermin Biznis
 - [ ] applicationId: `app.termini.business` (ne mijenja se poslije prvog uploada)
 - [ ] Upload-key / Play App Signing odlucen; `android/key.properties` i keystore cuvani van repoa
 - [ ] versionCode (`+BUILD` u pubspec.yaml) strogo veci od svakog ranijeg uploada

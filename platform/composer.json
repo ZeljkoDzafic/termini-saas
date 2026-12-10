@@ -1,7 +1,7 @@
 {
     "name": "termini/platform",
     "type": "project",
-    "description": "Termini - regionalna multi-tenant platforma za online zakazivanje termina u uslužnim djelatnostima.",
+    "description": "NađiTermin - regionalna multi-tenant platforma za online zakazivanje termina u uslužnim djelatnostima.",
     "keywords": ["laravel", "booking", "saas", "multi-tenant"],
     "license": "proprietary",
     "require": {

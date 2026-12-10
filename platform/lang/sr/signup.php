@@ -33,7 +33,7 @@ return [
     'verify_failed_title' => 'Link nije važeći',
     'verify_invalid' => 'Link je istekao ili je već iskorišten. Registrujte se ponovo.',
     'verify_exists' => 'Nalog sa ovim emailom već postoji. Prijavite se.',
-    'mail_subject' => 'Potvrdite registraciju na Termini',
+    'mail_subject' => 'Potvrdite registraciju na NađiTermin',
     'mail_practice_intro' => 'Hvala što ste registrovali biznis. Potvrdite email da otvorimo vaš nalog.',
     'mail_patient_intro' => 'Hvala na registraciji. Potvrdite email da otvorimo vaš nalog klijenta.',
     'mail_confirm' => 'Potvrdi email',

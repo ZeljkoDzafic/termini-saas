@@ -34,4 +34,4 @@ Vlasnik bira (FBiH, RS, HR, Srbija; vidi Z5 u planu konkurencije).
 
 ## OD-04 Konačno ime i domen
 
-Radni naziv "Termini" (spec 003 D6).
+RIJEŠENO 2026-12-10 (ime): proizvod se u aplikaciji zove **NađiTermin**, domen **nadjitermin.com** (ASCII oblik `nadjitermin` u domenima, ID-jevima i ICS UID-u). Repo, namespace, config ključevi, baza i GUC `termini.*` ostaju. Mobilna aplikacija: "NađiTermin Biznis". Još otvoreno: registracija domena i zaštita imena, Play/App Store imena, e-mail adrese (`noreply@`, `platform@nadjitermin.com`) i SMS sender ID (do 11 znakova; "NadjiTermin" ima 11).

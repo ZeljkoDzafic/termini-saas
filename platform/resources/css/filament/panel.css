@@ -1,5 +1,5 @@
 /*
- * Termini dizajn sistem za Filament panele (Practice i Platform).
+ * NadjiTermin dizajn sistem za Filament panele (Practice i Platform).
  * Pravila i tabele tokena: docs/design/DESIGN-SYSTEM.md. Ovaj fajl je njihova web implementacija.
  *
  * ZASTO OBICAN CSS, A NE Filament `viteTheme()`:
@@ -14,13 +14,15 @@
  * DESIGN-SYSTEM.md, nikad fiksna vrijednost u selektoru.
  */
 
-@import '@fontsource-variable/inter/opsz.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/dm-sans/opsz.css';
+@import '@fontsource-variable/inter/opsz.css'; /* rezerva za cirilicu */
 
 /* ─── Tokeni ──────────────────────────────────────────────────────────────────────────────── */
 
 :root {
-    --dh-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
-    --dh-font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
+    --dh-font: 'DM Sans Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --dh-font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
     --dh-canvas: #f7f5f2;
     --dh-surface: #ffffff;
@@ -49,11 +51,11 @@
        od ~2.9:1 (ispod WCAG AA); 50% s --dh-label daje 5–7:1 za svih sedam tonova. */
     --dh-tone-text-mix: 50%;
 
-    --dh-radius-xs: 6px;
-    --dh-radius-sm: 10px;
-    --dh-radius-md: 14px;
-    --dh-radius-lg: 18px;
-    --dh-radius-xl: 24px;
+    --dh-radius-xs: 8px;
+    --dh-radius-sm: 14px;
+    --dh-radius-md: 18px;
+    --dh-radius-lg: 24px;
+    --dh-radius-xl: 30px;
 
     --dh-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px -8px rgba(0, 0, 0, 0.08);
     --dh-shadow-pop: 0 12px 40px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.04);
@@ -110,8 +112,7 @@
     background: var(--dh-canvas);
     color: var(--dh-label);
     font-family: var(--dh-font);
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
-    -webkit-font-smoothing: antialiased;
+        -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
 }
@@ -612,3 +613,27 @@ a.fi-wi-stats-overview-stat:hover {
     background: var(--dh-tone-soft, var(--dh-fill));
     color: var(--dh-tone-text, var(--dh-label));
 }
+
+/* ─── NadjiTermin: oblik (pilule, zaobljeni blokovi) ──────────────────────────────────────── */
+
+.fi-btn,
+.fi-ac-btn-action { border-radius: 999px; }
+.fi-btn.fi-size-sm { padding-inline: 0.9rem; }
+.fi-badge { border-radius: 999px; }
+.fi-input-wrp { border-radius: var(--dh-radius-sm); }
+.fi-modal-window { border-radius: var(--dh-radius-xl); }
+.fi-dropdown-panel { border-radius: var(--dh-radius-md); }
+.fi-sidebar-item-btn { border-radius: 999px; }
+.fi-wi-stats-overview-stat-value { font-family: var(--dh-font-display); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.fi-ta-header-cell { letter-spacing: 0; text-transform: none; font-size: 0.8125rem; }
+
+/* Kalendar kao glavni ekran: termin je zaobljena "slot" pilula, sat u display fontu. */
+.dh-cal-frame { border-radius: var(--dh-radius-xl); }
+.dh-cal-event { border-radius: 14px; font-family: var(--dh-font); }
+.dh-cal-event-time,
+.dh-cal-hour,
+.dh-cal-head-day { font-family: var(--dh-font-display); font-weight: 650; }
+.dh-cal-head.is-today .dh-cal-head-day { background: var(--dh-brass); color: #2a0f08; }
+.dh-cal-seg { border-radius: 999px; }
+.dh-cal-seg button { border-radius: 999px; }
+.dh-cal-select { border-radius: 999px; }

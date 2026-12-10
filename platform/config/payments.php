@@ -44,7 +44,7 @@ return [
         'driver' => env('PAYMENTS_REFUND_DRIVER'),
     ],
 
-    'brand_name' => env('PAYMENTS_BRAND_NAME', 'Termini'),
+    'brand_name' => env('PAYMENTS_BRAND_NAME', 'NađiTermin'),
 
     'urls' => [
 

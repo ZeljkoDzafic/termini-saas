@@ -9,7 +9,7 @@ class AppLocalizationsBs extends AppLocalizations {
   AppLocalizationsBs([String locale = 'bs']) : super(locale);
 
   @override
-  String get appName => 'Termini Biznis';
+  String get appName => 'NađiTermin Biznis';
 
   @override
   String get loginTitle => 'Prijava';
