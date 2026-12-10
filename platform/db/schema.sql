@@ -1981,6 +1981,10 @@ CREATE POLICY patient_own_update ON marketing_consents FOR UPDATE
   USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid)
   WITH CHECK (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
 
+-- Migracija 0001_01_01_000094: javni imenik/profil veze objavljene recenzije sa terminom bez tenant konteksta.
+CREATE POLICY public_reviewed_read ON appointments FOR SELECT
+  USING (EXISTS (SELECT 1 FROM reviews rv WHERE rv.appointment_id = appointments.id AND rv.status = 'published'));
+
 -- ============================================================
 -- 14 Framework tabele (cache, sesije, red poslova)
 -- ============================================================
