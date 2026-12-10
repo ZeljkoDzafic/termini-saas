@@ -66,7 +66,7 @@
                 <button type="button" class="xl:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-700 transition hover:bg-stone-100" x-on:click="menu = ! menu" :aria-expanded="menu" aria-controls="dh-mobile-menu" aria-label="Menu">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path x-show="! menu" d="M4 7h16M4 12h16M4 17h16"/><path x-show="menu" d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
-                <a href="{{ url('/biznisi') }}" class="nt-cta nt-cta--indigo !min-h-11 !px-4 sm:!px-6 !text-[13px] sm:!text-sm whitespace-nowrap">
+                <a href="{{ url('/biznisi') }}" class="nt-cta nt-cta--indigo !min-h-11 !px-4 sm:!px-6 !text-[13px] sm:!text-sm whitespace-nowrap max-[479px]:!hidden">
                     {{ __('ui.nav_find_appointment') }}
                 </a>
             </div>

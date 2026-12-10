@@ -7,7 +7,7 @@
     {{-- ─── Pretraga ─────────────────────────────────────────────────────────────────────── --}}
     <section class="relative overflow-hidden bg-canvas-100">
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-brand-950">{{ __('ui.directory_title') }}</h1>
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.directory_title') }}</h1>
             <p class="mt-3 max-w-2xl text-lg text-stone-500">{{ __('ui.directory_lead') }}</p>
 
             <div class="mt-8 rounded-[2rem] bg-white p-2.5 shadow-[0_24px_56px_-28px_rgba(29,29,74,.45)] ring-1 ring-black/[.06]">

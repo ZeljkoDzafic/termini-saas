@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-14">
 
         <a href="{{ route('public.practice-profile', ['slug' => $location->public_slug]) }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-brand-700">← {{ $location->name }}</a>
-        <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] text-brand-950">{{ __('ui.book_title') }}</h1>
+        <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-[-0.025em] text-brand-950">{{ __('ui.book_title') }}</h1>
 
         {{-- Kontakt biznisa vidljiv prije forme (pravilo 8) --}}
         @if ($contactPhone)

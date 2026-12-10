@@ -25,7 +25,7 @@
     <section class="relative overflow-hidden bg-white">
         <div class="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pt-20 pb-14 sm:pt-28 text-center">
             <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('trust.eyebrow') }}</p>
-            <h1 class="mt-4 text-5xl sm:text-7xl font-extrabold tracking-[-0.045em] text-brand-950 text-balance">{{ __('trust.title') }}</h1>
+            <h1 class="mt-4 text-5xl sm:text-7xl font-extrabold tracking-[-0.03em] text-brand-950 text-balance">{{ __('trust.title') }}</h1>
             <p class="mx-auto mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-stone-500">{{ __('trust.intro') }}</p>
         </div>
     </section>
@@ -51,7 +51,7 @@
     <section class="bg-brand-950">
         <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:px-8 py-24 lg:grid-cols-2">
             <div>
-                <h2 class="text-4xl font-extrabold tracking-[-0.04em] text-white">{{ __('trust.rights_title') }}</h2>
+                <h2 class="text-4xl font-extrabold tracking-[-0.03em] text-white">{{ __('trust.rights_title') }}</h2>
                 <ul class="mt-8 space-y-4">
                     @foreach ([1, 2, 3, 4] as $n)
                         <li class="flex gap-3 text-lg text-white/85"><span class="mt-1 text-accent-300" aria-hidden="true">✓</span>{{ __('trust.rights_'.$n) }}</li>
@@ -62,7 +62,7 @@
                 </div>
             </div>
             <div>
-                <h2 class="text-4xl font-extrabold tracking-[-0.04em] text-white">{{ __('trust.legal_title') }}</h2>
+                <h2 class="text-4xl font-extrabold tracking-[-0.03em] text-white">{{ __('trust.legal_title') }}</h2>
                 <div class="mt-8 grid gap-3 sm:grid-cols-2">
                     @foreach ($legal as [$route, $label])
                         <a href="{{ route($route) }}" class="flex items-center justify-between rounded-2xl bg-white/[.06] px-5 py-4 text-base font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/10">{{ __($label) }} <span aria-hidden="true">→</span></a>

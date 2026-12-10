@@ -6,7 +6,7 @@
     <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.1fr]">
         <div>
             <p class="nt-pill !min-h-9 !bg-emerald-100 !text-emerald-900 !shadow-none">{{ __('ui.b2b_trial_badge') }}</p>
-            <h1 class="mt-5 text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-brand-950 text-balance">{{ __('signup.practice_title') }}</h1>
+            <h1 class="mt-5 text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] text-brand-950 text-balance">{{ __('signup.practice_title') }}</h1>
             <p class="mt-5 text-lg leading-relaxed text-stone-500">{{ __('signup.practice_intro') }}</p>
             <ul class="mt-8 space-y-3 text-[15px] text-stone-700">
                 @foreach ([1, 2, 3, 4] as $n)

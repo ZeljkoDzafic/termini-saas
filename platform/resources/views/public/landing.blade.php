@@ -17,10 +17,10 @@
         <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-16 h-72 w-72 rounded-full bg-brand-200/60 blur-3xl"></div>
         <div aria-hidden="true" class="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-accent-200/50 blur-3xl"></div>
 
-        <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-16 lg:grid-cols-[1.15fr_1fr]">
+        <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-16 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
             <div>
                 <p class="nt-pill !min-h-9 !text-[13px] text-accent-700"><span class="h-2 w-2 rounded-full bg-accent-500" aria-hidden="true"></span>{{ __('ui.landing_eyebrow') }}</p>
-                <h1 class="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[4.4rem] font-extrabold tracking-[-0.04em] text-brand-950 text-balance">
+                <h1 class="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[4.4rem] font-extrabold tracking-[-0.03em] text-brand-950 text-balance">
                     {{ __('ui.landing_hero_title') }}
                     <span class="block text-brand-600">{{ __('ui.landing_hero_title_accent') }}</span>
                 </h1>
@@ -64,7 +64,7 @@
                     <span class="nt-cta nt-cta--lg mt-6 w-full" aria-hidden="true">{{ __('ui.book_cta') }}</span>
                 </div>
                 <span aria-hidden="true" class="nt-slot nt-slot--accent absolute -left-3 -top-4 rotate-[-8deg] !min-h-10 shadow-sm">12:00</span>
-                <span aria-hidden="true" class="nt-slot absolute -right-2 bottom-24 rotate-[7deg] !min-h-10 shadow-sm">18:00</span>
+                <span aria-hidden="true" class="nt-slot absolute -bottom-4 right-6 rotate-[7deg] !min-h-10 shadow-sm">18:00</span>
             </div>
         </div>
     </section>
@@ -73,7 +73,7 @@
     <section class="bg-white" id="djelatnosti">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
             <div class="max-w-2xl">
-                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] text-brand-950">{{ __('ui.landing_cat_title') }}</h2>
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] text-brand-950">{{ __('ui.landing_cat_title') }}</h2>
                 <p class="mt-3 text-lg text-stone-600">{{ __('ui.landing_cat_hint') }}</p>
             </div>
             <ul class="mt-9 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
@@ -98,7 +98,7 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
-                        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] text-brand-950">{{ __('ui.landing_featured_title') }}</h2>
+                        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] text-brand-950">{{ __('ui.landing_featured_title') }}</h2>
                         <p class="mt-3 text-lg text-stone-600">{{ __('ui.landing_featured_subtitle') }}</p>
                     </div>
                     <a href="{{ url('/biznisi') }}" class="nt-pill">{{ __('ui.landing_featured_all') }}</a>

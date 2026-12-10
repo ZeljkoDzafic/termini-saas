@@ -360,7 +360,7 @@
 .nt-skip:focus { top: 1rem; }
 
 /* Wordmark u HTML-u (isti font kao SVG): "Nadji" indigo tezina + "Termin" koral tacka na satu. */
-.nt-wordmark { font-family: var(--font-display); font-weight: 750; letter-spacing: -.035em; line-height: 1; }
+.nt-wordmark { font-family: var(--font-display); font-weight: 750; letter-spacing: -.03em; line-height: 1; }
 
 @media (prefers-reduced-motion: reduce) {
     .nt-slot[aria-pressed="true"], .nt-slot[aria-checked="true"], .nt-slot.is-selected, .nt-tile-pick:has(:checked)::before { animation: none; }
@@ -378,12 +378,12 @@
     .nt-tile[data-cat="tutor"]       { --tile-bg: #292a5c; --tile-fg: #cfcffb; --tile-chip: rgba(255, 255, 255, .1); }
     .nt-tile[data-cat="general"]     { --tile-bg: #2b2926; --tile-fg: #e8e4de; --tile-chip: rgba(255, 255, 255, .1); }
     .nt-slot { background: var(--dh-surface); color: var(--color-brand-100); box-shadow: inset 0 0 0 1.5px #3c3c7a; }
-    .nt-slot[aria-pressed="true"], .nt-slot[aria-checked="true"], .nt-slot.is-selected { background: var(--color-brand-500); color: #14142e; }
+    .nt-slot[aria-pressed="true"], .nt-slot[aria-checked="true"], .nt-slot.is-selected { background: var(--color-brand-400); color: #14142e; }
     .nt-pill { background: var(--dh-surface); color: var(--color-stone-700); }
     .nt-card { background: var(--dh-surface); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
     .nt-cta { background: var(--color-accent-500); color: #2a0f08; box-shadow: none; }
     .nt-cta:hover { background: var(--color-accent-400); }
-    .nt-cta--indigo { background: var(--color-brand-500); color: #14142e; }
+    .nt-cta--indigo { background: var(--color-brand-400); color: #14142e; }
     .nt-cover-0 { --cover: #4b2418; --cover-fg: #ffc8b8; }
     .nt-cover-1 { --cover: #292a5c; --cover-fg: #cfcffb; }
     .nt-cover-2 { --cover: #123d35; --cover-fg: #a9ecdc; }

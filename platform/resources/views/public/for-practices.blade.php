@@ -38,7 +38,7 @@
             <p class="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-900/10 backdrop-blur">
                 <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>{{ __('ui.b2b_eyebrow') }}
             </p>
-            <h1 class="mt-6 text-[2.9rem] leading-[1.02] sm:text-7xl lg:text-[5.5rem] font-extrabold tracking-[-0.045em] text-brand-950 text-balance">
+            <h1 class="mt-6 text-[2.9rem] leading-[1.02] sm:text-7xl lg:text-[5.5rem] font-extrabold tracking-[-0.03em] text-brand-950 text-balance">
                 {{ __('ui.b2b_hero_title') }}
                 <span class="block text-brand-600">{{ __('ui.b2b_hero_accent') }}</span>
             </h1>
@@ -105,7 +105,7 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
             <div class="mx-auto max-w-3xl text-center">
                 <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.b2b_network_eyebrow') }}</p>
-                <h2 class="mt-3 text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-brand-950 text-balance">{{ __('ui.b2b_network_title') }}</h2>
+                <h2 class="mt-3 text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] text-brand-950 text-balance">{{ __('ui.b2b_network_title') }}</h2>
             </div>
             <div class="mt-16 grid gap-5 md:grid-cols-3">
                 @foreach ([[1, 'from-blue-500 to-indigo-600', 'M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z'], [2, 'from-rose-500 to-red-600', 'M12 8v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'], [3, 'from-emerald-500 to-teal-600', 'M8 12h8M8 8h8m-8 8h5M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z']] as [$n, $gradient, $path])
@@ -145,7 +145,7 @@
     <section class="bg-white">
         <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:grid-cols-2">
             <div>
-                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] text-brand-950">{{ __('ui.b2b_reminders_title') }}</h2>
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.b2b_reminders_title') }}</h2>
                 <p class="mt-5 text-lg leading-relaxed text-stone-500">{{ __('ui.b2b_reminders_body') }}</p>
                 <div class="mt-8 flex flex-wrap gap-2">
                     @foreach (['Telegram' => 'bg-sky-50 text-sky-700', 'Viber' => 'bg-violet-50 text-violet-700', 'WhatsApp' => 'bg-emerald-50 text-emerald-700', 'SMS' => 'bg-stone-100 text-stone-700'] as $channel => $style)
@@ -167,7 +167,7 @@
     <section class="relative overflow-hidden bg-brand-950">
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
             <p class="text-sm font-semibold tracking-wide text-accent-300">{{ __('ui.b2b_security_eyebrow') }}</p>
-            <h2 class="mt-3 max-w-3xl text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] text-white text-balance">{{ __('ui.b2b_security_title') }}</h2>
+            <h2 class="mt-3 max-w-3xl text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-white text-balance">{{ __('ui.b2b_security_title') }}</h2>
             <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([1, 2, 3, 4] as $n)
                     <div class="rounded-[1.75rem] bg-white/[.06] p-7 ring-1 ring-white/10">
@@ -184,13 +184,13 @@
         <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:grid-cols-2">
             <div class="flex justify-center gap-5" aria-hidden="true">
                 @foreach (['mobile-emergency.jpg', 'mobile-portal.jpg'] as $phone)
-                    <div @class(['dh-shot w-44 overflow-hidden rounded-[2.2rem] border-[9px] border-brand-950 bg-brand-950 sm:w-52', 'mt-12' => $loop->last])>
+                    <div @class(['dh-shot w-36 overflow-hidden rounded-[2.2rem] border-[9px] border-brand-950 bg-brand-950 sm:w-52', 'mt-12' => $loop->last])>
                         <img src="{{ $img($phone) }}" alt="" class="block w-full rounded-[1.6rem]" loading="lazy" width="780" height="1688">
                     </div>
                 @endforeach
             </div>
             <div>
-                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] text-brand-950">{{ __('ui.b2b_mobile_title') }}</h2>
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.b2b_mobile_title') }}</h2>
                 <p class="mt-5 text-lg leading-relaxed text-stone-500">{{ __('ui.b2b_mobile_body') }}</p>
             </div>
         </div>
@@ -201,7 +201,7 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
             <div class="mx-auto max-w-3xl text-center">
                 <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.b2b_pricing_eyebrow') }}</p>
-                <h2 class="mt-3 text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-brand-950 text-balance">{{ __('ui.b2b_pricing_title') }}</h2>
+                <h2 class="mt-3 text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] text-brand-950 text-balance">{{ __('ui.b2b_pricing_title') }}</h2>
                 <p class="mx-auto mt-5 max-w-xl text-lg text-stone-500">{{ __('ui.b2b_pricing_body') }}</p>
             </div>
 
@@ -233,7 +233,7 @@
                         <p @class(['mt-1 text-sm leading-5 lg:min-h-10', 'text-white/70' => $plan['featured'], 'text-stone-500' => ! $plan['featured']])>{{ __('ui.b2b_plan_'.$key.'_for') }}</p>
                         <p class="mt-7 flex flex-wrap items-baseline gap-x-2" data-price>
                             @foreach ($currencies as $code => $c)
-                                <span x-show="cur === @js($code)" @if ($code !== $currency) x-cloak style="display:none" @endif class="whitespace-nowrap"><span class="font-display text-6xl font-extrabold tracking-[-0.04em] tabular-nums">{{ number_format($c[$key], 0, ',', '.') }}</span> <span class="text-2xl font-bold tracking-tight">{{ $c['label'] }}</span></span>
+                                <span x-show="cur === @js($code)" @if ($code !== $currency) x-cloak style="display:none" @endif class="whitespace-nowrap"><span class="font-display text-6xl font-extrabold tracking-[-0.03em] tabular-nums">{{ number_format($c[$key], 0, ',', '.') }}</span> <span class="text-2xl font-bold tracking-tight">{{ $c['label'] }}</span></span>
                             @endforeach
                             <span @class(['ms-1 text-sm', 'text-white/70' => $plan['featured'], 'text-stone-500' => ! $plan['featured']])>{{ __('ui.b2b_plan_per_month') }}</span>
                         </p>
@@ -285,7 +285,7 @@
     {{-- ─── FAQ ──────────────────────────────────────────────────────────────────────────── --}}
     <section class="bg-canvas-100">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-24 sm:py-28">
-            <h2 class="text-center text-4xl font-extrabold tracking-[-0.04em] text-brand-950">{{ __('ui.b2b_faq_title') }}</h2>
+            <h2 class="text-center text-4xl font-extrabold tracking-[-0.03em] text-brand-950">{{ __('ui.b2b_faq_title') }}</h2>
             <div class="mt-12 space-y-3">
                 @foreach ([1, 2, 3, 4] as $n)
                     <details class="group rounded-2xl bg-white px-6 py-5 ring-1 ring-black/[.04] open:shadow-sm">
@@ -303,7 +303,7 @@
     {{-- ─── Zavrsni poziv ────────────────────────────────────────────────────────────────── --}}
     <section class="bg-white">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-24 text-center">
-            <h2 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.045em] text-brand-950 text-balance">{{ __('ui.b2b_final_title') }}</h2>
+            <h2 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] text-brand-950 text-balance">{{ __('ui.b2b_final_title') }}</h2>
             <p class="mx-auto mt-5 max-w-xl text-lg text-stone-500">{{ __('ui.b2b_final_body') }}</p>
             <div class="mt-10 flex flex-wrap justify-center gap-3">
                 <a href="{{ route('signup.practice') }}" class="nt-cta nt-cta--lg">{{ __('ui.b2b_signup_cta') }}</a>

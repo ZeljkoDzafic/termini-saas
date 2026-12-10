@@ -28,7 +28,7 @@
                             {{ $profile['sponsored_disclosure_label'] ?? 'Sponsored' }}
                         </span>
                     @endif
-                    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] text-brand-950">{{ $profile['name'] }}</h1>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-brand-950">{{ $profile['name'] }}</h1>
                     <p class="mt-1.5 text-base text-stone-500">
                         {{ collect([$profile['street'], $profile['city'], $profile['municipality']])->filter()->join(', ') }}
                     </p>
