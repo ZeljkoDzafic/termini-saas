@@ -1,0 +1,127 @@
+{
+  "@@locale": "bs",
+  "appName": "Termini Biznis",
+  "loginTitle": "Prijava",
+  "loginSubtitle": "Prijavite se računom osoblja.",
+  "email": "E-mail",
+  "password": "Lozinka",
+  "signIn": "Prijavi se",
+  "serverLabel": "Server: {host}",
+  "@serverLabel": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "otpTitle": "Potvrda prijave",
+  "otpHint": "Unesite kod koji ste dobili.",
+  "otpCode": "Kod",
+  "verify": "Potvrdi",
+  "back": "Nazad",
+  "invalidCredentials": "Pogrešan e-mail ili lozinka.",
+  "invalidCode": "Pogrešan ili istekao kod.",
+  "sessionExpired": "Sesija je istekla. Prijavite se ponovo.",
+  "fieldRequired": "Obavezno polje",
+  "chooseOrgTitle": "Izaberite organizaciju",
+  "chooseOrgEmpty": "Vaš račun nema aktivnu organizaciju.",
+  "roleLabel": "Uloga: {role}",
+  "@roleLabel": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "navSchedule": "Raspored",
+  "navClients": "Klijenti",
+  "navBlocks": "Blokade",
+  "navAccount": "Račun",
+  "today": "Danas",
+  "pickDate": "Odaberi datum",
+  "location": "Lokacija",
+  "onlyMine": "Samo moji",
+  "scheduleEmpty": "Nema termina za ovaj dan.",
+  "noLocations": "Nema dostupnih lokacija.",
+  "unnamedClient": "Klijent bez imena",
+  "statusRequested": "Zahtjev",
+  "statusHeld": "Zadržan",
+  "statusConfirmed": "Potvrđen",
+  "statusCheckedIn": "Prijavljen",
+  "statusInProgress": "U toku",
+  "statusCompleted": "Završen",
+  "statusCancelled": "Otkazan",
+  "appointmentDetail": "Detalji termina",
+  "time": "Vrijeme",
+  "service": "Usluga",
+  "provider": "Pružalac",
+  "client": "Klijent",
+  "status": "Status",
+  "alertsCount": "Napomene: {count}",
+  "@alertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "criticalAlert": "Ima kritičnu napomenu",
+  "openClient": "Pregled klijenta",
+  "confirmAppointment": "Potvrdi termin",
+  "cancelAppointment": "Otkaži termin",
+  "confirmDialogTitle": "Potvrditi termin?",
+  "confirmDialogBody": "Termin će biti potvrđen.",
+  "cancelDialogTitle": "Otkazati termin?",
+  "cancelDialogBody": "Ova radnja se ne može poništiti.",
+  "dismiss": "Odustani",
+  "proceed": "Da, nastavi",
+  "confirmedOk": "Termin je potvrđen.",
+  "cancelledOk": "Termin je otkazan.",
+  "errCannotConfirm": "Termin se ne može potvrditi.",
+  "errNoEngagement": "Pružalac nema angažman na ovoj lokaciji.",
+  "errSlotUnavailable": "Termin više nije slobodan.",
+  "errCannotCancel": "Termin se ne može otkazati.",
+  "errForbidden": "Nemate pravo na ovu radnju.",
+  "errNotFound": "Traženi podatak nije pronađen.",
+  "errNetwork": "Nema veze sa serverom. Provjerite internet.",
+  "errServer": "Greška na serveru. Pokušajte kasnije.",
+  "errValidation": "Podaci nisu ispravni.",
+  "errTooMany": "Previše pokušaja. Sačekajte malo.",
+  "errGeneric": "Došlo je do greške.",
+  "retry": "Pokušaj ponovo",
+  "clientsTitle": "Klijenti",
+  "searchHint": "Pretraga po broju kartona",
+  "clientsEmpty": "Nema rezultata.",
+  "recordNumber": "Broj kartona: {number}",
+  "@recordNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "clientDetail": "Pregled klijenta",
+  "clientAlertsTitle": "Sažetak napomena",
+  "clientNoAlerts": "Nema napomena.",
+  "loadMore": "Učitaj još",
+  "blocksTitle": "Blokade vremena",
+  "blocksEmpty": "Nema nadolazećih blokada.",
+  "addBlock": "Nova blokada",
+  "blockType": "Vrsta",
+  "typeAnnualLeave": "Godišnji odmor",
+  "typeSick": "Bolovanje",
+  "typeTraining": "Edukacija",
+  "typeOther": "Ostalo",
+  "startsAt": "Početak",
+  "endsAt": "Kraj",
+  "noteOptional": "Napomena (opcionalno)",
+  "save": "Sačuvaj",
+  "blockSaved": "Blokada je sačuvana.",
+  "blockSavedClipped": "Blokada je sačuvana, ali je prilagođena angažmanu.",
+  "endBeforeStart": "Kraj mora biti poslije početka.",
+  "settingsTitle": "Račun",
+  "organization": "Organizacija",
+  "switchOrg": "Promijeni organizaciju",
+  "signOut": "Odjavi se",
+  "signOutConfirm": "Odjaviti se?"
+}
