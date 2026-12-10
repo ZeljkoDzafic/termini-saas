@@ -85,7 +85,7 @@ final class PresetApplier
                     'skipped' => $plan->skipReasons(),
                     'plan' => $plan->plan,
                     'terminology' => $plan->preset['terminology'] ?? [],
-                    'checklist' => array_column((array) ($plan->preset['checklist'] ?? []), 'code'),
+                    'checklist' => array_column(PresetArr::rows($plan->preset['checklist'] ?? []), 'code'),
                     'recommended_plan' => $plan->preset['recommended_plan'] ?? null,
                 ],
                 'applied_by_user_id' => $actorUserId,
@@ -138,20 +138,29 @@ final class PresetApplier
             throw PresetException::because(PresetException::INVALID, $errors);
         }
 
-        $currency = (string) (Organization::query()->whereKey($organizationId)->value('default_currency') ?? config('business_presets.base_currency'));
+        $currencyValue = Organization::query()->whereKey($organizationId)->value('default_currency');
+        $currency = is_string($currencyValue) ? $currencyValue : 'BAM';
         $planModel = $this->entitlements->plan($organizationId);
         $location = $this->location($sel);
         $supported = array_values(array_filter((array) config('business_presets.supported_capabilities'), 'is_string'));
         $items = [];
         $serviceOk = [];
 
-        $unsupported = static fn (mixed $requires): ?string => collect(is_array($requires) ? $requires : [])->first(static fn (mixed $c): bool => is_string($c) && ! in_array($c, $supported, true));
+        $unsupported = static function (mixed $requires) use ($supported): ?string {
+            foreach (is_array($requires) ? $requires : [] as $capability) {
+                if (is_string($capability) && ! in_array($capability, $supported, true)) {
+                    return $capability;
+                }
+            }
+
+            return null;
+        };
 
         if ($sel->has(PresetSection::Services)) {
             $items = [...$items, ...$this->services($presetKey, $preset, $sel, $currency, $planModel->hasFeature(PlanFeature::Deposits), $unsupported, $serviceOk)];
         } else {
-            foreach ((array) $preset['services'] as $s) {
-                $serviceOk[(string) $s['code']] = Service::query()->where('preset_key', $presetKey.':'.$s['code'])->exists();
+            foreach (PresetArr::rows($preset['services'] ?? []) as $s) {
+                $serviceOk[PresetArr::str($s, 'code')] = Service::query()->where('preset_key', $presetKey.':'.PresetArr::str($s, 'code'))->exists();
             }
         }
 
@@ -204,19 +213,19 @@ final class PresetApplier
     private function services(string $key, array $preset, PresetSelection $sel, string $currency, bool $hasDeposits, \Closure $unsupported, array &$serviceOk): array
     {
         $items = [];
-        $required = (array) $preset['deposit_required_groups'];
-        $from = (string) ($preset['currency'] ?? 'BAM');
+        $required = PresetArr::strings($preset, 'deposit_required_groups');
+        $from = PresetArr::str($preset, 'currency', 'BAM');
 
-        foreach ((array) $preset['services'] as $s) {
-            $code = (string) $s['code'];
+        foreach (PresetArr::rows($preset['services'] ?? []) as $s) {
+            $code = PresetArr::str($s, 'code');
             $serviceOk[$code] = false;
 
-            if (! $sel->includesGroup((string) $s['group'])) {
+            if (! $sel->includesGroup(PresetArr::str($s, 'group'))) {
                 continue;
             }
 
             $section = PresetSection::Services;
-            $name = (string) $s['name'];
+            $name = PresetArr::str($s, 'name');
 
             if (($missing = $unsupported($s['requires'] ?? [])) !== null) {
                 $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::SKIP, 'requires_core', $missing);
@@ -231,8 +240,8 @@ final class PresetApplier
                 continue;
             }
 
-            $price = $this->pricing->price(array_values((array) $s['price']), $currency, $from);
-            $mode = (string) $s['booking_mode'];
+            $price = $this->pricing->price(array_values(is_array($s['price'] ?? null) ? $s['price'] : []), $currency, $from);
+            $mode = PresetArr::str($s, 'booking_mode');
             $deposit = ['type' => 'none', 'value' => 0.0];
             $extra = [];
             $detail = null;
@@ -254,7 +263,7 @@ final class PresetApplier
             $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::CREATE, null, $detail, [
                 'service' => [
                     'name' => $name,
-                    'category' => $this->groupName($preset, (string) $s['group']),
+                    'category' => $this->groupName($preset, PresetArr::str($s, 'group')),
                     'duration_min' => $s['duration'],
                     'buffer_before_min' => $s['buffer_before'],
                     'buffer_after_min' => $s['buffer_after'],
@@ -284,18 +293,18 @@ final class PresetApplier
         $items = [];
         $section = PresetSection::Resources;
 
-        foreach ((array) $preset['resources'] as $r) {
-            $groups = (array) $r['groups'];
+        foreach (PresetArr::rows($preset['resources'] ?? []) as $r) {
+            $groups = PresetArr::strings($r, 'groups');
 
-            if ($groups !== [] && array_filter($groups, fn (mixed $g): bool => is_string($g) && $sel->includesGroup($g)) === []) {
+            if ($groups !== [] && array_filter($groups, static fn (string $g): bool => $sel->includesGroup($g)) === []) {
                 continue;
             }
 
-            $count = (int) $r['count'];
+            $count = PresetArr::int($r, 'count');
 
             for ($n = 1; $n <= $count; $n++) {
-                $code = $r['code'].'_'.$n;
-                $name = $count > 1 ? $r['name'].' '.$n : (string) $r['name'];
+                $code = PresetArr::str($r, 'code').'_'.$n;
+                $name = $count > 1 ? PresetArr::str($r, 'name').' '.$n : PresetArr::str($r, 'name');
 
                 if (($missing = $unsupported($r['requires'] ?? [])) !== null) {
                     $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::SKIP, 'requires_core', $missing);
@@ -333,7 +342,7 @@ final class PresetApplier
             ];
         }
 
-        $rules = (array) $preset['booking_rules'];
+        $rules = PresetArr::map($preset, 'booking_rules');
         $applied = PresetApplication::query()->where('preset_key', $key)->get()->contains(static fn (PresetApplication $a): bool => in_array('rules', $a->sections, true));
         $items = [$applied
             ? new PresetPlanItem($section, 'booking_rules', PresetLang::rule('booking_rules', $locale), PresetPlanItem::EXISTS, 'already_applied')
@@ -362,9 +371,9 @@ final class PresetApplier
     {
         $items = [];
 
-        foreach ((array) $preset['messages'] as $m) {
-            $code = (string) $m['code'];
-            $name = (string) $m['name'];
+        foreach (PresetArr::rows($preset['messages'] ?? []) as $m) {
+            $code = PresetArr::str($m, 'code');
+            $name = PresetArr::str($m, 'name');
             $section = PresetSection::Messages;
 
             if (MessageTemplate::query()->where('preset_key', $key.':'.$code)->exists()) {
@@ -387,9 +396,9 @@ final class PresetApplier
     {
         $items = [];
 
-        foreach ((array) $preset['tags'] as $t) {
-            $code = (string) $t['code'];
-            $name = (string) $t['name'];
+        foreach (PresetArr::rows($preset['tags'] ?? []) as $t) {
+            $code = PresetArr::str($t, 'code');
+            $name = PresetArr::str($t, 'name');
             $section = PresetSection::Tags;
 
             if (ClientTag::query()->where('preset_key', $key.':'.$code)->exists()) {
@@ -414,14 +423,14 @@ final class PresetApplier
         $items = [];
         $section = PresetSection::Packages;
 
-        foreach ((array) $preset['packages'] as $p) {
-            $code = (string) $p['code'];
-            $name = (string) $p['name'];
+        foreach (PresetArr::rows($preset['packages'] ?? []) as $p) {
+            $code = PresetArr::str($p, 'code');
+            $name = PresetArr::str($p, 'name');
 
-            if (! ($serviceOk[(string) $p['service']] ?? false)) {
+            if (! ($serviceOk[PresetArr::str($p, 'service')] ?? false)) {
                 // Usluga nije u izabranim podgrupama (ili je preskocena): paket bi ostao bez usluge.
                 if (ServicePackage::query()->where('preset_key', $key.':'.$code)->doesntExist()) {
-                    $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::SKIP, 'service_missing', (string) $p['service']);
+                    $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::SKIP, 'service_missing', PresetArr::str($p, 'service'));
                 }
 
                 continue;
@@ -435,7 +444,7 @@ final class PresetApplier
                 $items[] = new PresetPlanItem($section, $code, $name, PresetPlanItem::CREATE, null, null, ['service_code' => $p['service'], 'package' => [
                     'name' => $name,
                     'sessions' => $p['sessions'],
-                    'price' => $this->pricing->convert((float) $p['price'], $currency, (string) ($preset['currency'] ?? 'BAM')),
+                    'price' => $this->pricing->convert(is_numeric($p['price'] ?? null) ? (float) $p['price'] : 0.0, $currency, PresetArr::str($preset, 'currency', 'BAM')),
                     'currency' => $currency,
                     'validity_days' => $p['validity_days'],
                     'active' => true,
@@ -456,12 +465,13 @@ final class PresetApplier
         $items = [];
         $section = PresetSection::Forms;
 
-        foreach ((array) $preset['forms'] as $formKey => $form) {
+        foreach (PresetArr::map($preset, 'forms') as $formKey => $formValue) {
+            $form = is_array($formValue) ? $formValue : [];
             $fields = [];
 
-            foreach ((array) $form['fields'] as $f) {
+            foreach (PresetArr::rows($form['fields'] ?? []) as $f) {
                 if (($missing = $unsupported($f['requires'] ?? [])) !== null) {
-                    $items[] = new PresetPlanItem($section, $formKey.'.'.$f['code'], (string) $f['label'], PresetPlanItem::SKIP, 'requires_core', $missing);
+                    $items[] = new PresetPlanItem($section, $formKey.'.'.PresetArr::str($f, 'code'), PresetArr::str($f, 'label'), PresetPlanItem::SKIP, 'requires_core', $missing);
 
                     continue;
                 }
@@ -469,7 +479,7 @@ final class PresetApplier
                 $fields[] = $f;
             }
 
-            $title = (string) $form['title'];
+            $title = PresetArr::str($form, 'title');
 
             $items[] = PresetForm::query()->where('preset_key', $key)->where('form_key', $formKey)->exists()
                 ? new PresetPlanItem($section, (string) $formKey, $title, PresetPlanItem::EXISTS)
@@ -484,9 +494,9 @@ final class PresetApplier
      */
     private function groupName(array $preset, string $group): string
     {
-        foreach ((array) $preset['groups'] as $g) {
-            if (is_array($g) && ($g['code'] ?? null) === $group) {
-                return mb_substr((string) $g['name'], 0, 60);
+        foreach (PresetArr::rows($preset['groups'] ?? []) as $g) {
+            if (($g['code'] ?? null) === $group) {
+                return mb_substr(PresetArr::str($g, 'name'), 0, 60);
             }
         }
 
@@ -503,41 +513,43 @@ final class PresetApplier
 
         switch ($item->section) {
             case PresetSection::Services:
-                $service = Service::create([...$p['service'], 'organization_id' => $org, 'preset_key' => $presetKey]);
+                $service = Service::create([...PresetArr::map($p, 'service'), 'organization_id' => $org, 'preset_key' => $presetKey]);
                 $serviceIds[$item->code] = $service->id;
-                PriceItem::create([...$p['price'], 'organization_id' => $org, 'service_id' => $service->id, 'active' => true]);
+                PriceItem::create([...PresetArr::map($p, 'price'), 'organization_id' => $org, 'service_id' => $service->id, 'active' => true]);
                 break;
             case PresetSection::Resources:
-                Resource::create([...$p['resource'], 'organization_id' => $org, 'preset_key' => $presetKey]);
+                Resource::create([...PresetArr::map($p, 'resource'), 'organization_id' => $org, 'preset_key' => $presetKey]);
                 break;
             case PresetSection::Rules:
                 if (isset($p['location'])) {
-                    Location::query()->whereKey($p['location_id'])->update($p['location']);
+                    Location::query()->whereKey(PresetArr::str($p, 'location_id'))->update(PresetArr::map($p, 'location'));
                 } else {
-                    foreach ((array) $p['hours'] as $weekday => $range) {
+                    foreach (PresetArr::map($p, 'hours') as $weekday => $range) {
+                        $range = is_array($range) ? array_values($range) : [];
                         LocationOpeningHour::create([
                             'organization_id' => $org,
-                            'location_id' => $p['location_id'],
-                            'weekday' => $weekday,
-                            'opens_at' => $range[0].':00',
-                            'closes_at' => $range[1].':00',
+                            'location_id' => PresetArr::str($p, 'location_id'),
+                            'weekday' => (int) $weekday,
+                            'opens_at' => (is_string($range[0] ?? null) ? $range[0] : '00:00').':00',
+                            'closes_at' => (is_string($range[1] ?? null) ? $range[1] : '00:00').':00',
                             'effective_range' => new DateRange(null, null),
                         ]);
                     }
                 }
                 break;
             case PresetSection::Messages:
-                MessageTemplate::create([...$p['message'], 'organization_id' => $org, 'preset_key' => $presetKey, 'created_by_user_id' => $userId]);
+                MessageTemplate::create([...PresetArr::map($p, 'message'), 'organization_id' => $org, 'preset_key' => $presetKey, 'created_by_user_id' => $userId]);
                 break;
             case PresetSection::Tags:
-                ClientTag::create([...$p['tag'], 'organization_id' => $org, 'preset_key' => $presetKey]);
+                ClientTag::create([...PresetArr::map($p, 'tag'), 'organization_id' => $org, 'preset_key' => $presetKey]);
                 break;
             case PresetSection::Packages:
-                $serviceId = $serviceIds[$p['service_code']] ?? Service::query()->where('preset_key', $key.':'.$p['service_code'])->value('id');
-                ServicePackage::create([...$p['package'], 'organization_id' => $org, 'service_id' => $serviceId, 'preset_key' => $presetKey]);
+                $serviceCode = PresetArr::str($p, 'service_code');
+                $serviceId = $serviceIds[$serviceCode] ?? Service::query()->where('preset_key', $key.':'.$serviceCode)->value('id');
+                ServicePackage::create([...PresetArr::map($p, 'package'), 'organization_id' => $org, 'service_id' => $serviceId, 'preset_key' => $presetKey]);
                 break;
             case PresetSection::Forms:
-                PresetForm::create([...$p['form'], 'organization_id' => $org, 'preset_key' => $key]);
+                PresetForm::create([...PresetArr::map($p, 'form'), 'organization_id' => $org, 'preset_key' => $key]);
                 break;
         }
     }

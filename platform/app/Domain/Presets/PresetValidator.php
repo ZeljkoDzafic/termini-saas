@@ -547,7 +547,7 @@ final class PresetValidator
     }
 
     /**
-     * @param  array<string, mixed>  $service
+     * @param  array<array-key, mixed>  $service
      * @return list<mixed>
      */
     private function requires(array $service): array

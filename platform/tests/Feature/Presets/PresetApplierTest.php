@@ -6,6 +6,7 @@ namespace Tests\Feature\Presets;
 
 use App\Domain\Billing\SubscriptionService;
 use App\Domain\Presets\PresetApplier;
+use App\Domain\Presets\PresetArr;
 use App\Domain\Presets\PresetException;
 use App\Domain\Presets\PresetPlanItem;
 use App\Domain\Presets\PresetRegistry;
@@ -22,6 +23,7 @@ use App\Models\PriceItem;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\User;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -308,7 +310,7 @@ final class PresetApplierTest extends TestCase
     public function test_apply_writes_application_log_and_audit_event(): void
     {
         [$org] = $this->business('pro');
-        $user = \App\Models\User::create(['email' => 'owner-'.uniqid().'@example.test', 'password_hash' => bcrypt('secret'), 'locale' => 'bs']);
+        $user = User::create(['email' => 'owner-'.uniqid().'@example.test', 'password_hash' => bcrypt('secret'), 'locale' => 'bs']);
 
         $this->applier()->apply($org->id, 'tutor', PresetSelection::all('bs'), $user->id);
         app(AuditLogger::class)->flush();
@@ -318,7 +320,7 @@ final class PresetApplierTest extends TestCase
             $this->assertSame('tutor', $application->preset_key);
             $this->assertSame($user->id, $application->applied_by_user_id);
             $this->assertContains('services', $application->sections);
-            $this->assertSame('client', $application->summary['terminology']['client']);
+            $this->assertSame('client', PresetArr::map($application->summary, 'terminology')['client'] ?? null);
         });
 
         $this->assertSame(1, DB::table('access_audit_logs')->where('action', 'presets.applied')->where('acting_organization_id', $org->id)->count());

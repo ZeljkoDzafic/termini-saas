@@ -42,7 +42,7 @@ final class PresetPricing
         $max = isset($price[2]) && is_numeric($price[2]) ? $this->convert((float) $price[2], $currency, $from) : null;
 
         if ($type === 'range' && $min !== null && $max !== null && $max <= $min) {
-            $max = $min + max(1.0, (float) (config('business_presets.currencies.'.$currency.'.step') ?? 1));
+            $max = $min + max(1.0, (float) (is_numeric(config('business_presets.currencies.'.$currency.'.step')) ? config('business_presets.currencies.'.$currency.'.step') : 1));
         }
 
         return ['type' => $type === 'estimate' ? 'estimate_after_exam' : $type, 'min' => $type === 'estimate' ? null : $min, 'max' => $type === 'range' ? $max : null];

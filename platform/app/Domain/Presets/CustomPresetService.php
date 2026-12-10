@@ -51,7 +51,8 @@ final class CustomPresetService
     public function captureFromOrganization(string $name, ?string $userId, string $locale): CustomPreset
     {
         $org = $this->org();
-        $currency = (string) (Organization::query()->whereKey($org)->value('default_currency') ?? 'BAM');
+        $currencyValue = Organization::query()->whereKey($org)->value('default_currency');
+        $currency = is_string($currencyValue) ? $currencyValue : 'BAM';
         $groupName = PresetLang::t('ui.custom_group', [], $locale);
         $location = Location::query()->where('active', true)->orderBy('name')->first();
 
@@ -99,7 +100,7 @@ final class CustomPresetService
                 'type' => $resource->resource_type->value,
                 'count' => 1,
                 'name' => mb_substr($resource->name, 0, 60),
-                'capabilities' => array_values(array_filter($resource->capabilities, static fn (mixed $c): bool => is_string($c) && preg_match('/^[a-z][a-z0-9_]{1,39}$/', $c) === 1)),
+                'capabilities' => array_values(array_filter($resource->capabilities, static fn (string $c): bool => preg_match('/^[a-z][a-z0-9_]{1,39}$/', $c) === 1)),
                 'groups' => [],
                 'requires' => [],
             ];
@@ -160,12 +161,12 @@ final class CustomPresetService
             'resources' => $resources,
             'opening_hours' => $hours,
             'booking_rules' => [
-                'min_notice_minutes' => $location?->booking_min_notice_minutes ?? 30,
-                'max_advance_days' => $location?->booking_max_advance_days ?? 60,
-                'max_bookings_per_day' => $location?->max_bookings_per_day,
-                'patient_self_cancel' => $location?->patient_self_cancel ?? true,
-                'patient_cancel_notice_hours' => $location?->patient_cancel_notice_hours ?? 24,
-                'patient_self_reschedule' => $location?->patient_self_reschedule ?? true,
+                'min_notice_minutes' => $location instanceof Location ? $location->booking_min_notice_minutes : 30,
+                'max_advance_days' => $location instanceof Location ? $location->booking_max_advance_days : 60,
+                'max_bookings_per_day' => $location instanceof Location ? $location->max_bookings_per_day : null,
+                'patient_self_cancel' => $location instanceof Location ? $location->patient_self_cancel : true,
+                'patient_cancel_notice_hours' => $location instanceof Location ? $location->patient_cancel_notice_hours : 24,
+                'patient_self_reschedule' => $location instanceof Location ? $location->patient_self_reschedule : true,
             ],
             'packages' => $packages,
             'vouchers' => [],

@@ -220,7 +220,7 @@ final class PresetResolver
     {
         foreach (array_filter([$key, $fallbackKey]) as $candidate) {
             if ($this->has($candidate, $locale)) {
-                $value = $this->translator->get($candidate, [], $locale, false);
+                $value = $this->translator->get($candidate, [], $locale);
 
                 return is_string($value) ? $value : $candidate;
             }
@@ -247,6 +247,6 @@ final class PresetResolver
      */
     private function rows(mixed $value): array
     {
-        return is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
+        return PresetArr::rows($value);
     }
 }

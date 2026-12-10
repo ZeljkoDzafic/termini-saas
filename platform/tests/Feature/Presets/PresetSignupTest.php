@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Presets;
 
+use App\Domain\Presets\PresetArr;
 use App\Livewire\Onboarding\PracticeSignup;
 use App\Mail\SignupMail;
 use App\Models\Location;
@@ -41,10 +42,10 @@ final class PresetSignupTest extends TestCase
         $email = 'preset-'.Str::random(6).'@test.test';
         $token = null;
 
-        Livewire::test(PracticeSignup::class)
-            ->assertSee(__('presets.ui.pick_heading'))
-            ->assertSee(__('presets.salon.name'))
-            ->set('practice_name', 'Salon Test')
+        $form = Livewire::test(PracticeSignup::class);
+        $form->assertSee(__('presets.ui.pick_heading'));
+        $form->assertSee(__('presets.salon.name'));
+        $form->set('practice_name', 'Salon Test')
             ->set('city', 'Sarajevo')
             ->set('country_code', 'BA')
             ->set('owner_name', 'Amina Hodžić')
@@ -85,7 +86,7 @@ final class PresetSignupTest extends TestCase
             $this->assertSame(6, LocationOpeningHour::query()->where('location_id', $location->id)->count());
             $application = PresetApplication::query()->sole();
             $this->assertSame('salon', $application->preset_key);
-            $this->assertContains('plan_feature:packages', $application->summary['skipped']);
+            $this->assertContains('plan_feature:packages', PresetArr::strings($application->summary, 'skipped'));
         });
     }
 
@@ -98,15 +99,15 @@ final class PresetSignupTest extends TestCase
             $this->assertSame(0, PresetApplication::query()->count());
         });
 
-        Livewire::test(PracticeSignup::class)
-            ->set('practice_name', 'Salon Test')
+        $form = Livewire::test(PracticeSignup::class);
+        $form->set('practice_name', 'Salon Test')
             ->set('city', 'Sarajevo')
             ->set('owner_name', 'Amina Hodžić')
             ->set('email', 'x-'.Str::random(5).'@test.test')
             ->set('password', str_repeat('ab', 6).'1')
             ->set('terms', true)
             ->set('preset', 'nepostoji')
-            ->call('submit')
-            ->assertHasErrors(['preset']);
+            ->call('submit');
+        $form->assertHasErrors(['preset']);
     }
 }

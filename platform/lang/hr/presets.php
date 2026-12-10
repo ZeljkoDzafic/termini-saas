@@ -57,6 +57,8 @@ return [
         'platform_version' => 'Verzija',
         'platform_services' => 'Usluge',
         'platform_requires' => 'Traži buduće funkcije',
+        'platform_enable' => 'Uključi',
+        'platform_disable' => 'Isključi',
         'platform_note' => 'Isključen preset se ne nudi novim biznisima; već primijenjene stavke ostaju netaknute.',
     ],
     'sections' => [

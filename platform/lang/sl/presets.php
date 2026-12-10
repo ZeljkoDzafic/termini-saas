@@ -57,6 +57,8 @@ return [
         'platform_version' => 'Različica',
         'platform_services' => 'Storitve',
         'platform_requires' => 'Zahteva prihodnje funkcije',
+        'platform_enable' => 'Vklopi',
+        'platform_disable' => 'Izklopi',
         'platform_note' => 'Izklopljena predloga se novim podjetjem ne ponuja; že uporabljene postavke ostanejo nespremenjene.',
     ],
     'sections' => [

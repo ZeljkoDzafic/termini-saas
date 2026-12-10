@@ -57,6 +57,8 @@ return [
         'platform_version' => 'Version',
         'platform_services' => 'Services',
         'platform_requires' => 'Needs future features',
+        'platform_enable' => 'Enable',
+        'platform_disable' => 'Disable',
         'platform_note' => 'A disabled preset is not offered to new businesses; items already applied stay untouched.',
     ],
     'sections' => [

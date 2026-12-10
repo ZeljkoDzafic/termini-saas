@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Presets;
 
+use App\Domain\Presets\PresetArr;
 use App\Domain\Presets\PresetRegistry;
 use App\Domain\Presets\PresetResolver;
 use App\Domain\Presets\PresetValidator;
@@ -48,20 +49,22 @@ final class PresetCatalogTest extends TestCase
     public function test_durations_are_multiples_of_five_and_prices_are_in_bam_ranges(): void
     {
         foreach (app(PresetRegistry::class)->builtin() as $key => $raw) {
-            foreach ((array) $raw['services'] as $service) {
-                $this->assertSame(0, $service['duration'] % 5, "{$key}:{$service['code']} trajanje");
-                $this->assertContains($service['price'][0], ['fixed', 'range', 'estimate']);
+            foreach (PresetArr::rows($raw['services'] ?? []) as $service) {
+                $code = PresetArr::str($service, 'code');
+                $this->assertSame(0, PresetArr::int($service, 'duration') % 5, "{$key}:{$code} trajanje");
+                $price = is_array($service['price'] ?? null) ? array_values($service['price']) : [];
+                $this->assertContains($price[0] ?? null, ['fixed', 'range', 'estimate']);
             }
         }
     }
 
     public function test_locale_files_have_identical_keys_and_no_empty_values(): void
     {
-        $reference = $this->flat(require lang_path('sr/presets.php'));
+        $reference = $this->flat($this->lang('sr'));
         $this->assertNotEmpty($reference);
 
         foreach (self::LOCALES as $locale) {
-            $flat = $this->flat(require lang_path($locale.'/presets.php'));
+            $flat = $this->flat($this->lang($locale));
             $this->assertSame([], array_values(array_diff(array_keys($reference), array_keys($flat))), "{$locale}: nedostaju kljucevi");
             $this->assertSame([], array_values(array_diff(array_keys($flat), array_keys($reference))), "{$locale}: visak kljuceva");
 
@@ -73,10 +76,10 @@ final class PresetCatalogTest extends TestCase
 
     public function test_cyrillic_locales_contain_cyrillic_and_placeholders_match(): void
     {
-        $reference = $this->flat(require lang_path('sr/presets.php'));
+        $reference = $this->flat($this->lang('sr'));
 
         foreach (['sr-Cyrl', 'mk'] as $locale) {
-            foreach ($this->flat(require lang_path($locale.'/presets.php')) as $key => $value) {
+            foreach ($this->flat($this->lang($locale)) as $key => $value) {
                 if (! str_contains($key, 'tags.vip')) {
                     $this->assertMatchesRegularExpression('/\p{Cyrillic}/u', $value, "{$locale}: {$key} nema cirilicu");
                 }
@@ -84,7 +87,7 @@ final class PresetCatalogTest extends TestCase
         }
 
         foreach (self::LOCALES as $locale) {
-            foreach ($this->flat(require lang_path($locale.'/presets.php')) as $key => $value) {
+            foreach ($this->flat($this->lang($locale)) as $key => $value) {
                 preg_match_all('/:[a-z_]+/', $value, $found);
                 preg_match_all('/:[a-z_]+/', $reference[$key], $expected);
                 $this->assertSame($expected[0], $found[0], "{$locale}: {$key} placeholderi");
@@ -97,18 +100,19 @@ final class PresetCatalogTest extends TestCase
         $allowed = (array) config('business_presets.health_allowed');
 
         foreach (app(PresetRegistry::class)->builtin() as $key => $raw) {
-            foreach ((array) ($raw['forms'] ?? []) as $form) {
-                $health = array_filter((array) $form['fields'], static fn (array $f): bool => ($f['health'] ?? false) === true);
+            foreach (PresetArr::map($raw, 'forms') as $form) {
+                $fields = PresetArr::rows(is_array($form) ? ($form['fields'] ?? []) : []);
+                $health = array_filter($fields, static fn (array $f): bool => ($f['health'] ?? false) === true);
 
                 if ($health === []) {
                     continue;
                 }
 
                 $this->assertContains($key, $allowed, "{$key} ima zdravstvena polja");
-                $this->assertNotEmpty(array_filter((array) $form['fields'], static fn (array $f): bool => ($f['scope'] ?? null) === 'health' && $f['type'] === 'consent'), "{$key}: nema saglasnosti");
+                $this->assertNotEmpty(array_filter($fields, static fn (array $f): bool => ($f['scope'] ?? null) === 'health' && ($f['type'] ?? null) === 'consent'), "{$key}: nema saglasnosti");
 
                 foreach ($health as $field) {
-                    $this->assertFalse($field['required'] ?? false, "{$key}:{$field['code']} mora biti opciono");
+                    $this->assertFalse($field['required'] ?? false, $key.':'.PresetArr::str($field, 'code').' mora biti opciono');
                 }
             }
         }
@@ -119,14 +123,15 @@ final class PresetCatalogTest extends TestCase
         $tattoo = app(PresetRegistry::class)->resolved('tattoo', 'bs');
         $this->assertNotNull($tattoo);
 
-        foreach ($tattoo['services'] as $service) {
+        foreach (PresetArr::rows($tattoo['services'] ?? []) as $service) {
             if ($service['group'] === 'tattoo') {
-                $this->assertNotNull($service['deposit'], $service['code'].' mora imati depozit');
+                $this->assertNotNull($service['deposit'], PresetArr::str($service, 'code').' mora imati depozit');
             }
         }
 
         $physio = app(PresetRegistry::class)->resolved('physio', 'bs');
-        $this->assertSame('patient', $physio['terminology']['client']);
+        $this->assertNotNull($physio);
+        $this->assertSame('patient', PresetArr::map($physio, 'terminology')['client'] ?? null);
     }
 
     public function test_validator_rejects_broken_presets(): void
@@ -135,12 +140,15 @@ final class PresetCatalogTest extends TestCase
         $this->assertNotNull($resolved);
         $validator = app(PresetValidator::class);
 
-        $broken = $resolved;
-        $broken['services'][0]['duration'] = 0;
-        $broken['services'][0]['price'] = ['range', 50, 10];
-        $broken['services'][1]['code'] = 'Bad Code';
-        $broken['tags'][0]['color'] = 'pink';
-        $broken['forms']['intake']['fields'][] = ['code' => 'diagnosis', 'label' => 'Dijagnoza', 'type' => 'text', 'required' => true, 'health' => true, 'scope' => null, 'options' => [], 'requires' => []];
+        $services = PresetArr::rows($resolved['services'] ?? []);
+        $services[0]['duration'] = 0;
+        $services[0]['price'] = ['range', 50, 10];
+        $services[1]['code'] = 'Bad Code';
+        $tags = PresetArr::rows($resolved['tags'] ?? []);
+        $tags[0]['color'] = 'pink';
+        $broken = [...$resolved, 'services' => $services, 'tags' => $tags, 'forms' => ['intake' => ['title' => 'Prvi dolazak', 'fields' => [
+            ['code' => 'diagnosis', 'label' => 'Dijagnoza', 'type' => 'text', 'required' => true, 'health' => true, 'scope' => null, 'options' => [], 'requires' => []],
+        ]]]];
 
         $errors = implode("\n", $validator->validate($broken));
 
@@ -149,6 +157,16 @@ final class PresetCatalogTest extends TestCase
         $this->assertStringContainsString('services.1.code', $errors);
         $this->assertStringContainsString('tags.0.color', $errors);
         $this->assertStringContainsString('zdravstvena pitanja nisu dozvoljena', $errors);
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function lang(string $locale): array
+    {
+        $data = require lang_path($locale.'/presets.php');
+
+        return is_array($data) ? $data : [];
     }
 
     /**
@@ -165,7 +183,7 @@ final class PresetCatalogTest extends TestCase
             if (is_array($v)) {
                 $out += $this->flat($v, $path);
             } else {
-                $out[$path] = (string) $v;
+                $out[$path] = is_scalar($v) ? (string) $v : '';
             }
         }
 

@@ -7,6 +7,7 @@ namespace Tests\Feature\Presets;
 use App\Domain\Billing\SubscriptionService;
 use App\Domain\Presets\CustomPresetService;
 use App\Domain\Presets\PresetApplier;
+use App\Domain\Presets\PresetArr;
 use App\Domain\Presets\PresetException;
 use App\Domain\Presets\PresetRegistry;
 use App\Domain\Presets\PresetSelection;
@@ -43,8 +44,8 @@ final class CustomPresetTest extends TestCase
 
         $custom = app(TenantContext::class)->runFor($source->id, fn () => app(CustomPresetService::class)->captureFromOrganization('Moja ordinacija', null, 'bs'));
         $this->assertSame('custom_moja_ordinacija', $custom->preset_key);
-        $this->assertCount(9, $custom->definition['services']);
-        $this->assertCount(3, $custom->definition['packages']);
+        $this->assertCount(9, PresetArr::rows($custom->definition['services'] ?? []));
+        $this->assertCount(3, PresetArr::rows($custom->definition['packages'] ?? []));
 
         // Preset je vidljiv samo vlasniku; drugi biznis ga ne vidi ni ne moze primijeniti.
         app(TenantContext::class)->runFor($target->id, function () use ($custom): void {
@@ -97,11 +98,16 @@ final class CustomPresetTest extends TestCase
             }
 
             $data = json_decode($service->export('general', 'bs'), true);
-            $data['preset']['services'][0]['duration'] = 3;
-            $data['preset']['forms']['intake']['fields'][] = ['code' => 'diagnosis', 'label' => 'Dijagnoza', 'type' => 'text', 'required' => false, 'health' => true, 'scope' => null, 'options' => [], 'requires' => []];
+            $preset = PresetArr::map(is_array($data) ? $data : [], 'preset');
+            $services = PresetArr::rows($preset['services'] ?? []);
+            $services[0]['duration'] = 3;
+            $preset['services'] = $services;
+            $preset['forms'] = ['intake' => ['title' => 'Prvi dolazak', 'fields' => [
+                ['code' => 'diagnosis', 'label' => 'Dijagnoza', 'type' => 'text', 'required' => false, 'health' => true, 'scope' => null, 'options' => [], 'requires' => []],
+            ]]];
 
             try {
-                $service->import((string) json_encode($data), 'Lose', null);
+                $service->import((string) json_encode(['format' => 'termini-preset', 'schema' => 1, 'preset' => $preset]), 'Lose', null);
                 $this->fail('Ocekivan izuzetak.');
             } catch (PresetException $e) {
                 $this->assertStringContainsString('services.0.duration', implode(' ', $e->errors));
@@ -117,7 +123,7 @@ final class CustomPresetTest extends TestCase
         $copy = app(TenantContext::class)->runFor($org->id, fn () => app(CustomPresetService::class)->duplicate('physio', 'Moja fizio', null, 'bs'));
 
         $this->assertSame('physio', $copy->definition['derived_from']);
-        $this->assertSame('patient', $copy->definition['terminology']['client']);
+        $this->assertSame('patient', PresetArr::map($copy->definition, 'terminology')['client'] ?? null);
     }
 
     public function test_delete_removes_only_own_preset(): void

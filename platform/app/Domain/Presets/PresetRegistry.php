@@ -33,7 +33,13 @@ final class PresetRegistry
 
         foreach ((array) config('presets', []) as $definition) {
             if (is_array($definition) && is_string($definition['key'] ?? null)) {
-                $out[$definition['key']] = $definition;
+                $row = [];
+
+                foreach ($definition as $k => $v) {
+                    $row[(string) $k] = $v;
+                }
+
+                $out[$definition['key']] = $row;
             }
         }
 
@@ -97,7 +103,7 @@ final class PresetRegistry
 
         foreach ($this->enabledBuiltinKeys() as $key) {
             $p = $this->resolver->resolve($this->builtin()[$key], $locale);
-            $cards[] = ['key' => $key, 'name' => (string) $p['name'], 'description' => (string) $p['description'], 'custom' => false];
+            $cards[] = ['key' => $key, 'name' => PresetArr::str($p, 'name'), 'description' => PresetArr::str($p, 'description'), 'custom' => false];
         }
 
         if ($includeCustom && $this->tenant->has()) {

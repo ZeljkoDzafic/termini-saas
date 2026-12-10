@@ -57,6 +57,8 @@ return [
         'platform_version' => 'Верзија',
         'platform_services' => 'Услуги',
         'platform_requires' => 'Бара идни функции',
+        'platform_enable' => 'Вклучи',
+        'platform_disable' => 'Исклучи',
         'platform_note' => 'Исклучен пресет не се нуди на нови бизниси; веќе применетите ставки остануваат непроменети.',
     ],
     'sections' => [

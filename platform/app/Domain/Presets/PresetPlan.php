@@ -36,13 +36,19 @@ final readonly class PresetPlan
      */
     public function counts(): array
     {
-        $counts = ['create' => 0, 'exists' => 0, 'skip' => 0];
+        $create = 0;
+        $exists = 0;
+        $skip = 0;
 
         foreach ($this->items as $item) {
-            $counts[$item->action]++;
+            match ($item->action) {
+                PresetPlanItem::CREATE => $create++,
+                PresetPlanItem::EXISTS => $exists++,
+                default => $skip++,
+            };
         }
 
-        return $counts;
+        return ['create' => $create, 'exists' => $exists, 'skip' => $skip];
     }
 
     /**
