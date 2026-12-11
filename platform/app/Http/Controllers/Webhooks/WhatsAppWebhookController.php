@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * WhatsApp Cloud API webhook (Meta) — trenutno samo odjava odgovorom "STOP" (spec 004 X41).
+ * WhatsApp Cloud API webhook (Meta): odjava odgovorom "STOP" (spec 004 X41) i opt-in porukom sa jednokratnim tokenom (T304).
  *
  * GET: verifikacija pretplate (`hub.mode=subscribe`, `hub.verify_token`, `hub.challenge`); odgovara se challenge-om
  * samo ako se verify token poklapa (hash_equals). POST: tijelo potpisuje Meta zaglavljem `X-Hub-Signature-256`
@@ -57,8 +57,15 @@ final class WhatsAppWebhookController
                     $from = data_get($message, 'from');
                     $body = data_get($message, 'text.body');
 
-                    if (data_get($message, 'type') === 'text' && is_string($from) && is_string($body) && WhatsAppStopHandler::isStopMessage($body)) {
+                    if (data_get($message, 'type') !== 'text' || ! is_string($from) || ! is_string($body)) {
+                        continue;
+                    }
+
+                    if (WhatsAppStopHandler::isStopMessage($body)) {
                         $this->handler->handle($from);
+                    } elseif (preg_match('/\b[0-9a-f]{40}\b/i', $body, $match) === 1) {
+                        // Opt-in (T304): klijent je kliknuo link (wa.me/<broj>?text=<token>) i poslao poruku sa jednokratnim tokenom.
+                        $this->handler->optIn($from, strtolower($match[0]));
                     }
                 }
             }

@@ -36,6 +36,25 @@ final class WhatsAppStopHandler
     }
 
     /**
+     * Opt-in (T304): token iz linka potvrdjuje da je klijent svjesno poceo razgovor; upisuje se broj (wa_id) sa opt-inom.
+     *
+     * @return bool true ako je token vazeci za WhatsApp i opt-in je upisan
+     */
+    public function optIn(string $from, string $token): bool
+    {
+        $digits = preg_replace('/\D+/', '', $from) ?? '';
+        $redeemed = $digits !== '' ? $this->optIn->redeem($token) : null;
+
+        if ($redeemed === null || ! $redeemed->allowsChannel(NotificationChannel::Whatsapp)) {
+            return false;
+        }
+
+        $this->optIn->recordOptIn($redeemed->patient_identity_id, NotificationChannel::Whatsapp, $digits);
+
+        return true;
+    }
+
+    /**
      * @return bool true ako je broj poznat i odjava je provedena
      */
     public function handle(string $from): bool

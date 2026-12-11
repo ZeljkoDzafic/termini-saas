@@ -170,6 +170,17 @@ final class ChannelOptInService
         return $chatUri === '' ? null : sprintf('viber://pa?chatURI=%s&context=%s', $chatUri, $plaintextToken);
     }
 
+    /**
+     * Link za WhatsApp: otvara razgovor sa poslovnim brojem i unaprijed upisuje token kao tekst poruke.
+     * Null kad WHATSAPP_DISPLAY_NUMBER nije podesen.
+     */
+    public function whatsappDeepLink(string $plaintextToken): ?string
+    {
+        $digits = preg_replace('/\D+/', '', $this->configString('notifications.channels.whatsapp.display_number')) ?? '';
+
+        return $digits === '' ? null : sprintf('https://wa.me/%s?text=%s', $digits, $plaintextToken);
+    }
+
     private function upsertIdentity(string $patientIdentityId, NotificationChannel $channel, string $identifier, bool $optIn): void
     {
         PatientChannelIdentity::query()->updateOrCreate(

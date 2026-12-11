@@ -150,6 +150,8 @@ return [
             'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
             'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID', ''),
             // Dolazni webhook (odgovor "STOP" kao odjava): bez ova dva podesavanja endpoint je iskljucen (404).
+            // Broj koji klijent vidi (E.164 bez +): za wa.me link opt-ina.
+            'display_number' => env('WHATSAPP_DISPLAY_NUMBER', ''),
             'app_secret' => env('WHATSAPP_APP_SECRET', ''),
             'verify_token' => env('WHATSAPP_VERIFY_TOKEN', ''),
             'base_url' => env('WHATSAPP_BASE_URL', 'https://graph.facebook.com'),

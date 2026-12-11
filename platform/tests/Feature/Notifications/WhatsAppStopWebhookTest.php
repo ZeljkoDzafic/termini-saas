@@ -93,6 +93,27 @@ final class WhatsAppStopWebhookTest extends TestCase
         $this->assertFalse((bool) DB::table('organization_patient_records')->where('patient_identity_id', $patient->id)->value('marketing_opt_in'));
     }
 
+    public function test_opt_in_token_message_creates_whatsapp_identity_and_link_is_built(): void
+    {
+        config()->set('notifications.channels.whatsapp.display_number', '+387 61 000 111');
+        $patient = PatientIdentity::create([]);
+        $token = app(ChannelOptInService::class)->issueToken($patient, NotificationChannel::Whatsapp);
+
+        $this->assertSame('https://wa.me/38761000111?text='.$token, app(ChannelOptInService::class)->whatsappDeepLink($token));
+
+        $this->sendSigned($this->payload('38762555666', 'Pozdrav '.$token))->assertOk();
+        $identity = PatientChannelIdentity::query()->where('patient_identity_id', $patient->id)->where('channel', 'whatsapp')->sole();
+        $this->assertNotNull($identity->opt_in_at);
+
+        // Token je jednokratan: ponovna poruka sa drugog broja ne mijenja identitet.
+        $this->sendSigned($this->payload('38769999999', $token))->assertOk();
+        $this->assertSame(1, PatientChannelIdentity::query()->where('patient_identity_id', $patient->id)->count());
+        // Token izdat za Telegram ne vazi za WhatsApp.
+        $tg = app(ChannelOptInService::class)->issueToken(PatientIdentity::create([]), NotificationChannel::Telegram);
+        $this->sendSigned($this->payload('38761234567', $tg))->assertOk();
+        $this->assertSame(0, PatientChannelIdentity::query()->where('channel', 'whatsapp')->where('patient_identity_id', '<>', $patient->id)->count());
+    }
+
     public function test_unknown_number_is_ignored_and_stop_words_are_recognised(): void
     {
         $this->sendSigned($this->payload('38760000000', 'STOP'))->assertOk();
