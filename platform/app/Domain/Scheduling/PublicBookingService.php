@@ -89,13 +89,16 @@ final class PublicBookingService
      */
     public static function publicVariants(Location $location, Service $service): \Illuminate\Support\Collection
     {
+        // Usluga sa fazama ima fiksno trajanje iz faza, pa ne nudi varijante (trajanje varijante bi se sukobilo sa fazama).
         /** @var \Illuminate\Support\Collection<int, ServiceVariant> $variants */
-        $variants = RunsInTenant::run($location->organization_id, static fn (): \Illuminate\Support\Collection => ServiceVariant::query()
-            ->where('service_id', $service->id)
-            ->where('active', true)
-            ->orderBy('position')
-            ->orderBy('name')
-            ->get());
+        $variants = RunsInTenant::run($location->organization_id, static fn (): \Illuminate\Support\Collection => $service->phases()->exists()
+            ? new \Illuminate\Support\Collection
+            : ServiceVariant::query()
+                ->where('service_id', $service->id)
+                ->where('active', true)
+                ->orderBy('position')
+                ->orderBy('name')
+                ->get());
 
         return $variants;
     }

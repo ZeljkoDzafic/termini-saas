@@ -60,6 +60,7 @@ use App\Models\ResourceBlock;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\ServicePhase;
 use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
@@ -345,6 +346,13 @@ final class TenantOwnedRowFactory
                 'text_sha256' => str_repeat('a', 64),
                 'locale' => 'bs',
                 'granted_at' => now()->utc(),
+            ]),
+            ServicePhase::class => ServicePhase::create([
+                'organization_id' => $organizationId,
+                'service_id' => $this->service($organizationId)->id,
+                'position' => 0,
+                'kind' => 'active',
+                'duration_min' => 20,
             ]),
             ServiceVariant::class => ServiceVariant::create([
                 'organization_id' => $organizationId,

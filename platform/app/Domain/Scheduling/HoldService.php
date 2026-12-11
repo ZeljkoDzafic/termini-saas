@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Scheduling;
 
 use App\Domain\Availability\AvailabilityEngine;
+use App\Domain\Availability\PhasePlan;
 use App\Domain\Availability\ProviderAvailabilityResolver;
 use App\Domain\Availability\ResourceAvailabilityResolver;
 use App\Enums\AppointmentStatus;
@@ -55,8 +56,12 @@ final class HoldService
         $blockedWindow = $this->engine->blockedWindowFor($start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
 
         return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow): Appointment {
-            if (! $this->providerAvailability->isAvailable($engagement, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)) {
-                throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
+            $providerWindows = PhasePlan::providerWindowsFor($service, $start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
+
+            foreach ($providerWindows as $window) {
+                if (! $this->providerAvailability->isAvailable($engagement, $location, $window->start ?? $start, $window->end ?? $end)) {
+                    throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
+                }
             }
 
             $reservedResources = ResourceReserver::pick($this->resourceAvailability, $service, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end);
@@ -74,12 +79,14 @@ final class HoldService
                     'source' => $source,
                 ]);
 
-                ProviderBusyInterval::create([
-                    'provider_id' => $engagement->provider_id,
-                    'appointment_id' => $hold->id,
-                    'slot' => $blockedWindow,
-                    'active' => true,
-                ]);
+                foreach ($providerWindows as $window) {
+                    ProviderBusyInterval::create([
+                        'provider_id' => $engagement->provider_id,
+                        'appointment_id' => $hold->id,
+                        'slot' => $window,
+                        'active' => true,
+                    ]);
+                }
 
                 foreach ($reservedResources as $resource) {
                     AppointmentResource::create([

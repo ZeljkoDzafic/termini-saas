@@ -26,4 +26,10 @@ class CreateService extends CreateRecord
 
         return $data;
     }
+
+    protected function afterCreate(): void
+    {
+        // Usluga sa fazama: ukupno trajanje je zbir faza (T-0001 korak 3).
+        \App\Domain\Availability\PhasePlan::syncServiceDuration($this->getRecord());
+    }
 }

@@ -522,6 +522,18 @@ CREATE TABLE service_variants (
 );
 CREATE INDEX service_variants_service_idx ON service_variants (service_id, position);
 
+-- Migracija 0001_01_01_000096 (ADR T-0001 korak 3): faze usluge; osoblje je zauzeto samo u aktivnim fazama, resursi cijelo vrijeme.
+CREATE TABLE service_phases (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  service_id uuid NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  position smallint NOT NULL CHECK (position >= 0),
+  kind text NOT NULL CHECK (kind IN ('active', 'passive')),
+  duration_min integer NOT NULL CHECK (duration_min > 0 AND duration_min <= 1440),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (service_id, position)
+);
+
 
 -- Migracija 0001_01_01_000045: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
 -- oznakama. Pored tenant_isolation politike, `code_lookup` (SELECT) dozvoljava anonimnom posjetiocu da
@@ -1960,6 +1972,12 @@ CREATE POLICY tenant_isolation ON commission_rules
 ALTER TABLE service_variants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE service_variants FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON service_variants
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE service_phases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE service_phases FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON service_phases
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

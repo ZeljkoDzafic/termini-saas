@@ -200,6 +200,33 @@ class ServiceForm
                                 TextInput::make('price_amount')->label(__('service_ext.variant_price'))->numeric()->minValue(0)->step('0.01'),
                             ]),
                     ]),
+                Section::make(__('service_ext.phases_section'))
+                    ->description(__('service_ext.phases_help'))
+                    ->schema([
+                        Repeater::make('phases')
+                            ->relationship('phases')
+                            ->hiddenLabel()
+                            ->orderColumn('position')
+                            ->addActionLabel(__('service_ext.phase_add'))
+                            ->defaultItems(0)
+                            ->columns(2)
+                            ->mutateRelationshipDataBeforeCreateUsing(static function (array $data): array {
+                                $data['organization_id'] = app(TenantContext::class)->id();
+
+                                return $data;
+                            })
+                            ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                                $items = is_array($value) ? array_values($value) : [];
+
+                                if ($items !== [] && (($items[0]['kind'] ?? null) !== 'active' || (end($items)['kind'] ?? null) !== 'active')) {
+                                    $fail(__('service_ext.phases_invalid'));
+                                }
+                            })
+                            ->schema([
+                                Select::make('kind')->label(__('service_ext.phase_kind'))->options(['active' => __('service_ext.phase_active'), 'passive' => __('service_ext.phase_passive')])->default('active')->required()->native(false),
+                                TextInput::make('duration_min')->label(__('service_ext.phase_duration'))->numeric()->integer()->minValue(1)->maxValue(1440)->required(),
+                            ]),
+                    ]),
                 Section::make(PracticeLang::t('practice.service.aftercare'))
                     ->description(PracticeLang::t('practice.service.aftercare_hint'))
                     ->schema([

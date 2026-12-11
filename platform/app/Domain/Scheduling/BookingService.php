@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Scheduling;
 
 use App\Domain\Availability\AvailabilityEngine;
+use App\Domain\Availability\PhasePlan;
 use App\Domain\Availability\ProviderAvailabilityResolver;
 use App\Domain\Availability\ResourceAvailabilityResolver;
 use App\Domain\Billing\Packages\PackageReservations;
@@ -119,9 +120,13 @@ final class BookingService
 
         return DB::transaction(function () use ($appointment, $service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow): Appointment {
             // Korak 7: ponovna provjera unutar transakcije — nikad se ne vjeruje slotu koji je
-            // izracunat prije otvaranja transakcije.
-            if (! $this->providerAvailability->isAvailable($engagement, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end)) {
-                throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
+            // izracunat prije otvaranja transakcije. Usluga sa fazama (T-0001 korak 3) trazi osoblje samo u aktivnim.
+            $providerWindows = PhasePlan::providerWindowsFor($service, $start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
+
+            foreach ($providerWindows as $window) {
+                if (! $this->providerAvailability->isAvailable($engagement, $location, $window->start ?? $start, $window->end ?? $end)) {
+                    throw new SlotNoLongerAvailableException('Pruzalac vise nije dostupan u trazenom terminu.');
+                }
             }
 
             $reservedResources = ResourceReserver::pick($this->resourceAvailability, $service, $location, $blockedWindow->start ?? $start, $blockedWindow->end ?? $end);
@@ -148,12 +153,14 @@ final class BookingService
                     $appointment->save();
                 }
 
-                ProviderBusyInterval::create([
-                    'provider_id' => $engagement->provider_id,
-                    'appointment_id' => $appointment->id,
-                    'slot' => $blockedWindow,
-                    'active' => true,
-                ]);
+                foreach ($providerWindows as $window) {
+                    ProviderBusyInterval::create([
+                        'provider_id' => $engagement->provider_id,
+                        'appointment_id' => $appointment->id,
+                        'slot' => $window,
+                        'active' => true,
+                    ]);
+                }
 
                 foreach ($reservedResources as $resource) {
                     AppointmentResource::create([

@@ -108,10 +108,28 @@ final class AvailabilityEngine
             ->get();
 
         $slots = [];
+        $phasePlan = PhasePlan::forService($service);
 
         foreach ($engagements as $engagement) {
             // Korak 3 + 5 (dio): raspored angazmana minus odsustvo minus postojece zauzece.
             $providerAvailable = $this->providerAvailability->resolve($engagement, $location, $rangeStart, $rangeEnd);
+
+            // Usluga sa fazama (ADR T-0001 korak 3): osoblje samo u aktivnim fazama, lokacija i resursi cijelo vrijeme.
+            if ($phasePlan instanceof PhasePlan) {
+                foreach ($phasePlan->slots($providerAvailable, $locationPositive->intersect($resourcePositive), $bufferBefore, $bufferAfter) as $range) {
+                    if ($range->start !== null && $range->end !== null) {
+                        $slots[] = new Slot(
+                            providerId: (string) $engagement->provider_id,
+                            locationId: (string) $location->id,
+                            serviceId: (string) $service->id,
+                            start: $range->start,
+                            end: $range->end,
+                        );
+                    }
+                }
+
+                continue;
+            }
 
             // Korak 4 (presjek) + 4/5 (presjek sa resursima).
             $combined = $providerAvailable
