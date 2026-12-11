@@ -8,6 +8,9 @@ use App\Domain\Availability\AvailabilityEngine;
 use App\Domain\Availability\Slot;
 use App\Domain\Directory\Contracts\OpenNowResolver;
 use App\Domain\Scheduling\BookingLimitGuard;
+use App\Domain\Scheduling\BookingService;
+use App\Domain\Scheduling\GroupSessionService;
+use App\Enums\BookingMode;
 use App\Models\Location;
 use App\Models\ProviderBusyInterval;
 use App\Models\ProviderEngagement;
@@ -105,6 +108,26 @@ final readonly class SlotDiscoveryService
                 'location_id' => $slot->locationId,
                 'service_id' => $slot->serviceId,
             ];
+        }
+
+        // Grupna usluga (T-0001 korak 4): uz slobodne slotove nude se i postojece sesije sa slobodnim mjestima.
+        if (($service->group_capacity ?? 0) >= 2 && $service->booking_mode === BookingMode::Direct) {
+            $known = [];
+            foreach ($public as $item) {
+                $known[$item['provider_id'].'|'.$item['starts_at']] = true;
+            }
+
+            foreach ((new GroupSessionService(app(BookingService::class)))->openSessions($service, $location, $from, $to) as $session) {
+                $start = CarbonImmutable::parse($session['starts_at']);
+
+                if ($start->lessThan($earliest) || $start->greaterThan($latest) || isset($known[$session['provider_id'].'|'.$session['starts_at']])) {
+                    continue;
+                }
+
+                $public[] = ['starts_at' => $session['starts_at'], 'ends_at' => $session['ends_at'], 'provider_id' => $session['provider_id'], 'location_id' => $session['location_id'], 'service_id' => $session['service_id']];
+            }
+
+            usort($public, static fn (array $a, array $b): int => CarbonImmutable::parse($a['starts_at'])->getTimestamp() <=> CarbonImmutable::parse($b['starts_at'])->getTimestamp());
         }
 
         return $public;

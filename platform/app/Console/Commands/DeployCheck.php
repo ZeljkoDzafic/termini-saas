@@ -40,6 +40,7 @@ final class DeployCheck extends Command
      */
     public const RLS_TABLES = [
         'api_keys',
+        'appointment_attendees',
         'appointment_deposits',
         'appointments',
         'booking_links',
@@ -53,6 +54,8 @@ final class DeployCheck extends Command
         'client_tag_assignments',
         'client_tags',
         'commission_rules',
+        'service_variants',
+        'service_phases',
         'crm_settings',
         'custom_presets',
         'documents',

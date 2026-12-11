@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11 (grana feat/remaining-code-tasks, nije spojeno)
+
+Preostali kodno izvodljivi zadaci; razvrstavanje ostatka: `.specify/specs/004-competitive-parity/tasks.md` (sekcija "Razvrstavanje preostalog"). CI, Flutter i staging nisu pokretani.
+
+- X42: `TrustSignalsService` i `ClosureImpactAnalyzer` rade u kontekstu biznisa (`RunsInTenant`); test pod ograničenom ulogom.
+- X41 / T304: WhatsApp dolazni webhook (potpis `X-Hub-Signature-256`, verifikacija pretplate): "STOP" = odjava, poruka sa tokenom = opt-in; `wa.me` link.
+- ADR T-0001 koraci 1, 3, 4: varijante usluge (000095), pasivne faze (000096), grupni termini sa kapacitetom (000097); sve tri tabele pod RLS-om; lang `service_ext` u 7 jezika.
+
 ## 2026-12-10 (grana close-code-tasks, nije spojeno)
 
 Zatvaranje kodnih zadataka koji ne traže ljude ni treće strane; lista i razlozi za ostalo: [`docs/CLOSE-CODE-TASKS.md`](CLOSE-CODE-TASKS.md).

@@ -80,3 +80,25 @@ Redoslijed ostaje: 1 (varijante), 3 (pasivne faze), 4 (grupni termini); svaki je
 3. **Grupni termini**: termin-sesija sa `capacity`, polaznici kao zasebni redovi (`appointment_attendees`); osoblje i resurs se rezervišu jednom po sesiji.
    Mijenja model (`appointments` je 1:1 sa klijentom), limite, podsjetnike, račune i depozit, waitlist. Rizik: najveći; zadnje.
 - Zajedničko: svaki korak dodaje svoju sposobnost u `supported_capabilities` tek kad je test zelen i kad proizvod potvrdi značenje stavki preseta.
+
+## Dopuna 2026-12-11 (grana `feat/remaining-code-tasks`)
+
+Ovo je preporuka za ljudski pregled; implementacija je testirana lokalno (PostgreSQL 16), ne na stagingu, a procjene rizika su iz čitanja koda.
+
+### Implementirano: koraci 1, 3 i 4
+
+- **Korak 1, varijante** (migracija 000095): `service_variants` (RLS `tenant_isolation`), `appointments.service_variant_id`. `EffectiveService::of()` vraća kopiju usluge u
+  memoriji sa trajanjem varijante, koja ide kroz engine, hold, potvrdu i pomjeranje nepromijenjena; varijanta se pamti uz termin. Javni tok traži izbor varijante
+  (usluga sa varijantama bez izbora se ne nudi); osoblje ih uređuje na formi usluge. Usluga sa fazama ne nudi varijante (trajanje dolazi iz faza). NIJE urađeno:
+  parametar varijante u javnom JSON API-ju/widgetu, cijena varijante na računu (račun i dalje ide iz cjenovnika), upitnik vezan za uslugu.
+- **Korak 3, pasivne faze** (000096): `service_phases` (RLS). `PhasePlan` računa skup valjanih početaka "erozijom" skupova intervala (cijeli prozor u radno vrijeme i resurse,
+  svaki aktivni segment u slobodno vrijeme osoblja); slotovi na mreži od 15 min. Potvrda, hold, pomjeranje i reassign upisuju po jedan `provider_busy_interval` po aktivnom
+  segmentu (bafer prije/poslije na prvom/zadnjem), a resursi ostaju zauzeti cijelo vrijeme; `EXCLUDE` constraint je nepromijenjen i i dalje jedina garancija. Prva i zadnja faza moraju
+  biti aktivne. Provjera: poređenje sa brute-force po minutama (`PassivePhasesTest`). NIJE urađeno: race test sa dvije konekcije za pasivni prozor, prikaz segmenata u kalendaru
+  (kalendar prikazuje cijeli termin), faze u presetima (`salon`).
+- **Korak 4, grupni termini** (000097): `services.group_capacity`, `appointment_attendees` (RLS). Sesija je jedan potvrđen `appointments` red bez klijenta (osoblje i resurs se
+  rezervišu jednom kroz `BookingService::confirm`); kapacitet se provjerava pod `FOR UPDATE` zaključavanjem reda sesije (`GroupSessionService`), istovremeno kreiranje iste sesije
+  se rješava kroz EXCLUDE u savepointu. Javna ponuda uz slobodne slotove prikazuje postojeće sesije sa slobodnim mjestima. Prazna sesija se otkazuje. NIJE urađeno: race test kapaciteta sa dvije
+  stvarne konekcije (zaključavanje je provjereno samo sekvencijalnim testovima), podsjetnici/računi/lista čekanja po polazniku, depozit za grupne termine (usluga sa depozitom ne čuva kapacitet),
+  zahtjev gosta bez prijave za grupnu uslugu, prikaz polaznika u panelu.
+- `business_presets.supported_capabilities` je i dalje prazan: preset stavke ne nose podatke o fazama/kapacitetu pa bi uključenje kreiralo obične usluge; to je odluka proizvoda + rad na presetima.

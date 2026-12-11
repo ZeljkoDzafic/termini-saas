@@ -6,6 +6,7 @@ use App\Http\Controllers\Webhooks\InfobipDeliveryReportController;
 use App\Http\Controllers\Webhooks\SubscriptionWebhookController;
 use App\Http\Controllers\Webhooks\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\ViberWebhookController;
+use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // TODO: Vecina API ruta dolazi iz ugovora definisanog u
@@ -57,6 +58,14 @@ Route::post('/webhooks/telegram', TelegramWebhookController::class)
 Route::post('/webhooks/viber', ViberWebhookController::class)
     ->middleware('throttle:120,1')
     ->name('webhooks.viber');
+
+// WhatsApp (Meta) dolazni webhook: GET verifikacija pretplate, POST potpisan (X-Hub-Signature-256); odgovor "STOP" = odjava.
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.whatsapp.verify');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.whatsapp');
 
 // Infobip delivery report (DLR) — zatvara razliku izmedju "provajder primio" i "pacijent dobio".
 // Blazi throttle od ostalih webhookova: jedan poziv nosi VISE izvjestaja i Infobip ih salje u

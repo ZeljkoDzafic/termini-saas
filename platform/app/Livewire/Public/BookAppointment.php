@@ -10,6 +10,7 @@ use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Domain\BookingChannels\BookingAttribution;
 use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Domain\Scheduling\GroupSessionFullException;
 use App\Domain\Scheduling\PublicBookingService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
 use App\Enums\AppointmentStatus;
@@ -44,6 +45,8 @@ class BookAppointment extends Component
     public string $slug = '';
 
     public ?string $serviceId = null;
+
+    public ?string $variantId = null;
 
     public ?string $date = null;
 
@@ -115,6 +118,14 @@ class BookAppointment extends Component
     public function chooseService(string $id): void
     {
         $this->serviceId = array_key_exists($id, $this->services($this->location())) ? $id : null;
+        $this->variantId = null;
+        $this->slot = null;
+        $this->error = null;
+    }
+
+    public function chooseVariant(string $id): void
+    {
+        $this->variantId = $id;
         $this->slot = null;
         $this->error = null;
     }
@@ -136,7 +147,7 @@ class BookAppointment extends Component
     {
         $this->error = null;
         $location = $this->location();
-        $service = $this->serviceId !== null ? PublicBookingService::publicService($location, $this->serviceId) : null;
+        $service = $this->serviceId !== null ? PublicBookingService::publicEffectiveService($location, $this->serviceId, $this->variantId) : null;
         [$providerId, $start] = $this->decodedSlot();
 
         if (! $service instanceof Service || $providerId === null || $start === null) {
@@ -178,6 +189,11 @@ class BookAppointment extends Component
                 : $booking->requestAsGuest($location, $service, $start, $providerId, trim($this->name), trim($this->phone), $source);
         } catch (OnlineBookingBlockedException) {
             $this->error = __('growth.crm.booking_blocked');
+
+            return;
+        } catch (GroupSessionFullException) {
+            $this->slot = null;
+            $this->error = __('service_ext.group_full');
 
             return;
         } catch (SlotNoLongerAvailableException) {
@@ -255,7 +271,12 @@ class BookAppointment extends Component
     {
         $location = $this->location();
         $services = $this->services($location);
-        $service = $this->serviceId !== null ? PublicBookingService::publicService($location, $this->serviceId) : null;
+        $baseService = $this->serviceId !== null ? PublicBookingService::publicService($location, $this->serviceId) : null;
+        $variants = $baseService instanceof Service ? PublicBookingService::publicVariants($location, $baseService) : collect();
+        // Usluga sa varijantama nudi vremena tek kad je varijanta izabrana (trajanje zavisi od nje).
+        $service = $baseService instanceof Service
+            ? PublicBookingService::publicEffectiveService($location, $baseService->id, $this->variantId)
+            : null;
         $today = CarbonImmutable::now($location->timezone)->startOfDay();
 
         $days = [];
@@ -275,6 +296,7 @@ class BookAppointment extends Component
             'location' => $location,
             'services' => $services,
             'service' => $service,
+            'variants' => $variants,
             'days' => $days,
             'times' => $service instanceof Service && $this->date !== null ? $this->times($location, $service, $this->date) : [],
             'patient' => $this->patient(),

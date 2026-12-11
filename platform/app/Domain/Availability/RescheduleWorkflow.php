@@ -13,6 +13,7 @@ use App\Models\Appointment;
 use App\Models\AppointmentResource;
 use App\Models\NotificationLog;
 use App\Models\ProviderBusyInterval;
+use App\Models\Service;
 use App\Support\Database\Values\TimeRange;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -103,12 +104,14 @@ final class RescheduleWorkflow
         $appointment->save();
 
         if ($slot->start !== null && $slot->end !== null) {
-            ProviderBusyInterval::create([
-                'provider_id' => $newProviderId,
-                'appointment_id' => $appointment->id,
-                'slot' => $slot,
-                'active' => true,
-            ]);
+            foreach ($this->busyWindows($appointment, $slot) as $window) {
+                ProviderBusyInterval::create([
+                    'provider_id' => $newProviderId,
+                    'appointment_id' => $appointment->id,
+                    'slot' => $window,
+                    'active' => true,
+                ]);
+            }
         }
     }
 
@@ -120,6 +123,23 @@ final class RescheduleWorkflow
         $this->deactivateBusyIntervalsAndResources($appointment);
 
         event(new AppointmentCancelled((string) $appointment->id, 'location_closure_or_absence'));
+    }
+
+    /**
+     * Zauzece osoblja za termin u datom slotu: usluga sa fazama (ADR T-0001 korak 3) zauzima osoblje samo u aktivnim
+     * fazama, ostalo jedan blok (bez buffera, kao i ranije u ovom workflow-u).
+     *
+     * @return list<TimeRange>
+     */
+    private function busyWindows(Appointment $appointment, TimeRange $slot): array
+    {
+        $service = $appointment->service_id !== null ? Service::query()->find($appointment->service_id) : null;
+
+        if ($service instanceof Service && $slot->start !== null && $slot->end !== null) {
+            return PhasePlan::providerWindowsFor($service, $slot->start, $slot->end, 0, 0);
+        }
+
+        return [$slot];
     }
 
     private function deactivateBusyIntervalsAndResources(Appointment $appointment, bool $deactivateResources = true): void
@@ -140,12 +160,14 @@ final class RescheduleWorkflow
     private function reactivateAt(Appointment $appointment, TimeRange $slot): void
     {
         if ($appointment->provider_id !== null && $slot->start !== null && $slot->end !== null) {
-            ProviderBusyInterval::create([
-                'provider_id' => $appointment->provider_id,
-                'appointment_id' => $appointment->id,
-                'slot' => $slot,
-                'active' => true,
-            ]);
+            foreach ($this->busyWindows($appointment, $slot) as $window) {
+                ProviderBusyInterval::create([
+                    'provider_id' => $appointment->provider_id,
+                    'appointment_id' => $appointment->id,
+                    'slot' => $window,
+                    'active' => true,
+                ]);
+            }
         }
 
         // Napomena: resurse (stolica/oprema) za novi slot RescheduleWorkflow namjerno ne

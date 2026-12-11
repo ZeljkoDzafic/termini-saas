@@ -504,9 +504,37 @@ CREATE TABLE services (
   -- Migracija 0001_01_01_000092: boja usluge u kalendaru (#RRGGBB, opciono).
   color varchar(7) CHECK (color IS NULL OR color ~ '^#[0-9a-fA-F]{6}$'),
   -- Migracija 0001_01_01_000093 (ADR T-0001, korak 2): koliko RAZLICITIH primarnih resursa (chair) usluga zauzima odjednom.
-  resource_quantity smallint NOT NULL DEFAULT 1 CHECK (resource_quantity BETWEEN 1 AND 10)
+  resource_quantity smallint NOT NULL DEFAULT 1 CHECK (resource_quantity BETWEEN 1 AND 10),
+  -- Migracija 0001_01_01_000097 (ADR T-0001 korak 4): najveci broj polaznika grupnog termina (NULL = individualna usluga).
+  group_capacity smallint CHECK (group_capacity IS NULL OR group_capacity BETWEEN 2 AND 200)
 );
 CREATE UNIQUE INDEX services_preset_key_idx ON services (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+
+-- Migracija 0001_01_01_000095 (ADR T-0001 korak 1): varijante usluge sa vlastitim trajanjem i opcionom cijenom.
+CREATE TABLE service_variants (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  service_id uuid NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
+  duration_min integer NOT NULL CHECK (duration_min > 0 AND duration_min <= 1440),
+  price_amount numeric(10,2) CHECK (price_amount IS NULL OR price_amount >= 0),
+  position smallint NOT NULL DEFAULT 0,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX service_variants_service_idx ON service_variants (service_id, position);
+
+-- Migracija 0001_01_01_000096 (ADR T-0001 korak 3): faze usluge; osoblje je zauzeto samo u aktivnim fazama, resursi cijelo vrijeme.
+CREATE TABLE service_phases (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  service_id uuid NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  position smallint NOT NULL CHECK (position >= 0),
+  kind text NOT NULL CHECK (kind IN ('active', 'passive')),
+  duration_min integer NOT NULL CHECK (duration_min > 0 AND duration_min <= 1440),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (service_id, position)
+);
 
 
 -- Migracija 0001_01_01_000045: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
@@ -552,11 +580,25 @@ CREATE TABLE appointments (
   -- Migracija 0001_01_01_000072: paket iz kojeg je termin rezervisan (NULL = placa se redovno).
   -- FK se dodaje nakon CREATE TABLE client_packages (sekcija 09): tabela se kreira kasnije.
   client_package_id uuid,
+  -- Migracija 0001_01_01_000095: izabrana varijanta usluge (ADR T-0001 korak 1).
+  service_variant_id uuid REFERENCES service_variants(id) ON DELETE SET NULL,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
 CREATE INDEX appointments_booking_link_idx ON appointments (booking_link_id) WHERE booking_link_id IS NOT NULL;
 CREATE INDEX appointments_client_package_idx ON appointments (client_package_id) WHERE client_package_id IS NOT NULL;
+
+-- Migracija 0001_01_01_000097 (ADR T-0001 korak 4): polaznici grupnog termina; termin-sesija je jedan red u appointments.
+CREATE TABLE appointment_attendees (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  appointment_id uuid NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  status text NOT NULL DEFAULT 'booked' CHECK (status IN ('booked', 'cancelled', 'attended', 'no_show')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX appointment_attendees_active_idx ON appointment_attendees (appointment_id, patient_identity_id) WHERE status <> 'cancelled';
+CREATE INDEX appointment_attendees_patient_idx ON appointment_attendees (patient_identity_id);
 
 
 CREATE TABLE appointment_resources (
@@ -1938,6 +1980,24 @@ CREATE POLICY tenant_isolation ON intake_consents
 ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON commission_rules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE service_variants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE service_variants FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON service_variants
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE service_phases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE service_phases FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON service_phases
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE appointment_attendees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE appointment_attendees FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON appointment_attendees
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

@@ -65,6 +65,21 @@
                             </button>
                         @endforeach
                     </div>
+                    @if ($variants->isNotEmpty())
+                        <h3 class="mt-6 font-display text-base font-bold text-brand-950">{{ __('service_ext.book_variant_step') }}</h3>
+                        <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                            @foreach ($variants as $variant)
+                                <button type="button" wire:click="chooseVariant('{{ $variant->id }}')" wire:key="var-{{ $variant->id }}"
+                                        @class(['rounded-[1.4rem] px-5 py-3 text-left transition ring-2 active:scale-[.98]',
+                                            'bg-brand-600 text-white ring-brand-600' => $variantId === $variant->id,
+                                            'bg-white text-brand-950 ring-brand-100 hover:ring-brand-400' => $variantId !== $variant->id])
+                                        aria-pressed="{{ $variantId === $variant->id ? 'true' : 'false' }}">
+                                    <span class="block font-semibold">{{ $variant->name }}</span>
+                                    <span @class(['mt-0.5 block text-xs', 'text-white/85' => $variantId === $variant->id, 'text-stone-600' => $variantId !== $variant->id])>{{ __('ui.book_minutes', ['minutes' => $variant->duration_min]) }}@if ($variant->price_amount !== null) · {{ \App\Filament\Practice\Support\BillingPresenter::money($variant->price_amount, 'BAM') }}@endif</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
                 </section>
 
                 {{-- 2. Dan i vrijeme --}}

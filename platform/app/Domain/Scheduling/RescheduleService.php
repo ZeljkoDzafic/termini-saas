@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Scheduling;
 
 use App\Domain\Availability\AvailabilityEngine;
+use App\Domain\Availability\PhasePlan;
 use App\Domain\Availability\ProviderAvailabilityResolver;
 use App\Domain\Availability\ResourceAvailabilityResolver;
 use App\Domain\Identity\CurrentUserContext;
@@ -93,8 +94,12 @@ final class RescheduleService
                 throw new SlotNoLongerAvailableException('Lokacija ne radi u tom terminu.');
             }
 
-            if (! $this->providerAvailability->isAvailable($engagement, $location, $windowStart, $windowEnd)) {
-                throw new SlotNoLongerAvailableException('Stomatolog nije slobodan u novom terminu.');
+            $providerWindows = PhasePlan::providerWindowsFor($service, $newStart, $newEnd, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
+
+            foreach ($providerWindows as $providerWindow) {
+                if (! $this->providerAvailability->isAvailable($engagement, $location, $providerWindow->start ?? $windowStart, $providerWindow->end ?? $windowEnd)) {
+                    throw new SlotNoLongerAvailableException('Stomatolog nije slobodan u novom terminu.');
+                }
             }
 
             $resources = ResourceReserver::pick($this->resourceAvailability, $service, $location, $windowStart, $windowEnd);
@@ -105,7 +110,9 @@ final class RescheduleService
                 $locked->patient_confirmed_at = null;
                 $locked->save();
 
-                ProviderBusyInterval::create(['provider_id' => $engagement->provider_id, 'appointment_id' => $locked->id, 'slot' => $window, 'active' => true]);
+                foreach ($providerWindows as $providerWindow) {
+                    ProviderBusyInterval::create(['provider_id' => $engagement->provider_id, 'appointment_id' => $locked->id, 'slot' => $providerWindow, 'active' => true]);
+                }
 
                 foreach ($resources as $resource) {
                     AppointmentResource::create(['appointment_id' => $locked->id, 'resource_id' => $resource->id, 'slot' => $window, 'active' => true]);

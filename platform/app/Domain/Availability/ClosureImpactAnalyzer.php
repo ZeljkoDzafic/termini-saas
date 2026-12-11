@@ -7,6 +7,7 @@ namespace App\Domain\Availability;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\LocationClosure;
+use App\Support\Tenancy\RunsInTenant;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,7 +32,9 @@ final class ClosureImpactAnalyzer
     {
         $period = $closure->period;
 
-        return Appointment::withoutTenantScope()
+        // Pod produkcijskom DB ulogom `appointments` su pod RLS-om biznisa: citanje ide u kontekstu biznisa zatvaranja.
+        /** @var Collection<int, Appointment> $impacted */
+        $impacted = RunsInTenant::run($closure->organization_id, static fn (): Collection => Appointment::withoutTenantScope()
             ->where('organization_id', $closure->organization_id)
             ->when(
                 $closure->location_id !== null,
@@ -42,6 +45,8 @@ final class ClosureImpactAnalyzer
             ->filter(fn (Appointment $appointment): bool => ! IntervalSet::of($appointment->slot)
                 ->intersect(IntervalSet::of($period))
                 ->isEmpty())
-            ->values();
+            ->values());
+
+        return $impacted;
     }
 }

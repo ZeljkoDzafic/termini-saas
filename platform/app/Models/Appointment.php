@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $reschedule_count
  * @property string|null $booking_link_id
  * @property string|null $client_package_id
+ * @property string|null $service_variant_id
  * @property array<string, string>|null $utm
  * @property-read Location|null $location
  * @property-read PatientIdentity|null $patientIdentity
@@ -62,6 +63,7 @@ class Appointment extends Model
         'patient_identity_id',
         'provider_id',
         'service_id',
+        'service_variant_id',
         'slot',
         'status',
         'source',

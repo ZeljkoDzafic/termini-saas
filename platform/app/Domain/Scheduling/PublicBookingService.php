@@ -30,10 +30,13 @@ use App\Models\PresetForm;
 use App\Models\Provider;
 use App\Models\ProviderEngagement;
 use App\Models\Service;
+use App\Models\ServiceVariant;
+use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 
@@ -80,6 +83,50 @@ final class PublicBookingService
      *
      * @throws SlotNoLongerAvailableException
      */
+    /**
+     * Aktivne varijante javne usluge (ADR T-0001 korak 1); `service_variants` su pod RLS-om biznisa pa se citaju u njegovom kontekstu.
+     *
+     * @return Collection<int, ServiceVariant>
+     */
+    public static function publicVariants(Location $location, Service $service): Collection
+    {
+        // Usluga sa fazama ima fiksno trajanje iz faza, pa ne nudi varijante (trajanje varijante bi se sukobilo sa fazama).
+        /** @var Collection<int, ServiceVariant> $variants */
+        $variants = RunsInTenant::run($location->organization_id, static fn (): Collection => $service->phases()->exists()
+            ? new Collection
+            : ServiceVariant::query()
+                ->where('service_id', $service->id)
+                ->where('active', true)
+                ->orderBy('position')
+                ->orderBy('name')
+                ->get());
+
+        return $variants;
+    }
+
+    /**
+     * Javna usluga sa izabranom varijantom (trajanje varijante). Usluga sa varijantama traci izbor varijante; nepoznata
+     * ili neaktivna varijanta daje null.
+     */
+    public static function publicEffectiveService(Location $location, string $serviceId, ?string $variantId): ?Service
+    {
+        $service = self::publicService($location, $serviceId);
+
+        if (! $service instanceof Service) {
+            return null;
+        }
+
+        $variants = self::publicVariants($location, $service);
+
+        if ($variants->isEmpty()) {
+            return $service;
+        }
+
+        $variant = $variantId !== null ? $variants->firstWhere('id', $variantId) : null;
+
+        return $variant instanceof ServiceVariant ? EffectiveService::of($service, $variant) : null;
+    }
+
     public function book(Location $location, Service $service, CarbonImmutable $start, string $providerId, PatientIdentity $patient, ?BookingAttribution $attribution = null): Appointment
     {
         return $this->within($location, function () use ($location, $service, $start, $providerId, $patient, $attribution): Appointment {
@@ -107,6 +154,11 @@ final class PublicBookingService
 
                 if (! $engagement instanceof ProviderEngagement) {
                     throw new SlotNoLongerAvailableException('Odabrani termin više nije dostupan.');
+                }
+
+                // Grupni termin (T-0001 korak 4): klijent se prijavljuje na sesiju (nova ili postojeca sa slobodnim mjestom).
+                if (($service->group_capacity ?? 0) >= 2) {
+                    return $this->attribute(app(GroupSessionService::class)->join($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE), $location, $attribution);
                 }
 
                 // T-10: usluga sa depozitom se NE potvrdjuje odmah: termin se drzi (`held`) do uplate

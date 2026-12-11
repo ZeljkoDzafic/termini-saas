@@ -29,7 +29,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
   - Stanje (grana competitive-parity-code): `RefundGateway` + fake + `refund_pending` tok gotovi (iza `PAYMENTS_REFUND_DRIVER`); Monri/Skrill adapteri namjerno bacaju dok API dokumentacija nije potvrđena (treća strana).
 - [ ] X17 Podsjetnici bar jednim ugovorenim kanalom u produkciji (Telegram/Viber/SMS) | 2 | K + T | poruka stiže, opt-in i limiti poštovani
 - [ ] X18 Pregled mk/sl prevoda izvornog govornika | 1 | Č | potpisan pregled
-- [~] X19 Automatsko trošenje paketa pri rezervaciji (otvoreno iz spec 003 T-09) | 2 | K | paket se troši pri potvrdi termina
+- [x] X19 Automatsko trošenje paketa pri rezervaciji (otvoreno iz spec 003 T-09) | 2 | K | paket se troši pri potvrdi termina
   - Stanje (grana competitive-parity-code): gotovo u kodu (migracija 000072): rezervacija termina iz paketa pri zakazivanju, povrat pri otkazivanju, `settle` pri naplati; no-show ne vraća.
 
 ## P2
@@ -41,7 +41,8 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
   - Stanje (grana competitive-parity-code): dokumentovan adapter `docs/integrations/RESERVE-ADAPTERS.md`; bez koda (treće strane).
 - [~] X23 Naplata pretplate (recurring) | 5-7 | K + T | pretplata se obnavlja, neuspjela naplata prelazi u grace/free
   - Stanje (grana competitive-parity-code): kod gotov iza `SUBSCRIPTION_BILLING_DRIVER` (migracija 000076, Stripe adapter, idempotentan webhook, plan samo iz potvrđenog callbacka); nije probano naspram živog Stripe naloga; Monri recurring nije implementiran (treća strana).
-- [~] X24 Segmentirane usluge (T-04, jak model) | 6-8 | K | jedna rezervacija, više segmenata s resursima
+- [x] X24 Segmentirane usluge (T-04, jak model) | 6-8 | K | jedna rezervacija, više segmenata s resursima
+  - Stanje 2026-12-11 (grana feat/remaining-code-tasks): implementirani koraci 1, 3 i 4 (varijante 000095, pasivne faze 000096, grupni termini 000097) uz korak 2; ostatak je u ADR dopuni (race testovi sa dvije konekcije, polaznici u panelu, presetovi). Raniji status:
   - Stanje: ADR `docs/architecture/adr/T-0001-passive-phases-variants-group-multiresource.md`. Grana close-code-tasks: implementiran KORAK 2 (`services.resource_quantity`, engine + `ResourceReserver`, race test, migracija 000093); ostaju varijante, pasivne faze i grupni termini sa konkretnim planom u ADR-u (rizik booking transakcije).
 - [x] X25 Marketplace SEO (imenik, structured data, sitemap) | 3-5 | K | indeksirani profili (close-code-tasks: JSON-LD `LocalBusiness`, test sitemapa/robots, filter djelatnosti u imeniku, OG slika po jeziku (kod; slike su dizajnerski asset); stvarno indeksiranje je izvan koda)
 - [ ] X26 Z8 Zajednički Billing/Fiscalization paket (tek kad prva jurisdikcija ide u produkciju) | 3-5 | K | ispravke bez cherry-picka
@@ -70,6 +71,39 @@ Lista sa razlogom za sve što traži čovjeka ili treću stranu: [`docs/CLOSE-CO
 - [x] X38 RLS pod ne-privilegovanom ulogom za nove tokove (odjava, brisanje naloga, API ključ) + javni imenik/profil recenzije (000094) | 1 | K | `NewFlowsRestrictedRoleTest`, `PublicReviewsRestrictedRoleTest`
 - [x] X39 Anonimizacija: poruke u prepisci, recenzije i zahtjevi za prijavu (po pravilu, ne brisanje) | 1 | K | `NewFlowsRestrictedRoleTest`
 - [x] X40 WhatsApp recall: odjava preko potpisane stranice, odobreni šablon nepromijenjen | 0,5 | K | `MarketingConsentTest`
-- [ ] X41 WhatsApp odgovor "STOP" kao odjava | 1 | K + T | traži dolazni Meta webhook i verifikaciju (treća strana)
-- [ ] X42 `TrustSignalsService`/`ClosureImpactAnalyzer` pod produkcijskom ulogom (čitaju `appointments` bez konteksta) | 1 | K | test pod ograničenom ulogom; vidi `CLOSE-CODE-TASKS.md` "Poznato i nije ispravljeno"
+- [x] X41 WhatsApp odgovor "STOP" kao odjava | 1 | K + T | kod gotov (`WhatsAppWebhookController`, `WhatsAppStopHandler`, test pod ograničenom ulogom); produkcijska provjera traži Meta app i webhook pretplatu (treća strana, X03)
+- [x] X42 `TrustSignalsService`/`ClosureImpactAnalyzer` pod produkcijskom ulogom (čitaju `appointments` bez konteksta) | 1 | K | test pod ograničenom ulogom; vidi `CLOSE-CODE-TASKS.md` "Poznato i nije ispravljeno"
 
+
+## Razvrstavanje preostalog (2026-12-11, grana feat/remaining-code-tasks)
+
+Ovo je preporuka za ljudski pregled, ne konačan zaključak. Legenda: ODLUKA = vlasnik proizvoda/biznisa, PODEŠAVANJE = nalog, infrastruktura ili ručni rad, TREĆA STRANA = provajder/advokat/serviser/odobrenje, KOD = izvodljivo u repou ali nije urađeno.
+
+| Zadatak | Razvrstavanje | Napomena |
+|---|---|---|
+| X01 CI / GitHub Billing | PODEŠAVANJE | račun i naplata; CI nije pokretan |
+| X02 Coolify, TLS, backup/restore, uptime, Sentry | PODEŠAVANJE | infrastruktura |
+| X03 zahtjevi Viber/WhatsApp/Apple/Play/Google/e-mail/Infobip | TREĆA STRANA | uključuje Meta app za WhatsApp webhook (X41) |
+| X04 advokat, DPA, `LEGAL_REVIEWED` | TREĆA STRANA | tekstovi pristanka, rokovi čuvanja i brisanja |
+| X08, X18, O04 vizuelni pregled i prevodi | PODEŠAVANJE | izvorni govornik / pregled u pregledniku |
+| X11 pilot s 10 biznisa | ODLUKA + PODEŠAVANJE | |
+| X12 memo o fiskalizaciji, X13 prva jurisdikcija | TREĆA STRANA | poreski savjetnik i serviser; fail-closed ostaje |
+| X14 provizije | ODLUKA | formula osnove; kod gotov |
+| X15 saglasnosti | TREĆA STRANA | tekst saglasnosti (advokat); kod gotov |
+| X16 Monri povrat, X23 recurring Monri | TREĆA STRANA | API dokumentacija i sandbox; Stripe adapter nije proban na živom nalogu |
+| X17 podsjetnici u produkciji | TREĆA STRANA | ugovoren kanal i odobreni šabloni |
+| X20 Play Console, keystore | PODEŠAVANJE | |
+| X21 / T503 / D06 / P4-05 Flutter klijentska aplikacija, T504 klijentski push | KOD (veliko) | nije urađeno; backend za osoblje postoji, treba uređaje i Play/App Store naloge za objavu |
+| X22 Google Reserve, Meta Book | TREĆA STRANA | odobrenja; adapter dokumentovan |
+| X26 zajednički Billing/Fiscalization paket | ODLUKA | čeka prvu jurisdikciju |
+| E01-E03, P1-03..P1-05, P2-01, P2-02 produkcija, domen, e-mail, pravni tekstovi | PODEŠAVANJE / TREĆA STRANA | |
+| O09 OG slike po jeziku | PODEŠAVANJE | dizajnerski asset |
+| `multi_resource_booking`, `passive_phases`, `group_sessions` u `supported_capabilities` | ODLUKA + KOD | značenje "za dvoje" i podaci o fazama/kapacitetu u presetima |
+| Varijante: parametar u javnom API-ju, cijena na računu, upitnik vezan za uslugu | KOD | nije urađeno |
+| Pasivne faze: race test sa dvije konekcije, prikaz segmenata u kalendaru | KOD | nije urađeno |
+| Grupni termini: polaznici u panelu, podsjetnici/računi/lista čekanja po polazniku, race test kapaciteta | KOD | nije urađeno |
+| Tabele bez RLS (`docs/product/RLS-COVERAGE.md`), anonimizacija dokumenata i `notification_log`, suženje kolona `public_reviewed_read` | KOD + pregled sigurnosti | provjera na stagingu traži PODEŠAVANJE |
+| X35 TOTP na klijentskom putu | ODLUKA | ADR T-0005 |
+| O02 terminologija klijent u svim labelama | KOD (postepeno) | |
+| B03 zbirna stranica Postavke biznisa | KOD | postavke su raspoređene (Lokacije, Javni profil, CRM, Plan i potrošnja) |
+| T602 detaljni izvještaji, uloge/policy audit | KOD | izvještaji sa CSV postoje; matrica uloga nije auditovana |

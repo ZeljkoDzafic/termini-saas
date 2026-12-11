@@ -38,8 +38,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $deposit_value
  * @property string|null $color
  * @property int $resource_quantity
+ * @property int|null $group_capacity
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
+ * @property-read Collection<int, ServiceVariant> $variants
+ * @property-read Collection<int, ServicePhase> $phases
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
  * @property-read Organization|null $organization
  */
@@ -69,6 +72,7 @@ class Service extends Model
         'aftercare_instructions',
         'color',
         'resource_quantity',
+        'group_capacity',
         'max_bookings_per_day',
         'min_notice_minutes',
         'max_advance_days',
@@ -92,6 +96,7 @@ class Service extends Model
             'emergency_reserve_slots_per_day' => 'integer',
             'max_bookings_per_day' => 'integer',
             'resource_quantity' => 'integer',
+            'group_capacity' => 'integer',
             'min_notice_minutes' => 'integer',
             'max_advance_days' => 'integer',
             'deposit_type' => DepositType::class,
@@ -105,6 +110,22 @@ class Service extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * @return HasMany<ServicePhase, $this>
+     */
+    public function phases(): HasMany
+    {
+        return $this->hasMany(ServicePhase::class)->orderBy('position');
+    }
+
+    /**
+     * @return HasMany<ServiceVariant, $this>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ServiceVariant::class)->orderBy('position')->orderBy('name');
     }
 
     /**

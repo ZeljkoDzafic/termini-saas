@@ -7,6 +7,7 @@ namespace Tests\Feature\Authorization\Support;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\ApiKey;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
 use App\Models\BookingLink;
 use App\Models\BulkMessage;
@@ -60,6 +61,8 @@ use App\Models\ResourceBlock;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\ServicePhase;
+use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
@@ -344,6 +347,25 @@ final class TenantOwnedRowFactory
                 'text_sha256' => str_repeat('a', 64),
                 'locale' => 'bs',
                 'granted_at' => now()->utc(),
+            ]),
+            AppointmentAttendee::class => AppointmentAttendee::create([
+                'organization_id' => $organizationId,
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+            ]),
+            ServicePhase::class => ServicePhase::create([
+                'organization_id' => $organizationId,
+                'service_id' => $this->service($organizationId)->id,
+                'position' => 0,
+                'kind' => 'active',
+                'duration_min' => 20,
+            ]),
+            ServiceVariant::class => ServiceVariant::create([
+                'organization_id' => $organizationId,
+                'service_id' => $this->service($organizationId)->id,
+                'name' => 'Kratko',
+                'duration_min' => 30,
+                'price_amount' => '15.00',
             ]),
             CommissionRule::class => CommissionRule::create([
                 'organization_id' => $organizationId,

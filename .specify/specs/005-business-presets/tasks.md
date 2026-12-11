@@ -29,7 +29,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 ## Otvoreno (sljedeće)
 - [x] O01 `preset_forms` (obrazac `intake`) pokreće javnu samoprijavu (`IntakeFormService`); zdravstvena polja samo uz saglasnost.
 - [~] O02 Terminologija klijent/pacijent primijenjena na labele kartona (`ClientTerm`); ostale labele panela se postepeno prebacuju (traži ključeve u `lang/*/terms.php`).
-- [~] O03 (ADR `T-0001`) Rezervacija više resursa iste vrste je u jezgru (`services.resource_quantity`, 000093); `multi_resource_booking` NIJE dodan u `supported_capabilities` dok proizvod ne potvrdi značenje stavki preseta (soba za dvoje). Pasivne faze, grupni termini i upload referenci nisu u jezgru: plan u ADR-u.
+- [~] O03 (ADR `T-0001`) Rezervacija više resursa iste vrste je u jezgru (`services.resource_quantity`, 000093); `multi_resource_booking` NIJE dodan u `supported_capabilities` dok proizvod ne potvrdi značenje stavki preseta (soba za dvoje). Pasivne faze (000096), varijante (000095) i grupni termini (000097) su u jezgru od 2026-12-11 (ADR dopuna), ali `supported_capabilities` ostaje prazan (preset stavke ne nose podatke o fazama/kapacitetu, ODLUKA); upload referenci nije u jezgru.
 - [ ] O04 Pregled prevoda od izvornih govornika (hr, sl, mk); vizuelni pregled kartica i stranice (nije snimljen headless screenshot).
 - [x] O05 Predlošci poklon bonova iz `vouchers` (`voucher_templates`, sekcija `vouchers`, izbor predloška pri izdavanju).
 - [x] O06 Filter djelatnosti u imeniku (`organizations.activity_keys` iz primijenjenih vgrađenih preseta, 000091).

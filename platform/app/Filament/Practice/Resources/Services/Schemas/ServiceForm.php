@@ -9,8 +9,10 @@ use App\Enums\BookingMode;
 use App\Enums\DepositType;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Support\Catalog\ServiceCategory;
+use App\Support\Tenancy\TenantContext;
 use Closure;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -58,6 +60,16 @@ class ServiceForm
                             ->maxValue(10)
                             ->default(1)
                             ->required(),
+                        TextInput::make('group_capacity')
+                            ->label(__('service_ext.group_capacity'))
+                            ->helperText(__('service_ext.group_capacity_help'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(2)
+                            ->maxValue(200)
+                            ->nullable()
+                            // Depozit za grupne termine nije podrzan: uz depozit kapacitet se ne cuva.
+                            ->dehydrateStateUsing(fn (mixed $state, Get $get): mixed => ($get('deposit_type') ?? DepositType::None->value) === DepositType::None->value && $state !== null && $state !== '' && is_numeric($state) ? (int) $state : null),
                         ColorPicker::make('color')
                             ->label(__('portal_self.service_color'))
                             ->helperText(__('portal_self.service_color_help'))
@@ -176,6 +188,54 @@ class ServiceForm
                             ->required(fn (callable $get): bool => $get('deposit_type') !== DepositType::None->value)
                             // CHECK u bazi: bez depozita je iznos uvijek 0.
                             ->dehydrateStateUsing(fn (mixed $state, callable $get): mixed => $get('deposit_type') === DepositType::None->value ? 0 : $state),
+                    ]),
+                Section::make(__('service_ext.variants_section'))
+                    ->description(__('service_ext.variants_help'))
+                    ->schema([
+                        Repeater::make('variants')
+                            ->relationship('variants')
+                            ->hiddenLabel()
+                            ->orderColumn('position')
+                            ->addActionLabel(__('service_ext.variant_add'))
+                            ->defaultItems(0)
+                            ->columns(3)
+                            ->mutateRelationshipDataBeforeCreateUsing(static function (array $data): array {
+                                $data['organization_id'] = app(TenantContext::class)->id();
+
+                                return $data;
+                            })
+                            ->schema([
+                                TextInput::make('name')->label(__('service_ext.variant_name'))->required()->maxLength(120),
+                                TextInput::make('duration_min')->label(__('service_ext.variant_duration'))->numeric()->integer()->minValue(1)->maxValue(1440)->required(),
+                                TextInput::make('price_amount')->label(__('service_ext.variant_price'))->numeric()->minValue(0)->step('0.01'),
+                            ]),
+                    ]),
+                Section::make(__('service_ext.phases_section'))
+                    ->description(__('service_ext.phases_help'))
+                    ->schema([
+                        Repeater::make('phases')
+                            ->relationship('phases')
+                            ->hiddenLabel()
+                            ->orderColumn('position')
+                            ->addActionLabel(__('service_ext.phase_add'))
+                            ->defaultItems(0)
+                            ->columns(2)
+                            ->mutateRelationshipDataBeforeCreateUsing(static function (array $data): array {
+                                $data['organization_id'] = app(TenantContext::class)->id();
+
+                                return $data;
+                            })
+                            ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                                $kinds = array_map(static fn (mixed $item): mixed => is_array($item) ? ($item['kind'] ?? null) : null, is_array($value) ? array_values($value) : []);
+
+                                if ($kinds !== [] && ($kinds[0] !== 'active' || end($kinds) !== 'active')) {
+                                    $fail(__('service_ext.phases_invalid'));
+                                }
+                            })
+                            ->schema([
+                                Select::make('kind')->label(__('service_ext.phase_kind'))->options(['active' => __('service_ext.phase_active'), 'passive' => __('service_ext.phase_passive')])->default('active')->required()->native(false),
+                                TextInput::make('duration_min')->label(__('service_ext.phase_duration'))->numeric()->integer()->minValue(1)->maxValue(1440)->required(),
+                            ]),
                     ]),
                 Section::make(PracticeLang::t('practice.service.aftercare'))
                     ->description(PracticeLang::t('practice.service.aftercare_hint'))
