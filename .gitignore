@@ -39,3 +39,8 @@
 /.vscode/
 .DS_Store
 Thumbs.db
+
+# marketing: video binarni fajlovi se ne verzionišu
+marketing/**/*.mp4
+marketing/**/*.mov
+marketing/**/*.webm
