@@ -124,6 +124,16 @@ class Appointment extends Model
     }
 
     /**
+     * Polaznici grupnog termina (ADR T-0001 korak 4); individualni termin ih nema.
+     *
+     * @return HasMany<AppointmentAttendee, $this>
+     */
+    public function attendees(): HasMany
+    {
+        return $this->hasMany(AppointmentAttendee::class);
+    }
+
+    /**
      * @return HasMany<ProviderBusyInterval, $this>
      */
     public function busyIntervals(): HasMany

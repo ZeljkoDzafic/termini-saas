@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm;
 
+use App\Enums\BookingMode;
 use App\Models\CrmSettings;
 use Illuminate\Support\Str;
 
@@ -24,5 +25,19 @@ final class CrmSettingsRepository
         CrmSettings::query()->insert(['id' => (string) Str::uuid(), 'organization_id' => $organizationId]);
 
         return CrmSettings::query()->where('organization_id', $organizationId)->firstOrFail();
+    }
+
+    /**
+     * Predlozeni nacin potvrde za novu uslugu (C02). Bez konteksta biznisa ili sa nepoznatom vrijednoscu: `direct`.
+     */
+    public function defaultBookingMode(?string $organizationId): BookingMode
+    {
+        if ($organizationId === null) {
+            return BookingMode::Direct;
+        }
+
+        $mode = BookingMode::tryFrom($this->forOrganization($organizationId)->default_booking_mode);
+
+        return $mode === BookingMode::Indirect ? BookingMode::Indirect : BookingMode::Direct;
     }
 }

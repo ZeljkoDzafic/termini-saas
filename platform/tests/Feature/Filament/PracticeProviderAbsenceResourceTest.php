@@ -97,10 +97,9 @@ final class PracticeProviderAbsenceResourceTest extends TestCase
         $this->assertNotNull($created->slot->start);
         $this->assertNotNull($created->slot->end);
         $this->assertTrue(
-            // CreateProviderAbsence parsira slot_start/slot_end u APLIKACIONOJ (Europe/Sarajevo)
-            // vremenskoj zoni (isti obrazac kao CreateEmergencyDutyShift/CreateLocationClosure, bez
-            // eksplicitnog "UTC" argumenta) — zato se ovdje porede u istoj, ne u UTC, zoni.
-            $created->slot->start->equalTo(CarbonImmutable::parse('2026-09-01 00:00:00')),
+            // ADR T-0006: aplikacija radi u UTC, a osoblje unosi vrijeme u zoni lokacije (Filament DateTimePicker prevodi
+            // iz prikazne zone u UTC pri upisu). Unos "2026-09-01 00:00" je ponoc po zoni biznisa, ne po UTC-u.
+            $created->slot->start->equalTo(CarbonImmutable::parse('2026-09-01 00:00:00', 'Europe/Sarajevo')),
             'Pocetak odsustva se ne smije mijenjati skracivanjem.',
         );
         $this->assertTrue(

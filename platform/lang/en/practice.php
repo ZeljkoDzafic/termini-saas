@@ -71,6 +71,7 @@ return [
         'sections' => [
             'patient' => 'Client',
             'slot' => 'Appointment',
+            'attendees' => 'Attendees',
         ],
         'fields' => [
             'patient' => 'Client',
@@ -79,6 +80,9 @@ return [
             'service' => 'Service',
             'service_option' => ':name (:minutes min)',
             'service_missing' => 'No service selected',
+            'attendees_count' => 'Filled',
+            'attendees' => 'Attendees',
+            'no_attendees' => 'No attendees yet',
             'provider' => 'Provider',
             'provider_any' => 'Any available',
             'day' => 'Day',
@@ -191,6 +195,7 @@ return [
         'no_providers' => 'No providers with an active engagement at this location.',
         'no_location' => 'Add a practice location first.',
         'appointments_count' => ':count appointment|:count appointments',
+        'passive_phase' => 'Passive phase (staff is free)',
         'new_at' => 'New appointment at :time',
     ],
     'dashboard' => [

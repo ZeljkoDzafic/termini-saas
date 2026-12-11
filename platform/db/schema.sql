@@ -655,6 +655,8 @@ CREATE TABLE crm_settings (
   birthday_bonus_points integer NOT NULL DEFAULT 0 CHECK (birthday_bonus_points BETWEEN 0 AND 10000),
   no_show_block_threshold smallint CHECK (no_show_block_threshold IS NULL OR no_show_block_threshold BETWEEN 1 AND 50),
   no_show_window_days smallint NOT NULL DEFAULT 180 CHECK (no_show_window_days BETWEEN 1 AND 1095),
+  -- Migracija 0001_01_01_000098 (C02): predlozeni nacin potvrde za NOVE usluge; usluga i dalje ima svoj booking_mode.
+  default_booking_mode text NOT NULL DEFAULT 'direct' CHECK (default_booking_mode IN ('direct', 'indirect')),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

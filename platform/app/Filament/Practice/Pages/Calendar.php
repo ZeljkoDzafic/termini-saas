@@ -19,6 +19,7 @@ use App\Models\Appointment;
 use App\Models\Location;
 use App\Models\LocationOpeningHour;
 use App\Models\Provider;
+use App\Models\ServicePhase;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
@@ -49,7 +50,7 @@ use UnitEnum;
  * SensitiveModelObserver.
  */
 /**
- * @phpstan-type CalendarEvent array{id: string, column: string, top: float, height: float, startMin: int, endMin: int, time: string, patient: string, service: string, serviceColor: ?string, provider: ?string, status: string, class: string, tone: string, url: string, compact: bool, movable: bool, lane: int, lanes: int}
+ * @phpstan-type CalendarEvent array{id: string, column: string, top: float, height: float, startMin: int, endMin: int, time: string, patient: string, service: string, serviceColor: ?string, provider: ?string, status: string, class: string, tone: string, url: string, compact: bool, movable: bool, lane: int, lanes: int, passive: list<array{top: float, height: float}>}
  */
 class Calendar extends Page
 {
@@ -388,7 +389,7 @@ class Calendar extends Page
     private function appointments(Location $location, CarbonImmutable $from, CarbonImmutable $to): array
     {
         return array_values(Appointment::query()
-            ->with(['patientIdentity', 'service', 'provider'])
+            ->with(['patientIdentity', 'service.phases', 'provider'])
             ->where('location_id', $location->id)
             ->whereIn('status', AppointmentStatusPresenter::occupyingValues())
             ->when($this->provider !== null, fn ($query) => $query->where('provider_id', $this->provider))
@@ -487,7 +488,42 @@ class Calendar extends Page
                 && Auth::user() instanceof User && Auth::user()->can('update', $appointment),
             'lane' => 0,
             'lanes' => 1,
+            'passive' => $this->passiveSegments($appointment),
         ];
+    }
+
+    /**
+     * Pasivne faze usluge (ADR T-0001 korak 3: osoblje je slobodno, resurs zauzet) kao procenti visine termina,
+     * za sjencenje u kalendaru. Termin je i dalje jedan blok; usluga bez faza vraca praznu listu.
+     *
+     * @return list<array{top: float, height: float}>
+     */
+    private function passiveSegments(Appointment $appointment): array
+    {
+        $phases = $appointment->service?->phases;
+
+        if ($phases === null || $phases->isEmpty()) {
+            return [];
+        }
+
+        $total = (int) $phases->sum('duration_min');
+
+        if ($total <= 0) {
+            return [];
+        }
+
+        $segments = [];
+        $offset = 0;
+
+        foreach ($phases as $phase) {
+            if ($phase->kind === ServicePhase::PASSIVE) {
+                $segments[] = ['top' => round($offset / $total * 100, 2), 'height' => round($phase->duration_min / $total * 100, 2)];
+            }
+
+            $offset += $phase->duration_min;
+        }
+
+        return $segments;
     }
 
     /**

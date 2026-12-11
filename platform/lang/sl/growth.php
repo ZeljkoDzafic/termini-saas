@@ -132,6 +132,9 @@ return [
     'settings' => [
         'nav' => 'Nastavitve CRM',
         'loyalty_enabled' => 'Program zvestobe (točke)',
+        'booking_section' => 'Rezervacije',
+        'default_booking_mode' => 'Privzeti način potrditve za nove storitve',
+        'default_booking_mode_help' => 'Le predlaga vrednost v obrazcu nove storitve; obstoječe storitve se ne spreminjajo, način pa se še vedno izbere pri posamezni storitvi.',
         'points_per_visit' => 'Točk na opravljen obisk',
         'redeem_threshold' => 'Točk za nagrado',
         'birthday_enabled' => 'Samodejna rojstnodnevna čestitka',

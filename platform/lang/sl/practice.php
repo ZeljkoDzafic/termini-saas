@@ -71,6 +71,7 @@ return [
         'sections' => [
             'patient' => 'Stranka',
             'slot' => 'Termin',
+            'attendees' => 'Udeleženci',
         ],
         'fields' => [
             'patient' => 'Stranka',
@@ -79,6 +80,9 @@ return [
             'service' => 'Storitev',
             'service_option' => ':name (:minutes min)',
             'service_missing' => 'Storitev ni izbrana',
+            'attendees_count' => 'Zasedenost',
+            'attendees' => 'Udeleženci',
+            'no_attendees' => 'Ni prijavljenih udeležencev',
             'provider' => 'Izvajalec storitev',
             'provider_any' => 'Kateri koli prost',
             'day' => 'Dan',
@@ -191,6 +195,7 @@ return [
         'no_providers' => 'Na tej lokaciji ni izvajalcev storitev z aktivnim angažmajem.',
         'no_location' => 'Najprej dodajte lokacijo biznise.',
         'appointments_count' => ':count termin|:count termina|:count termini|:count terminov',
+        'passive_phase' => 'Pasivna faza (osebje je prosto)',
         'new_at' => 'Nov termin ob :time',
     ],
     'dashboard' => [

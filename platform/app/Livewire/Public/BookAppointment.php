@@ -101,6 +101,12 @@ class BookAppointment extends Component
             $this->serviceId = (string) array_key_first($services);
         }
 
+        $variant = request()->query('varijanta');
+
+        if ($this->serviceId !== null && is_string($variant) && preg_match('/^[0-9a-f-]{36}$/i', $variant) === 1) {
+            $this->variantId = $variant;
+        }
+
         // Widget na sajtu biznisa (PX-19) salje i dan i izabrani termin. Termin se ovdje samo
         // predlaze; da li je jos slobodan provjerava PublicBookingService pri potvrdi.
         $day = request()->query('datum');

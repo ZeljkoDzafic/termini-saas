@@ -71,6 +71,7 @@ return [
         'sections' => [
             'patient' => 'Клиент',
             'slot' => 'Термин',
+            'attendees' => 'Учесници',
         ],
         'fields' => [
             'patient' => 'Клиент',
@@ -79,6 +80,9 @@ return [
             'service' => 'Услуга',
             'service_option' => ':name (:minutes мин)',
             'service_missing' => 'Услугата не е избрана',
+            'attendees_count' => 'Пополнетост',
+            'attendees' => 'Учесници',
+            'no_attendees' => 'Нема пријавени учесници',
             'provider' => 'Давател на услуга',
             'provider_any' => 'Кој било слободен',
             'day' => 'Ден',
@@ -191,6 +195,7 @@ return [
         'no_providers' => 'Нема даватели на услуги со активен ангажман на оваа локација.',
         'no_location' => 'Прво додадете локација на бизнисот.',
         'appointments_count' => ':count термин|:count термини',
+        'passive_phase' => 'Пасивна фаза (персоналот е слободен)',
         'new_at' => 'Нов термин во :time',
     ],
     'dashboard' => [

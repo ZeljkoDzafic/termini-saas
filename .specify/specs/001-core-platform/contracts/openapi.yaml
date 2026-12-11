@@ -72,15 +72,16 @@ paths:
       parameters:
         - {name: location_id, in: query, required: true, schema: {type: string, format: uuid}}
         - {name: service_id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: variant_id, in: query, description: 'Obavezan za uslugu sa varijantama (trajanje varijante odredjuje slobodne termine); nepoznata varijanta je 404', schema: {type: string, format: uuid}}
         - {name: from, in: query, schema: {type: string, format: date-time}}
         - {name: to, in: query, schema: {type: string, format: date-time}}
       responses:
         '200':
-          description: 'Lista slobodnih termina'
+          description: 'Lista slobodnih termina (uz izabrani variant_id, ako postoji)'
         '404':
-          description: 'Lokacija ili usluga nije javno dostupna'
+          description: 'Lokacija, usluga ili varijanta nije javno dostupna'
         '422':
-          description: 'Nevalidan upit'
+          description: 'Nevalidan upit ili usluga sa varijantama bez variant_id'
   /public/widget/{slug}:
     get:
       summary: 'Podaci za ugradivi widget zakazivanja (kratko kesirano)'

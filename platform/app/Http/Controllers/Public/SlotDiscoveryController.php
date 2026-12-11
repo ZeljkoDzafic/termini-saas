@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Domain\Scheduling\PublicBookingService;
 use App\Enums\BookingMode;
 use App\Http\Controllers\Controller;
 use App\Models\Location;
@@ -54,6 +55,7 @@ final class SlotDiscoveryController extends Controller
          * @var array{
          *     location_id: string,
          *     service_id: string,
+         *     variant_id?: string|null,
          *     from?: string|null,
          *     to?: string|null,
          * } $validated
@@ -61,6 +63,7 @@ final class SlotDiscoveryController extends Controller
         $validated = $request->validate([
             'location_id' => ['required', 'uuid'],
             'service_id' => ['required', 'uuid'],
+            'variant_id' => ['nullable', 'uuid'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
         ]);
@@ -76,9 +79,33 @@ final class SlotDiscoveryController extends Controller
             return response()->json(['message' => 'Lokacija ili usluga nije javno dostupna.'], 404);
         }
 
+        // Usluga sa varijantama traži izbor varijante (trajanje varijante određuje slobodne termine); bez izbora
+        // 422, a nepoznata/neaktivna/tuđa varijanta je ista 404 kao nedostupna usluga.
+        $variantId = $validated['variant_id'] ?? null;
+        $variants = PublicBookingService::publicVariants($location, $service);
+
+        if ($variants->isNotEmpty()) {
+            if ($variantId === null) {
+                throw ValidationException::withMessages([
+                    'variant_id' => ['Usluga ima varijante: variant_id je obavezan.'],
+                ]);
+            }
+
+            $effective = PublicBookingService::publicEffectiveService($location, $service->id, $variantId);
+
+            if (! $effective instanceof Service) {
+                return response()->json(['message' => 'Lokacija ili usluga nije javno dostupna.'], 404);
+            }
+
+            $service = $effective;
+        } elseif ($variantId !== null) {
+            return response()->json(['message' => 'Lokacija ili usluga nije javno dostupna.'], 404);
+        }
+
         return response()->json([
             'from' => $from->toIso8601String(),
             'to' => $to->toIso8601String(),
+            'variant_id' => $variantId,
             'items' => $this->slotDiscovery->publicFreeSlots($location, $service, $from, $to),
         ]);
     }

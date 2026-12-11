@@ -63,6 +63,8 @@
         .dh-cal-head[data-dh-provider] { box-shadow: inset 0 -1px 0 var(--dh-separator), inset 0 3px 0 var(--dh-provider); }
         .dh-cal-event-line { display: flex; gap: .375rem; min-width: 0; white-space: nowrap; }
         .dh-cal-event-time { font-variant-numeric: tabular-nums; opacity: .8; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dh-cal-phase { position: absolute; inset-inline: 0; z-index: 0; pointer-events: none; background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, var(--dh-tone) 22%, transparent) 4px 8px); opacity: .7; }
+        .dh-cal-event > :not(.dh-cal-phase) { position: relative; z-index: 1; }
         .dh-cal-event-patient { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dh-label); }
         .dh-cal-event-dot { display: inline-block; flex: none; width: .5rem; height: .5rem; margin-block: .25rem; margin-inline-end: .25rem; border-radius: 9999px; background: var(--dh-service); }
         .dh-cal-event-meta { opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -246,6 +248,9 @@
                                    @if ($event['color']) data-dh-provider @endif
                                    style="@if ($event['color']) --dh-provider: {{ $event['color'] }}; @endif top: {{ $event['top'] }}px; height: {{ $event['height'] }}px; left: calc({{ $event['lane'] }} * (100% - 6px) / {{ $event['lanes'] }} + 3px); width: calc((100% - 6px) / {{ $event['lanes'] }} - 2px);"
                                    title="{{ $event['time'] }} · {{ $event['patient'] }} · {{ $event['service'] }} · {{ $event['status'] }}">
+                                    @foreach ($event['passive'] as $segment)
+                                        <span class="dh-cal-phase" style="top: {{ $segment['top'] }}%; height: {{ $segment['height'] }}%" title="{{ PracticeLang::t('practice.calendar.passive_phase') }}"></span>
+                                    @endforeach
                                     @if ($mode === 'week')
                                         {{-- Uska kolona: ime prvo (vrijeme se vidi iz polozaja), detalji u title. --}}
                                         @if (! empty($event['serviceColor']))<span class="dh-cal-event-dot" style="--dh-service: {{ $event['serviceColor'] }}" title="{{ $event['service'] }}"></span>@endif<span class="dh-cal-event-patient">{{ $event['patient'] }}</span>

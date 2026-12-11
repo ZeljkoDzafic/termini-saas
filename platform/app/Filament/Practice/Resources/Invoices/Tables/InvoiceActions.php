@@ -347,7 +347,8 @@ final class InvoiceActions
             ->color('gray')
             ->visible(fn (Appointment $record): bool => self::canInvoice($record))
             ->fillForm(fn (Appointment $record): array => [
-                'price_item_ids' => BillingPresenter::defaultPriceItemsForService($record->service_id),
+                // Varijanta sa cijenom nosi osnovni iznos termina (InvoiceService::issue), pa se stavka usluge ne predlaze.
+                'price_item_ids' => self::variantIsPriced($record) ? [] : BillingPresenter::defaultPriceItemsForService($record->service_id),
             ])
             ->schema([InvoiceForm::itemsField()])
             ->action(function (Appointment $record, array $data, Action $action): void {
@@ -371,17 +372,24 @@ final class InvoiceActions
     {
         $ids = is_array($priceItemIds) ? array_values(array_filter($priceItemIds, 'is_string')) : [];
 
-        if ($ids === []) {
+        $organization = Organization::query()->findOrFail(BillingPresenter::organizationId());
+
+        if ($ids === [] && bccomp(InvoiceService::variantAmount($organization, $appointment), '0', 2) <= 0) {
             self::fail(PracticeLang::t('practice.billing.errors.no_items'));
         }
-
-        $organization = Organization::query()->findOrFail(BillingPresenter::organizationId());
 
         try {
             return app(InvoiceService::class)->issue($organization, $patient, $appointment, $ids);
         } catch (IndeterminatePriceItemException) {
             self::fail(PracticeLang::t('practice.billing.errors.no_items'));
         }
+    }
+
+    private static function variantIsPriced(Appointment $appointment): bool
+    {
+        $organization = Organization::query()->find($appointment->organization_id);
+
+        return $organization instanceof Organization && bccomp(InvoiceService::variantAmount($organization, $appointment), '0', 2) > 0;
     }
 
     private static function canInvoice(Appointment $appointment): bool

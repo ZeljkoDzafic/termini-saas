@@ -14,6 +14,7 @@ use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\PriceItem;
+use App\Models\ServiceVariant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -58,7 +59,10 @@ final class InvoiceService
         ?Appointment $appointment,
         array $lineItemPriceItemIds,
     ): Invoice {
-        $totalAmount = $this->sumPriceItems($organization, $lineItemPriceItemIds);
+        // Termin sa izabranom varijantom koja ima cijenu: iznos varijante se dodaje na stavke cjenovnika. Stavka cjenovnika
+        // vezana za USLUGU nosi osnovnu cijenu, pa je forma za racun ne predlaze kad varijanta ima svoju cijenu (inace bi
+        // se cijena brojala dva puta).
+        $totalAmount = bcadd($this->sumPriceItems($organization, $lineItemPriceItemIds), $this->variantAmount($organization, $appointment), 2);
 
         $invoice = Invoice::create([
             'organization_id' => $organization->id,
@@ -195,5 +199,25 @@ final class InvoiceService
         }
 
         return $total;
+    }
+
+    /**
+     * Cijena izabrane varijante usluge termina (service_variants.price_amount), ili 0.00 kad termin nema varijantu ili
+     * varijanta nema cijenu. Cita se eksplicitno po organizaciji (AGENTS.md pravilo 2).
+     *
+     * @return numeric-string
+     */
+    public static function variantAmount(Organization $organization, ?Appointment $appointment): string
+    {
+        if (! $appointment instanceof Appointment || $appointment->service_variant_id === null) {
+            return '0.00';
+        }
+
+        $amount = ServiceVariant::query()
+            ->where('organization_id', $organization->id)
+            ->whereKey($appointment->service_variant_id)
+            ->value('price_amount');
+
+        return is_numeric($amount) ? bcadd((string) $amount, '0', 2) : '0.00';
     }
 }

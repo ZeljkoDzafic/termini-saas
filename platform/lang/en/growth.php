@@ -132,6 +132,9 @@ return [
     'settings' => [
         'nav' => 'CRM settings',
         'loyalty_enabled' => 'Loyalty programme (points)',
+        'booking_section' => 'Booking',
+        'default_booking_mode' => 'Default confirmation mode for new services',
+        'default_booking_mode_help' => 'Only pre-fills the new service form; existing services are unchanged and the mode is still chosen per service.',
         'points_per_visit' => 'Points per completed visit',
         'redeem_threshold' => 'Points needed for a reward',
         'birthday_enabled' => 'Automatic birthday greeting',

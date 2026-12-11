@@ -61,6 +61,17 @@
         return a;
     }
 
+    function appendTimes(row, item, labels) {
+        var times = el('div', 'x');
+        (item.times || []).forEach(function (t) { times.appendChild(link(t.url, '', t.label)); });
+        if (item.times && item.times.length) {
+            times.appendChild(link(item.url, '', labels.more + ' →'));
+            row.appendChild(times);
+        } else {
+            row.appendChild(el('p', 'e', labels.none));
+        }
+    }
+
     fetch(base + '/public/widget/' + encodeURIComponent(slug) + '?lang=' + encodeURIComponent(lang), { credentials: 'omit' })
         .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then(function (data) {
@@ -80,13 +91,18 @@
                 line.appendChild(el('span', 'n', s.name));
                 if (s.price) line.appendChild(el('span', 'c', s.price));
                 row.appendChild(line);
-                var times = el('div', 'x');
-                (s.times || []).forEach(function (t) { times.appendChild(link(t.url, '', t.label)); });
-                if (s.times && s.times.length) {
-                    times.appendChild(link(s.url, '', data.labels.more + ' →'));
-                    row.appendChild(times);
+                // Usluga sa varijantama: svaka varijanta ima svoje trajanje, cijenu i prva vremena.
+                var variants = s.variants || [];
+                if (variants.length) {
+                    variants.forEach(function (v) {
+                        var vl = el('div', 'r');
+                        vl.appendChild(el('span', 'c', v.name + ' · ' + v.duration_min + ' min'));
+                        if (v.price) vl.appendChild(el('span', 'c', v.price));
+                        row.appendChild(vl);
+                        appendTimes(row, v, data.labels);
+                    });
                 } else {
-                    row.appendChild(el('p', 'e', data.labels.none));
+                    appendTimes(row, s, data.labels);
                 }
                 box.appendChild(row);
             });

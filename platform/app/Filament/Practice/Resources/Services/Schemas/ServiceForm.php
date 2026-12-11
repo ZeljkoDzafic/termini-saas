@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Services\Schemas;
 
+use App\Domain\Crm\CrmSettingsRepository;
 use App\Domain\OnlineMeetings\MeetingUrlValidator;
 use App\Enums\BookingMode;
 use App\Enums\DepositType;
@@ -90,6 +91,8 @@ class ServiceForm
                                 BookingMode::Indirect->value => PracticeLang::t('practice.ui.indirektno_potvrda_osoblja'),
                                 BookingMode::StaffOnly->value => PracticeLang::t('practice.ui.samo_osoblje'),
                             ])
+                            // C02: zadani nacin je postavka biznisa (Postavke klijentske baze); vrijedi samo za NOVE usluge.
+                            ->default(fn (): string => app(CrmSettingsRepository::class)->defaultBookingMode(app(TenantContext::class)->id())->value)
                             ->required()
                             ->native(false),
                     ]),

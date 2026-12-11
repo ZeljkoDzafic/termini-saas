@@ -169,6 +169,16 @@ final class DeployCheck extends Command
         // Klinicki podaci: osoblje se u panel prijavljuje sa drugim faktorom (kod na e-mail).
         $this->assert('STAFF_MFA_REQUIRED je true', config('auth.staff_mfa_required') === true);
 
+        // ADR T-0006: aplikacija i sesija baze moraju dijeliti istu zonu (UTC), inace se vrijeme u
+        // timestamptz kolonama tiho pomjera za 1-2 sata.
+        $appZone = $this->configString('app.timezone');
+        $dbZone = $this->configString('database.connections.'.$this->configString('database.default').'.timezone');
+        $this->assert(
+            'APP_TIMEZONE je UTC i DB_TIMEZONE ista (ADR T-0006)',
+            $appZone === 'UTC' && ($dbZone === '' || $dbZone === $appZone),
+            "app: {$appZone}, baza: ".($dbZone === '' ? 'nije postavljena' : $dbZone),
+        );
+
         // Queue je TVRD uslov, za razliku od kesa i sesija: `config/horizon.php` je vezan na
         // `connection => 'redis'`, a worker kontejner pokrece `php artisan horizon`. Sa bilo kojim
         // drugim driverom poslovi uredno padnu u red (npr. `jobs` tabelu) i tamo ostanu zauvijek —
