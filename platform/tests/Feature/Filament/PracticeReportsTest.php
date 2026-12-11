@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Filament;
 
+use App\Domain\Billing\AppointmentBreakdownReport;
 use App\Domain\Billing\CollectPaymentService;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\NullFiscalizationAdapter;
@@ -13,11 +14,14 @@ use App\Domain\Scheduling\AppointmentLifecycleService;
 use App\Domain\Scheduling\NoShowService;
 use App\Filament\Practice\Pages\Reports;
 use App\Filament\Practice\Resources\Invoices\Tables\InvoiceActions;
+use App\Filament\Practice\Support\PracticeLang;
 use App\Models\PatientIdentity;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use InvalidArgumentException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
 
@@ -74,5 +78,56 @@ final class PracticeReportsTest extends TestCase
 
             $this->assertSame($allowed, Reports::canAccess(), $role->value);
         }
+    }
+
+    public function test_breakdown_counts_appointments_per_service_provider_and_location(): void
+    {
+        $practice = $this->makeBookablePractice();
+        $this->actAs($practice);
+
+        $done = $this->bookFor($practice, $this->makePatient($practice['organization'], 'A'), $this->tomorrowAt('09:00'));
+        app(AppointmentLifecycleService::class)->start($done);
+        app(AppointmentLifecycleService::class)->complete($done);
+        $missed = $this->bookFor($practice, $this->makePatient($practice['organization'], 'B'), $this->tomorrowAt('11:00'));
+        app(NoShowService::class)->markNoShow($missed);
+        $this->bookFor($practice, $this->makePatient($practice['organization'], 'C'), $this->tomorrowAt('12:00'));
+
+        $from = CarbonImmutable::now()->subDay();
+        $to = CarbonImmutable::now()->addDays(3);
+        $report = app(AppointmentBreakdownReport::class);
+
+        foreach (['service', 'provider', 'location'] as $dimension) {
+            $rows = $report->for($dimension, $from, $to);
+            $this->assertCount(1, $rows, $dimension);
+            $this->assertSame(3, $rows[0]['total'], $dimension);
+            $this->assertSame(1, $rows[0]['completed'], $dimension);
+            $this->assertSame(1, $rows[0]['no_show'], $dimension);
+            $this->assertSame('33.3', $rows[0]['no_show_rate'], $dimension);
+        }
+
+        $this->assertSame($practice['service']->name, $report->for('service', $from, $to)[0]['label']);
+        $this->assertSame([], $report->for('service', $from->addYears(2), $to->addYears(2)));
+
+        $this->expectException(InvalidArgumentException::class);
+        $report->for('nepoznato', $from, $to);
+    }
+
+    public function test_breakdown_is_rendered_and_exported_as_csv(): void
+    {
+        $practice = $this->makeBookablePractice();
+        $this->actAs($practice);
+        $this->bookFor($practice, $this->makePatient($practice['organization'], 'A'), $this->tomorrowAt('09:00'));
+
+        $page = Livewire::test(Reports::class)->set('period', 'this_year');
+        $page->assertSee(PracticeLang::t('reports_detail.title_service'))
+            ->assertSee(PracticeLang::t('reports_detail.title_provider'))
+            ->assertSee(PracticeLang::t('reports_detail.title_location'));
+
+        $response = $page->instance()->exportBreakdown();
+        ob_start();
+        $response->sendContent();
+        $csv = (string) ob_get_clean();
+        $this->assertStringContainsString(PracticeLang::t('reports_detail.dim_service'), $csv);
+        $this->assertStringContainsString($practice['service']->name, $csv);
     }
 }
