@@ -11,11 +11,13 @@ use App\Domain\Scheduling\PublicBookingService;
 use App\Enums\BookingMode;
 use App\Livewire\Public\BookAppointment;
 use App\Models\Appointment;
-use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\ServiceVariant;
+use App\Support\Authorization\Role;
+use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Livewire\Livewire;
@@ -79,20 +81,21 @@ final class ServiceVariantsTest extends TestCase
         app(TenantContext::class)->forget();
         RateLimiter::clear('public-booking|127.0.0.1');
         $start = $this->tomorrowAt('10:00');
-        $user = $this->makeMember($practice['organization'], \App\Support\Authorization\Role::OwnerAdmin);
+        $user = $this->makeMember($practice['organization'], Role::OwnerAdmin);
         PatientIdentity::create(['user_id' => $user->id]);
 
         $this->assertNull(PublicBookingService::publicEffectiveService($practice['location'], $practice['service']->id, null), 'usluga sa varijantama trazi izbor');
         $this->assertSame(60, PublicBookingService::publicEffectiveService($practice['location'], $practice['service']->id, $long->id)?->duration_min);
 
-        Livewire::actingAs($user)->test(BookAppointment::class, ['slug' => $practice['location']->public_slug])
-            ->call('chooseService', $practice['service']->id)
-            ->assertSee('Dugo')
-            ->call('chooseVariant', $long->id)
+        $this->actingAs($user);
+        $page = Livewire::test(BookAppointment::class, ['slug' => $practice['location']->public_slug])
+            ->call('chooseService', $practice['service']->id);
+        $page->assertSee('Dugo');
+        $page->call('chooseVariant', $long->id)
             ->call('chooseDate', $start->toDateString())
             ->call('chooseSlot', $practice['provider']->id.'|'.$start->utc()->toIso8601String())
-            ->call('submit')
-            ->assertSet('error', null);
+            ->call('submit');
+        $page->assertSet('error', null);
 
         app(TenantContext::class)->set($practice['organization']->id);
         $appointment = Appointment::query()->where('source', PublicBookingService::SOURCE)->sole();
@@ -110,11 +113,10 @@ final class ServiceVariantsTest extends TestCase
         app(TenantContext::class)->forget();
 
         $this->asRestricted();
-        $this->assertCount(0, \Illuminate\Support\Facades\DB::table('service_variants')->get(), 'bez konteksta nista');
+        $this->assertCount(0, DB::table('service_variants')->get(), 'bez konteksta nista');
 
-        $names = \App\Support\Tenancy\RunsInTenant::run($a['organization']->id, static fn (): array => ServiceVariant::query()->pluck('name')->all());
+        $names = RunsInTenant::run($a['organization']->id, static fn (): array => ServiceVariant::query()->pluck('name')->all());
         $this->assertSame(['A'], $names);
         $this->assertSame(1, PublicBookingService::publicVariants($b['location'], $b['service'])->count());
-        $this->assertInstanceOf(Organization::class, $a['organization']);
     }
 }

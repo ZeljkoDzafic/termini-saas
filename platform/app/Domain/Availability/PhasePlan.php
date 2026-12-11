@@ -42,7 +42,7 @@ final class PhasePlan
 
         $phases = $rows->map(static fn (ServicePhase $p): array => ['active' => $p->kind === ServicePhase::ACTIVE, 'minutes' => $p->duration_min])->values()->all();
 
-        return self::fromPhases($phases);
+        return self::fromPhases(array_values($phases));
     }
 
     /**

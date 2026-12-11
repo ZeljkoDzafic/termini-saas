@@ -15,6 +15,7 @@ use App\Models\PracticeRelationship;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\Support\RestrictedDatabaseRole;
 use Tests\TestCase;
@@ -112,6 +113,9 @@ final class WhatsAppStopWebhookTest extends TestCase
         return (string) json_encode(['entry' => [['changes' => [['value' => ['messages' => [['from' => $from, 'type' => 'text', 'text' => ['body' => $text]]]]]]]]]);
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function sendSigned(string $body): TestResponse
     {
         return $this->call('POST', route('webhooks.whatsapp'), [], [], [], [

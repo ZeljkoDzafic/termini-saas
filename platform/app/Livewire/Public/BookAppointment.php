@@ -10,6 +10,7 @@ use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Domain\BookingChannels\BookingAttribution;
 use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Domain\Scheduling\GroupSessionFullException;
 use App\Domain\Scheduling\PublicBookingService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
 use App\Enums\AppointmentStatus;
@@ -190,6 +191,11 @@ class BookAppointment extends Component
             $this->error = __('growth.crm.booking_blocked');
 
             return;
+        } catch (GroupSessionFullException) {
+            $this->slot = null;
+            $this->error = __('service_ext.group_full');
+
+            return;
         } catch (SlotNoLongerAvailableException) {
             $this->slot = null;
             $this->error = __('ui.book_slot_taken');
@@ -268,8 +274,8 @@ class BookAppointment extends Component
         $baseService = $this->serviceId !== null ? PublicBookingService::publicService($location, $this->serviceId) : null;
         $variants = $baseService instanceof Service ? PublicBookingService::publicVariants($location, $baseService) : collect();
         // Usluga sa varijantama nudi vremena tek kad je varijanta izabrana (trajanje zavisi od nje).
-        $service = $baseService instanceof Service && $this->serviceId !== null
-            ? PublicBookingService::publicEffectiveService($location, $this->serviceId, $this->variantId)
+        $service = $baseService instanceof Service
+            ? PublicBookingService::publicEffectiveService($location, $baseService->id, $this->variantId)
             : null;
         $today = CarbonImmutable::now($location->timezone)->startOfDay();
 

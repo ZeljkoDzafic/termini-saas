@@ -60,6 +60,16 @@ class ServiceForm
                             ->maxValue(10)
                             ->default(1)
                             ->required(),
+                        TextInput::make('group_capacity')
+                            ->label(__('service_ext.group_capacity'))
+                            ->helperText(__('service_ext.group_capacity_help'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(2)
+                            ->maxValue(200)
+                            ->nullable()
+                            // Depozit za grupne termine nije podrzan: uz depozit kapacitet se ne cuva.
+                            ->dehydrateStateUsing(fn (mixed $state, Get $get): mixed => ($get('deposit_type') ?? DepositType::None->value) === DepositType::None->value && $state !== null && $state !== '' && is_numeric($state) ? (int) $state : null),
                         ColorPicker::make('color')
                             ->label(__('portal_self.service_color'))
                             ->helperText(__('portal_self.service_color_help'))
@@ -216,9 +226,9 @@ class ServiceForm
                                 return $data;
                             })
                             ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
-                                $items = is_array($value) ? array_values($value) : [];
+                                $kinds = array_map(static fn (mixed $item): mixed => is_array($item) ? ($item['kind'] ?? null) : null, is_array($value) ? array_values($value) : []);
 
-                                if ($items !== [] && (($items[0]['kind'] ?? null) !== 'active' || (end($items)['kind'] ?? null) !== 'active')) {
+                                if ($kinds !== [] && ($kinds[0] !== 'active' || end($kinds) !== 'active')) {
                                     $fail(__('service_ext.phases_invalid'));
                                 }
                             })

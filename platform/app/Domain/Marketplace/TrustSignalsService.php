@@ -50,7 +50,8 @@ final readonly class TrustSignalsService
             ->where('provider_id', $provider->id)
             ->distinct()
             ->pluck('organization_id')
-            ->map(static fn (mixed $id): string => (string) $id)
+            ->filter(static fn (mixed $id): bool => is_string($id))
+            ->values()
             ->all();
 
         $completedAppointmentsCount = 0;
@@ -58,11 +59,13 @@ final readonly class TrustSignalsService
         $reviewsCount = 0;
 
         foreach ($organizationIds as $organizationId) {
-            $completedAppointmentsCount += (int) RunsInTenant::run($organizationId, static fn (): int => Appointment::withoutTenantScope()
+            $organizationId = (string) $organizationId;
+            $count = RunsInTenant::run($organizationId, static fn (): int => Appointment::withoutTenantScope()
                 ->where('organization_id', $organizationId)
                 ->where('provider_id', $provider->id)
                 ->where('status', AppointmentStatus::Completed)
                 ->count());
+            $completedAppointmentsCount += is_int($count) ? $count : 0;
 
             // Review::first() vraca hidriran Review sa dinamickim atributima iz selectRaw() agregata.
             /** @var object{rating_sum: string|null, reviews_count: int}|null $stats */
@@ -76,7 +79,7 @@ final readonly class TrustSignalsService
 
             if ($stats !== null) {
                 $ratingSum += (float) ($stats->rating_sum ?? 0);
-                $reviewsCount += (int) $stats->reviews_count;
+                $reviewsCount += $stats->reviews_count;
             }
         }
 

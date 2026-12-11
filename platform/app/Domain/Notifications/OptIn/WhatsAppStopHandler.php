@@ -64,14 +64,16 @@ final class WhatsAppStopHandler
             $this->optIn->revokeOptInByIdentifier(NotificationChannel::Whatsapp, $variant);
         }
 
-        foreach ($identities->pluck('patient_identity_id')->unique() as $patientId) {
+        foreach ($identities as $identity) {
+            $patientId = $identity->patient_identity_id;
             $organizationIds = PracticeRelationship::withoutTenantScope()
                 ->where('patient_identity_id', $patientId)
                 ->pluck('organization_id')
-                ->unique();
+                ->unique()
+                ->filter(static fn (mixed $id): bool => is_string($id));
 
             foreach ($organizationIds as $organizationId) {
-                RunsInTenant::run((string) $organizationId, fn (): int => $this->consents->revokeAll((string) $patientId, 'whatsapp_stop'));
+                RunsInTenant::run($organizationId, fn (): int => $this->consents->revokeAll($patientId, 'whatsapp_stop'));
             }
         }
 

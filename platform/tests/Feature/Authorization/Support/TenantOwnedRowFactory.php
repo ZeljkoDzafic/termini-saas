@@ -7,6 +7,7 @@ namespace Tests\Feature\Authorization\Support;
 use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Models\ApiKey;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
 use App\Models\BookingLink;
 use App\Models\BulkMessage;
@@ -346,6 +347,11 @@ final class TenantOwnedRowFactory
                 'text_sha256' => str_repeat('a', 64),
                 'locale' => 'bs',
                 'granted_at' => now()->utc(),
+            ]),
+            AppointmentAttendee::class => AppointmentAttendee::create([
+                'organization_id' => $organizationId,
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
             ]),
             ServicePhase::class => ServicePhase::create([
                 'organization_id' => $organizationId,

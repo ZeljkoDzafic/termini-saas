@@ -504,7 +504,9 @@ CREATE TABLE services (
   -- Migracija 0001_01_01_000092: boja usluge u kalendaru (#RRGGBB, opciono).
   color varchar(7) CHECK (color IS NULL OR color ~ '^#[0-9a-fA-F]{6}$'),
   -- Migracija 0001_01_01_000093 (ADR T-0001, korak 2): koliko RAZLICITIH primarnih resursa (chair) usluga zauzima odjednom.
-  resource_quantity smallint NOT NULL DEFAULT 1 CHECK (resource_quantity BETWEEN 1 AND 10)
+  resource_quantity smallint NOT NULL DEFAULT 1 CHECK (resource_quantity BETWEEN 1 AND 10),
+  -- Migracija 0001_01_01_000097 (ADR T-0001 korak 4): najveci broj polaznika grupnog termina (NULL = individualna usluga).
+  group_capacity smallint CHECK (group_capacity IS NULL OR group_capacity BETWEEN 2 AND 200)
 );
 CREATE UNIQUE INDEX services_preset_key_idx ON services (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
@@ -585,6 +587,18 @@ CREATE TABLE appointments (
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
 CREATE INDEX appointments_booking_link_idx ON appointments (booking_link_id) WHERE booking_link_id IS NOT NULL;
 CREATE INDEX appointments_client_package_idx ON appointments (client_package_id) WHERE client_package_id IS NOT NULL;
+
+-- Migracija 0001_01_01_000097 (ADR T-0001 korak 4): polaznici grupnog termina; termin-sesija je jedan red u appointments.
+CREATE TABLE appointment_attendees (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  appointment_id uuid NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  status text NOT NULL DEFAULT 'booked' CHECK (status IN ('booked', 'cancelled', 'attended', 'no_show')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX appointment_attendees_active_idx ON appointment_attendees (appointment_id, patient_identity_id) WHERE status <> 'cancelled';
+CREATE INDEX appointment_attendees_patient_idx ON appointment_attendees (patient_identity_id);
 
 
 CREATE TABLE appointment_resources (
@@ -1978,6 +1992,12 @@ CREATE POLICY tenant_isolation ON service_variants
 ALTER TABLE service_phases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE service_phases FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON service_phases
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE appointment_attendees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE appointment_attendees FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON appointment_attendees
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

@@ -24,7 +24,7 @@ final class RunsInTenant
             (new SetsPostgresTenantVariable)->set($organizationId);
 
             try {
-                return app(TenantContext::class)->runFor($organizationId, $callback);
+                return app(TenantContext::class)->runFor($organizationId, static fn (): mixed => $callback());
             } finally {
                 (new SetsPostgresTenantVariable)->set($previousValue);
             }

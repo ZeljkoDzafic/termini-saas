@@ -10,6 +10,7 @@ use App\Domain\Scheduling\BookingService;
 use App\Domain\Scheduling\CancellationService;
 use App\Domain\Scheduling\RescheduleService;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
+use App\Enums\AppointmentStatus;
 use App\Models\Location;
 use App\Models\Organization;
 use App\Models\ProviderBusyInterval;
@@ -19,8 +20,8 @@ use App\Models\ServicePhase;
 use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
-use InvalidArgumentException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use InvalidArgumentException;
 use Tests\Feature\Availability\Support\BookingFixtures;
 use Tests\TestCase;
 
@@ -107,7 +108,7 @@ final class PassivePhasesTest extends TestCase
         $this->assertNotContains('10:00', $starts);
 
         $b = $booking->confirm($quick, $this->location, $this->engagement, $this->at(10, 20), $this->at(10, 40), null);
-        $this->assertNotNull($b->id);
+        $this->assertSame(AppointmentStatus::Confirmed, $b->status);
 
         try {
             $booking->confirm($quick, $this->location, $this->engagement, $this->at(10, 10), $this->at(10, 30), null);
