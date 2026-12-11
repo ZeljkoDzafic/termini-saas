@@ -27,36 +27,36 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 - [x] T204 Idempotency key / anti-double-submit.
 - [x] T205 Status tokovi (confirm/complete/cancel/no-show) + audit eventi + cancel policy.
 - [x] T206 Tenant isolation osnovni test.
-- [~] T207 Concurrency test (DB constraint postoji; dodatni paralelni test za Postgres CI).
+- [x] T207 Concurrency test (`BookingConcurrencyTest`, `MultiResourceConcurrencyTest` sa stvarno odvojenom konekcijom; DB constraint).
 
 ## Faza 3 — Notifications
 
 - [x] T301 Email potvrda termina.
 - [~] T302 Messaging adapteri (Telegram/Viber/WhatsApp/SMS) kopirani/pripremljeni — potrebno produkcijsko povezivanje na tokove.
 - [x] T303 Notification logs + audit pregled u adminu.
-- [ ] T304 Opt-in tokovi za Telegram/Viber/WhatsApp (token link + webhook) za booking domen.
+- [x] T304 Opt-in tokovi za Telegram/Viber (webhook + token) i WhatsApp (poruka sa tokenom, `wa.me` link); produkcijska provjera traži naloge (X03).
 - [x] T305 Reminder scheduler command (`bookings:send-reminders`, hourly).
 
 ## Faza 4 — Public web & directory
 
 - [x] T401 Landing + public business profile (`/b/{slug}`).
 - [x] T402 Booking flow (usluga -> osoblje -> termin -> podaci -> potvrda).
-- [ ] T403 Directory pretraga po gradu/kategoriji/usluzi.
-- [~] T404 SEO osnovice (meta title/description) — sitemap/OG još.
+- [x] T403 Directory pretraga (`PracticeSearchService`, filter djelatnosti, geo).
+- [x] T404 SEO: meta, sitemap, robots, JSON-LD, OG po jeziku (slike su dizajnerski asset).
 - [x] T405 "Rezerviši bez registracije" + signed manage/cancel link.
 
 ## Faza 5 — Client portal & mobile
 
-- [ ] T501 Klijent login (email/phone OTP).
-- [ ] T502 Klijentski portal "Moji termini".
-- [ ] T503 Flutter: API client, auth, direktorijum, booking, my appointments.
-- [ ] T504 Push notifikacije (FCM/APNs) + deep link.
+- [x] T501 Klijent login (`PatientLogin`, e-mail kod); telefonski OTP nije provjeren.
+- [x] T502 Klijentski portal (`PatientPortal`).
+- [ ] T503 (KOD, veliko, nije urađeno; vidi razvrstavanje u spec 004) Flutter: API client, auth, direktorijum, booking, my appointments.
+- [ ] T504 (klijentski push nije urađen; staff push je iza `MOBILE_PUSH_ENABLED`) Push notifikacije (FCM/APNs) + deep link.
 
 ## Faza 6 — Reports/admin
 
 - [x] T601 Dashboard widget (današnji/predstojeći/klijenti/prihod).
 - [~] T602 Izvještaji po usluzi/osoblju/lokaciji (osnovni widget; detaljni reporti pending).
-- [ ] T603 Platform admin: tenants, planovi, limiti, suspenzija.
+- [x] T603 Platform admin: biznisi (suspenzija), pretplate, korisnici, licence, recenzije, kampanje.
 - [x] T604 Audit log pregled.
 
 ## TerminPlus/Buky parity (MVP status)
@@ -79,8 +79,8 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 - [ ] Role/policy hardening po ulozi (owner/admin/reception/staff).
 - [ ] Settings UI za organizaciju (pravila, timezone, branding).
 - [ ] Detaljni izvještaji + export.
-- [ ] Public directory + SEO sitemap/OG.
-- [ ] WhatsApp/Viber/Telegram/SMS production wiring + opt-in + templates.
-- [ ] Client portal OTP + mobile app.
-- [ ] Payment/deposit integracija.
-- [ ] Sentry/monitoring/alerts + backup runbook.
+- [x] Public directory + SEO sitemap/OG.
+- [~] WhatsApp/Viber/Telegram/SMS: kod i opt-in gotovi; produkcijsko povezivanje i šabloni su TREĆA STRANA (X03/X17).
+- [~] Client portal (gotov) + mobile app (KOD, nije urađeno).
+- [~] Depozit i recurring: kod gotov (X16/X23); Monri je TREĆA STRANA.
+- [ ] Sentry/monitoring/alerts + backup restore: PODEŠAVANJE (runbook postoji u `docs/operations`).

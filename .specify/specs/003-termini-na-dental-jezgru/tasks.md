@@ -4,25 +4,25 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 ## Faza A — Prenos jezgra (bez novih funkcija)
 
-- [ ] A01 Grana `legacy/mvp-v1` sa trenutnim `main` (čuvanje MVP koda).
-- [ ] A02 Kopirati `dental-saas/platform` u `termini-saas/platform` (bez `vendor`, `node_modules`, `.env`); `mobile/` iz dental-saas ako postoji.
-- [ ] A03 Ukloniti klinički domen: migracije/tabele encounters, clinical_notes, allergies, medications, conditions, observations, tooth_events, treatment_plans, procedures, lab_orders, treatment_consents, triage, emergency, consent_grants; pripadajući modeli, servisi, Filament resursi, testovi, prevodi. Nova jedinstvena početna migracija (prije produkcije nema podataka koje treba čuvati).
-- [ ] A04 Preimenovati: Practice → Business (panel `/business`), patient → client, dentist → staff, chair → resource; RLS varijabla `termini.organization_id`; uloge owner_admin, staff, reception, finance.
-- [ ] A05 Prevodi (bs, hr, sr, sr-Cyrl, me, mk, sl, en) bez stomatoloških termina; javni sajt i SEO tekstovi za uslužne djelatnosti.
-- [ ] A06 Zeleni CI: Pint, PHPStan max, PHPUnit (uključujući tenant-isolation), `db/schema.sql` bez drifta, `deploy:check`.
-- [ ] A07 Demo seeder: 3 biznisa (frizerski salon, kozmetički studio, fizioterapija) sa sintetičkim klijentima i terminima.
+- [ ] A01 (PODEŠAVANJE: ručno kreirati granu) Grana `legacy/mvp-v1` sa trenutnim `main` (čuvanje MVP koda).
+- [x] A02 Kopirati `dental-saas/platform` u `termini-saas/platform` (bez `vendor`, `node_modules`, `.env`); `mobile/` iz dental-saas ako postoji.
+- [x] A03 Ukloniti klinički domen: migracije/tabele encounters, clinical_notes, allergies, medications, conditions, observations, tooth_events, treatment_plans, procedures, lab_orders, treatment_consents, triage, emergency, consent_grants; pripadajući modeli, servisi, Filament resursi, testovi, prevodi. Nova jedinstvena početna migracija (prije produkcije nema podataka koje treba čuvati).
+- [x] A04 Preimenovati: Practice → Business (panel `/business`), patient → client, dentist → staff, chair → resource; RLS varijabla `termini.organization_id`; uloge owner_admin, staff, reception, finance.
+- [x] A05 Prevodi (bs, hr, sr, sr-Cyrl, me, mk, sl, en) bez stomatoloških termina; javni sajt i SEO tekstovi za uslužne djelatnosti.
+- [~] A06 (PODEŠAVANJE: CI/Billing; lokalno Pint, PHPStan i PHPUnit zeleni, `SchemaDriftTest` zelen) Zeleni CI: Pint, PHPStan max, PHPUnit (uključujući tenant-isolation), `db/schema.sql` bez drifta, `deploy:check`.
+- [x] A07 Demo seeder: 3 biznisa (frizerski salon, kozmetički studio, fizioterapija) sa sintetičkim klijentima i terminima.
 
 ## Faza B — Prenos iz termini MVP-a
 
-- [ ] B01 Pravila rezervacije (min. najava, max. unaprijed, rok otkazivanja) na nivou biznisa — T-03.
-- [ ] B02 Idempotency key na javnoj rezervaciji (ako dental-saas nema ekvivalent).
-- [ ] B03 Stranica Postavke biznisa (sa provjerom uloge owner_admin).
-- [ ] B04 Lista čekanja: uskladiti sa `waitlist_entries` iz dental-saas, obavijest kad se slot oslobodi.
+- [x] B01 Pravila rezervacije (min. najava, max. unaprijed, rok otkazivanja) na nivou biznisa — T-03.
+- [x] B02 Idempotency key na javnoj rezervaciji (ako dental-saas nema ekvivalent).
+- [~] B03 Postavke biznisa su raspoređene po stranicama (Lokacije: pravila rezervacije, Javni profil, CRM, Plan i potrošnja); zbirna stranica nije napravljena.
+- [x] B04 Lista čekanja: uskladiti sa `waitlist_entries` iz dental-saas, obavijest kad se slot oslobodi.
 
 ## Faza C — Paritet sa konkurencijom
 
-- [ ] C01 T-01 djelatnost i predlošci usluga.
-- [ ] C02 T-02 način potvrde (automatski/ručno) po biznisu i usluzi.
+- [x] C01 T-01 djelatnost i predlošci usluga (spec 005, Presetovi).
+- [~] C02 T-02 način potvrde po usluzi (`booking_mode` direct/indirect) postoji; zadani način na nivou biznisa nije napravljen.
 - [x] C03 T-03 limit rezervacija po danu (lokacija, usluga, pružalac) + samoposluga klijenta.
 - [~] C04 T-06 vidžet + QR: QR i kratki link sa UTM gotovi; vidžet je već postojao.
 - [x] C05 T-07 CRM klijenata (oznake, bilješke, lojalnost, segmenti, nedolasci).
@@ -31,12 +31,12 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 ## Faza D — Diferencijatori
 
-- [ ] D01 T-04 segmentirane usluge (jak model: booking transakcija).
-- [ ] D02 T-05 varijante i upitnik.
+- [x] D01 T-04 segmentirane usluge: pasivne faze (000096) i grupni termini (000097), ADR T-0001; ostatak u ADR dopuni.
+- [~] D02 T-05 varijante (000095) gotove; upitnik je `preset_forms` (O01), vezivanje upitnika za uslugu nije napravljeno.
 - [~] D05 T-12 Google Calendar sync: adapter + OAuth + push/pull iza feature flag-a, testirano fake-om; nije pokrenuto protiv pravog Googlea.
 - [x] D03 T-09 paketi i bonovi.
 - [x] D04 T-10 depozit.
-- [ ] D06 Mobilna app (Flutter) za klijente i vlasnika nad istim API-jem.
+- [ ] D06 (KOD, veliko, nije urađeno) Mobilna app (Flutter) za klijente i vlasnika nad istim API-jem.
 
 ## Faza E — Produkcija
 
@@ -93,8 +93,8 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [ ] P2-01 e-mail i SMS nalog, Telegram/Viber bot
 - [ ] P2-02 domen, HTTPS, pravni tekstovi
 - [x] P2-03 planovi, probni period 30 dana, limiti
-- [ ] P2-04 onboarding po djelatnosti (T-01)
-- [ ] P2-05 marketing stranica /za-biznise sa poređenjem i cijenama
+- [x] P2-04 onboarding po djelatnosti (T-01, preset pri registraciji)
+- [x] P2-05 marketing stranica /za-biznise sa poređenjem i cijenama
 
 ### Faza 3 — male funkcije iznad konkurencije
 - [x] P3-01 QR kod i kratki link
@@ -103,7 +103,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] P3-04 prepiska uz termin
 
 ### Faza 4 — diferencijatori
-- [ ] P4-01 segmentirane usluge (jak model)
+- [x] P4-01 segmentirane usluge (jak model): vidi D01
 - [~] P4-04 Google Calendar sync (adapter, flag; nije verifikovano na pravom Googleu)
 - [x] P4-02 depozit na online rezervaciji
 - [x] P4-03 paketi i poklon-bonovi
