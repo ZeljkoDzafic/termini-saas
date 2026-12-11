@@ -9,8 +9,10 @@ use App\Enums\BookingMode;
 use App\Enums\DepositType;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Support\Catalog\ServiceCategory;
+use App\Support\Tenancy\TenantContext;
 use Closure;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -176,6 +178,27 @@ class ServiceForm
                             ->required(fn (callable $get): bool => $get('deposit_type') !== DepositType::None->value)
                             // CHECK u bazi: bez depozita je iznos uvijek 0.
                             ->dehydrateStateUsing(fn (mixed $state, callable $get): mixed => $get('deposit_type') === DepositType::None->value ? 0 : $state),
+                    ]),
+                Section::make(__('service_ext.variants_section'))
+                    ->description(__('service_ext.variants_help'))
+                    ->schema([
+                        Repeater::make('variants')
+                            ->relationship('variants')
+                            ->hiddenLabel()
+                            ->orderColumn('position')
+                            ->addActionLabel(__('service_ext.variant_add'))
+                            ->defaultItems(0)
+                            ->columns(3)
+                            ->mutateRelationshipDataBeforeCreateUsing(static function (array $data): array {
+                                $data['organization_id'] = app(TenantContext::class)->id();
+
+                                return $data;
+                            })
+                            ->schema([
+                                TextInput::make('name')->label(__('service_ext.variant_name'))->required()->maxLength(120),
+                                TextInput::make('duration_min')->label(__('service_ext.variant_duration'))->numeric()->integer()->minValue(1)->maxValue(1440)->required(),
+                                TextInput::make('price_amount')->label(__('service_ext.variant_price'))->numeric()->minValue(0)->step('0.01'),
+                            ]),
                     ]),
                 Section::make(PracticeLang::t('practice.service.aftercare'))
                     ->description(PracticeLang::t('practice.service.aftercare_hint'))

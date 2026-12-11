@@ -53,6 +53,7 @@ final class DeployCheck extends Command
         'client_tag_assignments',
         'client_tags',
         'commission_rules',
+        'service_variants',
         'crm_settings',
         'custom_presets',
         'documents',

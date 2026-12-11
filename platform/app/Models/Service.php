@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $resource_quantity
  * @property-read Collection<int, Appointment> $appointments
  * @property-read Collection<int, PriceItem> $priceItems
+ * @property-read Collection<int, ServiceVariant> $variants
  * @property-read Collection<int, WaitlistEntry> $waitlistEntries
  * @property-read Organization|null $organization
  */
@@ -105,6 +106,14 @@ class Service extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * @return HasMany<ServiceVariant, $this>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ServiceVariant::class)->orderBy('position')->orderBy('name');
     }
 
     /**

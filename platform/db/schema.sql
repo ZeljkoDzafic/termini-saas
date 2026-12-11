@@ -508,6 +508,20 @@ CREATE TABLE services (
 );
 CREATE UNIQUE INDEX services_preset_key_idx ON services (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 
+-- Migracija 0001_01_01_000095 (ADR T-0001 korak 1): varijante usluge sa vlastitim trajanjem i opcionom cijenom.
+CREATE TABLE service_variants (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  service_id uuid NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
+  duration_min integer NOT NULL CHECK (duration_min > 0 AND duration_min <= 1440),
+  price_amount numeric(10,2) CHECK (price_amount IS NULL OR price_amount >= 0),
+  position smallint NOT NULL DEFAULT 0,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX service_variants_service_idx ON service_variants (service_id, position);
+
 
 -- Migracija 0001_01_01_000045: kratki linkovi i QR kodovi za online zakazivanje (po lokaciji i usluzi) sa UTM
 -- oznakama. Pored tenant_isolation politike, `code_lookup` (SELECT) dozvoljava anonimnom posjetiocu da
@@ -552,6 +566,8 @@ CREATE TABLE appointments (
   -- Migracija 0001_01_01_000072: paket iz kojeg je termin rezervisan (NULL = placa se redovno).
   -- FK se dodaje nakon CREATE TABLE client_packages (sekcija 09): tabela se kreira kasnije.
   client_package_id uuid,
+  -- Migracija 0001_01_01_000095: izabrana varijanta usluge (ADR T-0001 korak 1).
+  service_variant_id uuid REFERENCES service_variants(id) ON DELETE SET NULL,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
@@ -1938,6 +1954,12 @@ CREATE POLICY tenant_isolation ON intake_consents
 ALTER TABLE commission_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE commission_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON commission_rules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE service_variants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE service_variants FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON service_variants
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

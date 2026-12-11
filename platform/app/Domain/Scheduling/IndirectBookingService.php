@@ -55,6 +55,7 @@ final class IndirectBookingService
             'patient_identity_id' => $patientIdentityId,
             'provider_id' => $provider?->id,
             'service_id' => $service->id,
+            'service_variant_id' => EffectiveService::variantIdOf($service),
             'slot' => new TimeRange($start, $end),
             'status' => AppointmentStatus::Requested,
             'source' => $source,

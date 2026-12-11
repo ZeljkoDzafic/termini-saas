@@ -68,6 +68,7 @@ final class HoldService
                     'patient_identity_id' => $patientIdentityId,
                     'provider_id' => $engagement->provider_id,
                     'service_id' => $service->id,
+                    'service_variant_id' => EffectiveService::variantIdOf($service),
                     'slot' => new TimeRange($start, $end),
                     'status' => AppointmentStatus::Held,
                     'source' => $source,
