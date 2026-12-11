@@ -8,7 +8,9 @@ use App\Enums\AppointmentStatus;
 use App\Enums\LicenseStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
+use App\Models\ProviderEngagement;
 use App\Models\Review;
+use App\Support\Tenancy\RunsInTenant;
 
 /**
  * Signali povjerenja dozvoljeni u marketplaceu (DENTIST-PROFILES.md "Povjerenje i ranking"):
@@ -41,21 +43,42 @@ final readonly class TrustSignalsService
      */
     public function forProvider(Provider $provider): array
     {
-        $completedAppointmentsCount = Appointment::withoutTenantScope()
+        // Osoblje nema vlastiti `organization_id` (moze raditi u vise biznisa), a `appointments` su pod RLS-om biznisa:
+        // organizacije se nalaze preko angazmana (`provider_engagements` nije pod RLS-om), pa se brojanje i agregat
+        // ocjena rade po biznisu u njegovom kontekstu (produkcijska rola bez konteksta vidi 0 redova).
+        $organizationIds = ProviderEngagement::withoutTenantScope()
             ->where('provider_id', $provider->id)
-            ->where('status', AppointmentStatus::Completed)
-            ->count();
+            ->distinct()
+            ->pluck('organization_id')
+            ->map(static fn (mixed $id): string => (string) $id)
+            ->all();
 
-        // Review::first() ovdje vraca hidriran Review model, ali sa dinamickim atributima
-        // (rating_avg/reviews_count) koji ne postoje kao stvarne kolone reviews tabele — dolaze
-        // iz selectRaw() agregata, pa PHPStan ne moze znati njihov tip iz modelskog docblocka.
-        /** @var object{rating_avg: string|null, reviews_count: int}|null $reviewStats */
-        $reviewStats = Review::withoutTenantScope()
-            ->join('appointments', 'appointments.id', '=', 'reviews.appointment_id')
-            ->where('appointments.provider_id', $provider->id)
-            ->where('reviews.status', 'published')
-            ->selectRaw('AVG(reviews.rating) AS rating_avg, COUNT(*) AS reviews_count')
-            ->first();
+        $completedAppointmentsCount = 0;
+        $ratingSum = 0.0;
+        $reviewsCount = 0;
+
+        foreach ($organizationIds as $organizationId) {
+            $completedAppointmentsCount += (int) RunsInTenant::run($organizationId, static fn (): int => Appointment::withoutTenantScope()
+                ->where('organization_id', $organizationId)
+                ->where('provider_id', $provider->id)
+                ->where('status', AppointmentStatus::Completed)
+                ->count());
+
+            // Review::first() vraca hidriran Review sa dinamickim atributima iz selectRaw() agregata.
+            /** @var object{rating_sum: string|null, reviews_count: int}|null $stats */
+            $stats = RunsInTenant::run($organizationId, static fn (): mixed => Review::withoutTenantScope()
+                ->join('appointments', 'appointments.id', '=', 'reviews.appointment_id')
+                ->where('appointments.organization_id', $organizationId)
+                ->where('appointments.provider_id', $provider->id)
+                ->where('reviews.status', 'published')
+                ->selectRaw('SUM(reviews.rating) AS rating_sum, COUNT(*) AS reviews_count')
+                ->first());
+
+            if ($stats !== null) {
+                $ratingSum += (float) ($stats->rating_sum ?? 0);
+                $reviewsCount += (int) $stats->reviews_count;
+            }
+        }
 
         return [
             // $provider->profile je stvarno nullable (HasOne, providerprofile moze ne postojati)
@@ -68,10 +91,8 @@ final readonly class TrustSignalsService
             'specialties' => $provider->specialties,
             'years_experience' => $provider->years_experience,
             'completed_appointments_count' => $completedAppointmentsCount,
-            'rating_average' => $reviewStats !== null && $reviewStats->rating_avg !== null
-                ? round((float) $reviewStats->rating_avg, 2)
-                : 0.0,
-            'reviews_count' => $reviewStats !== null ? (int) $reviewStats->reviews_count : 0,
+            'rating_average' => $reviewsCount > 0 ? round($ratingSum / $reviewsCount, 2) : 0.0,
+            'reviews_count' => $reviewsCount,
             'average_confirmation_time_minutes' => null,
             'accepting_new_patients' => $provider->accepting_new_patients,
         ];
