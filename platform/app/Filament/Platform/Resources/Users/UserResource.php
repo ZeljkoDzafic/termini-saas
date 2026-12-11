@@ -84,7 +84,7 @@ class UserResource extends Resource
                         User::MFA_OFF => 'danger',
                         default => 'gray',
                     }),
-                TextColumn::make('created_at')->label(PracticeLang::t('platform.registrovan'))->dateTime('d.m.Y', 'Europe/Sarajevo')->sortable(),
+                TextColumn::make('created_at')->label(PracticeLang::t('platform.registrovan'))->dateTime('d.m.Y', config()->string('app.display_timezone', 'UTC'))->sortable(),
             ])
             ->filters([
                 TernaryFilter::make('is_platform_admin')->label(PracticeLang::t('platform.platformski_admin')),

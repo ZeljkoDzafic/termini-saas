@@ -164,7 +164,7 @@ class PatientPortal extends Component
         }
 
         $this->deleteConfirmation = '';
-        $this->notice = __('privacy.portal_delete_scheduled', ['date' => $request->scheduled_for?->timezone('Europe/Sarajevo')->format('d.m.Y.')]);
+        $this->notice = __('privacy.portal_delete_scheduled', ['date' => $request->scheduled_for?->timezone(config()->string('app.display_timezone', 'UTC'))->format('d.m.Y.')]);
     }
 
     public function cancelDeletion(): void

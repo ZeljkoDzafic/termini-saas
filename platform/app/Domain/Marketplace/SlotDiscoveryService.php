@@ -8,7 +8,6 @@ use App\Domain\Availability\AvailabilityEngine;
 use App\Domain\Availability\Slot;
 use App\Domain\Directory\Contracts\OpenNowResolver;
 use App\Domain\Scheduling\BookingLimitGuard;
-use App\Domain\Scheduling\BookingService;
 use App\Domain\Scheduling\GroupSessionService;
 use App\Enums\BookingMode;
 use App\Models\Location;
@@ -117,7 +116,7 @@ final readonly class SlotDiscoveryService
                 $known[$item['provider_id'].'|'.$item['starts_at']] = true;
             }
 
-            foreach ((new GroupSessionService(app(BookingService::class)))->openSessions($service, $location, $from, $to) as $session) {
+            foreach (app(GroupSessionService::class)->openSessions($service, $location, $from, $to) as $session) {
                 $start = CarbonImmutable::parse($session['starts_at']);
 
                 if ($start->lessThan($earliest) || $start->greaterThan($latest) || isset($known[$session['provider_id'].'|'.$session['starts_at']])) {

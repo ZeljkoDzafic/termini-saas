@@ -53,8 +53,15 @@ Predlozak odgovora za pregled (svaki redak potvrditi):
 - [ ] Prikuplja li app podatke: da (podaci racuna i podaci o klijentima koje prikazuje)
 - [ ] Dijeli li podatke s trecim stranama: ne (potvrditi; ovisi o serveru i infrastrukturi)
 - [ ] Sifrovanje u prijenosu: da (HTTPS)
-- [ ] Mogucnost zahtjeva za brisanje podataka: odluciti i opisati (proces je na strani servisa)
+- [ ] Mogucnost zahtjeva za brisanje podataka: u aplikaciji (Racun > Obrisi racun, `/api/staff/account/deletion`, grace period, otkazivo) i na webu (`/brisanje-naloga`); URL za Data safety potvrditi
 - [ ] Kategorije: Personal info (ime, e-mail), App activity (radnje potvrde/otkaza) - potvrditi
+
+## Android zahtjevi (kod gotov, build NEPROVJEREN)
+
+- [x] `compileSdk = 36` i `targetSdk = 36` eksplicitno u `android/app/build.gradle.kts` (Play: Android 16 od 2026-08-31)
+- [x] 16 KB page size: `jniLibs.useLegacyPackaging = false` (AGP 9 poravnava nekomprimirane .so na 16 KB); nema vlastitog native koda
+- [ ] Provjeriti na stvarnom buildu: `flutter build appbundle` i `zipalign -c -P 16 -v 4 app.apk` / Play Console pre-launch izvjestaj (traži Android SDK 36, ovdje nije pokrenuto)
+- [x] Brisanje naloga unutar aplikacije (ekran Racun)
 
 ## Prije svake nove verzije
 

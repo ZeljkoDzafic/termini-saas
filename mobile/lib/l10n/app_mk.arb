@@ -95,5 +95,18 @@
   "organization": "Организација",
   "switchOrg": "Промени организација",
   "signOut": "Одјави се",
-  "signOutConfirm": "Да се одјавите?"
+  "signOutConfirm": "Да се одјавите?",
+  "deleteAccount": "Избриши сметка",
+  "deleteAccountBody": "Бришењето на сметката е трајно. Сметката се анонимизира по {days} дена, а во тој рок барањето можете да го откажете. За потврда внесете {phrase}.",
+  "deleteAccountPhraseHint": "Внесете {phrase}",
+  "deleteAccountScheduled": "Бришењето е закажано за {date}.",
+  "deleteAccountCancel": "Откажи бришење",
+  "deleteAccountBlockedUpcoming": "Бришењето не е можно додека имате претстојни термини.",
+  "deleteAccountBlockedSubscription": "Бришењето не е можно додека имате активна платена претплата.",
+  "deleteAccountWrongPhrase": "Внесениот збор не е точен.",
+  "deleteAccountFailed": "Бришењето на сметката не успеа. Обидете се повторно.",
+  "deleteAccountConfirmButton": "Избриши",
+  "@deleteAccountBody": {"placeholders": {"days": {"type": "int"}, "phrase": {"type": "String"}}},
+  "@deleteAccountPhraseHint": {"placeholders": {"phrase": {"type": "String"}}},
+  "@deleteAccountScheduled": {"placeholders": {"date": {"type": "String"}}}
 }

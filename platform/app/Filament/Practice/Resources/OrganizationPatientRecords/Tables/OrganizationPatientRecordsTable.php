@@ -102,12 +102,12 @@ class OrganizationPatientRecordsTable
             ->requiresConfirmation()
             ->modalHeading(PracticeLang::t('practice.ui.generisi_link_za_telegram_viber_podsjetnike'))
             ->modalDescription(
-                'Pacijent klikom na link daje saglasnost i povezuje svoj nalog. '
-                .'Link je jednokratan i vremenski ograničen — pošaljite ga pacijentu e-mailom, '
+                'Klijent klikom na link daje saglasnost i povezuje svoj nalog. '
+                .'Link je jednokratan i vremenski ograničen — pošaljite ga klijentu e-mailom, '
                 .'SMS-om ili kao QR kod.'
             )
             ->modalSubmitActionLabel(PracticeLang::t('practice.ui.generisi'))
-            // Isti prag kao izmjena kartona: ko smije uređivati karton smije i poslati pacijentu
+            // Isti prag kao izmjena kartona: ko smije uređivati karton smije i poslati klijentu
             // link za podsjetnike o njegovim terminima.
             ->authorize('update')
             ->action(function (OrganizationPatientRecord $record): void {

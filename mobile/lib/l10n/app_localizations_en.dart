@@ -305,4 +305,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutConfirm => 'Sign out?';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String deleteAccountBody(int days, String phrase) {
+    return 'Deleting your account is permanent. The account is anonymised after $days days, and you can cancel the request during that time. Type $phrase to confirm.';
+  }
+
+  @override
+  String deleteAccountPhraseHint(String phrase) {
+    return 'Type $phrase';
+  }
+
+  @override
+  String deleteAccountScheduled(String date) {
+    return 'Deletion is scheduled for $date.';
+  }
+
+  @override
+  String get deleteAccountCancel => 'Cancel deletion';
+
+  @override
+  String get deleteAccountBlockedUpcoming =>
+      'Deletion is not possible while you have upcoming appointments.';
+
+  @override
+  String get deleteAccountBlockedSubscription =>
+      'Deletion is not possible while you have an active paid subscription.';
+
+  @override
+  String get deleteAccountWrongPhrase => 'The word you typed is not correct.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Could not delete the account. Please try again.';
+
+  @override
+  String get deleteAccountConfirmButton => 'Delete';
 }

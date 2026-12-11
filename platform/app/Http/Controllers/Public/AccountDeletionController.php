@@ -58,7 +58,7 @@ final class AccountDeletionController
 
         return view('public.account-deletion-result', [
             'state' => 'scheduled',
-            'date' => $scheduled->scheduled_for?->timezone('Europe/Sarajevo')->format('d.m.Y.'),
+            'date' => $scheduled->scheduled_for?->timezone(config()->string('app.display_timezone', 'UTC'))->format('d.m.Y.'),
         ]);
     }
 

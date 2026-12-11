@@ -223,3 +223,22 @@ class BlockCreateResult {
   final String id;
   final bool clipped;
 }
+
+class AccountDeletion {
+  const AccountDeletion({required this.scheduled, this.scheduledFor, this.graceDays = 14, this.phrase = 'OBRISI'});
+
+  factory AccountDeletion.fromJson(Map<String, dynamic> j) {
+    final d = j['data'] is Map ? Map<String, dynamic>.from(j['data'] as Map) : <String, dynamic>{};
+    return AccountDeletion(
+      scheduled: d['scheduled'] == true,
+      scheduledFor: d['scheduled_for'] == null ? null : DateTime.tryParse(d['scheduled_for'].toString())?.toLocal(),
+      graceDays: (d['grace_days'] as num?)?.toInt() ?? 14,
+      phrase: (d['phrase'] ?? 'OBRISI').toString(),
+    );
+  }
+
+  final bool scheduled;
+  final DateTime? scheduledFor;
+  final int graceDays;
+  final String phrase;
+}

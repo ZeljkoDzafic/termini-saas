@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Identity\PatientApiTokenService;
 use App\Http\Controllers\Api\Staff\StaffAppointmentActionController;
 use App\Http\Controllers\Api\Staff\StaffBlockController;
+use App\Http\Controllers\Api\Staff\StaffAccountDeletionController;
 use App\Http\Controllers\Api\Staff\StaffDeviceController;
 use App\Http\Controllers\Api\Staff\StaffEngagementController;
 use App\Http\Controllers\Api\Staff\StaffPatientController;
@@ -47,6 +48,10 @@ Route::middleware(['auth:sanctum', 'abilities:'.PatientApiTokenService::ABILITY_
         // Push token uredjaja: vezan za korisnika (ne za organizaciju); iza `mobile.push_enabled`.
         Route::post('/devices', [StaffDeviceController::class, 'store'])->middleware('throttle:30,1')->name('devices.store');
         Route::delete('/devices', [StaffDeviceController::class, 'destroy'])->name('devices.destroy');
+        // Brisanje naloga iz aplikacije (Play): zakazuje uz grace period, isti tok kao portal/panel.
+        Route::get('/account/deletion', [StaffAccountDeletionController::class, 'show'])->name('account.deletion.show');
+        Route::post('/account/deletion', [StaffAccountDeletionController::class, 'store'])->middleware('throttle:5,1')->name('account.deletion.store');
+        Route::delete('/account/deletion', [StaffAccountDeletionController::class, 'destroy'])->middleware('throttle:5,1')->name('account.deletion.destroy');
 
         Route::middleware(ResolveApiTenant::class)->group(function (): void {
             Route::get('/patients', [StaffPatientController::class, 'index'])->name('patients.index');

@@ -681,6 +681,66 @@ abstract class AppLocalizations {
   /// In bs, this message translates to:
   /// **'Odjaviti se?'**
   String get signOutConfirm;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In bs, this message translates to:
+  /// **'Obriši račun'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In bs, this message translates to:
+  /// **'Brisanje računa je trajno. Račun se anonimizira nakon {days} dana, a u tom roku zahtjev možete otkazati. Za potvrdu upišite {phrase}.'**
+  String deleteAccountBody(int days, String phrase);
+
+  /// No description provided for @deleteAccountPhraseHint.
+  ///
+  /// In bs, this message translates to:
+  /// **'Upišite {phrase}'**
+  String deleteAccountPhraseHint(String phrase);
+
+  /// No description provided for @deleteAccountScheduled.
+  ///
+  /// In bs, this message translates to:
+  /// **'Brisanje je zakazano za {date}.'**
+  String deleteAccountScheduled(String date);
+
+  /// No description provided for @deleteAccountCancel.
+  ///
+  /// In bs, this message translates to:
+  /// **'Otkaži brisanje'**
+  String get deleteAccountCancel;
+
+  /// No description provided for @deleteAccountBlockedUpcoming.
+  ///
+  /// In bs, this message translates to:
+  /// **'Brisanje nije moguće dok imate nadolazeće termine.'**
+  String get deleteAccountBlockedUpcoming;
+
+  /// No description provided for @deleteAccountBlockedSubscription.
+  ///
+  /// In bs, this message translates to:
+  /// **'Brisanje nije moguće dok imate aktivnu plaćenu pretplatu.'**
+  String get deleteAccountBlockedSubscription;
+
+  /// No description provided for @deleteAccountWrongPhrase.
+  ///
+  /// In bs, this message translates to:
+  /// **'Upisana riječ nije tačna.'**
+  String get deleteAccountWrongPhrase;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In bs, this message translates to:
+  /// **'Brisanje računa nije uspjelo. Pokušajte ponovo.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountConfirmButton.
+  ///
+  /// In bs, this message translates to:
+  /// **'Obriši'**
+  String get deleteAccountConfirmButton;
 }
 
 class _AppLocalizationsDelegate

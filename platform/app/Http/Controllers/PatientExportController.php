@@ -26,7 +26,7 @@ final class PatientExportController extends Controller
         $user = $request->user();
 
         if ($user === null || $patient->user_id === null || $patient->user_id !== $user->getAuthIdentifier()) {
-            abort(403, 'Nemate pravo da izvezete zapis ovog pacijenta.');
+            abort(403, 'Nemate pravo da izvezete zapis ovog klijenta.');
         }
 
         $bundle = $this->patientExportService->export($patient);

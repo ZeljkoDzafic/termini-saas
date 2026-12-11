@@ -45,7 +45,7 @@ final class AccountDeletionMail extends Mailable implements ShouldQueue
         return new Content(view: 'emails.account-deletion', with: [
             'stage' => $this->stage,
             'url' => $this->url,
-            'date' => $this->date?->timezone('Europe/Sarajevo')->format('d.m.Y. H:i'),
+            'date' => $this->date?->timezone(config()->string('app.display_timezone', 'UTC'))->format('d.m.Y. H:i'),
             'minutes' => config()->integer('privacy.deletion_confirm_minutes', 60),
         ]);
     }

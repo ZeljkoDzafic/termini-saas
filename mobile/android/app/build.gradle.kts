@@ -15,7 +15,9 @@ plugins {
 
 android {
     namespace = "app.termini.business"
-    compileSdk = flutter.compileSdkVersion
+    // Play: od 2026-08-31 novi update-i moraju ciljati Android 16 (API 36). Eksplicitno, ne preko
+    // flutter.targetSdkVersion, da starija Flutter verzija ne spusti cilj ispod zahtjeva.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -27,9 +29,18 @@ android {
         // applicationId se NE MOZE mijenjati poslije prvog uploada u Play.
         applicationId = "app.termini.business"
         minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // 16 KB page size (Play, obavezno za update-e od 2027-02-01): nekomprimirane .so biblioteke
+    // (AGP 8.5.1+ ih poravnava na 16 KB pri pakovanju); legacy pakovanje bi ih komprimovalo i
+    // pokvarilo poravnanje.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     signingConfigs {

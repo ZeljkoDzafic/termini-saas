@@ -59,7 +59,7 @@ class NotificationLogResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('created_at')->label(PracticeLang::t('platform.vrijeme'))->dateTime('d.m.Y H:i', 'Europe/Sarajevo')->sortable(),
+                TextColumn::make('created_at')->label(PracticeLang::t('platform.vrijeme'))->dateTime('d.m.Y H:i', config()->string('app.display_timezone', 'UTC'))->sortable(),
                 TextColumn::make('organization.public_name')->label(PracticeLang::t('platform.biznis'))->searchable(),
                 TextColumn::make('channel')
                     ->label(PracticeLang::t('platform.kanal'))
@@ -78,7 +78,7 @@ class NotificationLogResource extends Resource
                         $state === 'sent' => 'info',
                         default => 'gray',
                     }),
-                TextColumn::make('delivered_at')->label(PracticeLang::t('platform.isporuceno_u'))->dateTime('d.m. H:i', 'Europe/Sarajevo')->placeholder('-'),
+                TextColumn::make('delivered_at')->label(PracticeLang::t('platform.isporuceno_u'))->dateTime('d.m. H:i', config()->string('app.display_timezone', 'UTC'))->placeholder('-'),
                 TextColumn::make('error')
                     ->label(PracticeLang::t('platform.greska'))
                     ->formatStateUsing(fn (?string $state): string => SystemStatus::maskError((string) $state))

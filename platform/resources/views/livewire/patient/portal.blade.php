@@ -211,7 +211,7 @@
             <div class="rounded-xl border border-stone-200 bg-white px-4 py-4">
                 <h2 class="font-semibold text-stone-900">{{ __('privacy.portal_delete_title') }}</h2>
                 @if ($pendingDeletion?->status === 'scheduled')
-                    <p class="mt-2 text-sm text-stone-600">{{ __('privacy.portal_delete_scheduled', ['date' => $pendingDeletion->scheduled_for?->timezone('Europe/Sarajevo')->format('d.m.Y.')]) }}</p>
+                    <p class="mt-2 text-sm text-stone-600">{{ __('privacy.portal_delete_scheduled', ['date' => $pendingDeletion->scheduled_for?->timezone(config('app.display_timezone', 'UTC'))->format('d.m.Y.')]) }}</p>
                     <button type="button" wire:click="cancelDeletion" class="mt-3 rounded-lg bg-brand-950 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">{{ __('privacy.portal_delete_cancel') }}</button>
                 @else
                     <p class="mt-2 text-sm text-stone-600">{{ __('privacy.portal_delete_intro', ['days' => \App\Domain\Privacy\AccountDeletionService::graceDays()]) }}</p>

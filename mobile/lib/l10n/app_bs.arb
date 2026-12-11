@@ -123,5 +123,18 @@
   "organization": "Organizacija",
   "switchOrg": "Promijeni organizaciju",
   "signOut": "Odjavi se",
-  "signOutConfirm": "Odjaviti se?"
+  "signOutConfirm": "Odjaviti se?",
+  "deleteAccount": "Obriši račun",
+  "deleteAccountBody": "Brisanje računa je trajno. Račun se anonimizira nakon {days} dana, a u tom roku zahtjev možete otkazati. Za potvrdu upišite {phrase}.",
+  "deleteAccountPhraseHint": "Upišite {phrase}",
+  "deleteAccountScheduled": "Brisanje je zakazano za {date}.",
+  "deleteAccountCancel": "Otkaži brisanje",
+  "deleteAccountBlockedUpcoming": "Brisanje nije moguće dok imate nadolazeće termine.",
+  "deleteAccountBlockedSubscription": "Brisanje nije moguće dok imate aktivnu plaćenu pretplatu.",
+  "deleteAccountWrongPhrase": "Upisana riječ nije tačna.",
+  "deleteAccountFailed": "Brisanje računa nije uspjelo. Pokušajte ponovo.",
+  "deleteAccountConfirmButton": "Obriši",
+  "@deleteAccountBody": {"placeholders": {"days": {"type": "int"}, "phrase": {"type": "String"}}},
+  "@deleteAccountPhraseHint": {"placeholders": {"phrase": {"type": "String"}}},
+  "@deleteAccountScheduled": {"placeholders": {"date": {"type": "String"}}}
 }

@@ -120,7 +120,7 @@
                 <tbody>
                     @foreach ($failures as $f)
                         <tr>
-                            <td class="whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($f['at'])->timezone('Europe/Sarajevo')->format('d.m. H:i') }}</td>
+                            <td class="whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($f['at'])->timezone(config('app.display_timezone', 'UTC'))->format('d.m. H:i') }}</td>
                             <td>{{ $f['organization'] }}</td>
                             <td>{{ $t('ch_'.$f['channel']) }}</td>
                             <td class="font-mono text-xs">{{ $f['template'] }}</td>

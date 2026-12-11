@@ -229,14 +229,17 @@ class BookAppointment extends Component
             }
         }
 
+        $awaitsDeposit = $patient instanceof PatientIdentity && ($appointment->status === AppointmentStatus::Held || $booking->awaitsDeposit($appointment, $patient));
+
         $this->done = [
-            'status' => $appointment->status->value,
+            // Mjesto na grupnom terminu koje ceka depozit prikazuje se kao drzano (sesija sama je potvrdjena).
+            'status' => $awaitsDeposit ? AppointmentStatus::Held->value : $appointment->status->value,
             'time' => $start->setTimezone($location->timezone)->translatedFormat('l, d.m.Y. \u H:i'),
             'intake_url' => $booking->intakeFormUrl($location),
         ];
 
         // T-10: usluga sa depozitom ostavlja termin na cekanju do uplate depozita.
-        if ($patient instanceof PatientIdentity && $appointment->status === AppointmentStatus::Held) {
+        if ($patient instanceof PatientIdentity && $awaitsDeposit) {
             $this->startDepositPayment($booking, $appointment, $patient, $location);
         }
     }
@@ -251,7 +254,7 @@ class BookAppointment extends Component
             }
 
             // Bez uplate nema potvrde: termin se odmah oslobadja da ne ostane zauzet.
-            $booking->releaseDeposit($appointment);
+            $booking->releaseDeposit($appointment, $patient);
             $this->done = null;
             $this->slot = null;
             $this->error = __('ui.book_unavailable');

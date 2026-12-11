@@ -304,4 +304,43 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get signOutConfirm => 'Да се одјавите?';
+
+  @override
+  String get deleteAccount => 'Избриши сметка';
+
+  @override
+  String deleteAccountBody(int days, String phrase) {
+    return 'Бришењето на сметката е трајно. Сметката се анонимизира по $days дена, а во тој рок барањето можете да го откажете. За потврда внесете $phrase.';
+  }
+
+  @override
+  String deleteAccountPhraseHint(String phrase) {
+    return 'Внесете $phrase';
+  }
+
+  @override
+  String deleteAccountScheduled(String date) {
+    return 'Бришењето е закажано за $date.';
+  }
+
+  @override
+  String get deleteAccountCancel => 'Откажи бришење';
+
+  @override
+  String get deleteAccountBlockedUpcoming =>
+      'Бришењето не е можно додека имате претстојни термини.';
+
+  @override
+  String get deleteAccountBlockedSubscription =>
+      'Бришењето не е можно додека имате активна платена претплата.';
+
+  @override
+  String get deleteAccountWrongPhrase => 'Внесениот збор не е точен.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Бришењето на сметката не успеа. Обидете се повторно.';
+
+  @override
+  String get deleteAccountConfirmButton => 'Избриши';
 }

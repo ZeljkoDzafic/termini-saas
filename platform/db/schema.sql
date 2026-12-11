@@ -932,7 +932,7 @@ CREATE TABLE account_deletion_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users(id),
   kind text NOT NULL CHECK (kind IN ('client', 'staff', 'owner')),
-  source text NOT NULL CHECK (source IN ('public_page', 'portal', 'panel')),
+  source text NOT NULL CHECK (source IN ('public_page', 'portal', 'panel', 'mobile_app')),
   status text NOT NULL DEFAULT 'awaiting_confirmation'
     CHECK (status IN ('awaiting_confirmation', 'scheduled', 'cancelled', 'completed', 'blocked')),
   email_hash char(64),

@@ -10,12 +10,14 @@ use App\Enums\AppointmentStatus;
 use App\Enums\DepositStatus;
 use App\Filament\Practice\Support\BillingPresenter;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 
@@ -38,28 +40,40 @@ final class DepositPaymentController
         return URL::temporarySignedRoute('deposit.pay', $deposit->expires_at, [
             'organization' => $appointment->organization_id,
             'appointment' => $appointment->id,
-        ]);
+        ] + ($deposit->attendee_id !== null ? ['attendee' => $deposit->attendee_id] : []));
     }
 
-    public function show(string $organization, string $appointment): View
+    public function show(Request $request, string $organization, string $appointment): View
     {
         abort_unless((bool) config('payments.deposit_page_enabled'), 404);
 
         $org = Organization::query()->whereKey($organization)->firstOrFail();
 
-        $data = DB::transaction(function () use ($org, $appointment): array {
+        $attendeeId = $request->query('attendee');
+        $attendeeId = is_string($attendeeId) && $attendeeId !== '' ? $attendeeId : null;
+
+        $data = DB::transaction(function () use ($org, $appointment, $attendeeId): array {
             $this->variable->set($org->id);
 
-            return $this->tenant->runFor($org->id, function () use ($org, $appointment): array {
+            return $this->tenant->runFor($org->id, function () use ($org, $appointment, $attendeeId): array {
                 $a = Appointment::query()->with('location')->whereKey($appointment)->firstOrFail();
-                $deposit = AppointmentDeposit::query()->where('appointment_id', $a->id)->first();
+                // Grupni termin: depozit je po polazniku (potpisan link nosi `attendee`); sesija je potvrdjena, mjesto je `pending_deposit`.
+                $attendee = $attendeeId !== null
+                    ? AppointmentAttendee::query()->where('appointment_id', $a->id)->whereKey($attendeeId)->first()
+                    : null;
+                $deposit = $attendee instanceof AppointmentAttendee
+                    ? AppointmentDeposit::query()->where('attendee_id', $attendee->id)->first()
+                    : AppointmentDeposit::query()->where('appointment_id', $a->id)->whereNull('attendee_id')->first();
                 $payable = $deposit instanceof AppointmentDeposit
                     && $deposit->status === DepositStatus::Pending
                     && $deposit->expires_at->isFuture()
-                    && $a->status === AppointmentStatus::Held;
+                    && ($attendee instanceof AppointmentAttendee
+                        ? $attendee->status === AppointmentAttendee::PENDING_DEPOSIT
+                        : $a->status === AppointmentStatus::Held);
 
                 return [
                     'appointment' => $a,
+                    'attendee' => $attendee,
                     'deposit' => $deposit,
                     'payable' => $payable,
                     'paid' => $deposit instanceof AppointmentDeposit && in_array($deposit->status, [DepositStatus::Paid, DepositStatus::Applied], true),
@@ -75,8 +89,12 @@ final class DepositPaymentController
         $until = null;
         $hours = 0;
 
-        if ($data['payable'] === true && $a->patient_identity_id !== null) {
-            $patient = PatientIdentity::query()->find($a->patient_identity_id);
+        /** @var AppointmentAttendee|null $attendee */
+        $attendee = $data['attendee'];
+        $patientId = $attendee instanceof AppointmentAttendee ? $attendee->patient_identity_id : $a->patient_identity_id;
+
+        if ($data['payable'] === true && $patientId !== null) {
+            $patient = PatientIdentity::query()->find($patientId);
 
             if ($patient instanceof PatientIdentity) {
                 try {

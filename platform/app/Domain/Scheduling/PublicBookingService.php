@@ -21,6 +21,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
 use App\Enums\DepositStatus;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
 use App\Models\Location;
 use App\Models\MarketingConsent;
@@ -158,7 +159,10 @@ final class PublicBookingService
 
                 // Grupni termin (T-0001 korak 4): klijent se prijavljuje na sesiju (nova ili postojeca sa slobodnim mjestom).
                 if (($service->group_capacity ?? 0) >= 2) {
-                    return $this->attribute(app(GroupSessionService::class)->join($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE), $location, $attribution);
+                    // Depozit je po polazniku: mjesto se drzi (`pending_deposit`) do uplate, sesija ostaje potvrdjena.
+                    $groupDeposit = $this->deposits->requirementFor($service, $location);
+
+                    return $this->attribute(app(GroupSessionService::class)->join($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE, $groupDeposit instanceof DepositRequirement ? $patient : null, $groupDeposit), $location, $attribution);
                 }
 
                 // T-10: usluga sa depozitom se NE potvrdjuje odmah: termin se drzi (`held`) do uplate
@@ -188,12 +192,12 @@ final class PublicBookingService
     {
         $location = Location::withoutTenantScope()->find($appointment->location_id);
 
-        if (! $location instanceof Location || $appointment->status !== AppointmentStatus::Held) {
+        if (! $location instanceof Location) {
             return null;
         }
 
         return $this->within($location, function () use ($appointment, $patient, $email, $location): ?DepositCheckout {
-            $deposit = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->first();
+            $deposit = $this->pendingDeposit($appointment, $patient);
 
             if (! $deposit instanceof AppointmentDeposit || $deposit->status !== DepositStatus::Pending) {
                 return null;
@@ -206,9 +210,27 @@ final class PublicBookingService
     }
 
     /**
-     * Klijent je odustao od uplate (ili platni provajder nije dostupan): termin se oslobadja odmah.
+     * Da li termin (ili mjesto polaznika grupnog termina) ceka uplatu depozita od ovog klijenta.
      */
-    public function releaseDeposit(Appointment $appointment): void
+    public function awaitsDeposit(Appointment $appointment, PatientIdentity $patient): bool
+    {
+        $location = Location::withoutTenantScope()->find($appointment->location_id);
+
+        if (! $location instanceof Location) {
+            return false;
+        }
+
+        return $this->within($location, function () use ($appointment, $patient): bool {
+            $deposit = $this->pendingDeposit($appointment, $patient);
+
+            return $deposit instanceof AppointmentDeposit && $deposit->status === DepositStatus::Pending;
+        });
+    }
+
+    /**
+     * Klijent je odustao od uplate (ili platni provajder nije dostupan): termin (ili mjesto polaznika) se oslobadja odmah.
+     */
+    public function releaseDeposit(Appointment $appointment, ?PatientIdentity $patient = null): void
     {
         $location = Location::withoutTenantScope()->find($appointment->location_id);
 
@@ -216,13 +238,35 @@ final class PublicBookingService
             return;
         }
 
-        $this->within($location, function () use ($appointment): void {
-            $deposit = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->first();
+        $this->within($location, function () use ($appointment, $patient): void {
+            $deposit = $patient instanceof PatientIdentity
+                ? $this->pendingDeposit($appointment, $patient)
+                : AppointmentDeposit::query()->where('appointment_id', $appointment->id)->whereNull('attendee_id')->first();
 
             if ($deposit instanceof AppointmentDeposit) {
                 $this->deposits->release($deposit, 'abandoned');
             }
         });
+    }
+
+    /**
+     * Depozit koji ceka ovog klijenta: za individualni termin (`held`) po terminu, za grupni po mjestu polaznika.
+     */
+    private function pendingDeposit(Appointment $appointment, PatientIdentity $patient): ?AppointmentDeposit
+    {
+        if ($appointment->status === AppointmentStatus::Held) {
+            return AppointmentDeposit::query()->where('appointment_id', $appointment->id)->whereNull('attendee_id')->first();
+        }
+
+        $attendee = AppointmentAttendee::query()
+            ->where('appointment_id', $appointment->id)
+            ->where('patient_identity_id', $patient->id)
+            ->where('status', AppointmentAttendee::PENDING_DEPOSIT)
+            ->first();
+
+        return $attendee instanceof AppointmentAttendee
+            ? AppointmentDeposit::query()->where('attendee_id', $attendee->id)->first()
+            : null;
     }
 
     /**

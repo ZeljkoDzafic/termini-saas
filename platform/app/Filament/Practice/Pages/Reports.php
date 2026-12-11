@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Pages;
 
+use App\Domain\Billing\AppointmentBreakdownReport;
 use App\Domain\Billing\PracticeReport;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
@@ -74,6 +75,11 @@ class Reports extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('exportBreakdown')
+                ->label(PracticeLang::t('reports_detail.export'))
+                ->icon('heroicon-o-table-cells')
+                ->color('gray')
+                ->action(fn (): StreamedResponse => $this->exportBreakdown()),
             Action::make('export')
                 ->label(PracticeLang::t('practice.reports.export'))
                 ->icon('heroicon-o-arrow-down-tray')
@@ -108,6 +114,35 @@ class Reports extends Page
     }
 
     /**
+     * CSV: termini po usluzi, osoblju i lokaciji za izabrani period (agregati, bez imena klijenata).
+     */
+    public function exportBreakdown(): StreamedResponse
+    {
+        [$from, $to] = $this->range();
+        $report = app(AppointmentBreakdownReport::class);
+        $filename = sprintf('termini-%s-%s.csv', $from->format('Y-m-d'), $to->subDay()->format('Y-m-d'));
+
+        return response()->streamDownload(function () use ($report, $from, $to): void {
+            $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                return;
+            }
+
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, explode(';', PracticeLang::t('reports_detail.csv_header')), ';', '"', '');
+
+            foreach (array_keys(AppointmentBreakdownReport::DIMENSIONS) as $dimension) {
+                foreach ($report->for($dimension, $from, $to) as $row) {
+                    fputcsv($out, [PracticeLang::t('reports_detail.dim_'.$dimension), $row['label'], $row['total'], $row['completed'], $row['cancelled'], $row['no_show'], str_replace('.', ',', $row['no_show_rate'])], ';', '"', '');
+                }
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     protected function getViewData(): array
@@ -116,6 +151,9 @@ class Reports extends Page
 
         return [
             'report' => app(PracticeReport::class)->for($from, $to),
+            'breakdown' => collect(array_keys(AppointmentBreakdownReport::DIMENSIONS))
+                ->mapWithKeys(fn (string $dimension): array => [$dimension => app(AppointmentBreakdownReport::class)->for($dimension, $from, $to)])
+                ->all(),
         ];
     }
 }
