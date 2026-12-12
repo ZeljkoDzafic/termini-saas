@@ -20,7 +20,7 @@ final class PresetCatalogTest extends TestCase
     private const array LOCALES = ['bs', 'hr', 'sr', 'sr-Cyrl', 'mk', 'sl', 'en'];
 
     /** @var list<string> */
-    private const array KEYS = ['salon', 'nails', 'physio', 'massage_spa', 'tattoo', 'fitness', 'pet_grooming', 'tutor', 'general'];
+    private const array KEYS = ['salon', 'nails', 'physio', 'massage_spa', 'tattoo', 'fitness', 'pet_grooming', 'tutor', 'general', 'restaurant'];
 
     public function test_registry_exposes_all_expected_presets(): void
     {
