@@ -318,6 +318,48 @@ paths:
           description: 'Uklonjeno'
         '404':
           description: 'Push nije ukljucen'
+  /staff/account/deletion:
+    get:
+      summary: 'Stanje zahtjeva za brisanje naloga (iz mobilne aplikacije)'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'Stanje zahtjeva: scheduled, scheduled_for, grace_days, phrase'
+        '401':
+          description: 'Nije prijavljen'
+    post:
+      summary: 'Zakazivanje brisanja naloga uz grace period (otkazivo), uz upisanu frazu potvrde'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmation]
+              properties:
+                confirmation: {type: string, maxLength: 32}
+      responses:
+        '201':
+          description: 'Brisanje zakazano'
+        '401':
+          description: 'Nije prijavljen'
+        '422':
+          description: 'Pogresna fraza potvrde ili brisanje blokirano (nadolazeci termini, aktivna placena pretplata)'
+    delete:
+      summary: 'Otkazivanje zakazanog brisanja naloga'
+      tags: [Staff]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 'Stanje zahtjeva nakon otkazivanja'
+        '401':
+          description: 'Nije prijavljen'
   /staff/patients:
     get:
       summary: 'Lista klijenata biznisa (pretraga)'

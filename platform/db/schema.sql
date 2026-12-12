@@ -594,7 +594,7 @@ CREATE TABLE appointment_attendees (
   organization_id uuid NOT NULL REFERENCES organizations(id),
   appointment_id uuid NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
   patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  status text NOT NULL DEFAULT 'booked' CHECK (status IN ('booked', 'cancelled', 'attended', 'no_show')),
+  status text NOT NULL DEFAULT 'booked' CHECK (status IN ('booked', 'pending_deposit', 'cancelled', 'attended', 'no_show')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX appointment_attendees_active_idx ON appointment_attendees (appointment_id, patient_identity_id) WHERE status <> 'cancelled';
@@ -1256,7 +1256,8 @@ CREATE UNIQUE INDEX idx_payments_provider_reference
 CREATE TABLE appointment_deposits (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
-  appointment_id uuid NOT NULL UNIQUE REFERENCES appointments(id),
+  appointment_id uuid NOT NULL REFERENCES appointments(id),
+  attendee_id uuid REFERENCES appointment_attendees(id),
   invoice_id uuid NOT NULL REFERENCES invoices(id),
   payment_id uuid REFERENCES payments(id),
   applied_invoice_id uuid REFERENCES invoices(id),
@@ -1271,6 +1272,8 @@ CREATE TABLE appointment_deposits (
 );
 CREATE INDEX appointment_deposits_org_status_idx ON appointment_deposits (organization_id, status, expires_at);
 CREATE INDEX appointment_deposits_invoice_idx ON appointment_deposits (invoice_id);
+CREATE UNIQUE INDEX appointment_deposits_appointment_idx ON appointment_deposits (appointment_id) WHERE attendee_id IS NULL;
+CREATE UNIQUE INDEX appointment_deposits_attendee_idx ON appointment_deposits (attendee_id) WHERE attendee_id IS NOT NULL;
 
 -- Migracija 0001_01_01_000043 (spec 003 T-09): paketi termina i poklon bonovi. package_redemptions i
 -- voucher_transactions su dnevnici samo za dopisivanje (trigger odbija UPDATE i DELETE).
