@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * db/schema.sql sekcija 06. Ustav §5: termin se ne potvrdjuje bez rezervacije svih obaveznih
@@ -45,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, Review> $reviews
  * @property-read Collection<int, Invoice> $invoices
  * @property-read Organization|null $organization
+ * @property-read TableReservation|null $tableReservation
  */
 class Appointment extends Model
 {
@@ -121,6 +123,16 @@ class Appointment extends Model
     public function resources(): HasMany
     {
         return $this->hasMany(AppointmentResource::class);
+    }
+
+    /**
+     * Podaci rezervacije stola (spec 006); samo termini koji su rezervacija stola ih imaju.
+     *
+     * @return HasOne<TableReservation, $this>
+     */
+    public function tableReservation(): HasOne
+    {
+        return $this->hasOne(TableReservation::class);
     }
 
     /**

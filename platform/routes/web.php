@@ -18,6 +18,7 @@ use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
 use App\Http\Controllers\Public\ReviewFormController;
 use App\Http\Controllers\Public\SignupVerifyController;
+use App\Http\Controllers\Public\TableReservationController;
 use App\Http\Controllers\Public\WaitingRoomScreenController;
 use App\Http\Controllers\Public\WaitlistOfferController;
 use App\Http\Controllers\Public\WebManifestController;
@@ -30,6 +31,7 @@ use App\Livewire\Patient\PatientPortal;
 use App\Livewire\Public\BookAppointment;
 use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
+use App\Livewire\Public\TableBooking;
 use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +61,7 @@ Route::view('/za-biznise', 'public.for-practices')->name('public.for-practices')
 Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');
 Route::get('/biznisi/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
 Route::get('/biznisi/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
+Route::get('/biznisi/{slug}/rezervacija-stola', TableBooking::class)->middleware('throttle:public')->name('public.table-booking');
 
 // Legacy links (old dental naming) -> new Termin naming
 Route::get('/za-ordinacije', fn () => redirect('/za-biznise', 301));
@@ -72,6 +75,7 @@ Route::get('/r/{code}', BookingLinkRedirectController::class)->middleware('throt
 // Backward-compatible public booking links
 Route::get('/b/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.booking');
 Route::get('/b/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.booking.book');
+Route::get('/b/{slug}/rezervacija-stola', TableBooking::class)->middleware('throttle:public')->name('public.booking.table');
 
 // Legal stranice — javne, staticne, bez auth-a. Sadrzaj su NACRTI (vidljiv banner na stranici)
 // dok advokat ne odobri tekstove iz docs/legal/*; tada se azuriraju ISKLJUCIVO iz tih fajlova
@@ -124,6 +128,11 @@ Route::middleware('signed')->group(function (): void {
     Route::get('/poruke/{organization}/{thread}', [MessageThreadController::class, 'show'])->name('thread.show');
     Route::post('/poruke/{organization}/{thread}', [MessageThreadController::class, 'reply'])->middleware('throttle:public')->name('thread.reply');
     // Ponuda oslobodjenog termina sa liste cekanja (rok = kraj ponude).
+    // Spec 006: gost pregleda, mijenja i otkazuje rezervaciju stola (potpisan link, rok = kraj boravka).
+    Route::get('/rezervacija-stola/{organization}/{appointment}', [TableReservationController::class, 'show'])->whereUuid(['organization', 'appointment'])->name('table.reservation.show');
+    Route::post('/rezervacija-stola/{organization}/{appointment}/otkaz', [TableReservationController::class, 'cancel'])->middleware('throttle:public')->whereUuid(['organization', 'appointment'])->name('table.reservation.cancel');
+    Route::post('/rezervacija-stola/{organization}/{appointment}/izmjena', [TableReservationController::class, 'update'])->middleware('throttle:public')->whereUuid(['organization', 'appointment'])->name('table.reservation.update');
+
     Route::get('/lista-cekanja/{organization}/{entry}', [WaitlistOfferController::class, 'show'])->name('waitlist.offer');
     Route::post('/lista-cekanja/{organization}/{entry}/prihvati', [WaitlistOfferController::class, 'accept'])->middleware('throttle:public')->name('waitlist.offer.accept');
     Route::post('/lista-cekanja/{organization}/{entry}/odbij', [WaitlistOfferController::class, 'decline'])->middleware('throttle:public')->name('waitlist.offer.decline');

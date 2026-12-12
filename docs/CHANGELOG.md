@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 (grana feat/restaurant-table-booking, nije spojeno)
+
+Rezervacija stolova za restorane (spec 006, ADR T-0007); testirano lokalno (PostgreSQL 17), CI, staging i Flutter nisu pokretani.
+
+- Migracije 000201/000202: zone, stolovi (resurs `table`), susjedni stolovi, smjene, trajanje boravka, podešavanja, rezervacije i lista čekanja; sve pod RLS-om.
+- Dostupnost i dodjela (jedan sto ili kombinacija susjednih), advisory lock + EXCLUDE, overbooking (zadano isključen), depozit po osobi preko postojećeg mehanizma (iza flaga).
+- Javna stranica, widget i JSON API (`/public/tables/*`), link gosta za izmjenu/otkaz, lista čekanja, e-mail potvrda i podsjetnik.
+- Panel: pregled sale, postavke stolova, izvještaj popunjenosti i no-show stope. Preset `restaurant` (restoran, kafić, pekara/bar). Lang `tables` u 7 jezika.
+
 ## 2026-12-11 (grana feat/remaining-code-tasks, nije spojeno)
 
 Preostali kodno izvodljivi zadaci; razvrstavanje ostatka: `.specify/specs/004-competitive-parity/tasks.md` (sekcija "Razvrstavanje preostalog"). CI, Flutter i staging nisu pokretani.

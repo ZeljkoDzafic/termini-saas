@@ -95,6 +95,86 @@ paths:
           description: 'Podaci widgeta'
         '404':
           description: 'Biznis nije javno dostupan'
+  /public/tables/{slug}/availability:
+    get:
+      summary: 'Slobodni termini za rezervaciju stola (datum + broj gostiju); bez podataka o stolovima'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+        - {name: date, in: query, required: true, schema: {type: string, format: date}}
+        - {name: party_size, in: query, required: true, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: 'Termini (starts_at, ends_at, label), max_party_size i waitlist_available'
+        '404':
+          description: 'Lokal nije javan ili nema ukljucenu rezervaciju stola'
+        '422':
+          description: 'Nevalidan upit'
+  /public/tables/{slug}/reservations:
+    post:
+      summary: 'Rezervacija stola (potvrda, zahtjev ili drzanje do uplate depozita)'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [starts_at, party_size, name, phone]
+              properties:
+                starts_at: {type: string, format: date-time}
+                party_size: {type: integer, minimum: 1, maximum: 100}
+                name: {type: string}
+                phone: {type: string}
+                email: {type: string, format: email}
+                notes: {type: string, maxLength: 500}
+                occasion: {type: string, enum: [birthday, anniversary, business, date, other]}
+                language: {type: string, enum: [bs, sr, sr-Cyrl, hr, sl, mk, en]}
+      responses:
+        '201':
+          description: 'status (confirmed, requested, held), termin, deposit_required, deposit_url i potpisan manage_url'
+        '403':
+          description: 'Online rezervacija blokirana za klijenta'
+        '404':
+          description: 'Lokal nije javan ili nema ukljucenu rezervaciju stola'
+        '409':
+          description: 'Termin vise nije slobodan'
+        '422':
+          description: 'Nevalidan zahtjev ili prekrseno pravilo (najveca velicina drustva)'
+  /public/tables/{slug}/waitlist:
+    post:
+      summary: 'Lista cekanja za sto kad je za dan sve puno'
+      tags: [Public]
+      security: []
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, party_size, from_time, to_time, name, phone]
+              properties:
+                date: {type: string, format: date}
+                party_size: {type: integer, minimum: 1, maximum: 100}
+                from_time: {type: string, example: '18:00'}
+                to_time: {type: string, example: '21:00'}
+                name: {type: string}
+                phone: {type: string}
+                email: {type: string, format: email}
+                language: {type: string, enum: [bs, sr, sr-Cyrl, hr, sl, mk, en]}
+      responses:
+        '201':
+          description: 'Upisano (status waiting)'
+        '404':
+          description: 'Lokal nije javan ili nema ukljucenu rezervaciju stola'
+        '422':
+          description: 'Lista cekanja iskljucena ili nevalidan zahtjev'
   /patient/token:
     post:
       summary: 'Prijava klijenta za mobilni token (lozinka; moze zahtijevati e-mail kod)'

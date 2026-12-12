@@ -79,11 +79,11 @@ final class TenantIsolationTest extends TestCase
         $rowB = $factory->create($modelClass, $organizationB->id);
 
         app(TenantContext::class)->set($organizationA->id);
-        $visibleFromA = $modelClass::query()->pluck('id');
+        $visibleFromA = $modelClass::query()->pluck((new $modelClass)->getKeyName());
 
         // $rowA/$rowB su tipizirani kao bazni Model (factory->create() vraca dinamicki
         // $modelClass), pa PHPStan ne poznaje ->id; getKey() je isti primarni kljuc za sve
-        // BelongsToTenant modele ovdje (nijedan ne mijenja $primaryKey sa 'id').
+        // BelongsToTenant modele ovdje; TableSetting (location_id) i TableReservation (appointment_id) imaju 1:1 primarni kljuc, pa se ime kljuca cita iz modela.
         $this->assertTrue(
             $visibleFromA->contains($rowA->getKey()),
             sprintf('%s: sopstveni red mora biti vidljiv pod tenant kontekstom A.', $modelClass)
@@ -94,7 +94,7 @@ final class TenantIsolationTest extends TestCase
         );
 
         app(TenantContext::class)->set($organizationB->id);
-        $visibleFromB = $modelClass::query()->pluck('id');
+        $visibleFromB = $modelClass::query()->pluck((new $modelClass)->getKeyName());
 
         $this->assertTrue(
             $visibleFromB->contains($rowB->getKey()),

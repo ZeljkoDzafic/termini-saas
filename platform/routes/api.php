@@ -21,6 +21,7 @@ require __DIR__.'/public/practices.php';
 require __DIR__.'/public/practice-profile.php';
 require __DIR__.'/public/slots.php';
 require __DIR__.'/public/widget.php';
+require __DIR__.'/public/tables.php';
 
 // T402/T403/T406 — pacijentske, autentikovane rute (practice-invitations, consents, export).
 // routes/patients.php obrazlaze zasto nose sopstveni EncryptCookies+StartSession+"auth" stek

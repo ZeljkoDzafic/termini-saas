@@ -10,6 +10,7 @@ enum ResourceType: string
     case Chair = 'chair';
     case Room = 'room';
     case Equipment = 'equipment';
+    case Table = 'table';
 
     /**
      * @return list<string>

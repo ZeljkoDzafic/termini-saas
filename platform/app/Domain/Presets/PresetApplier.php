@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Presets;
 
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Tables\TableConfig;
 use App\Enums\PlanFeature;
 use App\Models\ClientTag;
+use App\Models\DiningArea;
+use App\Models\DiningTable;
 use App\Models\Location;
 use App\Models\LocationOpeningHour;
 use App\Models\MessageTemplate;
@@ -17,6 +20,10 @@ use App\Models\PriceItem;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\TableAdjacency;
+use App\Models\TableDwellRule;
+use App\Models\TableSetting;
+use App\Models\TableShift;
 use App\Models\VoucherTemplate;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
@@ -211,6 +218,10 @@ final class PresetApplier
             $items = [...$items, ...$this->vouchers($presetKey, $preset, $currency, $planModel->hasFeature(PlanFeature::Vouchers), $sel->locale)];
         }
 
+        if ($sel->has(PresetSection::Tables)) {
+            $items = [...$items, ...$this->tables($presetKey, $preset, $sel, $location, $unsupported)];
+        }
+
         return new PresetPlan($items, $preset, $planModel->code);
     }
 
@@ -348,6 +359,124 @@ final class PresetApplier
         }
 
         return $items;
+    }
+
+    /**
+     * Rezervacija stolova (spec 006): zone, stolovi (+ susjedstvo uzastopnih stolova iste vrste), smjene, trajanje boravka i podesavanja lokacije.
+     * Idempotentno po `preset_key`; trajanje boravka se kreira samo kad lokacija nema nijedno pravilo, a ukljucivanje/podesavanja samo prvi put.
+     *
+     * @param  array<string, mixed>  $preset
+     * @param  \Closure(mixed): ?string  $unsupported
+     * @return list<PresetPlanItem>
+     */
+    private function tables(string $key, array $preset, PresetSelection $sel, ?Location $location, \Closure $unsupported): array
+    {
+        $t = PresetArr::map($preset, 'tables');
+
+        if ($t === []) {
+            return [];
+        }
+
+        $section = PresetSection::Tables;
+        $items = [];
+        $inGroups = static fn (array $row): bool => ($g = PresetArr::strings($row, 'groups')) === [] || array_filter($g, static fn (string $x): bool => $sel->includesGroup($x)) !== [];
+
+        if (($missing = $unsupported($preset['requires'] ?? [])) !== null) {
+            return [new PresetPlanItem($section, 'tables', PresetLang::rule('tables', $sel->locale), PresetPlanItem::SKIP, 'requires_core', $missing)];
+        }
+
+        if ($location === null) {
+            return [new PresetPlanItem($section, 'tables', PresetLang::rule('tables', $sel->locale), PresetPlanItem::SKIP, 'no_location')];
+        }
+
+        $settingsApplied = PresetApplication::query()->where('preset_key', $key)->get()->contains(static fn (PresetApplication $a): bool => in_array('tables', $a->sections, true));
+        $items[] = $settingsApplied || TableSetting::query()->whereKey($location->id)->exists()
+            ? new PresetPlanItem($section, 'settings', PresetLang::rule('table_settings', $sel->locale), PresetPlanItem::EXISTS, 'already_applied')
+            : new PresetPlanItem($section, 'settings', PresetLang::rule('table_settings', $sel->locale), PresetPlanItem::CREATE, null, null, ['kind' => 'settings', 'location_id' => $location->id, 'settings' => PresetArr::map($t, 'settings')]);
+
+        foreach (PresetArr::rows($t['areas'] ?? []) as $a) {
+            if (! $inGroups($a)) {
+                continue;
+            }
+
+            $code = 'area_'.PresetArr::str($a, 'code');
+            $name = PresetArr::str($a, 'name');
+            $items[] = DiningArea::query()->where('preset_key', $key.':'.$code)->exists()
+                ? new PresetPlanItem($section, $code, $name, PresetPlanItem::EXISTS)
+                : new PresetPlanItem($section, $code, $name, PresetPlanItem::CREATE, null, null, ['kind' => 'area', 'location_id' => $location->id, 'name' => $name, 'position' => count($items)]);
+        }
+
+        $position = 0;
+
+        foreach (PresetArr::rows($t['tables'] ?? []) as $r) {
+            if (! $inGroups($r)) {
+                continue;
+            }
+
+            $count = PresetArr::int($r, 'count');
+            $areaKey = 'area_'.PresetArr::str($r, 'area');
+
+            for ($n = 1; $n <= $count; $n++) {
+                $code = 'table_'.PresetArr::str($r, 'code').'_'.$n;
+                $label = PresetArr::str($r, 'name').' '.$n;
+                $position++;
+
+                if (DiningTable::query()->where('preset_key', $key.':'.$code)->exists()) {
+                    $items[] = new PresetPlanItem($section, $code, $label, PresetPlanItem::EXISTS);
+                } elseif (! DiningArea::query()->where('preset_key', $key.':'.$areaKey)->exists() && ! $this->planned($items, $areaKey)) {
+                    $items[] = new PresetPlanItem($section, $code, $label, PresetPlanItem::SKIP, 'area_missing', PresetArr::str($r, 'area'));
+                } else {
+                    $items[] = new PresetPlanItem($section, $code, $label, PresetPlanItem::CREATE, null, null, [
+                        'kind' => 'table', 'location_id' => $location->id, 'area' => $areaKey, 'label' => $label,
+                        'min' => PresetArr::int($r, 'min'), 'max' => PresetArr::int($r, 'max'), 'position' => $position,
+                        'previous' => ($r['chain'] ?? false) === true && $n > 1 ? 'table_'.PresetArr::str($r, 'code').'_'.($n - 1) : null,
+                    ]);
+                }
+            }
+        }
+
+        foreach (PresetArr::rows($t['shifts'] ?? []) as $s) {
+            if (! $inGroups($s)) {
+                continue;
+            }
+
+            foreach (is_array($s['days'] ?? null) ? $s['days'] : [] as $dayRaw) {
+                $day = is_numeric($dayRaw) ? $dayRaw : 0;
+                $code = 'shift_'.PresetArr::str($s, 'code').'_'.$day;
+                $name = PresetArr::str($s, 'name');
+                $items[] = TableShift::query()->where('preset_key', $key.':'.$code)->exists()
+                    ? new PresetPlanItem($section, $code, $name.' ('.$day.')', PresetPlanItem::EXISTS)
+                    : new PresetPlanItem($section, $code, $name.' ('.$day.')', PresetPlanItem::CREATE, null, null, [
+                        'kind' => 'shift', 'location_id' => $location->id, 'weekday' => $day, 'name' => $name,
+                        'starts' => PresetArr::str($s, 'starts'), 'last' => PresetArr::str($s, 'last'), 'ends' => PresetArr::str($s, 'ends'),
+                    ]);
+            }
+        }
+
+        $hasRules = TableDwellRule::query()->where('location_id', $location->id)->exists();
+        $dwell = is_array($t['dwell'] ?? null) ? $t['dwell'] : [];
+
+        if ($dwell !== []) {
+            $items[] = $hasRules
+                ? new PresetPlanItem($section, 'dwell_rules', PresetLang::rule('dwell_rules', $sel->locale), PresetPlanItem::EXISTS, 'already_applied')
+                : new PresetPlanItem($section, 'dwell_rules', PresetLang::rule('dwell_rules', $sel->locale), PresetPlanItem::CREATE, null, null, ['kind' => 'dwell', 'location_id' => $location->id, 'rules' => $dwell]);
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  list<PresetPlanItem>  $items
+     */
+    private function planned(array $items, string $code): bool
+    {
+        foreach ($items as $item) {
+            if ($item->code === $code && $item->willCreate()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -565,6 +694,54 @@ final class PresetApplier
         return $group;
     }
 
+    private function createTables(string $org, string $key, PresetPlanItem $item): void
+    {
+        $p = $item->payload;
+        $locationId = PresetArr::str($p, 'location_id');
+
+        switch (PresetArr::str($p, 'kind')) {
+            case 'settings':
+                $values = PresetArr::map($p, 'settings');
+                TableSetting::query()->firstOrCreate(['location_id' => $locationId], ['organization_id' => $org, ...array_intersect_key($values, TableConfig::DEFAULTS)]);
+                Location::query()->whereKey($locationId)->update(['table_booking_enabled' => true]);
+                break;
+            case 'area':
+                DiningArea::create(['organization_id' => $org, 'location_id' => $locationId, 'name' => PresetArr::str($p, 'name'), 'position' => PresetArr::int($p, 'position'), 'active' => true, 'preset_key' => $key.':'.$item->code]);
+                break;
+            case 'table':
+                $area = DiningArea::query()->where('preset_key', $key.':'.PresetArr::str($p, 'area'))->firstOrFail();
+                $resource = Resource::create(['organization_id' => $org, 'location_id' => $locationId, 'resource_type' => 'table', 'name' => PresetArr::str($p, 'label'), 'capabilities' => ['table'], 'active' => true, 'preset_key' => $key.':'.$item->code]);
+                $table = DiningTable::create([
+                    'organization_id' => $org, 'location_id' => $locationId, 'area_id' => $area->id, 'resource_id' => $resource->id,
+                    'label' => PresetArr::str($p, 'label'), 'capacity_min' => PresetArr::int($p, 'min'), 'capacity_max' => PresetArr::int($p, 'max'),
+                    'combinable' => true, 'active' => true, 'position' => PresetArr::int($p, 'position'), 'preset_key' => $key.':'.$item->code,
+                ]);
+                $previous = $p['previous'] ?? null;
+                $before = is_string($previous) ? DiningTable::query()->where('preset_key', $key.':'.$previous)->first() : null;
+
+                if ($before instanceof DiningTable) {
+                    [$a, $b] = $before->id < $table->id ? [$before->id, $table->id] : [$table->id, $before->id];
+                    TableAdjacency::query()->firstOrCreate(['table_id' => $a, 'adjacent_table_id' => $b], ['organization_id' => $org]);
+                }
+
+                break;
+            case 'shift':
+                TableShift::create([
+                    'organization_id' => $org, 'location_id' => $locationId, 'weekday' => PresetArr::int($p, 'weekday'), 'name' => PresetArr::str($p, 'name'),
+                    'starts_at' => PresetArr::str($p, 'starts').':00', 'last_seating_at' => PresetArr::str($p, 'last').':00', 'ends_at' => PresetArr::str($p, 'ends').':00',
+                    'active' => true, 'preset_key' => $key.':'.$item->code,
+                ]);
+                break;
+            case 'dwell':
+                foreach (is_array($p['rules'] ?? null) ? $p['rules'] : [] as $rule) {
+                    $rule = is_array($rule) ? array_values($rule) : [];
+                    TableDwellRule::create(['organization_id' => $org, 'location_id' => $locationId, 'party_min' => is_numeric($rule[0] ?? null) ? (int) $rule[0] : 1, 'party_max' => is_numeric($rule[1] ?? null) ? (int) $rule[1] : 1, 'duration_min' => is_numeric($rule[2] ?? null) ? (int) $rule[2] : 90]);
+                }
+
+                break;
+        }
+    }
+
     /**
      * @param  array<string, string>  $serviceIds  kesirani ID-ovi usluga po kodu
      */
@@ -615,6 +792,9 @@ final class PresetApplier
                 break;
             case PresetSection::Forms:
                 PresetForm::create([...PresetArr::map($p, 'form'), 'organization_id' => $org, 'preset_key' => $key]);
+                break;
+            case PresetSection::Tables:
+                $this->createTables($org, $key, $item);
                 break;
         }
     }

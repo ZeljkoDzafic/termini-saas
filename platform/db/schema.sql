@@ -87,6 +87,8 @@ CREATE TABLE locations (
   emergency_phone text,
   public_slug citext UNIQUE,
   public_listed boolean NOT NULL DEFAULT false,
+  -- Migracija 0001_01_01_000201: lokacija prima rezervacije stolova (restoran, kafic).
+  table_booking_enabled boolean NOT NULL DEFAULT false,
   -- Migracija 0001_01_01_000025 (spec 002 PX-07): rok za otkaz termina u portalu pacijenta.
   patient_cancel_notice_hours smallint NOT NULL DEFAULT 24,
   CONSTRAINT locations_patient_cancel_notice_hours_check CHECK (patient_cancel_notice_hours BETWEEN 0 AND 168),
@@ -364,7 +366,7 @@ CREATE TABLE resources (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
   location_id uuid NOT NULL REFERENCES locations(id),
-  resource_type text NOT NULL CHECK (resource_type IN ('chair','room','equipment')),
+  resource_type text NOT NULL CHECK (resource_type IN ('chair','room','equipment','table')),
   name text NOT NULL,
   capabilities jsonb NOT NULL DEFAULT '[]',
   active boolean NOT NULL DEFAULT true,
@@ -599,6 +601,142 @@ CREATE TABLE appointment_attendees (
 );
 CREATE UNIQUE INDEX appointment_attendees_active_idx ON appointment_attendees (appointment_id, patient_identity_id) WHERE status <> 'cancelled';
 CREATE INDEX appointment_attendees_patient_idx ON appointment_attendees (patient_identity_id);
+
+
+-- Migracije 0001_01_01_000201 i 000202 (spec 006): rezervacija stolova za restorane. Stolovi su i redovi u `resources`
+-- (resource_type = 'table'), pa dvostruku dodjelu brani EXCLUDE na appointment_resources.
+CREATE TABLE table_settings (
+  location_id uuid PRIMARY KEY REFERENCES locations(id) ON DELETE CASCADE,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  slot_interval_min smallint NOT NULL DEFAULT 15 CHECK (slot_interval_min BETWEEN 5 AND 120),
+  buffer_min smallint NOT NULL DEFAULT 10 CHECK (buffer_min BETWEEN 0 AND 120),
+  default_dwell_min smallint NOT NULL DEFAULT 90 CHECK (default_dwell_min BETWEEN 15 AND 480),
+  max_party_size smallint NOT NULL DEFAULT 10 CHECK (max_party_size BETWEEN 1 AND 100),
+  min_notice_minutes integer NOT NULL DEFAULT 60 CHECK (min_notice_minutes >= 0),
+  max_advance_days smallint NOT NULL DEFAULT 60 CHECK (max_advance_days BETWEEN 1 AND 365),
+  combine_tables boolean NOT NULL DEFAULT true,
+  max_combined_tables smallint NOT NULL DEFAULT 3 CHECK (max_combined_tables BETWEEN 2 AND 6),
+  overbooking_enabled boolean NOT NULL DEFAULT false,
+  overbooking_percent smallint NOT NULL DEFAULT 10 CHECK (overbooking_percent BETWEEN 0 AND 50),
+  auto_confirm boolean NOT NULL DEFAULT true,
+  waitlist_enabled boolean NOT NULL DEFAULT true,
+  deposit_enabled boolean NOT NULL DEFAULT false,
+  deposit_per_person numeric(10,2) CHECK (deposit_per_person IS NULL OR deposit_per_person > 0),
+  deposit_min_party smallint NOT NULL DEFAULT 6 CHECK (deposit_min_party BETWEEN 2 AND 100),
+  no_show_grace_minutes smallint NOT NULL DEFAULT 15 CHECK (no_show_grace_minutes BETWEEN 0 AND 120),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE dining_areas (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 60),
+  position smallint NOT NULL DEFAULT 0,
+  active boolean NOT NULL DEFAULT true,
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX dining_areas_preset_key_idx ON dining_areas (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+CREATE INDEX dining_areas_location_idx ON dining_areas (location_id, position);
+CREATE TABLE dining_tables (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  area_id uuid NOT NULL REFERENCES dining_areas(id),
+  resource_id uuid NOT NULL UNIQUE REFERENCES resources(id),
+  label text NOT NULL CHECK (char_length(label) BETWEEN 1 AND 30),
+  capacity_min smallint NOT NULL DEFAULT 1 CHECK (capacity_min BETWEEN 1 AND 100),
+  capacity_max smallint NOT NULL CHECK (capacity_max BETWEEN 1 AND 100),
+  combinable boolean NOT NULL DEFAULT true,
+  active boolean NOT NULL DEFAULT true,
+  position smallint NOT NULL DEFAULT 0,
+  grid_x smallint CHECK (grid_x IS NULL OR grid_x BETWEEN 0 AND 100),
+  grid_y smallint CHECK (grid_y IS NULL OR grid_y BETWEEN 0 AND 100),
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (capacity_min <= capacity_max),
+  UNIQUE (location_id, label)
+);
+CREATE UNIQUE INDEX dining_tables_preset_key_idx ON dining_tables (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+CREATE INDEX dining_tables_area_idx ON dining_tables (area_id);
+CREATE TABLE table_adjacencies (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  table_id uuid NOT NULL REFERENCES dining_tables(id) ON DELETE CASCADE,
+  adjacent_table_id uuid NOT NULL REFERENCES dining_tables(id) ON DELETE CASCADE,
+  UNIQUE (table_id, adjacent_table_id),
+  CHECK (table_id < adjacent_table_id)
+);
+CREATE INDEX table_adjacencies_adjacent_idx ON table_adjacencies (adjacent_table_id);
+CREATE TABLE table_shifts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  weekday smallint NOT NULL CHECK (weekday BETWEEN 1 AND 7),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 60),
+  starts_at time NOT NULL,
+  last_seating_at time NOT NULL,
+  ends_at time NOT NULL,
+  max_covers smallint CHECK (max_covers IS NULL OR max_covers > 0),
+  active boolean NOT NULL DEFAULT true,
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (starts_at <= last_seating_at AND last_seating_at <= ends_at)
+);
+CREATE UNIQUE INDEX table_shifts_preset_key_idx ON table_shifts (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+CREATE INDEX table_shifts_location_idx ON table_shifts (location_id, weekday, starts_at);
+CREATE TABLE table_dwell_rules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  party_min smallint NOT NULL CHECK (party_min BETWEEN 1 AND 100),
+  party_max smallint NOT NULL CHECK (party_max BETWEEN 1 AND 100),
+  duration_min smallint NOT NULL CHECK (duration_min BETWEEN 15 AND 480),
+  preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (party_min <= party_max),
+  EXCLUDE USING gist (location_id WITH =, int4range(party_min::int, party_max::int, '[]') WITH &&)
+);
+CREATE UNIQUE INDEX table_dwell_rules_preset_key_idx ON table_dwell_rules (organization_id, preset_key) WHERE preset_key IS NOT NULL;
+CREATE TABLE table_reservations (
+  appointment_id uuid PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  shift_id uuid REFERENCES table_shifts(id) ON DELETE SET NULL,
+  party_size smallint NOT NULL CHECK (party_size BETWEEN 1 AND 100),
+  channel text NOT NULL DEFAULT 'online' CHECK (channel IN ('online', 'staff', 'walk_in')),
+  occasion text CHECK (occasion IS NULL OR occasion IN ('birthday', 'anniversary', 'business', 'date', 'other')),
+  notes_enc bytea,
+  guest_email_enc bytea,
+  language text NOT NULL DEFAULT 'sr' CHECK (language IN ('bs', 'sr', 'sr-Cyrl', 'hr', 'sl', 'mk', 'en')),
+  overbooked boolean NOT NULL DEFAULT false,
+  arrived_at timestamptz,
+  seated_at timestamptz,
+  finished_at timestamptz,
+  confirmation_sent_at timestamptz,
+  reminder_sent_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX table_reservations_location_idx ON table_reservations (location_id, created_at);
+CREATE INDEX table_reservations_shift_idx ON table_reservations (shift_id) WHERE shift_id IS NOT NULL;
+CREATE TABLE table_waitlist_entries (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  party_size smallint NOT NULL CHECK (party_size BETWEEN 1 AND 100),
+  desired_date date NOT NULL,
+  from_time time NOT NULL,
+  to_time time NOT NULL,
+  status text NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'notified', 'booked', 'cancelled', 'expired')),
+  guest_email_enc bytea,
+  language text NOT NULL DEFAULT 'sr' CHECK (language IN ('bs', 'sr', 'sr-Cyrl', 'hr', 'sl', 'mk', 'en')),
+  notified_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (from_time <= to_time)
+);
+CREATE INDEX table_waitlist_lookup_idx ON table_waitlist_entries (location_id, desired_date, status);
+CREATE UNIQUE INDEX table_waitlist_active_idx ON table_waitlist_entries (location_id, patient_identity_id, desired_date, party_size) WHERE status IN ('waiting', 'notified');
 
 
 CREATE TABLE appointment_resources (
@@ -2003,6 +2141,54 @@ CREATE POLICY tenant_isolation ON service_phases
 ALTER TABLE appointment_attendees ENABLE ROW LEVEL SECURITY;
 ALTER TABLE appointment_attendees FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON appointment_attendees
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE table_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_settings FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_settings
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE dining_areas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dining_areas FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON dining_areas
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE dining_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dining_tables FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON dining_tables
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE table_adjacencies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_adjacencies FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_adjacencies
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE table_shifts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_shifts FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_shifts
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE table_dwell_rules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_dwell_rules FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_dwell_rules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE table_reservations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_reservations FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_reservations
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+ALTER TABLE table_waitlist_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_waitlist_entries FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_waitlist_entries
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 

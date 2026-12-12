@@ -8,11 +8,13 @@ use App\Domain\Marketplace\PricingDisplayService;
 use App\Domain\Marketplace\SlotDiscoveryService;
 use App\Domain\Scheduling\EffectiveService;
 use App\Domain\Scheduling\PublicBookingService;
+use App\Domain\Tables\TableAvailability;
 use App\Enums\BookingMode;
 use App\Models\Location;
 use App\Models\PriceItem;
 use App\Models\Service;
 use App\Models\ServiceVariant;
+use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,6 +69,10 @@ final class BookingWidgetController
      */
     private function payload(Location $location): array
     {
+        if ($location->table_booking_enabled) {
+            return $this->tablePayload($location);
+        }
+
         $from = CarbonImmutable::now($location->timezone)->addHour()->startOfHour();
         $to = $from->addDays(7);
         $bookUrl = route('public.book', ['slug' => $location->public_slug]);
@@ -133,6 +139,58 @@ final class BookingWidgetController
                 'powered' => config('app.name'),
             ],
             'services' => $services,
+        ];
+    }
+
+    /**
+     * Lokal sa rezervacijom stola: jedan red "Rezervacija stola" sa prvim slobodnim vremenima za dvije osobe; klik vodi na stranicu rezervacije
+     * sa unaprijed izabranim danom, brojem gostiju i terminom (isti widget.js, bez izmjene).
+     *
+     * @return array<string, mixed>
+     */
+    private function tablePayload(Location $location): array
+    {
+        $bookUrl = route('public.table-booking', ['slug' => $location->public_slug]);
+        $times = RunsInTenant::run($location->organization_id, function () use ($location, $bookUrl): array {
+            $out = [];
+            $now = CarbonImmutable::now($location->timezone);
+
+            for ($i = 0; $i < 7 && count($out) < self::FIRST_TIMES; $i++) {
+                foreach (app(TableAvailability::class)->slots($location, $now->addDays($i)->toDateString(), 2) as $slot) {
+                    $start = $slot->start->setTimezone($location->timezone);
+                    $out[] = [
+                        'label' => $start->translatedFormat('D d.m.').' '.$start->format('H:i'),
+                        'url' => $bookUrl.'?'.http_build_query(['datum' => $start->toDateString(), 'osoba' => 2, 'termin' => $slot->start->toIso8601String()]),
+                    ];
+
+                    if (count($out) >= self::FIRST_TIMES) {
+                        break;
+                    }
+                }
+            }
+
+            return $out;
+        });
+
+        return [
+            'practice' => $location->name,
+            'book_url' => $bookUrl,
+            'type' => 'table',
+            'labels' => [
+                'title' => __('tables.widget.title'),
+                'book' => __('tables.widget.book'),
+                'more' => __('ui.widget_more_times'),
+                'none' => __('tables.widget.none'),
+                'powered' => config('app.name'),
+            ],
+            'services' => [[
+                'name' => __('tables.widget.row'),
+                'duration_min' => null,
+                'price' => null,
+                'variants' => [],
+                'times' => $times,
+                'url' => $bookUrl,
+            ]],
         ];
     }
 

@@ -18,10 +18,10 @@ return [
     // Mogucnosti jezgra koje preset moze zatraziti (`requires`). Stavka (usluga, polje, paket) koja
     // trazi mogucnost koje nema u ovoj listi se preskace uz jasnu poruku; preset se primjenjuje bez nje.
     // Kad jezgro dobije mogucnost, dodaje se ovdje i stavke se ukljucuju bez izmjene presetova.
-    'supported_capabilities' => [],
+    'supported_capabilities' => ['restaurant_tables'],
 
     // Svi kodovi mogucnosti koje preset smije navesti u `requires`.
-    'known_capabilities' => ['multi_resource_booking', 'reference_upload', 'multi_session_design', 'group_sessions', 'passive_phases', 'structured_progress', 'seasonal_offers'],
+    'known_capabilities' => ['multi_resource_booking', 'reference_upload', 'multi_session_design', 'group_sessions', 'passive_phases', 'structured_progress', 'seasonal_offers', 'restaurant_tables'],
 
     // Jedini presetovi sa zdravstvenim poljima (opciono, uz saglasnost). Svi ostali (i uvezeni/vlastiti)
     // ne smiju sadrzati zdravstvena pitanja (PresetValidator).
@@ -31,5 +31,5 @@ return [
     'intake_consent_version' => '2026-12-1',
 
     // Podrazumijevane sekcije pri samoprijavi biznisa (vlasnik ih kasnije moze dopuniti).
-    'signup_sections' => ['services', 'resources', 'rules', 'messages', 'tags', 'forms', 'packages', 'vouchers'],
+    'signup_sections' => ['services', 'resources', 'rules', 'messages', 'tags', 'forms', 'packages', 'vouchers', 'tables'],
 ];

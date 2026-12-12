@@ -32,7 +32,7 @@ class ResourceForm
                     ->required(),
                 Select::make('resource_type')
                     ->label(PracticeLang::t('practice.ui.tip_resursa'))
-                    ->options(ResourceType::class)
+                    ->options(collect(ResourceType::cases())->reject(fn (ResourceType $type): bool => $type === ResourceType::Table)->mapWithKeys(fn (ResourceType $type): array => [$type->value => $type->name])->all())
                     ->required()
                     ->live(),
                 TextInput::make('name')
