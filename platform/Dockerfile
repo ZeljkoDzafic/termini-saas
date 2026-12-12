@@ -118,6 +118,9 @@ RUN mkdir -p \
 # prazne vrijednosti. Skripta na kraju predaje kontrolu originalnom frankenphp entrypointu, pa
 # `command:` override-i iz docker-compose.prod.yml (horizon, schedule:work) rade nepromijenjeno.
 COPY docker/entrypoint.sh /usr/local/bin/termini-entrypoint
+# Produkcijski PHP (opcache, memory_limit, bez display_errors). conf.d se ucitava poslije
+# docker-php-ext-opcache.ini, pa ove vrijednosti pobjeduju.
+COPY docker/php-production.ini /usr/local/etc/php/conf.d/zz-termini-production.ini
 RUN chmod +x /usr/local/bin/termini-entrypoint
 ENTRYPOINT ["termini-entrypoint"]
 CMD ["--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
