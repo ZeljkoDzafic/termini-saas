@@ -57,7 +57,69 @@ final class PresetResolver
             'messages' => $this->messages($raw, $base, $locale),
             'tags' => $this->tags($raw, $base, $locale),
             'forms' => $this->forms($raw, $base, $locale),
+            'tables' => $this->tables($raw, $base, $locale),
             'checklist' => array_map(fn (string $c): array => ['code' => $c, 'text' => $this->t($base.'.checklist.'.$c, $locale, 'presets.common.checklist.'.$c)], $this->strings($raw['checklist'] ?? [])),
+        ];
+    }
+
+    /**
+     * Rezervacija stolova (spec 006): zone, stolovi, smjene, trajanje boravka i podesavanja kao primjer; prazno za presete bez stolova.
+     *
+     * @param  array<string, mixed>  $raw
+     * @return array<string, mixed>
+     */
+    private function tables(array $raw, string $base, string $locale): array
+    {
+        $t = is_array($raw['tables'] ?? null) ? $raw['tables'] : [];
+
+        if ($t === []) {
+            return [];
+        }
+
+        $areas = [];
+
+        foreach ($this->rows($t['areas'] ?? []) as $row) {
+            $code = $this->str($row['code'] ?? '');
+            $areas[] = ['code' => $code, 'name' => $this->t($base.'.areas.'.$code, $locale), 'groups' => $this->strings($row['groups'] ?? [])];
+        }
+
+        $tables = [];
+
+        foreach ($this->rows($t['tables'] ?? []) as $row) {
+            $code = $this->str($row['code'] ?? '');
+            $tables[] = [
+                'code' => $code,
+                'name' => $this->t($base.'.tables.'.$code, $locale),
+                'area' => $this->str($row['area'] ?? ''),
+                'count' => $row['count'] ?? 1,
+                'min' => $row['min'] ?? 1,
+                'max' => $row['max'] ?? 2,
+                'chain' => ($row['chain'] ?? false) === true,
+                'groups' => $this->strings($row['groups'] ?? []),
+            ];
+        }
+
+        $shifts = [];
+
+        foreach ($this->rows($t['shifts'] ?? []) as $row) {
+            $code = $this->str($row['code'] ?? '');
+            $shifts[] = [
+                'code' => $code,
+                'name' => $this->t($base.'.shifts.'.$code, $locale),
+                'days' => is_array($row['days'] ?? null) ? array_values($row['days']) : [],
+                'starts' => $this->str($row['starts'] ?? ''),
+                'last' => $this->str($row['last'] ?? ''),
+                'ends' => $this->str($row['ends'] ?? ''),
+                'groups' => $this->strings($row['groups'] ?? []),
+            ];
+        }
+
+        return [
+            'settings' => is_array($t['settings'] ?? null) ? $t['settings'] : [],
+            'dwell' => is_array($t['dwell'] ?? null) ? array_values($t['dwell']) : [],
+            'areas' => $areas,
+            'tables' => $tables,
+            'shifts' => $shifts,
         ];
     }
 

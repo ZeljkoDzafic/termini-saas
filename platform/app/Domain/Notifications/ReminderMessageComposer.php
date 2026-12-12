@@ -9,8 +9,10 @@ use App\Domain\OnlineMeetings\MeetingLinkResolver;
 use App\Domain\Scheduling\PatientResponseService;
 use App\Domain\Scheduling\PostVisitService;
 use App\Domain\Scheduling\RecallInviteService;
+use App\Domain\Tables\TableReservationLinks;
 use App\Models\Appointment;
 use App\Models\PracticeNotice;
+use App\Models\TableReservation;
 
 /**
  * Sastavlja tekst podsjetnika iz termina + `template_key`. Jedina klasa koja uopste zna tekst
@@ -67,17 +69,23 @@ final readonly class ReminderMessageComposer
         $locale = $this->localeResolver->resolve($appointment);
         $hasPractice = $practice !== null && trim($practice) !== '';
 
+        // Spec 006: rezervacija stola ima vlastiti neutralan tekst i link za izmjenu/otkaz (ostalo ostaje isto, ukljucujuci sablon kanala).
+        $isTable = TableReservation::withoutTenantScope()->whereKey($appointment->id)->exists();
+        $textKey = $isTable ? 'tables.reminder' : 'notifications.appointment_reminder';
+        $textKey .= $hasPractice ? '_with_practice' : '';
+        $prefix = $isTable ? 'tables.' : 'notifications.';
+
         $text = trans(
-            $hasPractice ? 'notifications.appointment_reminder_with_practice' : 'notifications.appointment_reminder',
+            $textKey,
             $hasPractice ? ['time' => $formattedStart, 'practice' => trim((string) $practice)] : ['time' => $formattedStart],
             $locale,
         );
 
         // trans() vraca sam kljuc kad prevod fali — takav "tekst" bi otisao pacijentu kao
         // "notifications.appointment_reminder". Fail-safe na bosanski umjesto slanja kljuca.
-        if (! is_string($text) || str_starts_with($text, 'notifications.')) {
+        if (! is_string($text) || str_starts_with($text, $prefix)) {
             $text = trans(
-                $hasPractice ? 'notifications.appointment_reminder_with_practice' : 'notifications.appointment_reminder',
+                $textKey,
                 $hasPractice ? ['time' => $formattedStart, 'practice' => trim((string) $practice)] : ['time' => $formattedStart],
                 'bs',
             );
@@ -87,11 +95,11 @@ final readonly class ReminderMessageComposer
 
         // Spec 002 PX-14: potpisan link za potvrdu/otkaz (rok = pocetak termina). Link ne nosi ime
         // ni uslugu; ko ga otvori vidi samo vrijeme i ordinaciju, isto kao i sama poruka.
-        $respondUrl = app(PatientResponseService::class)->link($appointment);
+        $respondUrl = $isTable ? TableReservationLinks::manageUrl($appointment) : app(PatientResponseService::class)->link($appointment);
 
         if ($respondUrl !== null) {
-            $respond = trans('notifications.appointment_respond', ['url' => $respondUrl], $locale);
-            $text .= ' '.(is_string($respond) && ! str_starts_with($respond, 'notifications.') ? $respond : $respondUrl);
+            $respond = trans($isTable ? 'tables.reminder_manage' : 'notifications.appointment_respond', ['url' => $respondUrl], $locale);
+            $text .= ' '.(is_string($respond) && ! str_starts_with($respond, $prefix) ? $respond : $respondUrl);
         }
 
         // Online usluga: link video-sastanka uz podsjetnik. Poruka i dalje ne nosi naziv usluge.

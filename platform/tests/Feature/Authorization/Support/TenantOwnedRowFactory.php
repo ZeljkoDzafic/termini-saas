@@ -22,6 +22,8 @@ use App\Models\ClientTagAssignment;
 use App\Models\CommissionRule;
 use App\Models\CrmSettings;
 use App\Models\CustomPreset;
+use App\Models\DiningArea;
+use App\Models\DiningTable;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
@@ -64,6 +66,12 @@ use App\Models\ServicePackage;
 use App\Models\ServicePhase;
 use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
+use App\Models\TableAdjacency;
+use App\Models\TableDwellRule;
+use App\Models\TableReservation;
+use App\Models\TableSetting;
+use App\Models\TableShift;
+use App\Models\TableWaitlistEntry;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
 use App\Models\Voucher;
@@ -367,6 +375,44 @@ final class TenantOwnedRowFactory
                 'duration_min' => 30,
                 'price_amount' => '15.00',
             ]),
+            TableSetting::class => TableSetting::create([
+                'location_id' => $this->location($organizationId)->id,
+                'organization_id' => $organizationId,
+            ]),
+            DiningArea::class => $this->diningArea($organizationId),
+            DiningTable::class => $this->diningTable($organizationId, 'a'),
+            TableAdjacency::class => $this->tableAdjacency($organizationId),
+            TableShift::class => TableShift::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'weekday' => 1,
+                'name' => 'Rucak',
+                'starts_at' => '12:00:00',
+                'last_seating_at' => '14:00:00',
+                'ends_at' => '16:00:00',
+            ]),
+            TableDwellRule::class => TableDwellRule::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'party_min' => 1,
+                'party_max' => 4,
+                'duration_min' => 90,
+            ]),
+            TableReservation::class => TableReservation::create([
+                'appointment_id' => $this->appointment($organizationId)->id,
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'party_size' => 2,
+            ]),
+            TableWaitlistEntry::class => TableWaitlistEntry::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'party_size' => 2,
+                'desired_date' => '2030-01-01',
+                'from_time' => '18:00:00',
+                'to_time' => '21:00:00',
+            ]),
             CommissionRule::class => CommissionRule::create([
                 'organization_id' => $organizationId,
                 'type' => 'percent',
@@ -469,6 +515,45 @@ final class TenantOwnedRowFactory
             'category' => 'general',
             'duration_min' => 30,
             'booking_mode' => 'direct',
+        ]);
+    }
+
+    private function diningArea(string $organizationId): DiningArea
+    {
+        /** @var DiningArea */
+        return $this->cache[$organizationId]['area'] ??= DiningArea::create([
+            'organization_id' => $organizationId,
+            'location_id' => $this->location($organizationId)->id,
+            'name' => 'Sala',
+        ]);
+    }
+
+    private function diningTable(string $organizationId, string $key): DiningTable
+    {
+        /** @var DiningTable */
+        return $this->cache[$organizationId]['table_'.$key] ??= DiningTable::create([
+            'organization_id' => $organizationId,
+            'location_id' => $this->location($organizationId)->id,
+            'area_id' => $this->diningArea($organizationId)->id,
+            'resource_id' => Resource::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'resource_type' => 'table',
+                'name' => 'Sto '.$key,
+            ])->id,
+            'label' => 'Sto '.$key,
+            'capacity_max' => 4,
+        ]);
+    }
+
+    private function tableAdjacency(string $organizationId): TableAdjacency
+    {
+        [$a, $b] = [$this->diningTable($organizationId, 'a')->id, $this->diningTable($organizationId, 'b')->id];
+
+        return TableAdjacency::create([
+            'organization_id' => $organizationId,
+            'table_id' => min($a, $b),
+            'adjacent_table_id' => max($a, $b),
         ]);
     }
 

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Public;
 use App\Domain\Directory\Search\LocationNotPubliclyListedException;
 use App\Domain\Directory\Search\PublicProfileService;
 use App\Http\Controllers\Controller;
+use App\Models\Location;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -28,6 +29,8 @@ final class PracticeProfilePageController extends Controller
             throw new NotFoundHttpException;
         }
 
-        return view('public.practice-profile', ['profile' => $profile]);
+        $tableBooking = Location::withoutTenantScope()->where('public_slug', $slug)->where('public_listed', true)->where('table_booking_enabled', true)->exists();
+
+        return view('public.practice-profile', ['profile' => $profile, 'tableBooking' => $tableBooking]);
     }
 }

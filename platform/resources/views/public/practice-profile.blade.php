@@ -48,7 +48,9 @@
                 </div>
                 </div>
                 <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-stretch">
-                @if (! empty($profile['services']))
+                @if (! empty($tableBooking))
+                    <a href="{{ route('public.table-booking', ['slug' => $profile['public_slug']]) }}" class="nt-cta nt-cta--lg">{{ __('tables.public.cta') }}</a>
+                @elseif (! empty($profile['services']))
                     <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="nt-cta nt-cta--lg">{{ __('ui.book_cta') }}</a>
                 @endif
                 </div>
@@ -249,7 +251,11 @@
     </div>
     </div>
 
-    @if (! empty($profile['services']))
+    @if (! empty($tableBooking))
+        <div class="sticky bottom-0 z-30 border-t border-black/[.06] bg-white/90 px-4 py-3 backdrop-blur-xl sm:hidden">
+            <a href="{{ route('public.table-booking', ['slug' => $profile['public_slug']]) }}" class="nt-cta nt-cta--lg w-full">{{ __('tables.public.cta') }}</a>
+        </div>
+    @elseif (! empty($profile['services']))
         <div class="sticky bottom-0 z-30 border-t border-black/[.06] bg-white/90 px-4 py-3 backdrop-blur-xl sm:hidden">
             <a href="{{ route('public.book', ['slug' => $profile['public_slug']]) }}" class="nt-cta nt-cta--lg w-full">{{ __('ui.book_cta') }}</a>
         </div>

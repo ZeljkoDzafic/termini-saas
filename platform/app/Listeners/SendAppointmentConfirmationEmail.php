@@ -10,6 +10,7 @@ use App\Events\AppointmentConfirmed;
 use App\Mail\AppointmentConfirmedMail;
 use App\Models\Appointment;
 use App\Models\PatientIdentity;
+use App\Models\TableReservation;
 use App\Models\User;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
@@ -47,6 +48,11 @@ final class SendAppointmentConfirmationEmail implements ShouldHandleEventsAfterC
                 $start = $appointment?->slot->start;
 
                 if (! $appointment instanceof Appointment || $start === null || $start->isPast() || $appointment->patient_identity_id === null) {
+                    return null;
+                }
+
+                // Rezervaciju stola potvrdjuje SendTableReservationConfirmation (drugi tekst i link).
+                if (TableReservation::query()->whereKey($appointment->id)->exists()) {
                     return null;
                 }
 

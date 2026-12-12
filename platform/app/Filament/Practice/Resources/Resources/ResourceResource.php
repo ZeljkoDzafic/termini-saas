@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Resources;
 
+use App\Enums\ResourceType;
 use App\Filament\Practice\Resources\Resources\Pages\CreateResource;
 use App\Filament\Practice\Resources\Resources\Pages\EditResource;
 use App\Filament\Practice\Resources\Resources\Pages\ListResources;
@@ -17,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 /**
@@ -59,6 +61,16 @@ class ResourceResource extends Resource
     public static function table(Table $table): Table
     {
         return ResourcesTable::configure($table);
+    }
+
+    /**
+     * Stolovi (resource_type = table) se vode u "Stolovi" (spec 006), ne ovdje.
+     *
+     * @return Builder<ResourceModel>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('resource_type', '!=', ResourceType::Table->value);
     }
 
     public static function getRelations(): array

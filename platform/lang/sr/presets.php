@@ -71,10 +71,14 @@ return [
         'tags' => 'Oznake klijenata',
         'forms' => 'Obrasci i polja',
         'vouchers' => 'Poklon bonovi (predlošci)',
+        'tables' => 'Stolovi, smene i zone',
     ],
     'rules' => [
         'booking_rules' => 'Pravila rezervacije',
         'opening_hours' => 'Radno vreme',
+        'tables' => 'Stolovi, zone i smene',
+        'dwell_rules' => 'Trajanje boravka po veličini društva',
+        'table_settings' => 'Podešavanja rezervacije stolova',
     ],
     'reasons' => [
         'plan_feature' => 'Nije u Vašem planu: :feature',
@@ -85,6 +89,7 @@ return [
         'already_applied' => 'Već primenjeno',
         'has_hours' => 'Lokacija već ima radno vreme',
         'indirect_fallback' => 'Kreirano uz potvrdu osoblja jer depozit nije u planu',
+        'area_missing' => 'Zona nije uključena: :feature',
     ],
     'features' => [
         'deposits' => 'Depozit',
@@ -98,6 +103,7 @@ return [
         'passive_phases' => 'pasivne faze usluge',
         'structured_progress' => 'strukturirano praćenje napretka',
         'seasonal_offers' => 'sezonske ponude',
+        'restaurant_tables' => 'rezervacija stolova',
     ],
     'common' => [
         'messages' => [
@@ -562,6 +568,43 @@ return [
         ],
         'resources' => [
             'room' => 'Prostorija',
+        ],
+    ],
+    'restaurant' => [
+        'name' => 'Restoran, kafić, pekara/bar',
+        'description' => 'Rezervacija stolova: zone (sala, terasa, bašta), primeri stolova, smene ručka i večere i trajanje boravka po veličini društva.',
+        'groups' => [
+            'restaurant' => 'Restoran',
+            'cafe' => 'Kafić',
+            'bakery_bar' => 'Pekara i bar',
+        ],
+        'areas' => [
+            'hall' => 'Sala',
+            'terrace' => 'Terasa',
+            'garden' => 'Bašta',
+        ],
+        'tables' => [
+            'h2' => 'Dvosed u sali',
+            'h4' => 'Četvorosed u sali',
+            'h6' => 'Šestosed u sali',
+            'b2' => 'Visoki sto',
+            't4' => 'Terasa četvorosed',
+            'g6' => 'Bašta šestosed',
+        ],
+        'shifts' => [
+            'lunch' => 'Ručak',
+            'dinner' => 'Večera',
+            'allday' => 'Radno vreme',
+        ],
+        'messages' => [
+            'confirmation' => [
+                'name' => 'Potvrda rezervacije stola',
+                'body' => 'Poštovani, Vaša rezervacija stola je potvrđena. Ako ne možete doći, molimo otkažite rezervaciju što pre. Hvala i vidimo se!',
+            ],
+            'reminder_24h' => [
+                'name' => 'Podsetnik na rezervaciju stola (24 h)',
+                'body' => 'Poštovani, podsećamo Vas na rezervaciju stola sutra. Ako želite da promenite ili otkažete rezervaciju, molimo učinite to na vreme.',
+            ],
         ],
     ],
 ];

@@ -71,10 +71,14 @@ return [
         'tags' => 'Client tags',
         'forms' => 'Forms and fields',
         'vouchers' => 'Gift vouchers (templates)',
+        'tables' => 'Tables, shifts and areas',
     ],
     'rules' => [
         'booking_rules' => 'Booking rules',
         'opening_hours' => 'Opening hours',
+        'tables' => 'Tables, areas and shifts',
+        'dwell_rules' => 'Stay duration by party size',
+        'table_settings' => 'Table reservation settings',
     ],
     'reasons' => [
         'plan_feature' => 'Not in your plan: :feature',
@@ -85,6 +89,7 @@ return [
         'already_applied' => 'Already applied',
         'has_hours' => 'The location already has opening hours',
         'indirect_fallback' => 'Created with staff confirmation because deposits are not in your plan',
+        'area_missing' => 'Area not included: :feature',
     ],
     'features' => [
         'deposits' => 'Deposits',
@@ -98,6 +103,7 @@ return [
         'passive_phases' => 'passive phases within a service',
         'structured_progress' => 'structured progress tracking',
         'seasonal_offers' => 'seasonal offers',
+        'restaurant_tables' => 'table reservations',
     ],
     'common' => [
         'messages' => [
@@ -562,6 +568,43 @@ return [
         ],
         'resources' => [
             'room' => 'Room',
+        ],
+    ],
+    'restaurant' => [
+        'name' => 'Restaurant, cafe, bakery/bar',
+        'description' => 'Table reservations: areas (hall, terrace, garden), example tables, lunch and dinner shifts and stay duration by party size.',
+        'groups' => [
+            'restaurant' => 'Restaurant',
+            'cafe' => 'Cafe',
+            'bakery_bar' => 'Bakery and bar',
+        ],
+        'areas' => [
+            'hall' => 'Hall',
+            'terrace' => 'Terrace',
+            'garden' => 'Garden',
+        ],
+        'tables' => [
+            'h2' => 'Two-top in hall',
+            'h4' => 'Four-top in hall',
+            'h6' => 'Six-top in hall',
+            'b2' => 'High table',
+            't4' => 'Terrace four-top',
+            'g6' => 'Garden six-top',
+        ],
+        'shifts' => [
+            'lunch' => 'Lunch',
+            'dinner' => 'Dinner',
+            'allday' => 'Opening hours',
+        ],
+        'messages' => [
+            'confirmation' => [
+                'name' => 'Table reservation confirmation',
+                'body' => 'Dear guest, your table reservation is confirmed. If you cannot come, please cancel as soon as possible. Thank you and see you soon!',
+            ],
+            'reminder_24h' => [
+                'name' => 'Table reservation reminder (24 h)',
+                'body' => 'Dear guest, this is a reminder of your table reservation tomorrow. If you want to change or cancel it, please do so in good time.',
+            ],
         ],
     ],
 ];

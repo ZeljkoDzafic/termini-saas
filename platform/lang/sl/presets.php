@@ -71,10 +71,14 @@ return [
         'tags' => 'Oznake strank',
         'forms' => 'Obrazci in polja',
         'vouchers' => 'Darilni boni (predloge)',
+        'tables' => 'Mize, izmene in cone',
     ],
     'rules' => [
         'booking_rules' => 'Pravila rezervacij',
         'opening_hours' => 'Delovni čas',
+        'tables' => 'Mize, cone in izmene',
+        'dwell_rules' => 'Trajanje bivanja glede na velikost skupine',
+        'table_settings' => 'Nastavitve rezervacije miz',
     ],
     'reasons' => [
         'plan_feature' => 'Ni v vašem paketu: :feature',
@@ -85,6 +89,7 @@ return [
         'already_applied' => 'Že uporabljeno',
         'has_hours' => 'Lokacija že ima delovni čas',
         'indirect_fallback' => 'Ustvarjeno s potrditvijo osebja, ker avans ni v paketu',
+        'area_missing' => 'Cona ni vključena: :feature',
     ],
     'features' => [
         'deposits' => 'Avans',
@@ -98,6 +103,7 @@ return [
         'passive_phases' => 'pasivne faze storitve',
         'structured_progress' => 'strukturirano spremljanje napredka',
         'seasonal_offers' => 'sezonske ponudbe',
+        'restaurant_tables' => 'rezervacija miz',
     ],
     'common' => [
         'messages' => [
@@ -562,6 +568,43 @@ return [
         ],
         'resources' => [
             'room' => 'Prostor',
+        ],
+    ],
+    'restaurant' => [
+        'name' => 'Restavracija, kavarna, pekarna/bar',
+        'description' => 'Rezervacija miz: cone (dvorana, terasa, vrt), primeri miz, izmene kosila in večerje ter trajanje bivanja glede na velikost skupine.',
+        'groups' => [
+            'restaurant' => 'Restavracija',
+            'cafe' => 'Kavarna',
+            'bakery_bar' => 'Pekarna in bar',
+        ],
+        'areas' => [
+            'hall' => 'Dvorana',
+            'terrace' => 'Terasa',
+            'garden' => 'Vrt',
+        ],
+        'tables' => [
+            'h2' => 'Dvosed v dvorani',
+            'h4' => 'Štirised v dvorani',
+            'h6' => 'Šestsed v dvorani',
+            'b2' => 'Visoka miza',
+            't4' => 'Terasa štirised',
+            'g6' => 'Vrt šestsed',
+        ],
+        'shifts' => [
+            'lunch' => 'Kosilo',
+            'dinner' => 'Večerja',
+            'allday' => 'Delovni čas',
+        ],
+        'messages' => [
+            'confirmation' => [
+                'name' => 'Potrditev rezervacije mize',
+                'body' => 'Spoštovani, vaša rezervacija mize je potrjena. Če ne morete priti, prosimo, prekličite rezervacijo čim prej. Hvala in se vidimo!',
+            ],
+            'reminder_24h' => [
+                'name' => 'Opomnik na rezervacijo mize (24 h)',
+                'body' => 'Spoštovani, spominjamo vas na rezervacijo mize jutri. Če želite rezervacijo spremeniti ali preklicati, prosimo, storite to pravočasno.',
+            ],
         ],
     ],
 ];

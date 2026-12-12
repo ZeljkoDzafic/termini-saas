@@ -660,10 +660,11 @@ CREATE TABLE dining_tables (
 CREATE UNIQUE INDEX dining_tables_preset_key_idx ON dining_tables (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 CREATE INDEX dining_tables_area_idx ON dining_tables (area_id);
 CREATE TABLE table_adjacencies (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
   table_id uuid NOT NULL REFERENCES dining_tables(id) ON DELETE CASCADE,
   adjacent_table_id uuid NOT NULL REFERENCES dining_tables(id) ON DELETE CASCADE,
-  PRIMARY KEY (table_id, adjacent_table_id),
+  UNIQUE (table_id, adjacent_table_id),
   CHECK (table_id < adjacent_table_id)
 );
 CREATE INDEX table_adjacencies_adjacent_idx ON table_adjacencies (adjacent_table_id);

@@ -22,6 +22,8 @@ Artisan::command('inspire', function () {
 // nego ijedan upise i pacijent dobije duplu poruku. Lock se drzi najvise 2h (ako proces
 // pukne, lock istekne i sljedeci prolaz nastavi umjesto da stane zauvijek).
 Schedule::command('appointments:send-reminders')->hourly()->withoutOverlapping(120);
+// Spec 006: e-mail podsjetnici za rezervacije stolova + istek liste cekanja (idempotentno po `reminder_sent_at`).
+Schedule::command('tables:send-reminders')->hourly()->withoutOverlapping(120);
 // Zahvalnica i link za ocjenu poslije posjete (samo izmedju 9 i 20 h, da ne budi pacijente).
 Schedule::command('appointments:post-visit')->hourly()->between('9:00', '20:00')->withoutOverlapping(120);
 

@@ -76,6 +76,7 @@ final class PresetValidator
         $this->messages($e, $p['messages'] ?? []);
         $this->tags($e, $p['tags'] ?? []);
         $this->forms($e, $p, $known, $literal);
+        $this->tables($e, $p['tables'] ?? [], $groups, $known);
         $this->checklist($e, $p['checklist'] ?? []);
 
         foreach ($this->untranslated($p) as $path) {
@@ -149,7 +150,7 @@ final class PresetValidator
         $services = $this->list($p['services'] ?? []);
         $requiredGroups = array_values(array_filter($this->list($p['deposit_required_groups'] ?? []), 'is_string'));
 
-        if ($services === [] || count($services) > 80) {
+        if (($services === [] && ! (is_array($p['tables'] ?? null) && $p['tables'] !== [])) || count($services) > 80) {
             $e[] = 'services: od 1 do 80 usluga';
         }
 
@@ -246,6 +247,127 @@ final class PresetValidator
             }
         } else {
             $e[] = "{$at}: nepoznat tip depozita";
+        }
+    }
+
+    /**
+     * Rezervacija stolova u presetu (spec 006): zone, stolovi, smjene (ISO dani 1-7, pocetak <= zadnje sjedanje <= zatvaranje), raspon
+     * trajanja boravka bez preklapanja i podesavanja unutar granica baze.
+     *
+     * @param  list<string>  $e
+     * @param  list<string>  $groups
+     * @param  list<string>  $known
+     */
+    private function tables(array &$e, mixed $tables, array $groups, array $known): void
+    {
+        $t = is_array($tables) ? $tables : [];
+
+        if ($t === []) {
+            return;
+        }
+
+        $areas = [];
+
+        foreach ($this->list($t['areas'] ?? []) as $i => $a) {
+            $a = is_array($a) ? $a : [];
+            $code = is_string($a['code'] ?? null) ? $a['code'] : '';
+
+            if (preg_match(self::CODE, $code) !== 1 || in_array($code, $areas, true)) {
+                $e[] = "tables.areas.{$i}.code: neispravan ili dupliran kod";
+            }
+
+            $areas[] = $code;
+            $this->text($e, "tables.areas.{$i}.name", $a['name'] ?? null, 1, 60);
+            $this->groupRefs($e, "tables.areas.{$i}.groups", $a['groups'] ?? [], $groups);
+        }
+
+        $codes = [];
+
+        foreach ($this->list($t['tables'] ?? []) as $i => $r) {
+            $r = is_array($r) ? $r : [];
+            $code = is_string($r['code'] ?? null) ? $r['code'] : '';
+
+            if (preg_match(self::CODE, $code) !== 1 || in_array($code, $codes, true)) {
+                $e[] = "tables.tables.{$i}.code: neispravan ili dupliran kod";
+            }
+
+            $codes[] = $code;
+            $this->text($e, "tables.tables.{$i}.name", $r['name'] ?? null, 1, 26);
+            $this->int($e, "tables.tables.{$i}.count", $r['count'] ?? null, 1, 40);
+            $this->int($e, "tables.tables.{$i}.min", $r['min'] ?? null, 1, 100);
+            $this->int($e, "tables.tables.{$i}.max", $r['max'] ?? null, 1, 100);
+
+            if (is_int($r['min'] ?? null) && is_int($r['max'] ?? null) && $r['min'] > $r['max']) {
+                $e[] = "tables.tables.{$i}: najmanje gostiju ne smije biti vece od najvise";
+            }
+
+            if (! in_array($r['area'] ?? null, $areas, true)) {
+                $e[] = "tables.tables.{$i}.area: nepoznata zona";
+            }
+
+            $this->groupRefs($e, "tables.tables.{$i}.groups", $r['groups'] ?? [], $groups);
+        }
+
+        foreach ($this->list($t['shifts'] ?? []) as $i => $s) {
+            $s = is_array($s) ? $s : [];
+            $this->text($e, "tables.shifts.{$i}.name", $s['name'] ?? null, 1, 60);
+            $starts = $s['starts'] ?? null;
+            $last = $s['last'] ?? null;
+            $ends = $s['ends'] ?? null;
+
+            if (! is_string($starts) || ! is_string($last) || ! is_string($ends) || preg_match(self::TIME, $starts) !== 1 || preg_match(self::TIME, $last) !== 1 || preg_match(self::TIME, $ends) !== 1 || $starts > $last || $last > $ends) {
+                $e[] = "tables.shifts.{$i}: neispravna vremena (pocetak <= zadnje sjedanje <= zatvaranje)";
+            }
+
+            $days = $this->list($s['days'] ?? []);
+
+            if ($days === []) {
+                $e[] = "tables.shifts.{$i}.days: najmanje jedan dan";
+            }
+
+            foreach ($days as $d) {
+                if (! is_int($d) || $d < 1 || $d > 7) {
+                    $e[] = "tables.shifts.{$i}.days: dan mora biti 1-7";
+                }
+            }
+
+            $this->groupRefs($e, "tables.shifts.{$i}.groups", $s['groups'] ?? [], $groups);
+        }
+
+        $previousMax = 0;
+
+        foreach ($this->list($t['dwell'] ?? []) as $i => $d) {
+            $d = is_array($d) ? array_values($d) : [];
+
+            if (! is_int($d[0] ?? null) || ! is_int($d[1] ?? null) || ! is_int($d[2] ?? null) || $d[0] < 1 || $d[1] > 100 || $d[0] > $d[1] || $d[2] < 15 || $d[2] > 480 || $d[0] <= $previousMax) {
+                $e[] = "tables.dwell.{$i}: neispravan raspon (rastuci, bez preklapanja) ili trajanje 15-480";
+            } else {
+                $previousMax = $d[1];
+            }
+        }
+
+        $settings = is_array($t['settings'] ?? null) ? $t['settings'] : [];
+        $this->int($e, 'tables.settings.slot_interval_min', $settings['slot_interval_min'] ?? 15, 5, 120);
+        $this->int($e, 'tables.settings.buffer_min', $settings['buffer_min'] ?? 10, 0, 120);
+        $this->int($e, 'tables.settings.default_dwell_min', $settings['default_dwell_min'] ?? 90, 15, 480);
+        $this->int($e, 'tables.settings.max_party_size', $settings['max_party_size'] ?? 10, 1, 100);
+        $this->int($e, 'tables.settings.max_advance_days', $settings['max_advance_days'] ?? 60, 1, 365);
+
+        if (! in_array('restaurant_tables', $known, true)) {
+            $e[] = 'tables: mogucnost restaurant_tables nije poznata';
+        }
+    }
+
+    /**
+     * @param  list<string>  $e
+     * @param  list<string>  $groups
+     */
+    private function groupRefs(array &$e, string $at, mixed $refs, array $groups): void
+    {
+        foreach ($this->list($refs) as $g) {
+            if (! is_string($g) || ! in_array($g, $groups, true)) {
+                $e[] = "{$at}: nepoznata podgrupa";
+            }
         }
     }
 

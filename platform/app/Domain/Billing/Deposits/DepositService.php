@@ -119,6 +119,53 @@ final class DepositService
     }
 
     /**
+     * Depozit zadatog iznosa za lokaciju (rezervacija stola: iznos po osobi x broj gostiju), ili null (bez depozita). Isti fail-closed
+     * uslovi kao requirementFor(): funkcija `deposits` u planu i upotrebljiv platni provajder.
+     *
+     * @param  numeric-string  $amount
+     */
+    public function requirementForAmount(Location $location, string $amount): ?DepositRequirement
+    {
+        if (! $this->entitlements->hasFeature($location->organization_id, PlanFeature::Deposits)
+            || ! $this->gatewayAvailable()
+            || bccomp($amount, '0', 2) <= 0) {
+            return null;
+        }
+
+        return new DepositRequirement(
+            self::roundHalfUp($amount),
+            $this->defaultCurrency($location),
+            min(15, max(5, $location->deposit_hold_minutes ?? 15)),
+            max(0, $location->patient_cancel_notice_hours ?? 24),
+        );
+    }
+
+    /**
+     * Otvara racun depozita za VEC drzan termin (`held`, npr. rezervacija stola sa zauzetim stolom): termin se potvrdjuje uplatom,
+     * a istek roka ili odustajanje ga oslobadja (release). Poziva se u tenant transakciji.
+     */
+    public function holdExisting(Appointment $held, PatientIdentity $patient, DepositRequirement $requirement): AppointmentDeposit
+    {
+        return DB::transaction(function () use ($held, $patient, $requirement): AppointmentDeposit {
+            $organization = Organization::query()->findOrFail($held->organization_id);
+            $invoice = $this->invoices->issueAmount($organization, $patient, null, $requirement->amount, $requirement->currency);
+
+            $deposit = AppointmentDeposit::create([
+                'organization_id' => $held->organization_id,
+                'appointment_id' => $held->id,
+                'invoice_id' => $invoice->id,
+                'amount' => $requirement->amount,
+                'currency' => $requirement->currency,
+                'status' => DepositStatus::Pending,
+                'expires_at' => self::utcNow()->addMinutes($requirement->holdMinutes),
+            ]);
+            $deposit->setRelation('appointment', $held);
+
+            return $deposit;
+        });
+    }
+
+    /**
      * Drzi termin i otvara racun depozita. Poziva ga javno zakazivanje (u tenant transakciji).
      */
     public function hold(
