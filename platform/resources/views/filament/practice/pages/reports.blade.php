@@ -49,6 +49,40 @@
             @endforeach
         </div>
 
+        @foreach (['service', 'provider', 'location'] as $dimension)
+            <div style="{{ $card }}" data-breakdown="{{ $dimension }}">
+                <h3 style="font-family:var(--dh-font-display);font-weight:600;font-size:1.0625rem;margin-bottom:.875rem;color:var(--dh-label)">{{ PracticeLang::t('reports_detail.title_'.$dimension) }}</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm" style="color:var(--dh-label)">
+                        <thead>
+                            <tr style="color:var(--dh-label-2);text-align:left">
+                                <th class="py-1 pr-3 font-medium">{{ PracticeLang::t('reports_detail.col_name') }}</th>
+                                <th class="py-1 pr-3 font-medium">{{ PracticeLang::t('reports_detail.col_total') }}</th>
+                                <th class="py-1 pr-3 font-medium">{{ PracticeLang::t('reports_detail.col_completed') }}</th>
+                                <th class="py-1 pr-3 font-medium">{{ PracticeLang::t('reports_detail.col_cancelled') }}</th>
+                                <th class="py-1 pr-3 font-medium">{{ PracticeLang::t('reports_detail.col_no_show') }}</th>
+                                <th class="py-1 font-medium">{{ PracticeLang::t('reports_detail.col_rate') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody style="font-variant-numeric:tabular-nums">
+                            @forelse ($breakdown[$dimension] as $row)
+                                <tr>
+                                    <td class="py-1 pr-3">{{ $row['label'] }}</td>
+                                    <td class="py-1 pr-3">{{ $row['total'] }}</td>
+                                    <td class="py-1 pr-3">{{ $row['completed'] }}</td>
+                                    <td class="py-1 pr-3">{{ $row['cancelled'] }}</td>
+                                    <td class="py-1 pr-3">{{ $row['no_show'] }}</td>
+                                    <td class="py-1">{{ $row['no_show_rate'] }}%</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="py-2" style="color:var(--dh-label-3)">{{ PracticeLang::t('practice.reports.no_data') }}</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endforeach
+
         <div class="grid gap-4 lg:grid-cols-2">
             <div style="{{ $card }}">
                 <p style="font-size:.8125rem;font-weight:500;color:var(--dh-label-2)">{{ PracticeLang::t('practice.reports.new_patients') }}</p>

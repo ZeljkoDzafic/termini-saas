@@ -8,6 +8,7 @@ use App\Domain\Billing\Plans\EntitlementService;
 use App\Enums\AppointmentStatus;
 use App\Enums\NotificationChannel;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\NotificationLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -77,11 +78,13 @@ final class AppointmentReminderService
         $written = [];
 
         foreach ($this->dueForReminder($now, $windowMinutes) as $appointment) {
-            foreach ($channels as $channel) {
-                $log = $this->remindOnce($appointment, $channel, $templateKey, $windowMinutes);
+            foreach ($this->recipients($appointment) as $recipient) {
+                foreach ($channels as $channel) {
+                    $log = $this->remindOnce($recipient, $channel, $templateKey, $windowMinutes);
 
-                if ($log !== null) {
-                    $written[] = $log;
+                    if ($log !== null) {
+                        $written[] = $log;
+                    }
                 }
             }
         }
@@ -101,10 +104,39 @@ final class AppointmentReminderService
     {
         return Appointment::query()
             ->where('status', AppointmentStatus::Confirmed->value)
-            ->whereNotNull('patient_identity_id')
+            // Grupni termin (sesija) nema jednog klijenta, ali ima aktivne polaznike koje treba podsjetiti.
+            ->where(fn ($query) => $query
+                ->whereNotNull('patient_identity_id')
+                ->orWhereHas('attendees', fn ($attendees) => $attendees->where('status', AppointmentAttendee::BOOKED)))
             ->whereRaw('lower(slot) >= ?', [$now->toIso8601String()])
             ->whereRaw('lower(slot) < ?', [$now->addMinutes($windowMinutes)->toIso8601String()])
             ->get();
+    }
+
+    /**
+     * Primaoci podsjetnika za termin: sam termin (jedan klijent) ili, za grupnu sesiju, po jedna kopija termina u memoriji
+     * za svakog aktivnog polaznika (`patient_identity_id` polaznika; nikad se ne cuva). Kanal i sastavljac poruke citaju
+     * samo klijenta i vrijeme termina, pa rade nepromijenjeno.
+     *
+     * @return list<Appointment>
+     */
+    private function recipients(Appointment $appointment): array
+    {
+        if ($appointment->patient_identity_id !== null) {
+            return [$appointment];
+        }
+
+        $recipients = [];
+
+        foreach ($appointment->attendees()->where('status', AppointmentAttendee::BOOKED)->orderBy('created_at')->get() as $attendee) {
+            $copy = $appointment->replicate();
+            $copy->id = $appointment->id;
+            $copy->exists = true;
+            $copy->patient_identity_id = $attendee->patient_identity_id;
+            $recipients[] = $copy;
+        }
+
+        return $recipients;
     }
 
     /**

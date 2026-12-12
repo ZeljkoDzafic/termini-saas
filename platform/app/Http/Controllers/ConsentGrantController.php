@@ -96,7 +96,7 @@ final class ConsentGrantController extends Controller
         $user = $request->user();
 
         if ($user === null || $patient->user_id === null || $patient->user_id !== $user->getAuthIdentifier()) {
-            abort(403, 'Nemate pravo da upravljate saglasnostima ovog pacijenta.');
+            abort(403, 'Nemate pravo da upravljate saglasnostima ovog klijenta.');
         }
 
         return $patient;

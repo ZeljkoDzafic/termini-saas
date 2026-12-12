@@ -90,7 +90,9 @@ use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
 use App\Support\Audit\SensitiveModelObserver;
 use App\Support\Localization\VendorLocaleAliasLoader;
+use App\Support\Tenancy\DisplayTimezone;
 use App\Support\Tenancy\TenantContext;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -195,6 +197,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerLivewireUpdateRoute();
+        // ADR T-0006: baza i aplikacija su UTC; osoblje unosi i vidi vrijeme u zoni lokacije biznisa.
+        FilamentTimezone::set(fn (): string => $this->app->make(DisplayTimezone::class)->resolve());
 
         // ADR-0017 napomena o Sanctumovoj migraciji (namjerno bez koda ovdje):
         // Sanctum 4 svoju migraciju SAMO nudi za objavljivanje (`publishesMigrations`), ne ucitava
@@ -252,6 +256,7 @@ class AppServiceProvider extends ServiceProvider
         // Singleton tenant konteksta koji BelongsToTenant global scope i tenancy middleware
         // dijele u toku istog requesta/joba (app/Support/Tenancy).
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
+        $this->app->scoped(DisplayTimezone::class);
 
         // tasks.md T004: isti obrazac kao TenantContext, ali za autentikovanog korisnika (vidi
         // App\Domain\Identity\CurrentUserContext za obrazloženje zašto ne koristimo Auth::user()).

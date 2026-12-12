@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Filament;
 
+use App\Domain\Scheduling\BookingService;
 use App\Domain\Scheduling\CancellationService;
 use App\Domain\Scheduling\IndirectBookingService;
 use App\Filament\Practice\Pages\Calendar;
@@ -11,6 +12,7 @@ use App\Filament\Practice\Pages\PrintSchedule;
 use App\Filament\Practice\Resources\Appointments\AppointmentResource;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\ProviderColor;
+use App\Models\ServicePhase;
 use App\Support\Authorization\Role;
 use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
@@ -64,6 +66,31 @@ final class PracticeCalendarPageTest extends TestCase
             ->assertSee('10:00 – 10:30')
             ->assertDontSee('Bojan Ordinacija B')
             ->assertSee('--dh-provider: '.ProviderColor::for((string) $practiceA['provider']->id), false);
+    }
+
+    public function test_passive_phases_of_a_service_are_shaded_inside_the_event_and_plain_events_have_none(): void
+    {
+        $practice = $this->makeBookablePractice();
+        $start = $this->tomorrowAt('10:00');
+        $plain = $this->makePatient($practice['organization'], 'Bez Faza Klijent');
+        $this->bookFor($practice, $plain, $start->addHours(3));
+
+        $phased = $this->makeService($practice['organization'], ['name' => 'Farbanje', 'duration_min' => 40]);
+        app(TenantContext::class)->set($practice['organization']->id);
+        foreach ([['active', 10], ['passive', 20], ['active', 10]] as $i => [$kind, $minutes]) {
+            ServicePhase::create(['organization_id' => $practice['organization']->id, 'service_id' => $phased->id, 'position' => $i + 1, 'kind' => $kind, 'duration_min' => $minutes]);
+        }
+        app(BookingService::class)->confirm($phased, $practice['location'], $practice['engagement'], $start, $start->addMinutes(40), $this->makePatient($practice['organization'], 'Faze Klijent')->id);
+
+        $this->actAs($practice);
+
+        $page = Livewire::test(Calendar::class, ['date' => $start->toDateString()])
+            ->assertOk()
+            ->assertSee('Faze Klijent')
+            ->assertSee('top: 25%; height: 50%', false)
+            ->assertSee(PracticeLang::t('practice.calendar.passive_phase'));
+
+        $this->assertSame(1, substr_count($page->html(), 'class="dh-cal-phase"'), 'samo termin sa pasivnom fazom ima sjenceni segment');
     }
 
     public function test_service_color_marks_the_event_and_events_without_color_stay_unchanged(): void

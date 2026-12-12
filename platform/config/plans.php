@@ -3,7 +3,7 @@
 // SaaS planovi, probni period i ogranicenja (P2-03 / T-11). Jedini izvor istine za LIMITE; cijene
 // za javnu stranicu ostaju u config/pricing.php, a plan ih povezuje kroz `pricing_key`.
 //
-// Kad je `pricing_key` postavljen, ogranicenja `staff` (pricing: doctors) i `locations`
+// Kad je `pricing_key` postavljen, ogranicenja `staff` (pricing: staff) i `locations`
 // (pricing: locations) se citaju iz config/pricing.php, da cijena na stranici i ogranicenje u
 // aplikaciji nikad ne budu dvije razlicite brojke. `null` kod limita znaci "bez ogranicenja".
 //
@@ -46,14 +46,14 @@ return [
         ],
         'pro' => [
             'rank' => 2,
-            'pricing_key' => 'practice',
+            'pricing_key' => 'pro',
             'limits' => ['appointments_per_month' => 600, 'reminder_messages_per_month' => 500],
             'channels' => ['email', 'telegram', 'viber', 'whatsapp', 'sms'],
             'features' => ['deposits', 'vouchers', 'packages'],
         ],
         'business' => [
             'rank' => 3,
-            'pricing_key' => 'clinic',
+            'pricing_key' => 'business',
             'limits' => ['appointments_per_month' => null, 'reminder_messages_per_month' => null],
             'channels' => ['email', 'telegram', 'viber', 'whatsapp', 'sms'],
             'features' => ['deposits', 'vouchers', 'packages'],

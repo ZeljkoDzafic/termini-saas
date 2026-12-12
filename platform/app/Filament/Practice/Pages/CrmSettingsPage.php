@@ -6,12 +6,14 @@ namespace App\Filament\Practice\Pages;
 
 use App\Domain\Crm\CrmSettingsRepository;
 use App\Domain\Tenancy\TenantMembershipChecker;
+use App\Enums\BookingMode;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\User;
 use App\Support\Authorization\Role;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -71,7 +73,7 @@ class CrmSettingsPage extends Page implements HasForms
 
         $this->formSchema()->fill($settings?->only([
             'loyalty_enabled', 'loyalty_points_per_visit', 'loyalty_redeem_threshold',
-            'birthday_greeting_enabled', 'birthday_bonus_points', 'no_show_block_threshold', 'no_show_window_days',
+            'birthday_greeting_enabled', 'birthday_bonus_points', 'no_show_block_threshold', 'no_show_window_days', 'default_booking_mode',
         ]) ?? []);
     }
 
@@ -86,6 +88,17 @@ class CrmSettingsPage extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         return $schema->statePath('data')->components([
+            Section::make(PracticeLang::t('growth.settings.booking_section'))->columns(2)->schema([
+                Select::make('default_booking_mode')
+                    ->label(PracticeLang::t('growth.settings.default_booking_mode'))
+                    ->helperText(PracticeLang::t('growth.settings.default_booking_mode_help'))
+                    ->options([
+                        BookingMode::Direct->value => PracticeLang::t('practice.ui.direktno'),
+                        BookingMode::Indirect->value => PracticeLang::t('practice.ui.indirektno_potvrda_osoblja'),
+                    ])
+                    ->required()
+                    ->native(false),
+            ]),
             Section::make()->columns(2)->schema([
                 Toggle::make('loyalty_enabled')->label(PracticeLang::t('growth.settings.loyalty_enabled'))->columnSpanFull(),
                 TextInput::make('loyalty_points_per_visit')->label(PracticeLang::t('growth.settings.points_per_visit'))->numeric()->integer()->minValue(0)->maxValue(10000)->required(),
@@ -118,6 +131,7 @@ class CrmSettingsPage extends Page implements HasForms
             'birthday_bonus_points' => $int('birthday_bonus_points', 0),
             'no_show_block_threshold' => $threshold,
             'no_show_window_days' => $int('no_show_window_days', 180),
+            'default_booking_mode' => ($state['default_booking_mode'] ?? null) === BookingMode::Indirect->value ? BookingMode::Indirect->value : BookingMode::Direct->value,
             'updated_at' => now(),
         ])->save();
 

@@ -9,6 +9,7 @@ use App\Filament\Practice\Support\AppointmentStatusPresenter;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeOptions;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\PatientIdentity;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -65,7 +66,53 @@ final class AppointmentInfolist
                             ->label(PracticeLang::t('practice.appointment.fields.created_at'))
                             ->dateTime('d.m.Y H:i'),
                     ]),
+                // Grupni termin (ADR T-0001 korak 4): sesija nema jednog klijenta, nego polaznike do kapaciteta usluge.
+                Section::make(PracticeLang::t('practice.appointment.sections.attendees'))
+                    ->icon('heroicon-o-user-group')
+                    ->visible(fn (Appointment $record): bool => (int) ($record->service->group_capacity ?? 0) >= 2)
+                    ->schema([
+                        TextEntry::make('attendees_count')
+                            ->label(PracticeLang::t('practice.appointment.fields.attendees_count'))
+                            ->getStateUsing(fn (Appointment $record): string => self::attendeesSummary($record)),
+                        TextEntry::make('attendees')
+                            ->label(PracticeLang::t('practice.appointment.fields.attendees'))
+                            ->listWithLineBreaks()
+                            ->bulleted()
+                            ->placeholder(PracticeLang::t('practice.appointment.fields.no_attendees'))
+                            ->getStateUsing(fn (Appointment $record): array => self::attendeeLabels($record)),
+                    ]),
             ]);
+    }
+
+    /**
+     * Imena aktivnih polaznika grupnog termina. Zaseban upit po identitetu (isto kao polje klijenta), da relacija sa
+     * bytea kolonama ne ostane zakacena na record.
+     *
+     * @return list<string>
+     */
+    public static function attendeeLabels(Appointment $record): array
+    {
+        $ids = AppointmentAttendee::query()
+            ->where('appointment_id', $record->id)
+            ->where('status', '<>', AppointmentAttendee::CANCELLED)
+            ->orderBy('created_at')
+            ->pluck('patient_identity_id')
+            ->all();
+
+        return array_values(array_map(
+            static fn (mixed $id): string => PracticeOptions::patientLabel(is_string($id) ? PatientIdentity::query()->find($id) : null),
+            $ids,
+        ));
+    }
+
+    public static function attendeesSummary(Appointment $record): string
+    {
+        $taken = AppointmentAttendee::query()
+            ->where('appointment_id', $record->id)
+            ->where('status', '<>', AppointmentAttendee::CANCELLED)
+            ->count();
+
+        return $taken.' / '.(int) ($record->service->group_capacity ?? 0);
     }
 
     public static function when(Appointment $record): string

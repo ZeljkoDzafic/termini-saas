@@ -132,6 +132,9 @@ return [
     'settings' => [
         'nav' => 'CRM postavke',
         'loyalty_enabled' => 'Program lojalnosti (bodovi)',
+        'booking_section' => 'Zakazivanje',
+        'default_booking_mode' => 'Zadani način potvrde za nove usluge',
+        'default_booking_mode_help' => 'Samo predlaže vrijednost u formi nove usluge; postojeće usluge se ne mijenjaju, a način se i dalje bira po usluzi.',
         'points_per_visit' => 'Bodova po završenoj posjeti',
         'redeem_threshold' => 'Bodova za nagradu',
         'birthday_enabled' => 'Automatska rođendanska čestitka',

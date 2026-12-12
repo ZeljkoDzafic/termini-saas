@@ -95,5 +95,18 @@
   "organization": "Organization",
   "switchOrg": "Switch organization",
   "signOut": "Sign out",
-  "signOutConfirm": "Sign out?"
+  "signOutConfirm": "Sign out?",
+  "deleteAccount": "Delete account",
+  "deleteAccountBody": "Deleting your account is permanent. The account is anonymised after {days} days, and you can cancel the request during that time. Type {phrase} to confirm.",
+  "deleteAccountPhraseHint": "Type {phrase}",
+  "deleteAccountScheduled": "Deletion is scheduled for {date}.",
+  "deleteAccountCancel": "Cancel deletion",
+  "deleteAccountBlockedUpcoming": "Deletion is not possible while you have upcoming appointments.",
+  "deleteAccountBlockedSubscription": "Deletion is not possible while you have an active paid subscription.",
+  "deleteAccountWrongPhrase": "The word you typed is not correct.",
+  "deleteAccountFailed": "Could not delete the account. Please try again.",
+  "deleteAccountConfirmButton": "Delete",
+  "@deleteAccountBody": {"placeholders": {"days": {"type": "int"}, "phrase": {"type": "String"}}},
+  "@deleteAccountPhraseHint": {"placeholders": {"phrase": {"type": "String"}}},
+  "@deleteAccountScheduled": {"placeholders": {"date": {"type": "String"}}}
 }

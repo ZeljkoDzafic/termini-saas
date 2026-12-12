@@ -1,0 +1,1676 @@
+{
+    "no_membership": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": false,
+            "create": false
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": false,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": false,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": false,
+            "create": false
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": false,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": false,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": false,
+            "create": false
+        }
+    },
+    "owner_admin": {
+        "AccessAuditLog": {
+            "viewAny": true,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": true,
+            "create": true
+        },
+        "AppointmentDeposit": {
+            "viewAny": true,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": true,
+            "create": true
+        },
+        "BulkMessage": {
+            "viewAny": true,
+            "create": true
+        },
+        "CalendarConnection": {
+            "viewAny": true,
+            "create": true
+        },
+        "CalendarFeedToken": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientNote": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientPackage": {
+            "viewAny": true,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientTag": {
+            "viewAny": true,
+            "create": true
+        },
+        "CommissionRule": {
+            "viewAny": true,
+            "create": true
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": true
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": true,
+            "create": true
+        },
+        "Invoice": {
+            "viewAny": true,
+            "create": true
+        },
+        "Location": {
+            "viewAny": true,
+            "create": true
+        },
+        "LocationClosure": {
+            "viewAny": true,
+            "create": true
+        },
+        "LocationLanguage": {
+            "viewAny": true,
+            "create": true
+        },
+        "LocationOpeningHour": {
+            "viewAny": true,
+            "create": true
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": true,
+            "create": true
+        },
+        "MessageTemplate": {
+            "viewAny": true,
+            "create": true
+        },
+        "MessageThread": {
+            "viewAny": true,
+            "create": true
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": true
+        },
+        "PatientIntake": {
+            "viewAny": true,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": true,
+            "create": true
+        },
+        "PriceItem": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderAbsence": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderCredential": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderEducation": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderEngagement": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderLanguage": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": true,
+            "create": true
+        },
+        "Resource": {
+            "viewAny": true,
+            "create": true
+        },
+        "Review": {
+            "viewAny": true,
+            "create": false
+        },
+        "Service": {
+            "viewAny": true,
+            "create": true
+        },
+        "ServicePackage": {
+            "viewAny": true,
+            "create": true
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": true,
+            "create": true
+        },
+        "WaitlistEntry": {
+            "viewAny": true,
+            "create": false
+        }
+    },
+    "dentist": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": true,
+            "create": true
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": true,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": true,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": true,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": true,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": true
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": true,
+            "create": false
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": true,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": true,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": true,
+            "create": true
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": true
+        },
+        "PatientIntake": {
+            "viewAny": true,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": true,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": true,
+            "create": false
+        }
+    },
+    "hygienist_assistant": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": true,
+            "create": true
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": true,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": true,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": true,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": true,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": true,
+            "create": true
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": true,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": true,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": true,
+            "create": true
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": true,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": true,
+            "create": false
+        }
+    },
+    "reception": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": true,
+            "create": true
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": true,
+            "create": true
+        },
+        "BulkMessage": {
+            "viewAny": true,
+            "create": true
+        },
+        "CalendarConnection": {
+            "viewAny": true,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientNote": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": true,
+            "create": true
+        },
+        "ClientTag": {
+            "viewAny": true,
+            "create": true
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": true,
+            "create": true
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": true,
+            "create": true
+        },
+        "MessageTemplate": {
+            "viewAny": true,
+            "create": true
+        },
+        "MessageThread": {
+            "viewAny": true,
+            "create": true
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": true,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": true,
+            "create": false
+        }
+    },
+    "finance": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": false,
+            "create": false
+        },
+        "AppointmentDeposit": {
+            "viewAny": true,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": true,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientPackage": {
+            "viewAny": true,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": false,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": true,
+            "create": true
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": true,
+            "create": false
+        },
+        "Invoice": {
+            "viewAny": true,
+            "create": true
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": true,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": false,
+            "create": false
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": true,
+            "create": true
+        },
+        "PriceItem": {
+            "viewAny": true,
+            "create": true
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": false,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": true,
+            "create": true
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": true,
+            "create": true
+        },
+        "WaitlistEntry": {
+            "viewAny": false,
+            "create": false
+        }
+    },
+    "external_specialist": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": false,
+            "create": false
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": false,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": false,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": false,
+            "create": false
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": false,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": false,
+            "create": false
+        }
+    },
+    "auditor_dpo": {
+        "AccessAuditLog": {
+            "viewAny": true,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": false,
+            "create": false
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": false,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": false,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": false,
+            "create": false
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": false,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": false,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": false,
+            "create": false
+        }
+    },
+    "patient_guardian": {
+        "AccessAuditLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Appointment": {
+            "viewAny": true,
+            "create": true
+        },
+        "AppointmentDeposit": {
+            "viewAny": false,
+            "create": false
+        },
+        "BookingLink": {
+            "viewAny": false,
+            "create": false
+        },
+        "BulkMessage": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarConnection": {
+            "viewAny": false,
+            "create": false
+        },
+        "CalendarFeedToken": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientNote": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientPackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientSegment": {
+            "viewAny": false,
+            "create": false
+        },
+        "ClientTag": {
+            "viewAny": false,
+            "create": false
+        },
+        "CommissionRule": {
+            "viewAny": false,
+            "create": false
+        },
+        "ConsentGrant": {
+            "viewAny": false,
+            "create": false
+        },
+        "Document": {
+            "viewAny": false,
+            "create": false
+        },
+        "Guardianship": {
+            "viewAny": false,
+            "create": false
+        },
+        "InventoryItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "Invoice": {
+            "viewAny": false,
+            "create": false
+        },
+        "Location": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationClosure": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "LocationOpeningHour": {
+            "viewAny": false,
+            "create": false
+        },
+        "LoyaltyLedgerEntry": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageTemplate": {
+            "viewAny": false,
+            "create": false
+        },
+        "MessageThread": {
+            "viewAny": false,
+            "create": false
+        },
+        "NotificationLog": {
+            "viewAny": false,
+            "create": false
+        },
+        "Organization": {
+            "viewAny": false,
+            "create": false
+        },
+        "OrganizationPatientRecord": {
+            "viewAny": true,
+            "create": false
+        },
+        "PatientIntake": {
+            "viewAny": false,
+            "create": false
+        },
+        "Payment": {
+            "viewAny": false,
+            "create": false
+        },
+        "PriceItem": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderAbsence": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderCredential": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEducation": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderEngagement": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLanguage": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderLicense": {
+            "viewAny": false,
+            "create": false
+        },
+        "ProviderProfile": {
+            "viewAny": false,
+            "create": false
+        },
+        "Resource": {
+            "viewAny": false,
+            "create": false
+        },
+        "Review": {
+            "viewAny": false,
+            "create": false
+        },
+        "Service": {
+            "viewAny": false,
+            "create": false
+        },
+        "ServicePackage": {
+            "viewAny": false,
+            "create": false
+        },
+        "SponsoredCampaign": {
+            "viewAny": false,
+            "create": false
+        },
+        "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "User": {
+            "viewAny": false,
+            "create": false
+        },
+        "Voucher": {
+            "viewAny": false,
+            "create": false
+        },
+        "WaitlistEntry": {
+            "viewAny": false,
+            "create": false
+        }
+    }
+}

@@ -6,10 +6,13 @@ namespace App\Http\Controllers\Public;
 
 use App\Domain\Marketplace\PricingDisplayService;
 use App\Domain\Marketplace\SlotDiscoveryService;
+use App\Domain\Scheduling\EffectiveService;
+use App\Domain\Scheduling\PublicBookingService;
 use App\Enums\BookingMode;
 use App\Models\Location;
 use App\Models\PriceItem;
 use App\Models\Service;
+use App\Models\ServiceVariant;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -79,25 +82,42 @@ final class BookingWidgetController
 
         foreach ($list as $service) {
             $price = PriceItem::withoutTenantScope()->where('service_id', $service->id)->where('active', true)->first();
-            $times = [];
+            $variants = PublicBookingService::publicVariants($location, $service);
 
-            foreach ($this->slots->publicFreeSlots($location, $service, $from->utc(), $to->utc()) as $slot) {
-                $start = CarbonImmutable::parse($slot['starts_at'])->setTimezone($location->timezone);
-                $times[] = [
-                    'label' => $start->translatedFormat('D d.m.').' '.$start->format('H:i'),
-                    'url' => $bookUrl.'?'.http_build_query(['usluga' => $service->id, 'datum' => $start->toDateString(), 'termin' => $slot['provider_id'].'|'.$start->utc()->toIso8601String()]),
+            if ($variants->isEmpty()) {
+                $services[] = [
+                    'name' => $service->name,
+                    'duration_min' => $service->duration_min,
+                    'price' => $price instanceof PriceItem ? $this->pricing->display($price) : null,
+                    'variants' => [],
+                    'times' => $this->firstTimes($location, $service, $bookUrl, $from, $to, null),
+                    'url' => $bookUrl.'?'.http_build_query(['usluga' => $service->id]),
                 ];
 
-                if (count($times) >= self::FIRST_TIMES) {
-                    break;
-                }
+                continue;
+            }
+
+            // Usluga sa varijantama: vrijeme i cijena zavise od varijante, pa se slobodna vremena racunaju po varijanti
+            // (rezultat je kesiran 60 s), a link vodi na izbor sa unaprijed odabranom varijantom.
+            $variantRows = [];
+
+            foreach ($variants as $variant) {
+                $variantRows[] = [
+                    'id' => $variant->id,
+                    'name' => $variant->name,
+                    'duration_min' => $variant->duration_min,
+                    'price' => $variant->price_amount !== null ? $this->variantPrice($variant, $price) : null,
+                    'times' => $this->firstTimes($location, EffectiveService::of($service, $variant), $bookUrl, $from, $to, $variant->id),
+                    'url' => $bookUrl.'?'.http_build_query(['usluga' => $service->id, 'varijanta' => $variant->id]),
+                ];
             }
 
             $services[] = [
                 'name' => $service->name,
                 'duration_min' => $service->duration_min,
                 'price' => $price instanceof PriceItem ? $this->pricing->display($price) : null,
-                'times' => $times,
+                'variants' => $variantRows,
+                'times' => [],
                 'url' => $bookUrl.'?'.http_build_query(['usluga' => $service->id]),
             ];
         }
@@ -114,5 +134,38 @@ final class BookingWidgetController
             ],
             'services' => $services,
         ];
+    }
+
+    private function variantPrice(ServiceVariant $variant, ?PriceItem $price): string
+    {
+        return sprintf('%s %s', number_format((float) $variant->price_amount, 2, ',', '.'), $price instanceof PriceItem ? $price->currency : 'BAM');
+    }
+
+    /**
+     * @return list<array{label: string, url: string}>
+     */
+    private function firstTimes(Location $location, Service $service, string $bookUrl, CarbonImmutable $from, CarbonImmutable $to, ?string $variantId): array
+    {
+        $times = [];
+
+        foreach ($this->slots->publicFreeSlots($location, $service, $from->utc(), $to->utc()) as $slot) {
+            $start = CarbonImmutable::parse($slot['starts_at'])->setTimezone($location->timezone);
+            $query = ['usluga' => $service->id, 'datum' => $start->toDateString(), 'termin' => $slot['provider_id'].'|'.$start->utc()->toIso8601String()];
+
+            if ($variantId !== null) {
+                $query['varijanta'] = $variantId;
+            }
+
+            $times[] = [
+                'label' => $start->translatedFormat('D d.m.').' '.$start->format('H:i'),
+                'url' => $bookUrl.'?'.http_build_query($query),
+            ];
+
+            if (count($times) >= self::FIRST_TIMES) {
+                break;
+            }
+        }
+
+        return $times;
     }
 }

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
@@ -312,7 +313,9 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     {
         $today = CarbonImmutable::now()->toDateString();
 
+        // `patient_guardian` je uloga portala (klijent/staratelj), ne osoblje: ne otvara panel biznisa (audit uloga T602).
         return $this->organizationMemberships()
+            ->where('role', '<>', Role::PatientGuardian->value)
             ->where('active_from', '<=', $today)
             ->where(function ($query) use ($today): void {
                 $query->whereNull('active_until')->orWhere('active_until', '>=', $today);

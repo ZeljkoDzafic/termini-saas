@@ -115,7 +115,7 @@ class DataPrivacy extends Page
                         return;
                     }
 
-                    Notification::make()->success()->title(PracticeLang::t('privacy.portal_delete_scheduled', ['date' => (string) $request->scheduled_for?->timezone('Europe/Sarajevo')->format('d.m.Y.')]))->send();
+                    Notification::make()->success()->title(PracticeLang::t('privacy.portal_delete_scheduled', ['date' => (string) $request->scheduled_for?->timezone(config()->string('app.display_timezone', 'UTC'))->format('d.m.Y.')]))->send();
                 }),
             Action::make('cancelDeletion')
                 ->label(PracticeLang::t('privacy.portal_delete_cancel'))

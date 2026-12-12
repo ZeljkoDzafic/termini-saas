@@ -10,7 +10,7 @@ final class AppointmentCannotBeCancelledException extends DomainException
 {
     public static function notFound(): self
     {
-        return new self('Termin ne postoji ili ne pripada pacijentu.');
+        return new self('Termin ne postoji ili ne pripada klijentu.');
     }
 
     public static function pastDeadline(): self

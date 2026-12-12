@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Billing\Deposits\DepositRequirement;
+use App\Domain\Billing\Deposits\DepositService;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentAttendee;
 use App\Models\Location;
+use App\Models\PatientIdentity;
 use App\Models\ProviderEngagement;
 use App\Models\Service;
 use App\Support\Tenancy\RunsInTenant;
@@ -23,11 +26,12 @@ use InvalidArgumentException;
  * Popunjenost se provjerava pod `FOR UPDATE` zakljucavanjem reda sesije, pa dva istovremena prijavljivanja ne mogu
  * preci kapacitet. Prvi polaznik pravi sesiju; ako dva zahtjeva istovremeno prprave istu sesiju, drugi pada na
  * EXCLUDE (savepoint unutar transakcije) i prijavljuje se na vec kreiranu sesiju. Sesija bez aktivnih polaznika se
- * otkazuje i oslobadja osoblje i resurse. Depozit za grupne termine nije podrzan (usluga sa kapacitetom ga ne koristi).
+ * otkazuje i oslobadja osoblje i resurse. Depozit je po polazniku (`appointment_deposits.attendee_id`): mjesto se drzi kao
+ * `pending_deposit` (racuna se u popunjenost) do uplate ili isteka roka, a sesija ostaje potvrdjena.
  */
 final class GroupSessionService
 {
-    public function __construct(private readonly BookingService $bookings) {}
+    public function __construct(private readonly BookingService $bookings, private readonly DepositService $deposits) {}
 
     public function join(
         Service $service,
@@ -37,6 +41,8 @@ final class GroupSessionService
         CarbonImmutable $end,
         string $patientIdentityId,
         string $source = 'public_web',
+        ?PatientIdentity $depositPayer = null,
+        ?DepositRequirement $deposit = null,
     ): Appointment {
         $capacity = (int) $service->group_capacity;
 
@@ -44,7 +50,7 @@ final class GroupSessionService
             throw new InvalidArgumentException('Usluga nije grupna (group_capacity).');
         }
 
-        return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $source, $capacity): Appointment {
+        return DB::transaction(function () use ($service, $location, $engagement, $start, $end, $patientIdentityId, $source, $capacity, $depositPayer, $deposit): Appointment {
             $session = $this->lockSession($service, $location, $engagement->provider_id, $start);
 
             if (! $session instanceof Appointment) {
@@ -71,12 +77,18 @@ final class GroupSessionService
                 throw new GroupSessionFullException;
             }
 
-            AppointmentAttendee::create([
+            $withDeposit = $deposit instanceof DepositRequirement && $depositPayer instanceof PatientIdentity;
+
+            $attendee = AppointmentAttendee::create([
                 'organization_id' => $session->organization_id,
                 'appointment_id' => $session->id,
                 'patient_identity_id' => $patientIdentityId,
-                'status' => AppointmentAttendee::BOOKED,
+                'status' => $withDeposit ? AppointmentAttendee::PENDING_DEPOSIT : AppointmentAttendee::BOOKED,
             ]);
+
+            if ($withDeposit) {
+                $this->deposits->holdAttendee($attendee, $depositPayer, $deposit);
+            }
 
             return $session;
         });
@@ -85,19 +97,68 @@ final class GroupSessionService
     /**
      * Odjava polaznika; sesija bez aktivnih polaznika se otkazuje (oslobadja osoblje i resurse).
      */
-    public function leave(Appointment $session, string $patientIdentityId): bool
+    public function leave(Appointment $session, string $patientIdentityId, string $reason = 'patient_request'): bool
     {
-        return DB::transaction(function () use ($session, $patientIdentityId): bool {
+        return DB::transaction(function () use ($session, $patientIdentityId, $reason): bool {
             $locked = Appointment::query()->whereKey($session->id)->lockForUpdate()->firstOrFail();
 
-            $changed = AppointmentAttendee::query()
+            $attendee = AppointmentAttendee::query()
                 ->where('appointment_id', $locked->id)
                 ->where('patient_identity_id', $patientIdentityId)
-                ->where('status', AppointmentAttendee::BOOKED)
+                ->whereIn('status', [AppointmentAttendee::BOOKED, AppointmentAttendee::PENDING_DEPOSIT])
+                ->first();
+
+            if (! $attendee instanceof AppointmentAttendee) {
+                return false;
+            }
+
+            // Depozit se razrjesava po pravilu lokacije (vraca se ili ostaje biznisu) prije oslobadjanja mjesta.
+            $this->deposits->onAttendeeCancelled($attendee->id, $reason);
+
+            return $this->dropAttendee($attendee->id, 'group_empty');
+        });
+    }
+
+    /**
+     * Mjesto polaznika se oslobadja (odustajanje ili istek depozita); sesija bez aktivnih polaznika se otkazuje.
+     */
+    public function dropAttendee(string $attendeeId, string $emptyReason = 'group_empty'): bool
+    {
+        return DB::transaction(function () use ($attendeeId, $emptyReason): bool {
+            $attendee = AppointmentAttendee::query()->whereKey($attendeeId)->first();
+
+            if (! $attendee instanceof AppointmentAttendee) {
+                return false;
+            }
+
+            $locked = Appointment::query()->whereKey($attendee->appointment_id)->lockForUpdate()->firstOrFail();
+
+            $changed = AppointmentAttendee::query()
+                ->whereKey($attendeeId)
+                ->whereIn('status', [AppointmentAttendee::BOOKED, AppointmentAttendee::PENDING_DEPOSIT])
                 ->update(['status' => AppointmentAttendee::CANCELLED]) > 0;
 
-            if ($changed && $this->taken($locked) === 0) {
+            if ($changed && $this->taken($locked) === 0 && $locked->status !== AppointmentStatus::Cancelled) {
                 app(CancellationService::class)->cancel($locked, 'group_empty', false);
+            }
+
+            return $changed;
+        });
+    }
+
+    /**
+     * Polaznik nije dosao: status `no_show` i depozit (ako je placen) ostaje biznisu.
+     */
+    public function markNoShow(string $attendeeId): bool
+    {
+        return DB::transaction(function () use ($attendeeId): bool {
+            $changed = AppointmentAttendee::query()
+                ->whereKey($attendeeId)
+                ->where('status', AppointmentAttendee::BOOKED)
+                ->update(['status' => AppointmentAttendee::NO_SHOW]) > 0;
+
+            if ($changed) {
+                $this->deposits->onAttendeeNoShow($attendeeId);
             }
 
             return $changed;

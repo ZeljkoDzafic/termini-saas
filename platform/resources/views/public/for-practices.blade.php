@@ -240,7 +240,7 @@
                         <ul @class(['mt-7 space-y-3 text-[15px]', 'text-white/90' => $plan['featured'], 'text-stone-700' => ! $plan['featured']])>
                             @php
                                 $lines = [
-                                    $plan['doctors'] ? __('ui.b2b_plan_doctors', ['count' => $plan['doctors']]) : __('ui.b2b_plan_doctors_unlimited'),
+                                    $plan['staff'] ? __('ui.b2b_plan_staff', ['count' => $plan['staff']]) : __('ui.b2b_plan_staff_unlimited'),
                                     $plan['locations'] === 1 ? __('ui.b2b_plan_one_location') : null,
                                 ];
                             @endphp

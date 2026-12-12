@@ -42,6 +42,16 @@ class StaffApi {
     await _json(() => _dio.delete('/api/staff/token'));
   }
 
+  /// Brisanje naloga iz aplikacije (Play): stanje, zahtjev (uz upisanu frazu) i otkazivanje zakazanog brisanja.
+  Future<AccountDeletion> deletionStatus() async =>
+      AccountDeletion.fromJson(await _json(() => _dio.get('/api/staff/account/deletion')));
+
+  Future<AccountDeletion> requestDeletion(String confirmation) async => AccountDeletion.fromJson(
+      await _json(() => _dio.post('/api/staff/account/deletion', data: {'confirmation': confirmation})));
+
+  Future<AccountDeletion> cancelDeletion() async =>
+      AccountDeletion.fromJson(await _json(() => _dio.delete('/api/staff/account/deletion')));
+
   Future<List<Engagement>> engagements() async {
     final j = await _json(() => _dio.get('/api/staff/engagements'));
     return [for (final e in (j['data'] as List? ?? const [])) Engagement.fromJson(Map<String, dynamic>.from(e as Map))];

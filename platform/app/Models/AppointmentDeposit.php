@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $organization_id
  * @property string $appointment_id
+ * @property string|null $attendee_id
  * @property string $invoice_id
  * @property string|null $payment_id
  * @property string|null $applied_invoice_id
@@ -47,6 +48,7 @@ class AppointmentDeposit extends Model
     protected $fillable = [
         'organization_id',
         'appointment_id',
+        'attendee_id',
         'invoice_id',
         'payment_id',
         'applied_invoice_id',

@@ -17,6 +17,7 @@ use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Billing\Refunds\RefundFailedException;
 use App\Domain\Billing\Refunds\RefundGatewaySelector;
 use App\Domain\Onboarding\SignupService;
+use App\Domain\Scheduling\GroupSessionService;
 use App\Domain\Scheduling\HoldService;
 use App\Enums\AppointmentStatus;
 use App\Enums\DepositStatus;
@@ -28,6 +29,7 @@ use App\Enums\PlanFeature;
 use App\Enums\PriceType;
 use App\Events\AppointmentConfirmed;
 use App\Models\Appointment;
+use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
 use App\Models\Invoice;
 use App\Models\Location;
@@ -151,6 +153,29 @@ final class DepositService
     }
 
     /**
+     * Depozit za mjesto polaznika grupnog termina (poziva GroupSessionService u svojoj transakciji): mjesto je vec
+     * upisano kao `pending_deposit`, a termin-sesija ostaje potvrdjena. Placanje potvrdjuje mjesto, istek ga oslobadja.
+     */
+    public function holdAttendee(AppointmentAttendee $attendee, PatientIdentity $patient, DepositRequirement $requirement): AppointmentDeposit
+    {
+        return DB::transaction(function () use ($attendee, $patient, $requirement): AppointmentDeposit {
+            $organization = Organization::query()->findOrFail($attendee->organization_id);
+            $invoice = $this->invoices->issueAmount($organization, $patient, null, $requirement->amount, $requirement->currency);
+
+            return AppointmentDeposit::create([
+                'organization_id' => $attendee->organization_id,
+                'appointment_id' => $attendee->appointment_id,
+                'attendee_id' => $attendee->id,
+                'invoice_id' => $invoice->id,
+                'amount' => $requirement->amount,
+                'currency' => $requirement->currency,
+                'status' => DepositStatus::Pending,
+                'expires_at' => self::utcNow()->addMinutes($requirement->holdMinutes),
+            ]);
+        });
+    }
+
+    /**
      * Priprema uplatu: hostovana forma provajdera za racun depozita.
      *
      * @throws DepositNotPayableException
@@ -189,6 +214,17 @@ final class DepositService
 
         if ($deposit->status === DepositStatus::Pending) {
             $deposit->forceFill(['status' => DepositStatus::Paid, 'payment_id' => $payment->id, 'paid_at' => self::utcNow()])->save();
+
+            if ($deposit->attendee_id !== null) {
+                // Grupni termin: uplata potvrdjuje mjesto polaznika (sesija je vec potvrdjena).
+                AppointmentAttendee::query()
+                    ->whereKey($deposit->attendee_id)
+                    ->where('status', AppointmentAttendee::PENDING_DEPOSIT)
+                    ->update(['status' => AppointmentAttendee::BOOKED]);
+
+                return $deposit;
+            }
+
             $appointment = Appointment::query()->find($deposit->appointment_id);
 
             if ($appointment instanceof Appointment && $appointment->status === AppointmentStatus::Held) {
@@ -247,6 +283,13 @@ final class DepositService
             }
 
             $this->abandon($locked, $resolution);
+
+            if ($locked->attendee_id !== null) {
+                app(GroupSessionService::class)->dropAttendee($locked->attendee_id, 'deposit_'.$resolution);
+
+                return;
+            }
+
             $appointment = Appointment::query()->find($locked->appointment_id);
 
             if ($appointment instanceof Appointment) {
@@ -262,12 +305,55 @@ final class DepositService
      */
     public function onAppointmentCancelled(string $appointmentId, string $reason): ?AppointmentDeposit
     {
-        $deposit = AppointmentDeposit::query()->where('appointment_id', $appointmentId)->first();
+        // Grupni termin: svaki polaznik ima vlastiti depozit; otkazivanje sesije od strane biznisa vraca sve uplate.
+        $attendeeDeposits = AppointmentDeposit::query()
+            ->where('appointment_id', $appointmentId)
+            ->whereNotNull('attendee_id')
+            ->get();
+
+        foreach ($attendeeDeposits as $attendeeDeposit) {
+            $this->resolveOnCancel($attendeeDeposit, $reason);
+        }
+
+        $deposit = AppointmentDeposit::query()->where('appointment_id', $appointmentId)->whereNull('attendee_id')->first();
 
         if (! $deposit instanceof AppointmentDeposit) {
             return null;
         }
 
+        return $this->resolveOnCancel($deposit, $reason);
+    }
+
+    /**
+     * Polaznik je odustao od grupnog termina (GroupSessionService::leave): isto pravilo kao za individualni termin.
+     */
+    public function onAttendeeCancelled(string $attendeeId, string $reason): ?AppointmentDeposit
+    {
+        $deposit = AppointmentDeposit::query()->where('attendee_id', $attendeeId)->first();
+
+        return $deposit instanceof AppointmentDeposit ? $this->resolveOnCancel($deposit, $reason) : null;
+    }
+
+    /**
+     * Polaznik grupnog termina nije dosao: njegov depozit ostaje biznisu.
+     */
+    public function onAttendeeNoShow(string $attendeeId): ?AppointmentDeposit
+    {
+        $deposit = AppointmentDeposit::query()->where('attendee_id', $attendeeId)->first();
+
+        if (! $deposit instanceof AppointmentDeposit) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($deposit): AppointmentDeposit {
+            $locked = $this->locked($deposit);
+
+            return $locked->status === DepositStatus::Paid ? $this->forfeit($locked, 'no_show') : $locked;
+        });
+    }
+
+    private function resolveOnCancel(AppointmentDeposit $deposit, string $reason): AppointmentDeposit
+    {
         return DB::transaction(function () use ($deposit, $reason): AppointmentDeposit {
             $locked = $this->locked($deposit);
 
@@ -292,7 +378,7 @@ final class DepositService
      */
     public function onNoShow(string $appointmentId): ?AppointmentDeposit
     {
-        $deposit = AppointmentDeposit::query()->where('appointment_id', $appointmentId)->first();
+        $deposit = AppointmentDeposit::query()->where('appointment_id', $appointmentId)->whereNull('attendee_id')->first();
 
         if (! $deposit instanceof AppointmentDeposit) {
             return null;
@@ -390,6 +476,7 @@ final class DepositService
 
         $deposit = AppointmentDeposit::query()
             ->where('appointment_id', $invoice->appointment_id)
+            ->whereNull('attendee_id')
             ->where('status', DepositStatus::Paid->value)
             ->first();
 
@@ -602,7 +689,7 @@ final class DepositService
 
     /**
      * Vrijeme za upis u `timestamptz` kolone: Eloquent cast pise "Y-m-d H:i:s" BEZ pomaka, a PostgreSQL
-     * ga tumaci u zoni sesije (UTC), pa se upisuje UTC vrijeme (app zona je Europe/Sarajevo).
+     * ga tumaci u zoni sesije (UTC), pa se upisuje UTC vrijeme (app i sesija su UTC, ADR-0023; prikaz ide kroz zonu lokacije).
      */
     private static function utcNow(): CarbonImmutable
     {

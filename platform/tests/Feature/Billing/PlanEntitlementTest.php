@@ -48,9 +48,9 @@ final class PlanEntitlementTest extends TestCase
         $catalog = app(PlanCatalog::class);
 
         $this->assertSame(1, $catalog->find('free')?->limit(PlanLimit::Staff));
-        $this->assertSame(config('pricing.plans.start.doctors'), $catalog->find('start')?->limit(PlanLimit::Staff));
-        $this->assertSame(config('pricing.plans.practice.doctors'), $catalog->find('pro')?->limit(PlanLimit::Staff));
-        $this->assertNull($catalog->find('business')?->limit(PlanLimit::Staff), 'clinic u pricing.php nema ogranicenja');
+        $this->assertSame(config('pricing.plans.start.staff'), $catalog->find('start')?->limit(PlanLimit::Staff));
+        $this->assertSame(config('pricing.plans.pro.staff'), $catalog->find('pro')?->limit(PlanLimit::Staff));
+        $this->assertNull($catalog->find('business')?->limit(PlanLimit::Staff), 'business u pricing.php nema ogranicenja');
         $this->assertNull($catalog->find('nepostojeci'));
         $this->assertSame(['free', 'start', 'pro', 'business'], array_keys($catalog->all()));
         $this->assertSame(25, $catalog->monthlyPrice($catalog->find('start') ?? $catalog->free(), 'BAM'));

@@ -594,7 +594,7 @@ CREATE TABLE appointment_attendees (
   organization_id uuid NOT NULL REFERENCES organizations(id),
   appointment_id uuid NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
   patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
-  status text NOT NULL DEFAULT 'booked' CHECK (status IN ('booked', 'cancelled', 'attended', 'no_show')),
+  status text NOT NULL DEFAULT 'booked' CHECK (status IN ('booked', 'pending_deposit', 'cancelled', 'attended', 'no_show')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX appointment_attendees_active_idx ON appointment_attendees (appointment_id, patient_identity_id) WHERE status <> 'cancelled';
@@ -655,6 +655,8 @@ CREATE TABLE crm_settings (
   birthday_bonus_points integer NOT NULL DEFAULT 0 CHECK (birthday_bonus_points BETWEEN 0 AND 10000),
   no_show_block_threshold smallint CHECK (no_show_block_threshold IS NULL OR no_show_block_threshold BETWEEN 1 AND 50),
   no_show_window_days smallint NOT NULL DEFAULT 180 CHECK (no_show_window_days BETWEEN 1 AND 1095),
+  -- Migracija 0001_01_01_000098 (C02): predlozeni nacin potvrde za NOVE usluge; usluga i dalje ima svoj booking_mode.
+  default_booking_mode text NOT NULL DEFAULT 'direct' CHECK (default_booking_mode IN ('direct', 'indirect')),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -930,7 +932,7 @@ CREATE TABLE account_deletion_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users(id),
   kind text NOT NULL CHECK (kind IN ('client', 'staff', 'owner')),
-  source text NOT NULL CHECK (source IN ('public_page', 'portal', 'panel')),
+  source text NOT NULL CHECK (source IN ('public_page', 'portal', 'panel', 'mobile_app')),
   status text NOT NULL DEFAULT 'awaiting_confirmation'
     CHECK (status IN ('awaiting_confirmation', 'scheduled', 'cancelled', 'completed', 'blocked')),
   email_hash char(64),
@@ -1254,7 +1256,8 @@ CREATE UNIQUE INDEX idx_payments_provider_reference
 CREATE TABLE appointment_deposits (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
-  appointment_id uuid NOT NULL UNIQUE REFERENCES appointments(id),
+  appointment_id uuid NOT NULL REFERENCES appointments(id),
+  attendee_id uuid REFERENCES appointment_attendees(id),
   invoice_id uuid NOT NULL REFERENCES invoices(id),
   payment_id uuid REFERENCES payments(id),
   applied_invoice_id uuid REFERENCES invoices(id),
@@ -1269,6 +1272,8 @@ CREATE TABLE appointment_deposits (
 );
 CREATE INDEX appointment_deposits_org_status_idx ON appointment_deposits (organization_id, status, expires_at);
 CREATE INDEX appointment_deposits_invoice_idx ON appointment_deposits (invoice_id);
+CREATE UNIQUE INDEX appointment_deposits_appointment_idx ON appointment_deposits (appointment_id) WHERE attendee_id IS NULL;
+CREATE UNIQUE INDEX appointment_deposits_attendee_idx ON appointment_deposits (attendee_id) WHERE attendee_id IS NOT NULL;
 
 -- Migracija 0001_01_01_000043 (spec 003 T-09): paketi termina i poklon bonovi. package_redemptions i
 -- voucher_transactions su dnevnici samo za dopisivanje (trigger odbija UPDATE i DELETE).

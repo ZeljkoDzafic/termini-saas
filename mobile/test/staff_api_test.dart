@@ -7,6 +7,7 @@ import 'package:termini_business/src/api/staff_api.dart';
 import 'mock_adapter.dart';
 
 void main() {
+  deletionTests();
   test('login: authenticated vs otp_required', () async {
     final a = MockAdapter({
       'POST /api/staff/token': (200, {'status': 'authenticated', 'token': 'tok', 'expires_at': null}),
@@ -174,6 +175,26 @@ void main() {
     final dio = mockDio(MockAdapter({}));
     dio.httpClientAdapter = _Failing();
     await expectLater(StaffApi(dio).engagements(), throwsA(isA<ApiException>().having((e) => e.kind, 'k', ApiErrorKind.network)));
+  });
+}
+
+void deletionTests() {
+  test('brisanje naloga: zahtjev salje frazu, blokada se mapira na kod greske', () async {
+    final ok = MockAdapter({
+      'POST /api/staff/account/deletion': (201, {'data': {'scheduled': true, 'scheduled_for': '2026-12-25T10:00:00+00:00', 'grace_days': 14, 'phrase': 'OBRISI'}}),
+    });
+    final d = await StaffApi(mockDio(ok)).requestDeletion('OBRISI');
+    expect(d.scheduled, isTrue);
+    expect(d.graceDays, 14);
+    expect((ok.requests.single.body as Map)['confirmation'], 'OBRISI');
+
+    final blocked = MockAdapter({
+      'POST /api/staff/account/deletion': (422, {'message': 'blocked_upcoming_appointments'}),
+    });
+    await expectLater(
+      StaffApi(mockDio(blocked)).requestDeletion('OBRISI'),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', 'blocked_upcoming_appointments')),
+    );
   });
 }
 

@@ -35,7 +35,7 @@ final class ProviderProfilePublicPreview
                     ->description(
                         'Tačno ovako polja ovog profila izgledaju u javnom odgovoru direktorijuma. '
                         .'Neobavezna polja se pojavljuju samo kad su označena kao "public"; polja '
-                        .'označena kao pacijentska, ordinacijska ili interna ovdje NE postoje — isto '
+                        .'označena kao klijentska, poslovna ili interna ovdje NE postoje — isto '
                         .'pravilo primjenjuje i javni endpoint.'
                     )
                     ->schema([

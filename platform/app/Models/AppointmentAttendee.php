@@ -27,7 +27,12 @@ class AppointmentAttendee extends Model
 
     public const string BOOKED = 'booked';
 
+    /** Mjesto je drzano do uplate depozita (racuna se u popunjenost, bez podsjetnika). */
+    public const string PENDING_DEPOSIT = 'pending_deposit';
+
     public const string CANCELLED = 'cancelled';
+
+    public const string NO_SHOW = 'no_show';
 
     public $incrementing = false;
 

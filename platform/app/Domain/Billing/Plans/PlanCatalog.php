@@ -135,7 +135,7 @@ final class PlanCatalog
     {
         if ($pricingKey !== null && in_array($limit, [PlanLimit::Staff, PlanLimit::Locations], true)) {
             $pricingPlan = $this->arrayAt($this->arrayAt($this->pricing, 'plans'), $pricingKey);
-            $value = $pricingPlan[$limit === PlanLimit::Staff ? 'doctors' : 'locations'] ?? null;
+            $value = $pricingPlan[$limit === PlanLimit::Staff ? 'staff' : 'locations'] ?? null;
 
             return is_int($value) ? $value : null;
         }

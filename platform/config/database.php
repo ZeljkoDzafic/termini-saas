@@ -21,6 +21,9 @@ return [
             // current_setting('termini.organization_id', ...) unutar public sheme.
             'search_path' => env('DB_SEARCH_PATH', 'public'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Sesija baze mora imati istu zonu kao aplikacija: Eloquent upisuje datume kao zidno vrijeme bez
+            // pomaka, pa bi razlika zona pomjerila vrijeme u timestamptz kolonama (ADR T-0006).
+            'timezone' => env('DB_TIMEZONE', env('APP_TIMEZONE', 'UTC')),
         ],
 
     ],

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $birthday_bonus_points
  * @property int|null $no_show_block_threshold
  * @property int $no_show_window_days
+ * @property string $default_booking_mode
  * @property CarbonImmutable $updated_at
  */
 class CrmSettings extends Model
@@ -39,7 +40,7 @@ class CrmSettings extends Model
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'loyalty_enabled', 'loyalty_points_per_visit', 'loyalty_redeem_threshold',
-        'birthday_greeting_enabled', 'birthday_bonus_points', 'no_show_block_threshold', 'no_show_window_days', 'updated_at',
+        'birthday_greeting_enabled', 'birthday_bonus_points', 'no_show_block_threshold', 'no_show_window_days', 'default_booking_mode', 'updated_at',
     ];
 
     protected function casts(): array
