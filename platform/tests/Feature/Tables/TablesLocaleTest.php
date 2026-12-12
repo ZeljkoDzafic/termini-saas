@@ -22,7 +22,13 @@ final class TablesLocaleTest extends TestCase
         /** @var array<string, mixed> $data */
         $data = require dirname(__DIR__, 3).'/lang/'.$locale.'/tables.php';
 
-        return array_map(static fn (mixed $v): string => is_string($v) ? $v : '', Arr::dot($data));
+        $out = [];
+
+        foreach (Arr::dot($data) as $key => $v) {
+            $out[(string) $key] = is_string($v) ? $v : '';
+        }
+
+        return $out;
     }
 
     public function test_key_sets_and_placeholders_are_identical_and_values_not_empty(): void

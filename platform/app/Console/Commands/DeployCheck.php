@@ -41,6 +41,7 @@ final class DeployCheck extends Command
     public const RLS_TABLES = [
         'api_keys',
         'appointment_attendees',
+        'appointment_series',
         'appointment_deposits',
         'appointments',
         'booking_links',
@@ -55,6 +56,7 @@ final class DeployCheck extends Command
         'client_tags',
         'dining_areas',
         'dining_tables',
+        'document_links',
         'commission_rules',
         'service_variants',
         'service_phases',
@@ -83,6 +85,7 @@ final class DeployCheck extends Command
         'staff_invitations',
         'table_adjacencies',
         'table_dwell_rules',
+        'table_guest_keys',
         'table_reservations',
         'table_settings',
         'table_shifts',
@@ -103,7 +106,6 @@ final class DeployCheck extends Command
      * @var list<string>
      */
     public const SCOPE_ONLY_TABLES = [
-        'document_links',
         'engagement_schedules',
         'invoices',
         'location_closures',

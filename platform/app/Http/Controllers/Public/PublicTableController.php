@@ -87,6 +87,7 @@ final class PublicTableController
             'notes' => ['nullable', 'string', 'max:500'],
             'occasion' => ['nullable', Rule::in(TableConfig::OCCASIONS)],
             'language' => ['nullable', Rule::in(['bs', 'sr', 'sr-Cyrl', 'hr', 'sl', 'mk', 'en'])],
+            'link_history' => ['nullable', 'boolean'],
         ]);
 
         try {
@@ -94,7 +95,7 @@ final class PublicTableController
                 $location,
                 CarbonImmutable::parse(Row::str($data['starts_at']))->utc(),
                 Row::int($data['party_size']),
-                new GuestContact(Row::str($data['name']), Row::str($data['phone']), isset($data['email']) ? Row::str($data['email']) : null, Row::str($data['language'] ?? 'sr')),
+                new GuestContact(Row::str($data['name']), Row::str($data['phone']), isset($data['email']) ? Row::str($data['email']) : null, Row::str($data['language'] ?? 'sr'), ($data['link_history'] ?? false) === true),
                 'online',
                 isset($data['notes']) ? Row::str($data['notes']) : null,
                 isset($data['occasion']) ? Row::str($data['occasion']) : null,

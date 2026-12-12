@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -54,5 +55,33 @@ class TableShift extends Model
             'max_covers' => 'integer',
             'active' => 'boolean',
         ];
+    }
+
+    /** Smjena prelazi ponoc kad se zavrsava prije nego sto pocinje (npr. 18:00-02:00). */
+    public function crossesMidnight(): bool
+    {
+        return substr($this->ends_at, 0, 5) < substr($this->starts_at, 0, 5);
+    }
+
+    /**
+     * Vremena smjene za lokalni dan (UTC): pocetak, zadnje sjedanje i kraj; za smjenu preko ponoci kraj (i zadnje sjedanje poslije ponoci) pada sljedeci dan.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable, 2: CarbonImmutable}
+     */
+    public function window(CarbonImmutable $localDay): array
+    {
+        $start = $localDay->setTimeFromTimeString($this->starts_at);
+        $end = $localDay->setTimeFromTimeString($this->ends_at);
+        $last = $localDay->setTimeFromTimeString($this->last_seating_at);
+
+        if ($this->crossesMidnight()) {
+            $end = $end->addDay();
+
+            if (substr($this->last_seating_at, 0, 5) < substr($this->starts_at, 0, 5)) {
+                $last = $last->addDay();
+            }
+        }
+
+        return [$start->utc(), $last->utc(), $end->utc()];
     }
 }

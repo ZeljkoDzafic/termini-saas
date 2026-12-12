@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Domain\Identity\PatientApiTokenService;
+use App\Http\Controllers\Api\Staff\StaffAccountDeletionController;
 use App\Http\Controllers\Api\Staff\StaffAppointmentActionController;
 use App\Http\Controllers\Api\Staff\StaffBlockController;
-use App\Http\Controllers\Api\Staff\StaffAccountDeletionController;
 use App\Http\Controllers\Api\Staff\StaffDeviceController;
 use App\Http\Controllers\Api\Staff\StaffEngagementController;
 use App\Http\Controllers\Api\Staff\StaffPatientController;

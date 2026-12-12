@@ -6,6 +6,7 @@ namespace App\Filament\Practice\Resources\Appointments\Tables;
 
 use App\Domain\Scheduling\AppointmentCannotBeRescheduledException;
 use App\Domain\Scheduling\AppointmentLifecycleService;
+use App\Domain\Scheduling\AppointmentSeriesService;
 use App\Domain\Scheduling\CancellationService;
 use App\Domain\Scheduling\IndirectBookingService;
 use App\Domain\Scheduling\InvalidAppointmentTransitionException;
@@ -23,6 +24,7 @@ use App\Filament\Practice\Support\AppointmentStatusPresenter;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeOptions;
 use App\Models\Appointment;
+use App\Models\AppointmentSeries;
 use App\Models\Location;
 use App\Models\Review;
 use App\Models\Service;
@@ -41,6 +43,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 
 /**
@@ -165,7 +168,7 @@ final class AppointmentsTable
      */
     public static function secondaryActions(): array
     {
-        return [self::rescheduleAction(), InvoiceActions::createFromAppointment(), self::noShowAction(), self::rejectAction(), self::cancelAction()];
+        return [self::rescheduleAction(), InvoiceActions::createFromAppointment(), self::noShowAction(), self::rejectAction(), self::cancelAction(), self::cancelSeriesAction()];
     }
 
     public static function confirmRequestAction(): Action
@@ -386,6 +389,32 @@ final class AppointmentsTable
                 $offered = app(CancellationService::class)->cancel($record, $reason, (bool) ($data['offer_to_waitlist'] ?? true));
 
                 self::notifyWaitlist(PracticeLang::t('practice.appointment.notifications.cancelled'), $offered);
+            });
+    }
+
+    /** Otkazuje ovaj i sve buduce termine iste serije (ponavljajuci termini). */
+    public static function cancelSeriesAction(): Action
+    {
+        return Action::make('cancelSeries')
+            ->label(PracticeLang::t('practice.series.cancel_series'))
+            ->icon('heroicon-o-arrow-path')
+            ->color('danger')
+            ->visible(fn (Appointment $record): bool => $record->series_id !== null && in_array($record->status, [AppointmentStatus::Confirmed, AppointmentStatus::Held, AppointmentStatus::Requested], true))
+            ->authorize('update')
+            ->requiresConfirmation()
+            ->modalHeading(PracticeLang::t('practice.series.cancel_series'))
+            ->modalDescription(PracticeLang::t('practice.series.cancel_series_confirm'))
+            ->action(function (Appointment $record): void {
+                $series = AppointmentSeries::query()->find($record->series_id);
+
+                if (! $series instanceof AppointmentSeries) {
+                    return;
+                }
+
+                $from = $record->slot->start ?? CarbonImmutable::now();
+                $n = app(AppointmentSeriesService::class)->cancelFrom($series, CarbonImmutable::instance($from), 'patient_request', Auth::id() !== null ? (string) Auth::id() : null);
+
+                Notification::make()->title(PracticeLang::t('practice.series.cancelled_n', ['count' => $n]))->success()->send();
             });
     }
 

@@ -584,6 +584,9 @@ CREATE TABLE appointments (
   client_package_id uuid,
   -- Migracija 0001_01_01_000095: izabrana varijanta usluge (ADR T-0001 korak 1).
   service_variant_id uuid REFERENCES service_variants(id) ON DELETE SET NULL,
+  -- Migracija 0001_01_01_000303: serija ponavljajucih termina (NULL = pojedinacan termin); izuzetak = otkazan pojedinacno.
+  series_id uuid,
+  series_exception boolean NOT NULL DEFAULT false,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
@@ -624,6 +627,7 @@ CREATE TABLE table_settings (
   deposit_per_person numeric(10,2) CHECK (deposit_per_person IS NULL OR deposit_per_person > 0),
   deposit_min_party smallint NOT NULL DEFAULT 6 CHECK (deposit_min_party BETWEEN 2 AND 100),
   no_show_grace_minutes smallint NOT NULL DEFAULT 15 CHECK (no_show_grace_minutes BETWEEN 0 AND 120),
+  guest_matching_enabled boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE dining_areas (
@@ -681,7 +685,10 @@ CREATE TABLE table_shifts (
   active boolean NOT NULL DEFAULT true,
   preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (starts_at <= last_seating_at AND last_seating_at <= ends_at)
+  CHECK (
+    (starts_at <= ends_at AND starts_at <= last_seating_at AND last_seating_at <= ends_at)
+    OR (ends_at < starts_at AND (last_seating_at >= starts_at OR last_seating_at <= ends_at))
+  )
 );
 CREATE UNIQUE INDEX table_shifts_preset_key_idx ON table_shifts (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 CREATE INDEX table_shifts_location_idx ON table_shifts (location_id, weekday, starts_at);
@@ -2315,3 +2322,58 @@ CREATE TABLE failed_jobs (
   exception text NOT NULL,
   failed_at timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Spec 006 O02 (000302): slijepi indeks gostiju po biznisu (spajanje po telefonu/e-mailu uz pristanak)
+CREATE TABLE table_guest_keys (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id) ON DELETE CASCADE,
+  kind text NOT NULL CHECK (kind IN ('phone', 'email')),
+  key_hash text NOT NULL CHECK (char_length(key_hash) = 64),
+  consent_source text NOT NULL CHECK (consent_source IN ('guest_checkbox', 'staff_entry')),
+  consented_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, kind, key_hash)
+);
+CREATE INDEX table_guest_keys_identity_idx ON table_guest_keys (patient_identity_id);
+ALTER TABLE table_guest_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_guest_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_guest_keys
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000303: ponavljajuci termini (serije); termin je obican termin, serija je recept.
+CREATE TABLE appointment_series (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  service_id uuid NOT NULL REFERENCES services(id),
+  provider_id uuid NOT NULL REFERENCES providers(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  frequency text NOT NULL CHECK (frequency IN ('weekly', 'biweekly')),
+  starts_at timestamptz NOT NULL,
+  occurrences smallint CHECK (occurrences IS NULL OR occurrences BETWEEN 1 AND 52),
+  until_date date,
+  excluded_dates jsonb NOT NULL DEFAULT '[]'::jsonb,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled')),
+  created_by_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  cancelled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (occurrences IS NOT NULL OR until_date IS NOT NULL)
+);
+CREATE INDEX appointment_series_org_idx ON appointment_series (organization_id, status, starts_at);
+CREATE INDEX appointment_series_patient_idx ON appointment_series (patient_identity_id);
+ALTER TABLE appointment_series ENABLE ROW LEVEL SECURITY;
+ALTER TABLE appointment_series FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON appointment_series
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+ALTER TABLE appointments ADD CONSTRAINT appointments_series_id_fkey FOREIGN KEY (series_id) REFERENCES appointment_series(id) ON DELETE SET NULL;
+CREATE INDEX appointments_series_idx ON appointments (series_id) WHERE series_id IS NOT NULL;
+
+-- Migracija 0001_01_01_000304: RLS za document_links (dijete documents; samo kroz dokument u kontekstu biznisa).
+ALTER TABLE document_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE document_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON document_links
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);

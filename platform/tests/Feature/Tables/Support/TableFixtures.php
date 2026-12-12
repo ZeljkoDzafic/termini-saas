@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Tables\Support;
 
+use App\Domain\Identity\CurrentUserContext;
 use App\Models\DiningArea;
 use App\Models\DiningTable;
 use App\Models\Location;
@@ -93,6 +94,16 @@ trait TableFixtures
     {
         [$x, $y] = $a->id < $b->id ? [$a->id, $b->id] : [$b->id, $a->id];
         TableAdjacency::create(['organization_id' => $a->organization_id, 'table_id' => $x, 'adjacent_table_id' => $y]);
+    }
+
+    /**
+     * @param  Restaurant  $restaurant
+     */
+    protected function actAsRestaurant(array $restaurant): void
+    {
+        $this->actingAs($restaurant['user']);
+        app(TenantContext::class)->set($restaurant['organization']->id);
+        app(CurrentUserContext::class)->set($restaurant['user']->id);
     }
 
     /** Datum za koji lokalni dan sigurno nije prosao ni unutar najave (lokalni, Y-m-d). */

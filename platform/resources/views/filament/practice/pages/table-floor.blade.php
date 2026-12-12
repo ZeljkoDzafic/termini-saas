@@ -16,6 +16,8 @@
         .tf-badge { font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
         .tf-table { width: 100%; font-size: .875rem; border-collapse: collapse; }
         .tf-table th, .tf-table td { padding: .5rem .5rem; text-align: left; border-bottom: 1px solid rgb(0 0 0 / .06); vertical-align: top; }
+        .tf-map { position: relative; width: 100%; aspect-ratio: 2 / 1; min-height: 18rem; border-radius: .75rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); margin-bottom: .75rem; }
+        .tf-map .tf-card { position: absolute; transform: translate(-50%, -50%); min-width: 6.5rem; max-width: 10rem; }
         .tf-btn { font-size: .75rem; font-weight: 600; padding: .25rem .625rem; border-radius: .5rem; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); }
     </style>
 
@@ -58,8 +60,23 @@
                 @foreach ($plan['areas'] as $area)
                     <section wire:key="area-{{ $area['id'] }}">
                         <h2 class="mb-2 text-base font-semibold">{{ $area['name'] }}</h2>
+                        @php($placed = array_values(array_filter($area['tables'], fn ($t) => $t['grid_x'] !== null && $t['grid_y'] !== null)))
+                        @php($loose = array_values(array_filter($area['tables'], fn ($t) => $t['grid_x'] === null || $t['grid_y'] === null)))
+                        @if ($placed !== [])
+                            <div class="tf-map" role="group" aria-label="{{ $area['name'] }}">
+                                @foreach ($placed as $table)
+                                    <article class="tf-card" style="left: {{ $table['grid_x'] }}%; top: {{ $table['grid_y'] }}%;" data-status="{{ $table['status'] }}" wire:key="map-{{ $table['id'] }}">
+                                        <div class="tf-head"><span>{{ $table['label'] }}</span><span class="tf-meta">{{ $table['capacity_min'] }}–{{ $table['capacity_max'] }}</span></div>
+                                        <span class="tf-badge" data-tone="{{ $tone[$table['status']] ?? 'gray' }}">{{ __('tables.status.'.$table['status']) }}</span>
+                                        @foreach ($table['bookings'] as $booking)
+                                            <div class="tf-meta">{{ $booking['time'] }} · {{ __('tables.floor.guests', ['count' => $booking['party']]) }}@if ($booking['name'] !== '') · {{ $booking['name'] }}@endif</div>
+                                        @endforeach
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="tf-grid">
-                            @foreach ($area['tables'] as $table)
+                            @foreach ($loose as $table)
                                 <article class="tf-card" data-status="{{ $table['status'] }}" wire:key="tbl-{{ $table['id'] }}">
                                     <div class="tf-head"><span>{{ $table['label'] }}</span><span class="tf-meta">{{ $table['capacity_min'] }}–{{ $table['capacity_max'] }}</span></div>
                                     <span class="tf-badge" data-tone="{{ $tone[$table['status']] ?? 'gray' }}">{{ __('tables.status.'.$table['status']) }}</span>

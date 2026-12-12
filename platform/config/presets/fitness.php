@@ -17,7 +17,7 @@ return [
         ['code' => 'online_training', 'group' => 'personal', 'duration' => 45, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 25]],
         ['code' => 'yoga_private', 'group' => 'mind_body', 'duration' => 60, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['fixed', 40]],
         ['code' => 'pilates_private', 'group' => 'mind_body', 'duration' => 55, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['fixed', 40]],
-        ['code' => 'group_class', 'group' => 'group', 'duration' => 60, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['fixed', 8], 'requires' => ['group_sessions']],
+        ['code' => 'group_class', 'group' => 'group', 'duration' => 60, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['fixed', 8], 'group_capacity' => 12, 'requires' => ['group_sessions']],
     ],
     'resources' => [
         ['code' => 'studio', 'type' => 'room', 'count' => 1, 'groups' => ['personal', 'mind_body', 'group']],

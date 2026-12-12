@@ -22,6 +22,7 @@ use App\Models\Location;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
 use App\Models\TableReservation;
+use App\Models\TableSetting;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Database\Values\TimeRange;
@@ -57,6 +58,7 @@ final class TableReservationService
         private readonly NoShowService $noShows,
         private readonly AuditLogger $audit,
         private readonly CurrentUserContext $currentUser,
+        private readonly GuestMatcher $matcher,
     ) {}
 
     /**
@@ -96,7 +98,7 @@ final class TableReservationService
                 $this->guard->assertMayBookOnline($patient->id);
             }
 
-            $identity = $patient ?? $this->identity($location, $guest);
+            $identity = $patient ?? $this->identity($location, $guest, $settings, $channel === 'online');
             $this->relate($location, $identity, $channel === 'online' ? 'table_booking' : 'staff_booking');
 
             for ($attempt = 1; $attempt <= self::ATTEMPTS; $attempt++) {
@@ -137,7 +139,7 @@ final class TableReservationService
 
         $booking = DB::transaction(function () use ($location, $party, $guest, $tableIds, $areaId, $now): TableBooking {
             $this->lock($location, $now);
-            $identity = $guest instanceof GuestContact ? $this->identity($location, $guest) : null;
+            $identity = $guest instanceof GuestContact ? $this->identity($location, $guest, TableConfig::settings($location), false) : null;
 
             if ($identity instanceof PatientIdentity) {
                 $this->relate($location, $identity, 'staff_booking');
@@ -469,12 +471,29 @@ final class TableReservationService
         return $this->deposits->requirementForAmount($location, $amount);
     }
 
-    private function identity(Location $location, GuestContact $guest): PatientIdentity
+    /**
+     * Gost bez naloga: novi identitet, osim kad je ukljuceno spajanje gostiju i gost je pristao (online) odnosno unosi osoblje; tada se koristi isti
+     * identitet kao pri ranijoj posjeti (historija nedolazaka, blokada online zakazivanja).
+     */
+    private function identity(Location $location, GuestContact $guest, TableSetting $settings, bool $online): PatientIdentity
     {
-        return $this->registrar->registerGlobalIdentity([
+        $permitted = $this->matcher->permitted($settings, $guest, ! $online);
+        $identity = $permitted ? $this->matcher->find($location, $guest) : null;
+
+        if ($identity instanceof PatientIdentity && $online) {
+            $this->guard->assertMayBookOnline($identity->id);
+        }
+
+        $identity ??= $this->registrar->registerGlobalIdentity([
             'legal_name' => $guest->name !== '' ? $guest->name : null,
             'contact' => $guest->phone !== '' ? $guest->phone : null,
         ]);
+
+        if ($permitted) {
+            $this->matcher->remember($location, $identity, $guest, ! $online);
+        }
+
+        return $identity;
     }
 
     private function relate(Location $location, PatientIdentity $identity, string $method): void

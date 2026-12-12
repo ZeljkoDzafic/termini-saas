@@ -121,7 +121,17 @@ final class WaitlistOfferService
         }
 
         $appointment = DB::transaction(function () use ($entry, $service, $location, $engagement, $start, $end): Appointment {
-            $created = $this->booking->confirm($service, $location, $engagement, $start, $end, $entry->patient_identity_id, 'waitlist');
+            // Grupni termin: klijent postaje polaznik postojece sesije (ne novi individualni termin); sesija koja se u medjuvremenu popunila = termin vise nije slobodan.
+            if (($service->group_capacity ?? 0) >= 2) {
+                try {
+                    $created = app(GroupSessionService::class)->join($service, $location, $engagement, $start, $end, $entry->patient_identity_id, 'waitlist');
+                } catch (GroupSessionFullException $e) {
+                    throw new SlotNoLongerAvailableException(previous: $e);
+                }
+            } else {
+                $created = $this->booking->confirm($service, $location, $engagement, $start, $end, $entry->patient_identity_id, 'waitlist');
+            }
+
             $entry->forceFill(['status' => WaitlistStatus::Booked])->save();
 
             return $created;

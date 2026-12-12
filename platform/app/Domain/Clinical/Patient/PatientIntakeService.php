@@ -200,7 +200,7 @@ final class PatientIntakeService
                 $allowed = array_map(fn (PatientIdentity $p): string => $p->id, $this->candidates($locked));
 
                 if (! in_array($existingPatientIdentityId, $allowed, true)) {
-                    throw new RuntimeException('Izabrani pacijent nije kandidat ove ordinacije.');
+                    throw new RuntimeException('Izabrani klijent nije kandidat ove ordinacije.');
                 }
 
                 $identity = PatientIdentity::query()->findOrFail($existingPatientIdentityId);

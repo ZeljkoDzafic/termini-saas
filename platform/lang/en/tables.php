@@ -247,4 +247,16 @@ return [
         'saved' => 'Settings saved.',
         'save_invalid' => 'Settings not saved: check party ranges, shift times and table labels.',
     ],
+    'layout' => [
+        'grid_x' => 'Position X (0-100)',
+        'grid_y' => 'Position Y (0-100)',
+        'title' => 'Floor plan',
+        'help' => 'Drag a table to its place (or use the arrow keys when a table is focused). The position is saved immediately. You can also enter the position as numbers in the tables list.',
+        'unplaced' => 'Tables not placed yet (click to place in the middle):',
+    ],
+    'matching' => [
+        'setting' => 'Match returning guests by phone or email',
+        'setting_help' => 'Off by default. When on, a guest who agrees (or a guest entered by staff) is recognised by phone or email, so the history of visits and no-shows is kept even for guests without an account. Only a cryptographic fingerprint of the contact is stored, not a readable value.',
+        'consent' => 'I agree that the venue links this booking to my earlier visits (by phone or email), including my history of visits and no-shows.',
+    ],
 ];

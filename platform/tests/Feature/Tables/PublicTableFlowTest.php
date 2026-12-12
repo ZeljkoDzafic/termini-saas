@@ -8,15 +8,19 @@ use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Tables\GuestContact;
 use App\Domain\Tables\TableReservationLinks;
 use App\Domain\Tables\TableReservationService;
+use App\Domain\Tables\TableWaitlistService;
 use App\Livewire\Public\TableBooking;
 use App\Mail\TableReservationMail;
 use App\Models\Appointment;
 use App\Models\TableReservation;
+use App\Models\TableShift;
 use App\Models\TableWaitlistEntry;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
@@ -45,11 +49,13 @@ final class PublicTableFlowTest extends TestCase
         $date = $this->futureDate();
         app(TenantContext::class)->forget();
 
+        /** @var array{slots: list<array{starts_at: string}>} $json */
         $json = $this->getJson("/public/tables/{$slug}/availability?date={$date}&party_size=2")->assertOk()->json();
         $this->assertNotEmpty($json['slots']);
         $this->assertArrayNotHasKey('table_ids', $json['slots'][0]);
 
         $start = $json['slots'][0]['starts_at'];
+        /** @var array{status: string, manage_url: string|null} $res */
         $res = $this->postJson("/public/tables/{$slug}/reservations", ['starts_at' => $start, 'party_size' => 2, 'name' => 'Amra Test', 'phone' => '+387 61 111 222', 'email' => 'amra@example.test', 'notes' => 'bez glutena', 'occasion' => 'birthday'])->assertCreated()->json();
         $this->assertSame('confirmed', $res['status']);
         $this->assertNotNull($res['manage_url']);
@@ -88,7 +94,7 @@ final class PublicTableFlowTest extends TestCase
 
         // potvrda mora biti starija od sat vremena da bi podsjetnik isao
         TableReservation::query()->whereKey($booking->appointment->id)->update(['confirmation_sent_at' => now()->subHours(3)]);
-        $this->travelTo(\Carbon\CarbonImmutable::parse($booking->slot->start)->subHours(10));
+        $this->travelTo(CarbonImmutable::parse($booking->slot->start)->subHours(10));
         $this->artisanCommand('tables:send-reminders')->assertSuccessful();
         $this->artisanCommand('tables:send-reminders')->assertSuccessful();
         Mail::assertSent(TableReservationMail::class, fn (TableReservationMail $m): bool => $m->kind === 'reminder');
@@ -110,7 +116,7 @@ final class PublicTableFlowTest extends TestCase
 
         $parts = parse_url($url);
         $update = str_replace('/rezervacija-stola/'.$r['organization']->id.'/'.$booking->appointment->id, '/rezervacija-stola/'.$r['organization']->id.'/'.$booking->appointment->id.'/otkaz', $url);
-        $this->assertNotNull($parts);
+        $this->assertIsArray($parts);
         // potpis vazi samo za tacnu rutu: otkaz se radi potpisanim linkom iz stranice
         $this->post($update)->assertForbidden();
 
@@ -133,12 +139,14 @@ final class PublicTableFlowTest extends TestCase
         $start = $this->at($date, '18:00')->toIso8601String();
         app(TenantContext::class)->forget();
 
-        Livewire::test(TableBooking::class, ['slug' => $slug])
+        /** @var Testable $booking */
+        $booking = Livewire::test(TableBooking::class, ['slug' => $slug]);
+        $booking
             ->set('date', $date)->set('party', 2)->set('slot', $start)
             ->set('name', 'Amra Test')->set('phone', '+387 61 111 222')->set('email', 'amra@example.test')->set('privacy', true)
             ->call('submit')
-            ->assertSet('error', null)
-            ->assertSee(__('tables.public.done_confirmed_title'));
+            ->assertSet('error', null);
+        $booking->assertSee(__('tables.public.done_confirmed_title'));
 
         // sto je zauzet u 18:00 -> druga rezervacija istog termina pada, a za pun dan lista cekanja
         $page = Livewire::test(TableBooking::class, ['slug' => $slug])->set('date', $date)->set('party', 2)->set('slot', $start)
@@ -164,9 +172,9 @@ final class PublicTableFlowTest extends TestCase
         $service = app(TableReservationService::class);
         // jedini slobodan termin dana je 12:00 (vecernja smjena je ugasena)
         $first = $service->book($r['location'], $this->at($date, '12:00'), 2, new GuestContact('A Test', '+38761111222'), 'staff');
-        \App\Models\TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '>', '17:00:00')->update(['active' => false]);
-        \App\Models\TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '12:00:00')->update(['last_seating_at' => '12:00:00']);
-        app(\App\Domain\Tables\TableWaitlistService::class)->join($r['location'], new GuestContact('Ceka Sto', '+38761222333', 'ceka@example.test'), $date, 2, '11:00', '13:00');
+        TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '>', '17:00:00')->update(['active' => false]);
+        TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '12:00:00')->update(['last_seating_at' => '12:00:00']);
+        app(TableWaitlistService::class)->join($r['location'], new GuestContact('Ceka Sto', '+38761222333', 'ceka@example.test'), $date, 2, '11:00', '13:00');
 
         $service->cancel($first->appointment, 'staff_request');
 
@@ -181,6 +189,7 @@ final class PublicTableFlowTest extends TestCase
         $slug = $r['location']->public_slug;
         app(TenantContext::class)->forget();
 
+        /** @var array{type: string, labels: array{book: string}, book_url: string} $widget */
         $widget = $this->getJson("/public/widget/{$slug}")->assertOk()->json();
         $this->assertSame('table', $widget['type']);
         $this->assertSame(__('tables.widget.book'), $widget['labels']['book']);

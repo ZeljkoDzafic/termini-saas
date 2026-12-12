@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class TableSetupService
 {
-    private const array SETTING_KEYS = ['slot_interval_min', 'buffer_min', 'default_dwell_min', 'max_party_size', 'min_notice_minutes', 'max_advance_days', 'combine_tables', 'max_combined_tables', 'overbooking_enabled', 'overbooking_percent', 'auto_confirm', 'waitlist_enabled', 'deposit_enabled', 'deposit_per_person', 'deposit_min_party', 'no_show_grace_minutes'];
+    private const array SETTING_KEYS = ['slot_interval_min', 'buffer_min', 'default_dwell_min', 'max_party_size', 'min_notice_minutes', 'max_advance_days', 'combine_tables', 'max_combined_tables', 'overbooking_enabled', 'overbooking_percent', 'auto_confirm', 'waitlist_enabled', 'deposit_enabled', 'deposit_per_person', 'deposit_min_party', 'no_show_grace_minutes', 'guest_matching_enabled'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -48,7 +48,7 @@ final class TableSetupService
             'areas' => DiningArea::query()->where('location_id', $location->id)->orderBy('position')->orderBy('name')->get()->map(fn (DiningArea $a): array => ['id' => $a->id, 'name' => $a->name, 'position' => $a->position, 'active' => $a->active])->all(),
             'tables' => DiningTable::query()->where('location_id', $location->id)->orderBy('position')->orderBy('label')->get()->map(fn (DiningTable $t): array => [
                 'id' => $t->id, 'label' => $t->label, 'area_id' => $t->area_id, 'capacity_min' => $t->capacity_min, 'capacity_max' => $t->capacity_max,
-                'combinable' => $t->combinable, 'active' => $t->active, 'position' => $t->position, 'adjacent' => array_values(array_unique($pairs[$t->id] ?? [])),
+                'combinable' => $t->combinable, 'active' => $t->active, 'position' => $t->position, 'grid_x' => $t->grid_x, 'grid_y' => $t->grid_y, 'adjacent' => array_values(array_unique($pairs[$t->id] ?? [])),
             ])->all(),
             'shifts' => TableShift::query()->where('location_id', $location->id)->orderBy('weekday')->orderBy('starts_at')->get()->map(fn (TableShift $s): array => [
                 'id' => $s->id, 'weekday' => $s->weekday, 'name' => $s->name, 'starts_at' => substr($s->starts_at, 0, 5), 'last_seating_at' => substr($s->last_seating_at, 0, 5), 'ends_at' => substr($s->ends_at, 0, 5), 'max_covers' => $s->max_covers, 'active' => $s->active,
@@ -104,7 +104,9 @@ final class TableSetupService
             $values[$key] = $data[$key] ?? TableConfig::DEFAULTS[$key];
         }
 
-        if (($values['deposit_per_person'] ?? null) === '' || (is_numeric($values['deposit_per_person']) && (float) $values['deposit_per_person'] <= 0)) {
+        $deposit = $values['deposit_per_person'] ?? null;
+
+        if ($deposit === '' || (is_numeric($deposit) && (float) $deposit <= 0)) {
             $values['deposit_per_person'] = null;
         }
 
@@ -166,6 +168,11 @@ final class TableSetupService
                 'active' => ($row['active'] ?? true) !== false,
                 'position' => $this->int($row['position'] ?? $i, $i),
             ];
+
+            if (array_key_exists('grid_x', $row) || array_key_exists('grid_y', $row)) {
+                $attrs['grid_x'] = $this->coordinate($row['grid_x'] ?? null);
+                $attrs['grid_y'] = $this->coordinate($row['grid_y'] ?? null);
+            }
 
             if ($attrs['area_id'] === null || $attrs['label'] === '') {
                 throw new TableRuleException('invalid_configuration');
@@ -253,7 +260,7 @@ final class TableSetupService
             $ends = $this->time($row['ends_at'] ?? '');
             $weekday = $this->int($row['weekday'] ?? 1, 1);
 
-            if ($starts === null || $last === null || $ends === null || $starts > $last || $last > $ends || $weekday < 1 || $weekday > 7) {
+            if ($starts === null || $last === null || $ends === null || $weekday < 1 || $weekday > 7 || ! $this->shiftWindowValid($starts, $last, $ends)) {
                 throw new TableRuleException('invalid_configuration');
             }
 
@@ -336,6 +343,56 @@ final class TableSetupService
     private function int(mixed $v, int $default): int
     {
         return is_numeric($v) ? (int) $v : $default;
+    }
+
+    /** Isto pravilo kao CHECK u bazi: ista smjena ili preko ponoci (`ends < starts`), tada je zadnje sjedanje uvece ili poslije ponoci. */
+    private function shiftWindowValid(string $starts, string $last, string $ends): bool
+    {
+        if ($starts <= $ends) {
+            return $starts <= $last && $last <= $ends;
+        }
+
+        return $last >= $starts || $last <= $ends;
+    }
+
+    private function coordinate(mixed $v): ?int
+    {
+        return is_numeric($v) ? max(0, min(100, (int) round((float) $v))) : null;
+    }
+
+    /**
+     * Postavlja stolove na crtez sale (mreza 0-100 po osi; drag and drop u panelu). Samo stolovi te lokacije; ostalo se ignorise.
+     *
+     * @param  array<string, array{0: int|float|string|null, 1: int|float|string|null}>  $positions  id stola => [x, y]; null ukida polozaj
+     */
+    public function place(Location $location, array $positions, ?string $actorUserId = null): int
+    {
+        $n = 0;
+
+        DB::transaction(function () use ($location, $positions, &$n): void {
+            foreach (DiningTable::query()->where('location_id', $location->id)->whereIn('id', array_keys($positions))->get() as $table) {
+                [$x, $y] = $positions[$table->id];
+                $table->forceFill(['grid_x' => $this->coordinate($x), 'grid_y' => $this->coordinate($y)])->save();
+                $n++;
+            }
+        });
+
+        if ($n > 0) {
+            $this->audit->record(new AuditEvent(
+                action: 'table_layout.updated',
+                resourceType: 'locations',
+                resourceId: $location->id,
+                patientIdentityId: null,
+                purpose: 'administration',
+                consentGrantId: null,
+                result: 'success',
+                context: ['tables' => $n],
+                actorUserId: $actorUserId,
+                actingOrganizationId: $location->organization_id,
+            ));
+        }
+
+        return $n;
     }
 
     private function time(mixed $v): ?string

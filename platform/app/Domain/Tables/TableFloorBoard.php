@@ -152,8 +152,7 @@ final class TableFloorBoard
         $out = [];
 
         foreach (TableShift::query()->where('location_id', $location->id)->where('weekday', $day->dayOfWeekIso)->where('active', true)->orderBy('starts_at')->get() as $shift) {
-            $from = $day->setTimeFromTimeString($shift->starts_at)->utc();
-            $to = $day->setTimeFromTimeString($shift->ends_at)->utc();
+            [$from, , $to] = $shift->window($day);
             $row = DB::table('table_reservations as tr')
                 ->join('appointments as a', 'a.id', '=', 'tr.appointment_id')
                 ->where('tr.location_id', $location->id)
@@ -204,7 +203,9 @@ final class TableFloorBoard
         $shift = $shiftId !== null ? TableShift::query()->where('location_id', $location->id)->find($shiftId) : null;
 
         if ($shift instanceof TableShift) {
-            return [$day->setTimeFromTimeString($shift->starts_at)->utc(), $day->setTimeFromTimeString($shift->ends_at)->utc()->addMinute()];
+            [$from, , $to] = $shift->window($day);
+
+            return [$from, $to->addMinute()];
         }
 
         return [$day->utc(), $day->addDay()->utc()];

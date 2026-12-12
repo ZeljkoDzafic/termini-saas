@@ -107,3 +107,25 @@ Ovo je preporuka za ljudski pregled, ne konačan zaključak. Legenda: ODLUKA = v
 | O02 terminologija klijent u svim labelama | KOD (postepeno) | |
 | B03 zbirna stranica Postavke biznisa | KOD | postavke su raspoređene (Lokacije, Javni profil, CRM, Plan i potrošnja) |
 | T602 detaljni izvještaji, uloge/policy audit | KOD | izvještaji sa CSV postoje; matrica uloga nije auditovana |
+
+## Završni val (2026-12-12, grana feat/final-wave)
+
+Stanje je preporuka za ljudski pregled; CI, Flutter i staging nisu pokretani. Tabela ispod dopunjuje "Razvrstavanje preostalog" (gore).
+
+| Zadatak | Stanje | Napomena |
+|---|---|---|
+| Restoran: crtež sale, smjene preko ponoći, spajanje gostiju (iza flaga), test pod ograničenom ulogom | KOD, urađeno | spec 006 O02/O03 |
+| Varijante: cijena na računu, `variant_id` u javnom JSON API-ju i widgetu | KOD, već u `main` | `VariantPublicApiAndInvoiceTest`; ostaje upitnik vezan za uslugu (nije traženo) |
+| Pasivne faze: prikaz segmenata u kalendaru | KOD, već u `main` | `Calendar` crta faze; faze u presetu `salon` dodane u ovom valu |
+| Grupni termini: polaznici u panelu, podsjetnici polaznicima | KOD, već u `main` | `GroupSessionPanelAndRemindersTest` |
+| Grupni termini: lista čekanja po polazniku, gost bez prijave | KOD, urađeno | `GroupSessionGuestAndWaitlistTest`; gost sa depozitom ostaje zahtjev koji potvrđuje osoblje (plaćanje depozita traži nalog) |
+| Ponavljajući termini (serije) | KOD, urađeno | `AppointmentSeriesTest`, migracija 000303; samo sedmično i svake druge sedmice, najviše 52; izmjena cijele serije (pomjeranje svih termina) nije građena |
+| Tabele bez RLS | KOD, djelimično | `document_links` dobija RLS (000304); ostalih 19 razvrstano u `docs/product/RLS-COVERAGE.md` sa razlogom i uslovom (JAVNO/PLATFORMA/PORTAL/KORISNIK/QUEUE) |
+| O02 terminologija klijent | KOD, urađeno | `pacijent` ostaje samo kao opcioni termin za zdravstvene presete |
+| B03 zbirna stranica Postavke | KOD, već u `main` | `BusinessSettings`, `BusinessSettingsPageTest` |
+| C02 zadani način potvrde na nivou biznisa | KOD, već u `main` | `crm_settings.default_booking_mode`, `DefaultBookingModeTest` |
+| T602 detaljni izvještaji | KOD, već u `main` (CSV + razrada po usluzi/osoblju) | `PracticeReportsTest`; matrica uloga auditovana u `RolePolicyMatrixTest` |
+| WhatsApp u kaskadi podsjetnika | KOD, već u `main` | `ChannelCascade::DEFAULT_ORDER = telegram, viber, whatsapp, sms`; slanje traži ugovoren kanal i odobrene šablone (TREĆA STRANA, X03/X17) |
+| "Reserve with Google" / Meta Book | TREĆA STRANA, odluka: ne radi se u kodu | traži ugovor i odobrenje treće strane; jedini dio bez treće strane (link "Rezerviši" sa atribucijom izvora u profilu biznisa) već radi. Adapter i obrazloženje: `docs/integrations/RESERVE-ADAPTERS.md` |
+| `multi_resource_booking` u presetima, upitnik vezan za uslugu | ODLUKA | značenje "za dvoje" |
+

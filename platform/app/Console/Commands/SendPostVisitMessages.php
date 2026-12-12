@@ -15,7 +15,7 @@ final class SendPostVisitMessages extends Command
 {
     protected $signature = 'appointments:post-visit';
 
-    protected $description = 'Salje zahvalnicu sa linkom za ocjenu pacijentima 2-48 h nakon zavrsenog termina (jednom po terminu).';
+    protected $description = 'Salje zahvalnicu sa linkom za ocjenu klijentima 2-48 h nakon zavrsenog termina (jednom po terminu).';
 
     public function handle(PostVisitService $postVisit, TenantContext $tenantContext, SetsPostgresTenantVariable $variable): int
     {

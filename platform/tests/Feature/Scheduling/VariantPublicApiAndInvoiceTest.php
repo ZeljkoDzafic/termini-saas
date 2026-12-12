@@ -9,7 +9,9 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\PatientIdentity;
 use App\Models\ServiceVariant;
+use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
@@ -62,7 +64,7 @@ final class VariantPublicApiAndInvoiceTest extends TestCase
         $this->assertNotEmpty($items);
         $first = $items[0];
         $this->assertIsArray($first);
-        $this->assertSame(90, (int) \Carbon\CarbonImmutable::parse((string) $first['starts_at'])->diffInMinutes(\Carbon\CarbonImmutable::parse((string) $first['ends_at'])));
+        $this->assertSame(90, (int) CarbonImmutable::parse((string) $first['starts_at'])->diffInMinutes(CarbonImmutable::parse((string) $first['ends_at'])));
     }
 
     public function test_slots_api_hides_unknown_foreign_and_inactive_variants_behind_the_same_404(): void
@@ -122,7 +124,7 @@ final class VariantPublicApiAndInvoiceTest extends TestCase
             'service_id' => $practice['service']->id,
             'service_variant_id' => $long->id,
             'patient_identity_id' => $patient->id,
-            'slot' => new \App\Support\Database\Values\TimeRange($start, $start->addMinutes(90)),
+            'slot' => new TimeRange($start, $start->addMinutes(90)),
             'status' => AppointmentStatus::Completed,
         ]);
 
@@ -143,7 +145,7 @@ final class VariantPublicApiAndInvoiceTest extends TestCase
             'provider_id' => $practice['provider']->id,
             'service_id' => $practice['service']->id,
             'patient_identity_id' => $patient->id,
-            'slot' => new \App\Support\Database\Values\TimeRange($start, $start->addMinutes(30)),
+            'slot' => new TimeRange($start, $start->addMinutes(30)),
             'status' => AppointmentStatus::Completed,
         ]);
 

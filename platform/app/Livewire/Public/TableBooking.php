@@ -63,6 +63,9 @@ class TableBooking extends Component
 
     public bool $privacy = false;
 
+    /** Gost pristaje da se podaci povezu sa ranijim posjetama (samo kad lokacija ima ukljuceno spajanje gostiju). */
+    public bool $linkHistory = false;
+
     /** Honeypot: ljudi ga ne vide, botovi ga popune. */
     public string $website = '';
 
@@ -160,7 +163,7 @@ class TableBooking extends Component
 
         $user = Auth::user();
         $email = trim($this->email) !== '' ? trim($this->email) : ($user instanceof User ? (string) $user->email : null);
-        $guest = new GuestContact($patient instanceof PatientIdentity ? '' : trim($this->name), $patient instanceof PatientIdentity ? '' : trim($this->phone), $email, app()->getLocale());
+        $guest = new GuestContact($patient instanceof PatientIdentity ? '' : trim($this->name), $patient instanceof PatientIdentity ? '' : trim($this->phone), $email, app()->getLocale(), $this->linkHistory);
 
         try {
             $booking = RunsInTenant::run($location->organization_id, fn () => app(TableReservationService::class)->book(
@@ -330,6 +333,7 @@ class TableBooking extends Component
             'maxParty' => $settings->max_party_size,
             'waitlistEnabled' => $settings->waitlist_enabled,
             'autoConfirm' => $settings->auto_confirm,
+            'guestMatching' => $settings->guest_matching_enabled,
             'deposit' => $deposit,
             'patient' => $this->patient(),
             'selected' => $this->selectedStart()?->setTimezone($location->timezone),

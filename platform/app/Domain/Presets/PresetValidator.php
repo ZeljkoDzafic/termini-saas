@@ -178,6 +178,14 @@ final class PresetValidator
                 $e[] = "{$at}.booking_mode: nepoznat nacin";
             }
 
+            if (is_array($s['phases'] ?? null) && $s['phases'] !== []) {
+                $this->phases($e, "{$at}.phases", array_values($s['phases']), is_int($s['duration'] ?? null) ? $s['duration'] : 0);
+            }
+
+            if (($s['group_capacity'] ?? null) !== null) {
+                $this->int($e, "{$at}.group_capacity", $s['group_capacity'], 2, 500);
+            }
+
             $price = is_array($s['price'] ?? null) ? array_values($s['price']) : [];
             $this->price($e, "{$at}.price", $price);
             $deposit = $s['deposit'] ?? null;
@@ -222,6 +230,39 @@ final class PresetValidator
             }
         } elseif ($type !== 'estimate' || $min !== null) {
             $e[] = "{$at}: nepoznat tip cijene";
+        }
+    }
+
+    /**
+     * Faze usluge: lista [vrsta, minute]; prva i zadnja su aktivne, zbir minuta je trajanje usluge (isto pravilo kao PhasePlan).
+     *
+     * @param  list<string>  $e
+     * @param  list<mixed>  $phases
+     */
+    private function phases(array &$e, string $at, array $phases, int $duration): void
+    {
+        $sum = 0;
+        $kinds = [];
+
+        foreach ($phases as $i => $phase) {
+            $row = is_array($phase) ? array_values($phase) : [];
+
+            if (! in_array($row[0] ?? null, ['active', 'passive'], true) || ! is_int($row[1] ?? null) || $row[1] < 1) {
+                $e[] = "{$at}.{$i}: faza mora biti [active|passive, minute]";
+
+                return;
+            }
+
+            $kinds[] = $row[0];
+            $sum += $row[1];
+        }
+
+        if ($kinds === [] || $kinds[0] !== 'active' || end($kinds) !== 'active') {
+            $e[] = "{$at}: prva i zadnja faza moraju biti aktivne";
+        }
+
+        if ($sum !== $duration) {
+            $e[] = "{$at}: zbir faza ({$sum}) mora biti jednak trajanju usluge ({$duration})";
         }
     }
 

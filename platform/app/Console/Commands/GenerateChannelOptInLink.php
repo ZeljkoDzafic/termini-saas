@@ -23,7 +23,7 @@ final class GenerateChannelOptInLink extends Command
         {patient_identity_id : UUID reda iz patient_identities}
         {--channel= : Ogranici token na jedan kanal (telegram|viber); bez opcije vazi za oba}';
 
-    protected $description = 'Generise jednokratni opt-in deep-link (Telegram/Viber) za pacijenta';
+    protected $description = 'Generise jednokratni opt-in deep-link (Telegram/Viber) za klijenta';
 
     public function handle(ChannelOptInService $optIn): int
     {

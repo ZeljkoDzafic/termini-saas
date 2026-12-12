@@ -10,12 +10,16 @@ use App\Filament\Practice\Pages\TableFloor;
 use App\Filament\Practice\Pages\TableReports;
 use App\Filament\Practice\Pages\TableSetup;
 use App\Filament\Practice\Resources\Appointments\Pages\ListAppointments;
+use App\Filament\Practice\Resources\Resources\ResourceResource;
+use App\Models\Appointment;
 use App\Models\DiningTable;
+use App\Models\TableDwellRule;
 use App\Models\TableShift;
 use App\Support\Authorization\Role;
 use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
@@ -38,12 +42,15 @@ final class TablePanelTest extends TestCase
     {
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
         $date = $this->futureDate();
         $a = app(TableReservationService::class)->book($r['location'], $this->at($date, '18:00'), 2, new GuestContact('Amra Test', '+38761111222'))->appointment;
 
+        /** @var Testable $page */
         $page = Livewire::test(TableFloor::class, ['location' => $r['location']->id, 'date' => $date]);
-        $page->assertSee('S1')->assertSee(__('tables.status.reserved'))->assertSee('Amra Test');
+        $page->assertSee('S1');
+        $page->assertSee(__('tables.status.reserved'));
+        $page->assertSee('Amra Test');
 
         $page->call('arrive', $a->id)->call('seat', $a->id);
         $this->assertSame('in_progress', $a->refresh()->status->value);
@@ -59,7 +66,7 @@ final class TablePanelTest extends TestCase
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
         $t2 = $this->makeTable($r, 'S2', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
         $date = $this->futureDate();
         $a = app(TableReservationService::class)->book($r['location'], $this->at($date, '18:00'), 2, new GuestContact('Amra Test', '+38761111222'))->appointment;
 
@@ -70,13 +77,13 @@ final class TablePanelTest extends TestCase
 
         Livewire::test(TableFloor::class, ['location' => $r['location']->id, 'date' => now('Europe/Sarajevo')->toDateString()])
             ->callAction('walkIn', ['party' => 2, 'tables' => [], 'name' => 'Prolaznik']);
-        $this->assertSame(1, \App\Models\Appointment::query()->where('source', 'table_walk_in')->count());
+        $this->assertSame(1, Appointment::query()->where('source', 'table_walk_in')->count());
     }
 
     public function test_setup_saves_tables_shifts_and_dwell_and_report_renders(): void
     {
         $r = $this->makeRestaurant(withShifts: false);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
 
         $state = [
             'enabled' => true, 'slot_interval_min' => 20, 'buffer_min' => 5, 'default_dwell_min' => 80, 'max_party_size' => 12, 'min_notice_minutes' => 30, 'max_advance_days' => 30,
@@ -91,13 +98,13 @@ final class TablePanelTest extends TestCase
 
         $this->assertSame(2, DiningTable::query()->count());
         $this->assertSame(1, TableShift::query()->count());
-        $this->assertSame(2, \App\Models\TableDwellRule::query()->count());
+        $this->assertSame(2, TableDwellRule::query()->count());
         $this->assertSame(1, \App\Models\Resource::query()->where('resource_type', 'table')->where('name', 'T1')->count());
 
         // preklapajuci rasponi se odbijaju, ne cuvaju se
         $state['dwell'] = [['party_min' => 1, 'party_max' => 4, 'duration_min' => 60], ['party_min' => 3, 'party_max' => 6, 'duration_min' => 100]];
         Livewire::test(TableSetup::class)->set('data', $state)->call('save');
-        $this->assertSame(2, \App\Models\TableDwellRule::query()->count());
+        $this->assertSame(2, TableDwellRule::query()->count());
 
         Livewire::test(TableReports::class, ['location' => $r['location']->id])->assertSee(__('tables.report.no_show_rate'));
     }
@@ -106,10 +113,10 @@ final class TablePanelTest extends TestCase
     {
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
         app(TableReservationService::class)->book($r['location'], $this->at($this->futureDate(), '18:00'), 2, new GuestContact('Amra Test', '+38761111222'));
 
-        $this->assertStringNotContainsString('S1', (string) \App\Filament\Practice\Resources\Resources\ResourceResource::getEloquentQuery()->pluck('name')->implode(','));
+        $this->assertStringNotContainsString('S1', (string) ResourceResource::getEloquentQuery()->pluck('name')->implode(','));
         Livewire::test(ListAppointments::class)->assertSuccessful();
     }
 

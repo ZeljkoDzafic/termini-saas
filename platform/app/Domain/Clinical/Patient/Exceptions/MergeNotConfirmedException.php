@@ -15,6 +15,6 @@ final class MergeNotConfirmedException extends InvalidArgumentException
 {
     public static function missingConfirmation(): self
     {
-        return new self('Spajanje pacijentskih identiteta zahtijeva eksplicitnu ljudsku potvrdu (confirmedByUserId) — FR-003.');
+        return new self('Spajanje klijentskih identiteta zahtijeva eksplicitnu ljudsku potvrdu (confirmedByUserId) — FR-003.');
     }
 }

@@ -18,7 +18,7 @@ return [
     // Mogucnosti jezgra koje preset moze zatraziti (`requires`). Stavka (usluga, polje, paket) koja
     // trazi mogucnost koje nema u ovoj listi se preskace uz jasnu poruku; preset se primjenjuje bez nje.
     // Kad jezgro dobije mogucnost, dodaje se ovdje i stavke se ukljucuju bez izmjene presetova.
-    'supported_capabilities' => ['restaurant_tables'],
+    'supported_capabilities' => ['restaurant_tables', 'passive_phases', 'group_sessions'],
 
     // Svi kodovi mogucnosti koje preset smije navesti u `requires`.
     'known_capabilities' => ['multi_resource_booking', 'reference_upload', 'multi_session_design', 'group_sessions', 'passive_phases', 'structured_progress', 'seasonal_offers', 'restaurant_tables'],

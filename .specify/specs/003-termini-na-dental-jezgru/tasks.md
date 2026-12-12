@@ -22,7 +22,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 ## Faza C — Paritet sa konkurencijom
 
 - [x] C01 T-01 djelatnost i predlošci usluga (spec 005, Presetovi).
-- [~] C02 T-02 način potvrde po usluzi (`booking_mode` direct/indirect) postoji; zadani način na nivou biznisa nije napravljen.
+- [x] C02 T-02 način potvrde po usluzi (`booking_mode` direct/indirect) i zadani način na nivou biznisa (`crm_settings.default_booking_mode`, stranica CRM postavke; `DefaultBookingModeTest`).
 - [x] C03 T-03 limit rezervacija po danu (lokacija, usluga, pružalac) + samoposluga klijenta.
 - [~] C04 T-06 vidžet + QR: QR i kratki link sa UTM gotovi; vidžet je već postojao.
 - [x] C05 T-07 CRM klijenata (oznake, bilješke, lojalnost, segmenti, nedolasci).

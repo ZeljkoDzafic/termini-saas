@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  * stola su `resource_blocks`. Ovaj servis samo racuna ponudu; stvarnu garanciju daje upis u TableReservationService (ponovna
  * provjera u transakciji + EXCLUDE). Mora se zvati u tenant kontekstu (RLS na stolovima i terminima).
  *
- * Konflikt dva boravka: prozori `[pocetak, kraj + buffer)` se preklapaju. Smjena ne prelazi ponoc (D3).
+ * Konflikt dva boravka: prozori `[pocetak, kraj + buffer)` se preklapaju. Smjena smije preci ponoc (`TableShift::window`), pa zadnje sjedanje i kraj mogu pasti sljedeci kalendarski dan.
  */
 final class TableAvailability
 {
@@ -89,9 +89,12 @@ final class TableAvailability
         $date = $start->setTimezone($location->timezone)->toDateString();
 
         if ($public) {
-            foreach ($this->slots($location, $date, $party, $areaId, true, $excludeAppointmentId) as $slot) {
-                if ($slot->start->equalTo($start)) {
-                    return $slot;
+            // Pocetak poslije ponoci moze pripadati smjeni koja je poceli prethodnog kalendarskog dana.
+            foreach ([$date, CarbonImmutable::parse($date, $location->timezone)->subDay()->toDateString()] as $day) {
+                foreach ($this->slots($location, $day, $party, $areaId, true, $excludeAppointmentId) as $slot) {
+                    if ($slot->start->equalTo($start)) {
+                        return $slot;
+                    }
                 }
             }
 
@@ -104,8 +107,7 @@ final class TableAvailability
             return null;
         }
 
-        $local = $start->setTimezone($ctx->timezone);
-        $shift = $ctx->shifts->first(fn (TableShift $s): bool => $local->format('H:i:s') >= $s->starts_at && $local->format('H:i:s') <= $s->ends_at);
+        $shift = $ctx->shifts->first(fn (TableShift $s): bool => $this->within($s, $ctx->day, $start)) ?? $this->previousDayShift($location, $ctx->day, $start);
 
         if (! $shift instanceof TableShift && ! $anyTime) {
             return null;
@@ -122,6 +124,27 @@ final class TableAvailability
     public function seatCapacity(Location $location): int
     {
         return (int) DiningTable::query()->where('location_id', $location->id)->where('active', true)->sum('capacity_max');
+    }
+
+    private function within(TableShift $shift, CarbonImmutable $day, CarbonImmutable $start): bool
+    {
+        [$from, , $to] = $shift->window($day);
+
+        return $start->greaterThanOrEqualTo($from) && $start->lessThanOrEqualTo($to);
+    }
+
+    /** Smjena prethodnog dana koja prelazi ponoc i jos traje u trenutku `$start` (npr. rezervacija u 00:30 pripada veceri od jucer). */
+    private function previousDayShift(Location $location, CarbonImmutable $day, CarbonImmutable $start): ?TableShift
+    {
+        $previous = $day->subDay();
+
+        foreach (TableShift::query()->where('location_id', $location->id)->where('weekday', $previous->dayOfWeekIso)->where('active', true)->get() as $shift) {
+            if ($shift->crossesMidnight() && $this->within($shift, $previous, $start)) {
+                return $shift;
+            }
+        }
+
+        return null;
     }
 
     private function evaluate(TableContext $ctx, CarbonImmutable $start, int $dwell, int $party, ?string $areaId, ?TableShift $shift, bool $public): ?TableSlot
@@ -167,8 +190,7 @@ final class TableAvailability
      */
     private function starts(TableContext $ctx, TableShift $shift, int $interval): array
     {
-        $first = $ctx->day->setTimeFromTimeString($shift->starts_at);
-        $last = $ctx->day->setTimeFromTimeString($shift->last_seating_at);
+        [$first, $last] = $shift->window($ctx->day);
         $out = [];
 
         for ($t = $first; $t->lessThanOrEqualTo($last); $t = $t->addMinutes(max(5, $interval))) {

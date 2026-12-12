@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Practice\Resources\Appointments\Pages;
 
 use App\Domain\Billing\Plans\PlanLimitExceededException;
+use App\Domain\Scheduling\AppointmentSeriesService;
 use App\Domain\Scheduling\BookingService;
 use App\Domain\Scheduling\InvalidLicenseForBookingException;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
@@ -13,11 +14,14 @@ use App\Filament\Practice\Resources\Appointments\Schemas\AppointmentBookingField
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeOptions;
 use App\Models\Location;
+use App\Models\ProviderEngagement;
 use App\Models\Service;
+use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Zakazivanje od strane osoblja. Kreiranje ide ISKLJUCIVO kroz BookingService::confirm() — ista
@@ -55,6 +59,10 @@ class CreateAppointment extends CreateRecord
             $this->fail(PracticeLang::t('practice.appointment.errors.no_engagement'));
         }
 
+        if (($data['repeat'] ?? false) === true) {
+            return $this->createSeries($data, $service, $location, $engagement, $slot['start'], $patientId);
+        }
+
         try {
             return app(BookingService::class)->confirm(
                 $service,
@@ -72,6 +80,47 @@ class CreateAppointment extends CreateRecord
         } catch (PlanLimitExceededException $e) {
             $this->fail($e->getMessage());
         }
+    }
+
+    /**
+     * Ponavljajuci termini: isti BookingService po terminu (AppointmentSeriesService); klijent dobija jednu poruku za prvi termin.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function createSeries(array $data, Service $service, Location $location, ProviderEngagement $engagement, CarbonImmutable $start, string $patientId): Model
+    {
+        $count = is_numeric($data['repeat_count'] ?? null) ? (int) $data['repeat_count'] : null;
+        $until = is_string($data['repeat_until'] ?? null) && $data['repeat_until'] !== '' ? CarbonImmutable::parse($data['repeat_until'], $location->timezone) : null;
+        $excluded = is_array($data['repeat_excluded'] ?? null) ? array_values(array_filter($data['repeat_excluded'], 'is_string')) : [];
+
+        try {
+            $result = app(AppointmentSeriesService::class)->create(
+                $service,
+                $location,
+                $engagement,
+                $patientId,
+                $start,
+                is_string($data['repeat_frequency'] ?? null) ? $data['repeat_frequency'] : 'weekly',
+                $count,
+                $until,
+                $excluded,
+                ($data['repeat_on_conflict'] ?? 'skip') === 'abort' ? 'abort' : 'skip',
+                Auth::id() !== null ? (string) Auth::id() : null,
+            );
+        } catch (\InvalidArgumentException) {
+            $this->fail(PracticeLang::t('practice.series.invalid'));
+        }
+
+        if ($result['created'] === []) {
+            $this->fail(PracticeLang::t('practice.series.none_created'));
+        }
+
+        Notification::make()
+            ->title(PracticeLang::t('practice.series.created', ['created' => count($result['created']), 'skipped' => count($result['skipped'])]))
+            ->success()
+            ->send();
+
+        return $result['created'][0];
     }
 
     protected function getCreatedNotificationTitle(): ?string

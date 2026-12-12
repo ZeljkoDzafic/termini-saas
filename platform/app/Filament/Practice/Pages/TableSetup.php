@@ -136,6 +136,7 @@ class TableSetup extends Page implements HasForms
                 TextInput::make('max_combined_tables')->label(PracticeLang::t('tables.admin.max_combined'))->numeric()->integer()->minValue(2)->maxValue(6)->required(),
                 Toggle::make('auto_confirm')->label(PracticeLang::t('tables.admin.auto_confirm'))->helperText(PracticeLang::t('tables.admin.auto_confirm_help')),
                 Toggle::make('waitlist_enabled')->label(PracticeLang::t('tables.admin.waitlist')),
+                Toggle::make('guest_matching_enabled')->label(PracticeLang::t('tables.matching.setting'))->helperText(PracticeLang::t('tables.matching.setting_help'))->columnSpanFull(),
                 Toggle::make('overbooking_enabled')->label(PracticeLang::t('tables.admin.overbooking'))->helperText(PracticeLang::t('tables.admin.overbooking_help')),
                 TextInput::make('overbooking_percent')->label(PracticeLang::t('tables.admin.overbooking_percent'))->numeric()->integer()->minValue(0)->maxValue(50)->required(),
                 TextInput::make('no_show_grace_minutes')->label(PracticeLang::t('tables.admin.grace'))->helperText(PracticeLang::t('tables.admin.grace_help'))->numeric()->integer()->minValue(0)->maxValue(120)->required(),
@@ -160,6 +161,8 @@ class TableSetup extends Page implements HasForms
                     Select::make('area_id')->label(PracticeLang::t('tables.admin.table_area'))->options($areas)->required(),
                     TextInput::make('capacity_min')->label(PracticeLang::t('tables.admin.capacity_min'))->numeric()->integer()->minValue(1)->maxValue(100)->required()->default(1),
                     TextInput::make('capacity_max')->label(PracticeLang::t('tables.admin.capacity_max'))->numeric()->integer()->minValue(1)->maxValue(100)->required()->default(2),
+                    TextInput::make('grid_x')->label(PracticeLang::t('tables.layout.grid_x'))->numeric()->integer()->minValue(0)->maxValue(100),
+                    TextInput::make('grid_y')->label(PracticeLang::t('tables.layout.grid_y'))->numeric()->integer()->minValue(0)->maxValue(100),
                     Toggle::make('combinable')->label(PracticeLang::t('tables.admin.combinable'))->default(true),
                     Toggle::make('active')->label(PracticeLang::t('tables.admin.active'))->default(true),
                     Select::make('adjacent')->label(PracticeLang::t('tables.admin.adjacent'))->helperText(PracticeLang::t('tables.admin.adjacent_help'))->multiple()->options($tables)->columnSpan(2),
@@ -208,6 +211,50 @@ class TableSetup extends Page implements HasForms
 
         $this->loadLocation();
         Notification::make()->title(PracticeLang::t('tables.admin.saved'))->success()->send();
+    }
+
+    /**
+     * Crtez sale: stolovi sa koordinatama (mreza 0-100) za prikaz i prevlacenje.
+     *
+     * @return list<array{id: string, label: string, area: string, capacity: int, x: int|null, y: int|null}>
+     */
+    public function layoutTables(): array
+    {
+        $areas = DiningArea::query()->where('location_id', $this->locationId)->pluck('name', 'id')->all();
+
+        $out = [];
+
+        foreach (DiningTable::query()->where('location_id', $this->locationId)->where('active', true)->orderBy('position')->orderBy('label')->get() as $t) {
+            $out[] = ['id' => $t->id, 'label' => $t->label, 'area' => is_string($areas[$t->area_id] ?? null) ? $areas[$t->area_id] : '', 'capacity' => $t->capacity_max, 'x' => $t->grid_x, 'y' => $t->grid_y];
+        }
+
+        return $out;
+    }
+
+    /** Poziva se iz crteza kad se sto spusti na novu poziciju; cuva odmah, bez cijelog obrasca. */
+    public function placeTable(string $id, int|float|null $x, int|float|null $y): void
+    {
+        abort_unless(self::canAccess(), 403);
+        $location = $this->location();
+
+        if (! $location instanceof Location) {
+            return;
+        }
+
+        app(TableSetupService::class)->place($location, [$id => [$x, $y]], Auth::id() !== null ? (string) Auth::id() : null);
+
+        // Samo koordinate u obrascu; ostale nepospremljene izmjene ostaju.
+        $tables = is_array($this->data['tables'] ?? null) ? $this->data['tables'] : [];
+
+        foreach ($tables as $key => $row) {
+            if (is_array($row) && ($row['id'] ?? null) === $id) {
+                $row['grid_x'] = $x === null ? null : (int) round($x);
+                $row['grid_y'] = $y === null ? null : (int) round($y);
+                $tables[$key] = $row;
+            }
+        }
+
+        $this->data['tables'] = $tables;
     }
 
     /**

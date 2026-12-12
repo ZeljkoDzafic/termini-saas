@@ -7,6 +7,7 @@ namespace Tests\Feature\Authorization;
 use App\Models\User;
 use App\Support\Authorization\Role;
 use App\Support\Tenancy\TenantContext;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Gate;
@@ -115,7 +116,7 @@ final class RolePolicyMatrixTest extends TestCase
         $practice = $this->makeBookablePractice();
         $guardian = $this->makeMember($practice['organization'], Role::PatientGuardian)->refresh();
         $staff = $this->makeMember($practice['organization'], Role::Reception)->refresh();
-        $panel = \Filament\Facades\Filament::getPanel('practice');
+        $panel = Filament::getPanel('practice');
 
         $this->assertFalse($guardian->canAccessPanel($panel));
         $this->assertTrue($staff->canAccessPanel($panel));

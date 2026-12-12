@@ -69,10 +69,13 @@ final class AppointmentBreakdownReport
      */
     private function labels(string $dimension): array
     {
-        return match ($dimension) {
+        /** @var array<string, string> $labels */
+        $labels = match ($dimension) {
             'service' => Service::query()->pluck('name', 'id')->map(fn (mixed $v): string => is_string($v) ? $v : '—')->all(),
             'provider' => Provider::query()->get()->mapWithKeys(fn (Provider $p): array => [$p->id => (string) $p->display_name])->all(),
             default => Location::query()->pluck('name', 'id')->map(fn (mixed $v): string => is_string($v) ? $v : '—')->all(),
         };
+
+        return $labels;
     }
 }

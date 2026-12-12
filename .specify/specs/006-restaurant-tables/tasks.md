@@ -32,5 +32,5 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 ## Otvoreno
 - [ ] O01 Pregled prevoda od izvornih govornika (hr, sl, mk); vizuelni pregled stranica (nije snimljen screenshot).
-- [ ] O02 Crtež sale po koordinatama (`grid_x/grid_y`), smjene preko ponoći, deduplikacija gostiju po telefonu.
-- [ ] O03 Produkcijska provjera pod ograničenom DB ulogom za nove tokove (javni tok koristi `RunsInTenant`; testirano kao superuser plus RLS pokrivenost).
+- [x] O02 Crtež sale po koordinatama: prikaz i prevlačenje stolova (`grid_x/grid_y`, mreža 0-100) u postavkama sale, položaj i kao brojevi u listi stolova, prikaz plana u pregledu sale. Smjene preko ponoći (000301, `TableShift::window`). Spajanje gostiju po telefonu/e-mailu uz pristanak iza flaga `table_settings.guest_matching_enabled` (zadano isključeno, 000302, slijepi indeks po biznisu, odluka D8 dopunjena u ADR T-0007). Testovi: `TableFinalWaveTest`.
+- [x] O03 Javni tokovi (pregled termina, rezervacija sa spajanjem gosta, lista čekanja, link gosta) provjereni pod ograničenom DB ulogom (`TablePublicFlowRestrictedRoleTest`); provjera na stagingu sa stvarnom ulogom ostaje (PODEŠAVANJE).

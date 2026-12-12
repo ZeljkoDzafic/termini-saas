@@ -20,6 +20,7 @@ use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Enums\AppointmentStatus;
 use App\Enums\BookingMode;
 use App\Enums\DepositStatus;
+use App\Enums\WaitlistStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
@@ -32,6 +33,8 @@ use App\Models\Provider;
 use App\Models\ProviderEngagement;
 use App\Models\Service;
 use App\Models\ServiceVariant;
+use App\Models\WaitlistEntry;
+use App\Support\Database\Values\TimeRange;
 use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
@@ -285,7 +288,54 @@ final class PublicBookingService
             $patient = $this->registrar->registerGlobalIdentity(['legal_name' => $name, 'contact' => $phone]);
             $this->relate($location, $patient, 'guest_request', verified: false);
 
+            // Grupni termin bez depozita: gost bez naloga se odmah prijavljuje kao polaznik (sesija sa slobodnim mjestom). Sa depozitom ili
+            // indirektnim nacinom potvrde ostaje zahtjev koji potvrdjuje osoblje (placanje depozita traci nalog).
+            if ($service->booking_mode === BookingMode::Direct && ($service->group_capacity ?? 0) >= 2 && ! $this->deposits->requirementFor($service, $location) instanceof DepositRequirement) {
+                $engagement = $this->engagement($providerId, $location, $start);
+
+                if ($engagement instanceof ProviderEngagement) {
+                    return $this->attribute(app(GroupSessionService::class)->join($service, $location, $engagement, $start, $end, $patient->id, self::SOURCE), $location, $attribution);
+                }
+            }
+
             return $this->attribute($this->indirect->request($service, $location, $start, $end, $patient->id, Provider::query()->find($providerId), self::SOURCE), $location, $attribution);
+        });
+    }
+
+    /**
+     * Lista cekanja za popunjen grupni termin: klijent (sa nalogom ili gost sa imenom i telefonom) dobija ponudu kad se oslobodi mjesto na toj sesiji
+     * (`GroupSessionService::dropAttendee` nudi mjesto prvom na listi; prihvatanje ide kroz `GroupSessionService::join`). Isti klijent ne upisuje se dva puta.
+     *
+     * @throws \InvalidArgumentException kad usluga nije grupna
+     */
+    public function joinGroupWaitlist(Location $location, Service $service, CarbonImmutable $start, ?PatientIdentity $patient, string $name = '', string $phone = ''): WaitlistEntry
+    {
+        if (($service->group_capacity ?? 0) < 2) {
+            throw new \InvalidArgumentException('Usluga nije grupna.');
+        }
+
+        return $this->within($location, function () use ($location, $service, $start, $patient, $name, $phone): WaitlistEntry {
+            $identity = $patient;
+
+            if (! $identity instanceof PatientIdentity) {
+                $identity = $this->registrar->registerGlobalIdentity(['legal_name' => $name, 'contact' => $phone]);
+                $this->relate($location, $identity, 'guest_request', verified: false);
+            } else {
+                $this->clientGuard->assertMayBookOnline($identity->id);
+                $this->relate($location, $identity, 'patient_booking', verified: true);
+            }
+
+            $range = new TimeRange($start, $start->addMinutes($service->duration_min));
+
+            $existing = WaitlistEntry::query()
+                ->where('patient_identity_id', $identity->id)
+                ->where('service_id', $service->id)
+                ->where('location_id', $location->id)
+                ->where('status', WaitlistStatus::Waiting->value)
+                ->get()
+                ->first(fn (WaitlistEntry $e): bool => $e->preferred_range?->start?->equalTo($start) === true);
+
+            return $existing ?? app(WaitlistService::class)->join($identity->id, $service, $location, $range);
         });
     }
 

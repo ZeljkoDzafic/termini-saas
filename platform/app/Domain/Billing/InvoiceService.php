@@ -165,6 +165,7 @@ final class InvoiceService
 
     /**
      * @param  list<string>  $priceItemIds
+     * @return numeric-string
      */
     private function sumPriceItems(Organization $organization, array $priceItemIds): string
     {
