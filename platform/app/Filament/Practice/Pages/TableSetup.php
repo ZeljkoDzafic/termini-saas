@@ -222,9 +222,13 @@ class TableSetup extends Page implements HasForms
     {
         $areas = DiningArea::query()->where('location_id', $this->locationId)->pluck('name', 'id')->all();
 
-        return DiningTable::query()->where('location_id', $this->locationId)->where('active', true)->orderBy('position')->orderBy('label')->get()
-            ->map(fn (DiningTable $t): array => ['id' => $t->id, 'label' => $t->label, 'area' => $areas[$t->area_id] ?? '', 'capacity' => $t->capacity_max, 'x' => $t->grid_x, 'y' => $t->grid_y])
-            ->all();
+        $out = [];
+
+        foreach (DiningTable::query()->where('location_id', $this->locationId)->where('active', true)->orderBy('position')->orderBy('label')->get() as $t) {
+            $out[] = ['id' => $t->id, 'label' => $t->label, 'area' => is_string($areas[$t->area_id] ?? null) ? $areas[$t->area_id] : '', 'capacity' => $t->capacity_max, 'x' => $t->grid_x, 'y' => $t->grid_y];
+        }
+
+        return $out;
     }
 
     /** Poziva se iz crteza kad se sto spusti na novu poziciju; cuva odmah, bez cijelog obrasca. */
@@ -240,14 +244,17 @@ class TableSetup extends Page implements HasForms
         app(TableSetupService::class)->place($location, [$id => [$x, $y]], Auth::id() !== null ? (string) Auth::id() : null);
 
         // Samo koordinate u obrascu; ostale nepospremljene izmjene ostaju.
-        $rows = is_array($this->data['tables'] ?? null) ? $this->data['tables'] : [];
+        $tables = is_array($this->data['tables'] ?? null) ? $this->data['tables'] : [];
 
-        foreach ($rows as $key => $row) {
+        foreach ($tables as $key => $row) {
             if (is_array($row) && ($row['id'] ?? null) === $id) {
-                $this->data['tables'][$key]['grid_x'] = $x === null ? null : (int) round($x);
-                $this->data['tables'][$key]['grid_y'] = $y === null ? null : (int) round($y);
+                $row['grid_x'] = $x === null ? null : (int) round($x);
+                $row['grid_y'] = $y === null ? null : (int) round($y);
+                $tables[$key] = $row;
             }
         }
+
+        $this->data['tables'] = $tables;
     }
 
     /**

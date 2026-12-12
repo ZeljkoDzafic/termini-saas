@@ -180,7 +180,7 @@ final class TableReservationServiceTest extends TestCase
         $c = $service->book($r['location'], $this->at($date, '18:00'), 2, $this->guest())->appointment;
         $service->cancel($c);
         $this->assertSame(AppointmentStatus::Cancelled, $c->refresh()->status);
-        $this->assertNotNull($service->book($r['location'], $this->at($date, '18:00'), 2, $this->guest()));
+        $this->assertSame(AppointmentStatus::Confirmed, $service->book($r['location'], $this->at($date, '18:00'), 2, $this->guest())->appointment->status);
     }
 
     public function test_reschedule_and_move_to_other_table(): void

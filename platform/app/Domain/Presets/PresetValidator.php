@@ -179,7 +179,7 @@ final class PresetValidator
             }
 
             if (is_array($s['phases'] ?? null) && $s['phases'] !== []) {
-                $this->phases($e, "{$at}.phases", is_array($s['phases']) ? array_values($s['phases']) : [], is_int($s['duration'] ?? null) ? $s['duration'] : 0);
+                $this->phases($e, "{$at}.phases", array_values($s['phases']), is_int($s['duration'] ?? null) ? $s['duration'] : 0);
             }
 
             if (($s['group_capacity'] ?? null) !== null) {

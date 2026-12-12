@@ -359,7 +359,7 @@ final class PresetApplierTest extends TestCase
             $phases = ServicePhase::query()->where('service_id', $color->id)->orderBy('position')->get();
 
             $this->assertSame(['active', 'passive', 'active'], $phases->pluck('kind')->all());
-            $this->assertSame($color->duration_min, (int) $phases->sum('duration_min'), 'zbir faza je trajanje usluge');
+            $this->assertSame($color->duration_min, array_sum($phases->pluck('duration_min')->all()), 'zbir faza je trajanje usluge');
             $this->assertSame(0, ServicePhase::query()->where('service_id', Service::query()->where('preset_key', 'salon:mens_cut')->value('id'))->count());
             $this->assertSame(12, Service::query()->where('preset_key', 'fitness:group_class')->value('group_capacity'));
         });

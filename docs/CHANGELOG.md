@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 (grana feat/final-wave, nije spojeno)
+
+Završni val kodnih zadataka; CI, Flutter i staging nisu pokretani. Pregled stanja: `.specify/specs/004-competitive-parity/tasks.md` (sekcija "Završni val").
+
+- Restoran (spec 006 O02/O03): crtež sale po koordinatama (prevlačenje u postavkama, plan u pregledu sale), smjene preko ponoći (000301), spajanje gostiju po telefonu/e-mailu uz pristanak iza flaga (000302, slijepi indeks, RLS), javni tokovi provjereni pod ograničenom DB ulogom.
+- Ponavljajući termini (serije): sedmično ili svake druge sedmice, najviše 52, izuzeti datumi, preskakanje ili prekid pri konfliktu, jedna poruka klijentu, otkazivanje od termina nadalje (000303, `AppointmentSeriesService`).
+- Preset `salon`: pasivne faze za farbanje i slične usluge; `fitness`: kapacitet grupnog časa; `passive_phases` i `group_sessions` su podržane mogućnosti presetâ.
+- Grupni termini: gost bez naloga se prijavljuje kao polaznik, lista čekanja za popunjenu sesiju, ponuda oslobođenog mjesta prvom na listi (prihvatanje = novi polaznik).
+- RLS za `document_links` (000304); ostale tabele bez RLS-a razvrstane u `docs/product/RLS-COVERAGE.md`.
+- Poruke i opisi komandi koriste "klijent" umjesto "pacijent".
+
 ## 2026-12-12 (grana feat/restaurant-table-booking, nije spojeno)
 
 Rezervacija stolova za restorane (spec 006, ADR T-0007); testirano lokalno (PostgreSQL 17), CI, staging i Flutter nisu pokretani.

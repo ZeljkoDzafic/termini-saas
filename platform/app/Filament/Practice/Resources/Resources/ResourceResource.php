@@ -70,7 +70,10 @@ class ResourceResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('resource_type', '!=', ResourceType::Table->value);
+        /** @var Builder<ResourceModel> $query */
+        $query = parent::getEloquentQuery()->where('resource_type', '!=', ResourceType::Table->value);
+
+        return $query;
     }
 
     public static function getRelations(): array

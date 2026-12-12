@@ -104,7 +104,9 @@ final class TableSetupService
             $values[$key] = $data[$key] ?? TableConfig::DEFAULTS[$key];
         }
 
-        if (($values['deposit_per_person'] ?? null) === '' || (is_numeric($values['deposit_per_person']) && (float) $values['deposit_per_person'] <= 0)) {
+        $deposit = $values['deposit_per_person'] ?? null;
+
+        if ($deposit === '' || (is_numeric($deposit) && (float) $deposit <= 0)) {
             $values['deposit_per_person'] = null;
         }
 
@@ -355,7 +357,7 @@ final class TableSetupService
 
     private function coordinate(mixed $v): ?int
     {
-        return is_numeric($v) && $v !== '' ? max(0, min(100, (int) round((float) $v))) : null;
+        return is_numeric($v) ? max(0, min(100, (int) round((float) $v))) : null;
     }
 
     /**

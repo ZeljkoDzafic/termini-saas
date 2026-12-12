@@ -65,7 +65,7 @@ final readonly class TrustSignalsService
                 ->where('provider_id', $provider->id)
                 ->where('status', AppointmentStatus::Completed)
                 ->count());
-            $completedAppointmentsCount += is_int($count) ? $count : 0;
+            $completedAppointmentsCount += $count;
 
             // Review::first() vraca hidriran Review sa dinamickim atributima iz selectRaw() agregata.
             /** @var object{rating_sum: string|null, reviews_count: int}|null $stats */

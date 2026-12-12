@@ -21,11 +21,14 @@ use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
 
 /**
+ * @phpstan-import-type Restaurant from TableFixtures
+ *
  * Spec 006 O02: crtez sale po koordinatama, smjene preko ponoci i spajanje gostiju uz pristanak (iza flaga).
  */
 final class TableFinalWaveTest extends TestCase
@@ -39,6 +42,9 @@ final class TableFinalWaveTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('practice'));
     }
 
+    /**
+     * @param  Restaurant  $r
+     */
     private function nightShift(array $r): void
     {
         for ($weekday = 1; $weekday <= 7; $weekday++) {
@@ -121,14 +127,23 @@ final class TableFinalWaveTest extends TestCase
         $r = $this->makeRestaurant();
         $t = $this->makeTable($r, 'S1', 1, 4);
         $this->makeTable($r, 'S2', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
 
-        Livewire::test(TableSetup::class)->call('placeTable', $t->id, 40, 60)->assertSee(__('tables.layout.title'));
+        /** @var Testable $setup */
+        $setup = Livewire::test(TableSetup::class);
+        $setup->call('placeTable', $t->id, 40, 60);
+        $setup->assertSee(__('tables.layout.title'));
         $this->assertSame([40, 60], [$t->refresh()->grid_x, $t->grid_y]);
 
-        Livewire::test(TableFloor::class, ['location' => $r['location']->id, 'date' => $this->futureDate()])->assertSee('left: 40%; top: 60%;', false)->assertSee('S2');
+        /** @var Testable $floor */
+        $floor = Livewire::test(TableFloor::class, ['location' => $r['location']->id, 'date' => $this->futureDate()]);
+        $floor->assertSee('left: 40%; top: 60%;', false);
+        $floor->assertSee('S2');
     }
 
+    /**
+     * @return Restaurant
+     */
     private function matchingRestaurant(bool $enabled): array
     {
         $r = $this->makeRestaurant(['guest_matching_enabled' => $enabled]);
@@ -222,6 +237,6 @@ final class DiningTableForeign
     {
         $v = DB::table('dining_tables')->where('id', $id)->value('grid_x');
 
-        return $v === null ? null : (int) $v;
+        return is_numeric($v) ? (int) $v : null;
     }
 }

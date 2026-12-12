@@ -506,7 +506,11 @@ class Calendar extends Page
             return [];
         }
 
-        $total = (int) $phases->sum('duration_min');
+        $total = 0;
+
+        foreach ($phases as $phase) {
+            $total += $phase->duration_min;
+        }
 
         if ($total <= 0) {
             return [];

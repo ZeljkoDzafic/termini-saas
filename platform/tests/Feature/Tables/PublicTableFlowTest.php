@@ -20,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
@@ -48,11 +49,13 @@ final class PublicTableFlowTest extends TestCase
         $date = $this->futureDate();
         app(TenantContext::class)->forget();
 
+        /** @var array{slots: list<array{starts_at: string}>} $json */
         $json = $this->getJson("/public/tables/{$slug}/availability?date={$date}&party_size=2")->assertOk()->json();
         $this->assertNotEmpty($json['slots']);
         $this->assertArrayNotHasKey('table_ids', $json['slots'][0]);
 
         $start = $json['slots'][0]['starts_at'];
+        /** @var array{status: string, manage_url: string|null} $res */
         $res = $this->postJson("/public/tables/{$slug}/reservations", ['starts_at' => $start, 'party_size' => 2, 'name' => 'Amra Test', 'phone' => '+387 61 111 222', 'email' => 'amra@example.test', 'notes' => 'bez glutena', 'occasion' => 'birthday'])->assertCreated()->json();
         $this->assertSame('confirmed', $res['status']);
         $this->assertNotNull($res['manage_url']);
@@ -113,7 +116,7 @@ final class PublicTableFlowTest extends TestCase
 
         $parts = parse_url($url);
         $update = str_replace('/rezervacija-stola/'.$r['organization']->id.'/'.$booking->appointment->id, '/rezervacija-stola/'.$r['organization']->id.'/'.$booking->appointment->id.'/otkaz', $url);
-        $this->assertNotNull($parts);
+        $this->assertIsArray($parts);
         // potpis vazi samo za tacnu rutu: otkaz se radi potpisanim linkom iz stranice
         $this->post($update)->assertForbidden();
 
@@ -136,12 +139,14 @@ final class PublicTableFlowTest extends TestCase
         $start = $this->at($date, '18:00')->toIso8601String();
         app(TenantContext::class)->forget();
 
-        Livewire::test(TableBooking::class, ['slug' => $slug])
+        /** @var Testable $booking */
+        $booking = Livewire::test(TableBooking::class, ['slug' => $slug]);
+        $booking
             ->set('date', $date)->set('party', 2)->set('slot', $start)
             ->set('name', 'Amra Test')->set('phone', '+387 61 111 222')->set('email', 'amra@example.test')->set('privacy', true)
             ->call('submit')
-            ->assertSet('error', null)
-            ->assertSee(__('tables.public.done_confirmed_title'));
+            ->assertSet('error', null);
+        $booking->assertSee(__('tables.public.done_confirmed_title'));
 
         // sto je zauzet u 18:00 -> druga rezervacija istog termina pada, a za pun dan lista cekanja
         $page = Livewire::test(TableBooking::class, ['slug' => $slug])->set('date', $date)->set('party', 2)->set('slot', $start)
@@ -184,6 +189,7 @@ final class PublicTableFlowTest extends TestCase
         $slug = $r['location']->public_slug;
         app(TenantContext::class)->forget();
 
+        /** @var array{type: string, labels: array{book: string}, book_url: string} $widget */
         $widget = $this->getJson("/public/widget/{$slug}")->assertOk()->json();
         $this->assertSame('table', $widget['type']);
         $this->assertSame(__('tables.widget.book'), $widget['labels']['book']);

@@ -39,3 +39,10 @@ Cilj je proširiti, ne duplirati (Ustav §5: bez dvostrukog bookinga).
 - Rezervacije stolova su vidljive u općim popisima termina (bez usluge i pruzaoca). Izvještaji naplate ih ne broje kao usluge; to je namjerno.
 - Procjene su iz čitanja koda i testova na PostgreSQL 17 lokalno, ne iz mjerenja u produkciji; performanse enumeracije kombinacija su ograničene (3000 podskupova).
 - Lokalizovani tekstovi (hr, sl, mk) nisu pregledani od izvornih govornika.
+
+## Dopuna 2026-12-12 (grana feat/final-wave)
+
+- **D3 (dopuna)** Smjena smije preći ponoć (`ends_at < starts_at`, npr. 20:00-03:00); zadnje sjedanje je tada uveče ili poslije ponoći (`TableShift::window`, migracija 000301). Rezervacija u 00:30 pripada večeri od prethodnog dana (smjena, kapacitet po smjeni). Izvještaj popunjenosti i dalje broji rezervaciju po lokalnom danu početka.
+- **D8 (dopuna)** Spajanje gostiju po telefonu ili e-mailu postoji kao OPCIJA iza flaga `table_settings.guest_matching_enabled` (zadano isključeno, migracija 000302). Online gost se povezuje sa ranijim posjetama samo uz izričit pristanak (kućica na formi, `link_history` u API-ju); osoblje unosi gosta u vlastitu evidenciju. Kontakt ostaje šifrovan; čuva se samo slijepi indeks po biznisu (`table_guest_keys`, HMAC zadnjih 8 cifara telefona odnosno e-mail adrese, RLS). Identitet vezan za korisnički nalog se nikad ne spaja ovim putem. Spojen gost nasljeđuje historiju nedolazaka i blokadu online zakazivanja (`ClientBookingGuard`). Anonimizacija naloga briše ključeve. Pravni tekst pristanka NIJE potvrđen (advokat).
+- **Crtež sale** Koordinate stolova (`grid_x/grid_y`, mreža 0-100 po osi) uređuju se prevlačenjem u postavkama sale (i brojevima u listi stolova); pregled sale crta plan po koordinatama, a stolovi bez koordinata ostaju u listi.
+

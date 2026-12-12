@@ -20,16 +20,34 @@ i imaju fixture u `TenantOwnedRowFactory`; javni tok ih čita unutar konteksta b
 `tenant-tables.php` ni `ChildTableAndPolicyInventoryTest` (to su obrasci drugih repoa); ekvivalent je `RLS_TABLES` + `CrossTenantRlsTest` (svaka tabela sa `organization_id`).
 `TrustSignalsService` i `ClosureImpactAnalyzer` (ranije "poznato, nije ispravljeno") sada rade u kontekstu biznisa (`RunsInTenant`), provjereno pod ograničenom ulogom.
 
-## Tabele bez RLS (izolacija samo Eloquent scope + policy)
+## Dodano u grani feat/final-wave
 
-`document_links, engagement_schedules, invoices, location_closures, location_languages, location_opening_hours,
-locations, notification_log, organization_memberships, payments, practice_relationships, price_items,
-provider_absences, provider_engagements, public_profiles, resource_blocks, resources, services,
-sponsored_campaigns, subscriptions`.
+`appointment_series` (000303) i `table_guest_keys` (000302) imaju ENABLE + FORCE + `tenant_isolation`, nalaze se u `DeployCheck::RLS_TABLES` i imaju fixture u
+`TenantOwnedRowFactory`; čitaju ih samo tokovi u kontekstu biznisa (panel, `RunsInTenant`). `document_links` (000304) dobija RLS: dijete je `documents` (već pod RLS-om), pa
+je jedini put do njega kroz dokument u kontekstu biznisa. Javni tokovi rezervacije stola (pregled termina, rezervacija, lista čekanja, link gosta) provjereni su pod ograničenom
+ulogom (`TablePublicFlowRestrictedRoleTest`).
 
-Razlog: čitaju ih javni tokovi bez tenant konteksta (imenik, javni booking, `PublicBookingService`), platni
-webhookovi i queue poslovi. Uključivanje RLS-a traži za svaku zasebnu cross-tenant politiku (po uzoru na
-`reviews`) i provjeru na stagingu pod ne-privilegovanom ulogom. Ostaje otvoreno; `deploy:check` ih ispisuje kao upozorenje.
+## Tabele bez RLS (izolacija samo Eloquent scope + policy), razvrstane
+
+Ovo je preporuka za pregled sigurnosti, ne konačan zaključak. Pod ne-privilegovanom ulogom RLS se ne vidi u običnom testu (lokalna i CI rola je superuser), pa se svaka tabela
+ispod uključuje tek uz poseban test pod `RestrictedDatabaseRole` i provjeru na stagingu. Legenda razloga: JAVNO = čitaju je javni tokovi bez tenant konteksta (imenik, javni
+booking, widget, sitemap), PLATFORMA = čita je platformski panel preko svih biznisa (traži `platform_admin_access` politiku kao na `reviews`), PORTAL = čita je klijentski portal
+preko više biznisa (traži `patient_own_read`), KORISNIK = vezana za korisnika preko biznisa (prijava, izbor biznisa), QUEUE = piše je posao u redu bez konteksta.
+
+| Tabela | Razlog | Šta traži prije RLS-a |
+|---|---|---|
+| `locations`, `location_opening_hours`, `location_languages`, `location_closures` | JAVNO (imenik, profil, widget, sitemap) | politika `public_listed_read` (SELECT samo za `public_listed`) + tenant politika za pisanje; provjera kolona koje javnost ne smije vidjeti |
+| `services`, `price_items` | JAVNO (cjenovnik, widget, JSON-LD) | politika čitanja samo za `public = true` / aktivne stavke |
+| `resources`, `resource_blocks`, `provider_engagements`, `engagement_schedules`, `provider_absences` | JAVNO (javna dostupnost termina i `CrossPracticeBusyMask`) | javni slot engine mora u `within()` kontekst biznisa; `CrossPracticeBusyMask` je namjerno cross-tenant (zauzetost osoblja u više biznisa) pa traži užu politiku |
+| `public_profiles` | JAVNO | politika čitanja za objavljene profile |
+| `practice_relationships` | PORTAL + javni booking (`relate()`) | `patient_own_read` + upis iz javnog toka u kontekstu biznisa |
+| `organization_memberships` | KORISNIK (prijava, izbor biznisa, `TenantMembershipChecker`) | politika po `user_id` (SELECT) |
+| `invoices`, `payments` | PORTAL (avansi/depoziti), platni webhook | `patient_own_read` preko termina/depozita; webhook mora otvoriti kontekst biznisa iz reference uplate |
+| `notification_log` | QUEUE + PLATFORMA (pregled logova) | `platform_admin_access`; pisanje iz poslova već nosi `organization_id`, ali neki pišu bez konteksta |
+| `subscriptions`, `sponsored_campaigns` | PLATFORMA (+ `EntitlementService` čita pretplatu pri svakom zahtjevu) | `platform_admin_access`; `EntitlementService` mora u kontekst biznisa |
+
+`document_links` je izašla iz ove liste (vidi iznad). Ni za jednu tabelu iz tabele nema cross-tenant curenja koje je potvrđeno testom; rizik je da politika bez provjere
+pod stvarnom ulogom pokvari javni ili platformski tok, zato se ne uključuju naslijepo. `deploy:check` ih i dalje ispisuje kao upozorenje.
 
 ## Namjerne cross-tenant rute (migracija 000070)
 

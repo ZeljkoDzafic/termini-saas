@@ -12,8 +12,14 @@ use App\Filament\Practice\Resources\Appointments\Pages\ViewAppointment;
 use App\Filament\Practice\Resources\Appointments\Schemas\AppointmentBookingFields;
 use App\Models\Appointment;
 use App\Models\AppointmentSeries;
+use App\Models\Location;
+use App\Models\Organization;
 use App\Models\PatientIdentity;
+use App\Models\Provider;
 use App\Models\ProviderBusyInterval;
+use App\Models\ProviderEngagement;
+use App\Models\Service;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -30,13 +36,17 @@ final class AppointmentSeriesTest extends TestCase
     use DatabaseTransactions;
     use PracticeSchedulingFixtures;
 
-    /** @return array{practice: array<string, mixed>, patient: PatientIdentity} */
-    private function setUpPractice(): array
-    {
-        $practice = $this->makeBookablePractice();
-        $this->actAs($practice);
+    /** @var array{organization: Organization, user: User, location: Location, provider: Provider, engagement: ProviderEngagement, service: Service} */
+    private array $practice;
 
-        return ['practice' => $practice, 'patient' => $this->makePatient($practice['organization'], 'Amina Hodžić')];
+    private PatientIdentity $patient;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->practice = $this->makeBookablePractice();
+        $this->actAs($this->practice);
+        $this->patient = $this->makePatient($this->practice['organization'], 'Amina Hodžić');
     }
 
     private function start(): CarbonImmutable
@@ -44,28 +54,30 @@ final class AppointmentSeriesTest extends TestCase
         return CarbonImmutable::parse('tomorrow 10:00', 'Europe/Sarajevo')->addDays(2);
     }
 
-    private function make(array $p, array $extra = []): array
+    /**
+     * @param  list<string>  $excluded
+     * @param  'skip'|'abort'  $onConflict
+     * @return array{series: AppointmentSeries|null, created: list<Appointment>, skipped: list<array{at: CarbonImmutable, reason: string}>}
+     */
+    private function make(string $frequency = 'weekly', ?int $count = 4, array $excluded = [], string $onConflict = 'skip'): array
     {
-        $start = $this->start();
-
         return app(AppointmentSeriesService::class)->create(
-            $p['practice']['service'],
-            $p['practice']['location'],
-            $p['practice']['engagement'],
-            $p['patient']->id,
-            $start,
-            $extra['frequency'] ?? 'weekly',
-            $extra['count'] ?? 4,
-            $extra['until'] ?? null,
-            $extra['excluded'] ?? [],
-            $extra['onConflict'] ?? 'skip',
+            $this->practice['service'],
+            $this->practice['location'],
+            $this->practice['engagement'],
+            $this->patient->id,
+            $this->start(),
+            $frequency,
+            $count,
+            null,
+            $excluded,
+            $onConflict,
         );
     }
 
     public function test_weekly_series_creates_ordinary_appointments_with_the_same_wall_clock_time(): void
     {
-        $p = $this->setUpPractice();
-        $result = $this->make($p);
+        $result = $this->make();
 
         $this->assertCount(4, $result['created']);
         $this->assertInstanceOf(AppointmentSeries::class, $result['series']);
@@ -83,9 +95,8 @@ final class AppointmentSeriesTest extends TestCase
 
     public function test_biweekly_excluded_dates_are_skipped_and_do_not_count(): void
     {
-        $p = $this->setUpPractice();
         $second = $this->start()->addWeeks(2)->setTimezone('Europe/Sarajevo')->toDateString();
-        $result = $this->make($p, ['frequency' => 'biweekly', 'count' => 3, 'excluded' => [$second, 'nije-datum']]);
+        $result = $this->make('biweekly', 3, [$second, 'nije-datum']);
 
         $this->assertCount(3, $result['created']);
         $dates = array_map(fn (Appointment $a): string => $a->slot->start?->setTimezone('Europe/Sarajevo')->toDateString() ?? '', $result['created']);
@@ -119,17 +130,16 @@ final class AppointmentSeriesTest extends TestCase
 
     public function test_conflicting_date_is_skipped_or_aborts_the_whole_series(): void
     {
-        $p = $this->setUpPractice();
-        $other = $this->makePatient($p['practice']['organization'], 'Drugi Klijent');
-        $this->bookFor($p['practice'], $other, $this->start()->addWeek());
+        $other = $this->makePatient($this->practice['organization'], 'Drugi Klijent');
+        $this->bookFor($this->practice, $other, $this->start()->addWeek());
 
-        $result = $this->make($p);
+        $result = $this->make();
         $this->assertCount(3, $result['created']);
         $this->assertCount(1, $result['skipped']);
         $this->assertSame(AppointmentSeriesService::CONFLICT_TAKEN, $result['skipped'][0]['reason']);
 
         $before = [AppointmentSeries::query()->count(), Appointment::query()->count()];
-        $aborted = $this->make($p, ['onConflict' => 'abort']);
+        $aborted = $this->make(onConflict: 'abort');
         $this->assertNull($aborted['series']);
         $this->assertSame([], $aborted['created']);
         $this->assertSame($before, [AppointmentSeries::query()->count(), Appointment::query()->count()], 'abort ne ostavlja nista');
@@ -138,8 +148,7 @@ final class AppointmentSeriesTest extends TestCase
     public function test_only_the_first_appointment_notifies_the_client(): void
     {
         Event::fake([AppointmentConfirmed::class]);
-        $p = $this->setUpPractice();
-        $this->make($p);
+        $this->make();
 
         Event::assertDispatchedTimes(AppointmentConfirmed::class, 4);
         Event::assertDispatched(AppointmentConfirmed::class, fn (AppointmentConfirmed $e): bool => $e->quiet === false);
@@ -154,38 +163,38 @@ final class AppointmentSeriesTest extends TestCase
 
     public function test_cancel_from_cancels_future_occurrences_and_cancel_occurrence_marks_an_exception(): void
     {
-        $p = $this->setUpPractice();
-        $result = $this->make($p);
+        $result = $this->make();
         $service = app(AppointmentSeriesService::class);
+        $series = $result['series'];
+        $this->assertInstanceOf(AppointmentSeries::class, $series);
 
         $service->cancelOccurrence($result['created'][1]);
-        $this->assertSame(AppointmentStatus::Cancelled, $result['created'][1]->fresh()?->status);
-        $this->assertTrue($result['created'][1]->fresh()?->series_exception);
-        $this->assertSame(AppointmentStatus::Confirmed, $result['created'][0]->fresh()?->status);
+        $this->assertSame(AppointmentStatus::Cancelled, $result['created'][1]->refresh()->status);
+        $this->assertTrue($result['created'][1]->refresh()->series_exception);
+        $this->assertSame(AppointmentStatus::Confirmed, $result['created'][0]->refresh()->status);
 
-        $n = $service->cancelFrom($result['series'], $result['created'][2]->slot->start);
+        $n = $service->cancelFrom($series, $result['created'][2]->slot->start);
         $this->assertSame(2, $n, 'treci i cetvrti; drugi je vec otkazan');
-        $this->assertSame(AppointmentStatus::Confirmed, $result['created'][0]->fresh()?->status);
-        $this->assertSame('active', $result['series']->fresh()?->status);
+        $this->assertSame(AppointmentStatus::Confirmed, $result['created'][0]->refresh()->status);
+        $this->assertSame('active', $series->refresh()->status);
 
-        $service->cancelFrom($result['series'], $this->start());
-        $this->assertSame('cancelled', $result['series']->fresh()?->status);
+        $service->cancelFrom($series, $this->start());
+        $this->assertSame('cancelled', $series->refresh()->status);
     }
 
     public function test_panel_creates_a_series_and_cancels_it_from_the_view_page(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('practice'));
-        $p = $this->setUpPractice();
         $start = $this->start();
 
         Livewire::test(CreateAppointment::class)
             ->fillForm([
-                'patient_identity_id' => $p['patient']->id,
-                'location_id' => $p['practice']['location']->id,
-                'service_id' => $p['practice']['service']->id,
-                'provider_id' => $p['practice']['provider']->id,
+                'patient_identity_id' => $this->patient->id,
+                'location_id' => $this->practice['location']->id,
+                'service_id' => $this->practice['service']->id,
+                'provider_id' => $this->practice['provider']->id,
                 'date' => $start->toDateString(),
-                'slot' => AppointmentBookingFields::encodeSlot($p['practice']['provider']->id, $start),
+                'slot' => AppointmentBookingFields::encodeSlot($this->practice['provider']->id, $start),
                 'repeat' => true,
                 'repeat_frequency' => 'weekly',
                 'repeat_count' => 3,
@@ -198,10 +207,10 @@ final class AppointmentSeriesTest extends TestCase
         $first = Appointment::query()->where('series_id', $series->id)->orderByRaw('lower(slot)')->get();
         $this->assertCount(3, $first);
 
-        Livewire::test(ViewAppointment::class, ['record' => $first[0]->getKey()])
+        Livewire::test(ViewAppointment::class, ['record' => $first->first()?->getKey()])
             ->callAction('cancelSeries');
 
         $this->assertSame(0, Appointment::query()->where('series_id', $series->id)->where('status', '!=', AppointmentStatus::Cancelled->value)->count());
-        $this->assertSame('cancelled', $series->fresh()?->status);
+        $this->assertSame('cancelled', $series->refresh()->status);
     }
 }

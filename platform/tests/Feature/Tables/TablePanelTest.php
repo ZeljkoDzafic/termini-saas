@@ -19,6 +19,7 @@ use App\Support\Authorization\Role;
 use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
@@ -41,12 +42,15 @@ final class TablePanelTest extends TestCase
     {
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
         $date = $this->futureDate();
         $a = app(TableReservationService::class)->book($r['location'], $this->at($date, '18:00'), 2, new GuestContact('Amra Test', '+38761111222'))->appointment;
 
+        /** @var Testable $page */
         $page = Livewire::test(TableFloor::class, ['location' => $r['location']->id, 'date' => $date]);
-        $page->assertSee('S1')->assertSee(__('tables.status.reserved'))->assertSee('Amra Test');
+        $page->assertSee('S1');
+        $page->assertSee(__('tables.status.reserved'));
+        $page->assertSee('Amra Test');
 
         $page->call('arrive', $a->id)->call('seat', $a->id);
         $this->assertSame('in_progress', $a->refresh()->status->value);
@@ -62,7 +66,7 @@ final class TablePanelTest extends TestCase
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
         $t2 = $this->makeTable($r, 'S2', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
         $date = $this->futureDate();
         $a = app(TableReservationService::class)->book($r['location'], $this->at($date, '18:00'), 2, new GuestContact('Amra Test', '+38761111222'))->appointment;
 
@@ -79,7 +83,7 @@ final class TablePanelTest extends TestCase
     public function test_setup_saves_tables_shifts_and_dwell_and_report_renders(): void
     {
         $r = $this->makeRestaurant(withShifts: false);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
 
         $state = [
             'enabled' => true, 'slot_interval_min' => 20, 'buffer_min' => 5, 'default_dwell_min' => 80, 'max_party_size' => 12, 'min_notice_minutes' => 30, 'max_advance_days' => 30,
@@ -109,7 +113,7 @@ final class TablePanelTest extends TestCase
     {
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
-        $this->actAs($r);
+        $this->actAsRestaurant($r);
         app(TableReservationService::class)->book($r['location'], $this->at($this->futureDate(), '18:00'), 2, new GuestContact('Amra Test', '+38761111222'));
 
         $this->assertStringNotContainsString('S1', (string) ResourceResource::getEloquentQuery()->pluck('name')->implode(','));

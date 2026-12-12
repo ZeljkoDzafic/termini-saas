@@ -45,10 +45,12 @@ final class TablePublicFlowRestrictedRoleTest extends TestCase
         app(TenantContext::class)->forget();
 
         $this->asRestricted();
+        /** @var array{slots: list<array{starts_at: string}>} $json */
         $json = $this->getJson("/public/tables/{$slug}/availability?date={$date}&party_size=2")->assertOk()->json();
         $this->assertNotEmpty($json['slots']);
 
         $this->asRestricted();
+        /** @var array{status: string} $res */
         $res = $this->postJson("/public/tables/{$slug}/reservations", [
             'starts_at' => $json['slots'][0]['starts_at'], 'party_size' => 2, 'name' => 'Amra Test', 'phone' => '+387 61 111 222', 'email' => 'amra@example.test', 'link_history' => true,
         ])->assertCreated()->json();

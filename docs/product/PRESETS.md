@@ -83,8 +83,8 @@ Poznate mogućnosti (`config/business_presets.php` `known_capabilities`):
 
 | Kod | Šta traži | Ko ga koristi |
 | --- | --- | --- |
-| `passive_phases` | pasivne faze usluge (djelovanje boje) | `salon` (informativno; farbanje je jedan termin) |
-| `group_sessions` | termin sa kapacitetom većim od jedan | `fitness` (grupni čas) |
+| `passive_phases` | pasivne faze usluge (djelovanje boje) | `salon` (podržano od 2026-12-12: stavka usluge nosi `phases` = lista `[active|passive, minute]`, prva i zadnja faza su aktivne, zbir minuta je trajanje) |
+| `group_sessions` | termin sa kapacitetom većim od jedan | `fitness` (podržano od 2026-12-12: stavka usluge nosi `group_capacity`, 2-500) |
 | `multi_resource_booking` | rezervacija dva resursa istovremeno | `massage_spa` (masaža za dvoje, soba za dvoje) |
 | `reference_upload` | upload referentnih slika uz zahtjev | `tattoo` (polje referentne slike) |
 | `multi_session_design` | više sesija za isti dizajn | `tattoo` (višesesijski dizajn) |

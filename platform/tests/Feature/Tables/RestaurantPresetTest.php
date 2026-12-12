@@ -50,9 +50,9 @@ final class RestaurantPresetTest extends TestCase
         $this->assertSame(14, TableShift::query()->count(), 'rucak i vecera, 7 dana');
         $this->assertSame(4, TableDwellRule::query()->count());
         $this->assertTrue(TableSetting::query()->exists());
-        $this->assertTrue(Location::query()->first()?->table_booking_enabled ?? false);
+        $this->assertTrue((bool) Location::query()->first()?->table_booking_enabled);
         $this->assertGreaterThan(0, TableAdjacency::query()->count());
-        $this->assertStringContainsString('restaurant', (string) Organization::query()->whereKey($org->id)->value('activity_keys'));
+        $this->assertStringContainsString('restaurant', (string) json_encode(Organization::query()->whereKey($org->id)->value('activity_keys')));
 
         $applier->apply($org->id, 'restaurant', PresetSelection::of([PresetSection::Tables->value], ['restaurant'], null, 'sr'));
         $this->assertSame(16, DiningTable::query()->count());
