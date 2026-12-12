@@ -268,6 +268,9 @@ final class AccountAnonymizer
             DB::table('message_threads')->whereIn('id', $threadIds)->update(['subject' => null]);
         }
 
+        // Slijepi indeks za spajanje gostiju (rezervacija stolova): anonimizacija prekida vezu kontakt -> identitet.
+        DB::table('table_guest_keys')->where('organization_id', $organizationId)->where('patient_identity_id', $identityId)->delete();
+
         $counts['anonymized_reviews'] += DB::table('reviews')
             ->where('organization_id', $organizationId)
             ->where('patient_identity_id', $identityId)

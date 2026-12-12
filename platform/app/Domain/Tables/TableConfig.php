@@ -34,6 +34,7 @@ final class TableConfig
         'deposit_per_person' => null,
         'deposit_min_party' => 6,
         'no_show_grace_minutes' => 15,
+        'guest_matching_enabled' => false,
     ];
 
     /**

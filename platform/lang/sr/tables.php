@@ -247,4 +247,16 @@ return [
         'saved' => 'Postavke su sačuvane.',
         'save_invalid' => 'Postavke nisu sačuvane: proverite raspone gostiju, vremena smena i oznake stolova.',
     ],
+    'layout' => [
+        'grid_x' => 'Položaj X (0-100)',
+        'grid_y' => 'Položaj Y (0-100)',
+        'title' => 'Raspored stolova u sali',
+        'help' => 'Prevucite sto na željeno mesto (ili koristite strelice kad je sto izabran). Položaj se čuva odmah. Isti položaj možete uneti i brojevima u tabeli stolova.',
+        'unplaced' => 'Nepostavljeni stolovi (klik postavlja na sredinu):',
+    ],
+    'matching' => [
+        'setting' => 'Spajanje gostiju po telefonu ili e-mailu',
+        'setting_help' => 'Isključeno po zadatku. Kad je uključeno, gost koji pristane (ili gost kog unese osoblje) se prepoznaje po telefonu ili e-mailu, pa se istorija dolazaka i nedolazaka vodi i za goste bez naloga. Čuva se samo kriptografski otisak kontakta, ne čitljiv podatak.',
+        'consent' => 'Pristajem da lokal poveže ovu rezervaciju sa mojim ranijim posetama (po telefonu ili e-mailu), uključujući istoriju dolazaka i nedolazaka.',
+    ],
 ];

@@ -134,6 +134,7 @@ paths:
                 notes: {type: string, maxLength: 500}
                 occasion: {type: string, enum: [birthday, anniversary, business, date, other]}
                 language: {type: string, enum: [bs, sr, sr-Cyrl, hr, sl, mk, en]}
+                link_history: {type: boolean, description: 'Pristanak gosta da se podaci povezu sa ranijim posjetama; ima efekta samo kad lokal ima ukljuceno spajanje gostiju'}
       responses:
         '201':
           description: 'status (confirmed, requested, held), termin, deposit_required, deposit_url i potpisan manage_url'

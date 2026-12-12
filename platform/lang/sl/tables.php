@@ -247,4 +247,16 @@ return [
         'saved' => 'Nastavitve so shranjene.',
         'save_invalid' => 'Nastavitve niso shranjene: preverite razpone gostov, ure izmen in oznake miz.',
     ],
+    'layout' => [
+        'grid_x' => 'Položaj X (0-100)',
+        'grid_y' => 'Položaj Y (0-100)',
+        'title' => 'Razporeditev miz v lokalu',
+        'help' => 'Povlecite mizo na želeno mesto (ali uporabite puščice, ko je miza izbrana). Položaj se shrani takoj. Položaj lahko vnesete tudi s številkami v seznamu miz.',
+        'unplaced' => 'Nerazporejene mize (klik jih postavi na sredino):',
+    ],
+    'matching' => [
+        'setting' => 'Povezovanje gostov po telefonu ali e-pošti',
+        'setting_help' => 'Privzeto izklopljeno. Ko je vklopljeno, se gost, ki privoli (ali ga vnese osebje), prepozna po telefonu ali e-pošti, zato se zgodovina obiskov in neprihodov vodi tudi za goste brez računa. Shrani se samo kriptografski odtis stika, ne berljiv podatek.',
+        'consent' => 'Soglašam, da lokal poveže to rezervacijo z mojimi prejšnjimi obiski (po telefonu ali e-pošti), vključno z zgodovino obiskov in neprihodov.',
+    ],
 ];

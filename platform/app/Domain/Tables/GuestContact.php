@@ -14,5 +14,7 @@ final readonly class GuestContact
         public string $phone,
         public ?string $email = null,
         public string $language = 'sr',
+        /** Gost je pristao da se podaci povezu sa ranijim posjetama (historija dolazaka i nedolazaka); ima efekta samo kad lokacija ima ukljuceno spajanje gostiju. */
+        public bool $linkHistory = false,
     ) {}
 }

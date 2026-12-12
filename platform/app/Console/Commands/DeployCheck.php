@@ -83,6 +83,7 @@ final class DeployCheck extends Command
         'staff_invitations',
         'table_adjacencies',
         'table_dwell_rules',
+        'table_guest_keys',
         'table_reservations',
         'table_settings',
         'table_shifts',

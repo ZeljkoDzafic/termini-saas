@@ -624,6 +624,7 @@ CREATE TABLE table_settings (
   deposit_per_person numeric(10,2) CHECK (deposit_per_person IS NULL OR deposit_per_person > 0),
   deposit_min_party smallint NOT NULL DEFAULT 6 CHECK (deposit_min_party BETWEEN 2 AND 100),
   no_show_grace_minutes smallint NOT NULL DEFAULT 15 CHECK (no_show_grace_minutes BETWEEN 0 AND 120),
+  guest_matching_enabled boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE dining_areas (
@@ -681,7 +682,10 @@ CREATE TABLE table_shifts (
   active boolean NOT NULL DEFAULT true,
   preset_key text CHECK (preset_key IS NULL OR char_length(preset_key) <= 120),
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (starts_at <= last_seating_at AND last_seating_at <= ends_at)
+  CHECK (
+    (starts_at <= ends_at AND starts_at <= last_seating_at AND last_seating_at <= ends_at)
+    OR (ends_at < starts_at AND (last_seating_at >= starts_at OR last_seating_at <= ends_at))
+  )
 );
 CREATE UNIQUE INDEX table_shifts_preset_key_idx ON table_shifts (organization_id, preset_key) WHERE preset_key IS NOT NULL;
 CREATE INDEX table_shifts_location_idx ON table_shifts (location_id, weekday, starts_at);
@@ -2315,3 +2319,22 @@ CREATE TABLE failed_jobs (
   exception text NOT NULL,
   failed_at timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Spec 006 O02 (000302): slijepi indeks gostiju po biznisu (spajanje po telefonu/e-mailu uz pristanak)
+CREATE TABLE table_guest_keys (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id) ON DELETE CASCADE,
+  kind text NOT NULL CHECK (kind IN ('phone', 'email')),
+  key_hash text NOT NULL CHECK (char_length(key_hash) = 64),
+  consent_source text NOT NULL CHECK (consent_source IN ('guest_checkbox', 'staff_entry')),
+  consented_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, kind, key_hash)
+);
+CREATE INDEX table_guest_keys_identity_idx ON table_guest_keys (patient_identity_id);
+ALTER TABLE table_guest_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE table_guest_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON table_guest_keys
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);

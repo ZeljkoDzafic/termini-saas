@@ -184,6 +184,12 @@
                                     <span>{{ __('tables.public.privacy') }} <a href="{{ route('legal.privatnost') }}" class="font-medium text-brand-700 underline" target="_blank">{{ __('tables.public.privacy_link') }}</a></span>
                                 </label>
                                 @error('privacy') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
+                                @if ($guestMatching)
+                                    <label class="flex items-start gap-3 text-sm text-stone-600">
+                                        <input type="checkbox" wire:model="linkHistory" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
+                                        <span>{{ __('tables.matching.consent') }}</span>
+                                    </label>
+                                @endif
                             @endif
 
                             @if ($error)

@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $deposit_per_person
  * @property int $deposit_min_party
  * @property int $no_show_grace_minutes
+ * @property bool $guest_matching_enabled
  */
 class TableSetting extends Model
 {
@@ -62,6 +63,7 @@ class TableSetting extends Model
         'deposit_per_person',
         'deposit_min_party',
         'no_show_grace_minutes',
+        'guest_matching_enabled',
     ];
 
     protected function casts(): array
@@ -82,6 +84,7 @@ class TableSetting extends Model
             'auto_confirm' => 'boolean',
             'waitlist_enabled' => 'boolean',
             'deposit_enabled' => 'boolean',
+            'guest_matching_enabled' => 'boolean',
             'deposit_per_person' => 'decimal:2',
         ];
     }

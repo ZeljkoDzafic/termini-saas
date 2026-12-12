@@ -67,6 +67,7 @@ use App\Models\ServicePhase;
 use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
 use App\Models\TableAdjacency;
+use App\Models\TableGuestKey;
 use App\Models\TableDwellRule;
 use App\Models\TableReservation;
 use App\Models\TableSetting;
@@ -382,6 +383,13 @@ final class TenantOwnedRowFactory
             DiningArea::class => $this->diningArea($organizationId),
             DiningTable::class => $this->diningTable($organizationId, 'a'),
             TableAdjacency::class => $this->tableAdjacency($organizationId),
+            TableGuestKey::class => TableGuestKey::create([
+                'organization_id' => $organizationId,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'kind' => 'phone',
+                'key_hash' => hash('sha256', $organizationId),
+                'consent_source' => 'staff_entry',
+            ]),
             TableShift::class => TableShift::create([
                 'organization_id' => $organizationId,
                 'location_id' => $this->location($organizationId)->id,
