@@ -42,6 +42,6 @@ final class AllChannelsFailedException extends RuntimeException
 
     public static function withoutRecipient(): self
     {
-        return new self('Poruka nema primaoca — termin nije vezan na globalni identitet pacijenta, pa nema kanala za slanje.');
+        return new self('Poruka nema primaoca — termin nije vezan na globalni identitet klijenta, pa nema kanala za slanje.');
     }
 }

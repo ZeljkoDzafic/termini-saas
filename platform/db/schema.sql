@@ -2370,3 +2370,10 @@ CREATE POLICY tenant_isolation ON appointment_series
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
 ALTER TABLE appointments ADD CONSTRAINT appointments_series_id_fkey FOREIGN KEY (series_id) REFERENCES appointment_series(id) ON DELETE SET NULL;
 CREATE INDEX appointments_series_idx ON appointments (series_id) WHERE series_id IS NOT NULL;
+
+-- Migracija 0001_01_01_000304: RLS za document_links (dijete documents; samo kroz dokument u kontekstu biznisa).
+ALTER TABLE document_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE document_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON document_links
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);

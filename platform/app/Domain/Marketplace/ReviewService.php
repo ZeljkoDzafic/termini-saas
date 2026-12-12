@@ -41,8 +41,8 @@ final readonly class ReviewService
 
         if ($appointment === null || $appointment->status !== AppointmentStatus::Completed) {
             throw new UnverifiedReviewException(
-                'Recenziju moze ostaviti samo pacijent sa zavrsenom posjetom (spec.md US-09) — '.
-                'appointment nije pronadjen, ne pripada ovom pacijentu, ili nije completed.',
+                'Recenziju moze ostaviti samo klijent sa zavrsenom posjetom (spec.md US-09) — '.
+                'appointment nije pronadjen, ne pripada ovom klijentu, ili nije completed.',
             );
         }
 
