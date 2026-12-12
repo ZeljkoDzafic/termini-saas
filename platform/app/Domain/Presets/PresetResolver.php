@@ -146,6 +146,8 @@ final class PresetResolver
                 'booking_mode' => $this->str($row['booking_mode'] ?? 'direct'),
                 'aftercare' => $aftercare,
                 'requires' => $this->strings($row['requires'] ?? []),
+                'phases' => is_array($row['phases'] ?? null) ? array_values($row['phases']) : [],
+                'group_capacity' => is_int($row['group_capacity'] ?? null) ? $row['group_capacity'] : null,
             ];
         }
 

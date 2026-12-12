@@ -23,4 +23,6 @@ return [
     'group_full' => 'This session is full.',
     'group_attendees' => 'Attendees',
 
+    'group_waitlist_join' => 'Notify me when a spot frees up',
+    'group_waitlist_done' => 'You are on the waiting list. We will contact you as soon as a spot frees up.',
 ];

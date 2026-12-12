@@ -1,8 +1,8 @@
 <?php
 
 // Frizerski i kozmetički salon: frizer, barber, lice/tijelo, trepavice i obrve u jednom presetu.
-// Biznis isključuje podgrupe koje ne radi (npr. samo `barber`). Nema pasivnih faza (farbanje je jedan
-// neprekinut termin): `requires` ih navodi kao buduću mogućnost.
+// Biznis isključuje podgrupe koje ne radi (npr. samo `barber`). Farbanje i slične usluge imaju pasivne faze
+// (`phases`: [vrsta, minute]; osoblje je slobodno dok boja djeluje, a stolica ostaje zauzeta); zbir faza je trajanje usluge.
 return [
     'key' => 'salon',
     'version' => 1,
@@ -15,12 +15,12 @@ return [
         ['code' => 'kids_cut', 'group' => 'hair', 'duration' => 30, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 10]],
         ['code' => 'blow_dry', 'group' => 'hair', 'duration' => 30, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['range', 12, 25]],
         ['code' => 'updo', 'group' => 'hair', 'duration' => 60, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 40, 80]],
-        ['code' => 'color_root', 'group' => 'hair', 'duration' => 90, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 40, 70]],
-        ['code' => 'color_full', 'group' => 'hair', 'duration' => 120, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 60, 120]],
-        ['code' => 'highlights', 'group' => 'hair', 'duration' => 150, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 80, 160]],
-        ['code' => 'balayage', 'group' => 'hair', 'duration' => 180, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 120, 250]],
-        ['code' => 'hair_treatment', 'group' => 'hair', 'duration' => 45, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['range', 25, 60]],
-        ['code' => 'keratin', 'group' => 'hair', 'duration' => 120, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 100, 200]],
+        ['code' => 'color_root', 'group' => 'hair', 'duration' => 90, 'buffer_before' => 0, 'buffer_after' => 10, 'phases' => [['active', 25], ['passive', 35], ['active', 30]], 'price' => ['range', 40, 70]],
+        ['code' => 'color_full', 'group' => 'hair', 'duration' => 120, 'buffer_before' => 0, 'buffer_after' => 10, 'phases' => [['active', 40], ['passive', 40], ['active', 40]], 'price' => ['range', 60, 120]],
+        ['code' => 'highlights', 'group' => 'hair', 'duration' => 150, 'buffer_before' => 0, 'buffer_after' => 10, 'phases' => [['active', 50], ['passive', 50], ['active', 50]], 'price' => ['range', 80, 160]],
+        ['code' => 'balayage', 'group' => 'hair', 'duration' => 180, 'buffer_before' => 0, 'buffer_after' => 10, 'phases' => [['active', 60], ['passive', 60], ['active', 60]], 'price' => ['range', 120, 250]],
+        ['code' => 'hair_treatment', 'group' => 'hair', 'duration' => 45, 'buffer_before' => 0, 'buffer_after' => 5, 'phases' => [['active', 15], ['passive', 15], ['active', 15]], 'price' => ['range', 25, 60]],
+        ['code' => 'keratin', 'group' => 'hair', 'duration' => 120, 'buffer_before' => 0, 'buffer_after' => 10, 'phases' => [['active', 45], ['passive', 30], ['active', 45]], 'price' => ['range', 100, 200]],
         ['code' => 'mens_cut', 'group' => 'barber', 'duration' => 30, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 15]],
         ['code' => 'beard_trim', 'group' => 'barber', 'duration' => 20, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 10]],
         ['code' => 'mens_cut_beard', 'group' => 'barber', 'duration' => 45, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 22]],
@@ -33,8 +33,8 @@ return [
         ['code' => 'wax_underarm', 'group' => 'body', 'duration' => 15, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 8]],
         ['code' => 'wax_bikini', 'group' => 'body', 'duration' => 30, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['range', 15, 30]],
         ['code' => 'brow_shaping', 'group' => 'lashes_brows', 'duration' => 20, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 10]],
-        ['code' => 'brow_tint', 'group' => 'lashes_brows', 'duration' => 25, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 10]],
-        ['code' => 'lash_tint', 'group' => 'lashes_brows', 'duration' => 25, 'buffer_before' => 0, 'buffer_after' => 5, 'price' => ['fixed', 12]],
+        ['code' => 'brow_tint', 'group' => 'lashes_brows', 'duration' => 25, 'buffer_before' => 0, 'buffer_after' => 5, 'phases' => [['active', 10], ['passive', 5], ['active', 10]], 'price' => ['fixed', 10]],
+        ['code' => 'lash_tint', 'group' => 'lashes_brows', 'duration' => 25, 'buffer_before' => 0, 'buffer_after' => 5, 'phases' => [['active', 10], ['passive', 5], ['active', 10]], 'price' => ['fixed', 12]],
         ['code' => 'lash_lift', 'group' => 'lashes_brows', 'duration' => 60, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['fixed', 60]],
         ['code' => 'lash_extension', 'group' => 'lashes_brows', 'duration' => 120, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 80, 120]],
         ['code' => 'lash_refill', 'group' => 'lashes_brows', 'duration' => 75, 'buffer_before' => 0, 'buffer_after' => 10, 'price' => ['range', 40, 70]],

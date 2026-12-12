@@ -9,6 +9,7 @@ use App\Models\ApiKey;
 use App\Models\Appointment;
 use App\Models\AppointmentAttendee;
 use App\Models\AppointmentDeposit;
+use App\Models\AppointmentSeries;
 use App\Models\BookingLink;
 use App\Models\BulkMessage;
 use App\Models\CalendarConnection;
@@ -66,15 +67,15 @@ use App\Models\ServicePackage;
 use App\Models\ServicePhase;
 use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
+use App\Models\StaffInvitation;
+use App\Models\Subscription;
 use App\Models\TableAdjacency;
-use App\Models\TableGuestKey;
 use App\Models\TableDwellRule;
+use App\Models\TableGuestKey;
 use App\Models\TableReservation;
 use App\Models\TableSetting;
 use App\Models\TableShift;
 use App\Models\TableWaitlistEntry;
-use App\Models\StaffInvitation;
-use App\Models\Subscription;
 use App\Models\Voucher;
 use App\Models\VoucherTemplate;
 use App\Models\VoucherTransaction;
@@ -111,6 +112,16 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'location_id' => $this->location($organizationId)->id,
                 'slot' => $this->slot(),
+            ]),
+            AppointmentSeries::class => AppointmentSeries::create([
+                'organization_id' => $organizationId,
+                'location_id' => $this->location($organizationId)->id,
+                'service_id' => $this->service($organizationId)->id,
+                'provider_id' => $this->provider($organizationId)->id,
+                'patient_identity_id' => $this->patientIdentity($organizationId)->id,
+                'frequency' => 'weekly',
+                'starts_at' => CarbonImmutable::now()->addDay(),
+                'occurrences' => 4,
             ]),
             AppointmentDeposit::class => AppointmentDeposit::create([
                 'organization_id' => $organizationId,

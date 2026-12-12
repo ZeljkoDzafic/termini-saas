@@ -8,12 +8,15 @@ use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Tables\GuestContact;
 use App\Domain\Tables\TableReservationLinks;
 use App\Domain\Tables\TableReservationService;
+use App\Domain\Tables\TableWaitlistService;
 use App\Livewire\Public\TableBooking;
 use App\Mail\TableReservationMail;
 use App\Models\Appointment;
 use App\Models\TableReservation;
+use App\Models\TableShift;
 use App\Models\TableWaitlistEntry;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -88,7 +91,7 @@ final class PublicTableFlowTest extends TestCase
 
         // potvrda mora biti starija od sat vremena da bi podsjetnik isao
         TableReservation::query()->whereKey($booking->appointment->id)->update(['confirmation_sent_at' => now()->subHours(3)]);
-        $this->travelTo(\Carbon\CarbonImmutable::parse($booking->slot->start)->subHours(10));
+        $this->travelTo(CarbonImmutable::parse($booking->slot->start)->subHours(10));
         $this->artisanCommand('tables:send-reminders')->assertSuccessful();
         $this->artisanCommand('tables:send-reminders')->assertSuccessful();
         Mail::assertSent(TableReservationMail::class, fn (TableReservationMail $m): bool => $m->kind === 'reminder');
@@ -164,9 +167,9 @@ final class PublicTableFlowTest extends TestCase
         $service = app(TableReservationService::class);
         // jedini slobodan termin dana je 12:00 (vecernja smjena je ugasena)
         $first = $service->book($r['location'], $this->at($date, '12:00'), 2, new GuestContact('A Test', '+38761111222'), 'staff');
-        \App\Models\TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '>', '17:00:00')->update(['active' => false]);
-        \App\Models\TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '12:00:00')->update(['last_seating_at' => '12:00:00']);
-        app(\App\Domain\Tables\TableWaitlistService::class)->join($r['location'], new GuestContact('Ceka Sto', '+38761222333', 'ceka@example.test'), $date, 2, '11:00', '13:00');
+        TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '>', '17:00:00')->update(['active' => false]);
+        TableShift::query()->where('location_id', $r['location']->id)->where('starts_at', '12:00:00')->update(['last_seating_at' => '12:00:00']);
+        app(TableWaitlistService::class)->join($r['location'], new GuestContact('Ceka Sto', '+38761222333', 'ceka@example.test'), $date, 2, '11:00', '13:00');
 
         $service->cancel($first->appointment, 'staff_request');
 

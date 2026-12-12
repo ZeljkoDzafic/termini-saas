@@ -20,6 +20,7 @@ use App\Models\PriceItem;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\ServicePhase;
 use App\Models\TableAdjacency;
 use App\Models\TableDwellRule;
 use App\Models\TableSetting;
@@ -308,7 +309,9 @@ final class PresetApplier
                     'aftercare_instructions' => is_string($s['aftercare'] ?? null) ? $s['aftercare'] : null,
                     'deposit_type' => $deposit['type'],
                     'deposit_value' => $deposit['value'],
+                    'group_capacity' => isset($s['group_capacity']) && is_int($s['group_capacity']) ? $s['group_capacity'] : null,
                 ],
+                'phases' => is_array($s['phases'] ?? null) ? array_values($s['phases']) : [],
                 'price' => ['name' => $name, 'price_type' => $price['type'], 'amount_min' => $price['min'], 'amount_max' => $price['max'], 'currency' => $currency],
             ]);
             array_push($items, ...$extra);
@@ -755,6 +758,12 @@ final class PresetApplier
                 $service = Service::create([...PresetArr::map($p, 'service'), 'organization_id' => $org, 'preset_key' => $presetKey]);
                 $serviceIds[$item->code] = $service->id;
                 PriceItem::create([...PresetArr::map($p, 'price'), 'organization_id' => $org, 'service_id' => $service->id, 'active' => true]);
+
+                foreach (array_values(is_array($p['phases'] ?? null) ? $p['phases'] : []) as $position => $phase) {
+                    $row = is_array($phase) ? array_values($phase) : [];
+                    ServicePhase::create(['organization_id' => $org, 'service_id' => $service->id, 'position' => $position, 'kind' => is_string($row[0] ?? null) ? $row[0] : 'active', 'duration_min' => is_int($row[1] ?? null) ? $row[1] : 1]);
+                }
+
                 break;
             case PresetSection::Resources:
                 Resource::create([...PresetArr::map($p, 'resource'), 'organization_id' => $org, 'preset_key' => $presetKey]);

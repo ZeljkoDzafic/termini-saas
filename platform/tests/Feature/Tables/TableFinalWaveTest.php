@@ -9,6 +9,7 @@ use App\Domain\Tables\GuestContact;
 use App\Domain\Tables\TableAvailability;
 use App\Domain\Tables\TableFloorBoard;
 use App\Domain\Tables\TableReservationService;
+use App\Domain\Tables\TableRuleException;
 use App\Domain\Tables\TableSetupService;
 use App\Filament\Practice\Pages\TableFloor;
 use App\Filament\Practice\Pages\TableSetup;
@@ -16,6 +17,7 @@ use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
 use App\Models\TableGuestKey;
 use App\Models\TableShift;
+use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +94,7 @@ final class TableFinalWaveTest extends TestCase
         $service->save($r['location'], [...$base, 'shifts' => [$row('18:00', '01:00', '02:00')]]);
         $this->assertSame(1, TableShift::query()->count());
 
-        $this->expectException(\App\Domain\Tables\TableRuleException::class);
+        $this->expectException(TableRuleException::class);
         $service->save($r['location'], [...$base, 'shifts' => [$row('18:00', '10:00', '02:00')]]);
     }
 
@@ -102,7 +104,7 @@ final class TableFinalWaveTest extends TestCase
         $t = $this->makeTable($r, 'S1', 1, 4);
         $other = $this->makeRestaurant();
         $foreign = $this->makeTable($other, 'X1', 1, 4);
-        app(\App\Support\Tenancy\TenantContext::class)->set($r['organization']->id);
+        app(TenantContext::class)->set($r['organization']->id);
 
         $n = app(TableSetupService::class)->place($r['location'], [$t->id => [30, 140], $foreign->id => [5, 5]]);
 

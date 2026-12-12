@@ -76,6 +76,11 @@ class BookAppointment extends Component
 
     public ?string $error = null;
 
+    /** Izabrani grupni termin je popunjen: nudi se lista cekanja (termin ostaje izabran da forma zadrzi ime i telefon). */
+    public bool $groupFull = false;
+
+    public bool $waitlisted = false;
+
     /**
      * `deposit` je ispunjen kad termin ceka uplatu depozita (hostovana forma provajdera).
      *
@@ -198,7 +203,7 @@ class BookAppointment extends Component
 
             return;
         } catch (GroupSessionFullException) {
-            $this->slot = null;
+            $this->groupFull = true;
             $this->error = __('service_ext.group_full');
 
             return;
@@ -242,6 +247,64 @@ class BookAppointment extends Component
         if ($patient instanceof PatientIdentity && $awaitsDeposit) {
             $this->startDepositPayment($booking, $appointment, $patient, $location);
         }
+    }
+
+    /**
+     * Popunjen grupni termin: klijent (sa nalogom ili gost sa imenom i telefonom) trazi obavijest kad se oslobodi mjesto.
+     */
+    public function joinWaitlist(): void
+    {
+        $this->error = null;
+        $location = $this->location();
+        $service = $this->serviceId !== null ? PublicBookingService::publicEffectiveService($location, $this->serviceId, $this->variantId) : null;
+        [, $start] = $this->decodedSlot();
+
+        if (! $service instanceof Service || $start === null || ($service->group_capacity ?? 0) < 2) {
+            $this->error = __('ui.book_slot_taken');
+
+            return;
+        }
+
+        $patient = $this->patient();
+
+        if (! $patient instanceof PatientIdentity) {
+            if ($this->website !== '') {
+                return;
+            }
+
+            $this->validate([
+                'name' => ['required', 'string', 'min:3', 'max:120'],
+                'phone' => ['required', 'string', 'regex:/^\+?[0-9 ()\/-]{6,20}$/'],
+                'privacy' => ['accepted'],
+            ]);
+        }
+
+        $key = 'public-waitlist|'.($patient->id ?? request()->ip() ?? 'unknown');
+
+        if (RateLimiter::tooManyAttempts($key, 6)) {
+            $this->error = __('ui.book_too_many');
+
+            return;
+        }
+
+        RateLimiter::hit($key, 3600);
+
+        try {
+            app(PublicBookingService::class)->joinGroupWaitlist($location, $service, $start, $patient, trim($this->name), trim($this->phone));
+        } catch (OnlineBookingBlockedException) {
+            $this->error = __('growth.crm.booking_blocked');
+
+            return;
+        } catch (Throwable $e) {
+            report($e);
+            $this->error = __('ui.book_slot_taken');
+
+            return;
+        }
+
+        $this->groupFull = false;
+        $this->waitlisted = true;
+        $this->slot = null;
     }
 
     private function startDepositPayment(PublicBookingService $booking, Appointment $appointment, PatientIdentity $patient, Location $location): void

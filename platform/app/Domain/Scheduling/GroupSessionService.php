@@ -124,7 +124,7 @@ final class GroupSessionService
      */
     public function dropAttendee(string $attendeeId, string $emptyReason = 'group_empty'): bool
     {
-        return DB::transaction(function () use ($attendeeId, $emptyReason): bool {
+        return DB::transaction(function () use ($attendeeId): bool {
             $attendee = AppointmentAttendee::query()->whereKey($attendeeId)->first();
 
             if (! $attendee instanceof AppointmentAttendee) {
@@ -140,10 +140,22 @@ final class GroupSessionService
 
             if ($changed && $this->taken($locked) === 0 && $locked->status !== AppointmentStatus::Cancelled) {
                 app(CancellationService::class)->cancel($locked, 'group_empty', false);
+            } elseif ($changed && $locked->status !== AppointmentStatus::Cancelled) {
+                // Oslobodjeno mjesto na sesiji koja ostaje: ponuda prvom polazniku sa liste cekanja (prihvatanje ide kroz join()).
+                $this->offerFreedSpot($locked);
             }
 
             return $changed;
         });
+    }
+
+    private function offerFreedSpot(Appointment $session): void
+    {
+        if (! WaitlistOfferService::isOfferable($session)) {
+            return;
+        }
+
+        app(WaitlistOfferService::class)->offerFreedSlot($session);
     }
 
     /**

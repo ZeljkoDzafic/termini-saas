@@ -17,6 +17,7 @@ final class AppointmentConfirmed
     /**
      * @param  string|null  $organizationId  potrebno slusaocima van zahtjeva (queue): bez njega
      *                                       RLS ne dozvoljava citanje termina.
+     * @param  bool  $quiet  bez poruke klijentu (npr. nastavak serije: klijent dobija jednu poruku za prvi termin)
      */
-    public function __construct(public readonly string $appointmentId, public readonly ?string $organizationId = null) {}
+    public function __construct(public readonly string $appointmentId, public readonly ?string $organizationId = null, public readonly bool $quiet = false) {}
 }

@@ -13,6 +13,10 @@ use App\Enums\AppointmentStatus;
 use App\Enums\DepositStatus;
 use App\Models\AppointmentDeposit;
 use App\Models\AppointmentResource;
+use App\Models\DiningArea;
+use App\Models\Location;
+use App\Models\Organization;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
@@ -26,7 +30,7 @@ final class TableDepositTest extends TestCase
     use TableFixtures;
 
     /**
-     * @return array{organization: \App\Models\Organization, user: \App\Models\User, location: \App\Models\Location, area: \App\Models\DiningArea}
+     * @return array{organization: Organization, user: User, location: Location, area: DiningArea}
      */
     private function restaurant(bool $gateway = true): array
     {

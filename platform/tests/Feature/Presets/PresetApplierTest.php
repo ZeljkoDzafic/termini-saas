@@ -23,6 +23,7 @@ use App\Models\PriceItem;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\ServicePackage;
+use App\Models\ServicePhase;
 use App\Models\User;
 use App\Models\VoucherTemplate;
 use App\Support\Audit\AuditLogger;
@@ -345,5 +346,25 @@ final class PresetApplierTest extends TestCase
         });
 
         $this->assertSame(1, DB::table('access_audit_logs')->where('action', 'presets.applied')->where('acting_organization_id', $org->id)->count());
+    }
+
+    public function test_salon_services_carry_passive_phases_and_fitness_class_carries_capacity(): void
+    {
+        [$org] = $this->business('pro');
+        $this->applier()->apply($org->id, 'salon', PresetSelection::of(['services'], null, null, 'sr'));
+        $this->applier()->apply($org->id, 'fitness', PresetSelection::of(['services'], null, null, 'sr'));
+
+        app(TenantContext::class)->runFor($org->id, function (): void {
+            $color = Service::query()->where('preset_key', 'salon:color_root')->firstOrFail();
+            $phases = ServicePhase::query()->where('service_id', $color->id)->orderBy('position')->get();
+
+            $this->assertSame(['active', 'passive', 'active'], $phases->pluck('kind')->all());
+            $this->assertSame($color->duration_min, (int) $phases->sum('duration_min'), 'zbir faza je trajanje usluge');
+            $this->assertSame(0, ServicePhase::query()->where('service_id', Service::query()->where('preset_key', 'salon:mens_cut')->value('id'))->count());
+            $this->assertSame(12, Service::query()->where('preset_key', 'fitness:group_class')->value('group_capacity'));
+        });
+
+        $again = $this->applier()->apply($org->id, 'salon', PresetSelection::of(['services'], null, null, 'sr'));
+        $this->assertSame(0, $again->counts()['create'], 'idempotentno, faze se ne dupliraju');
     }
 }

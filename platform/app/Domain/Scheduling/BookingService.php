@@ -67,8 +67,10 @@ final class BookingService
         CarbonImmutable $end,
         ?string $patientIdentityId,
         string $source = 'staff',
+        ?string $seriesId = null,
+        bool $quiet = false,
     ): Appointment {
-        return $this->confirmAppointment(null, $service, $location, $engagement, $start, $end, $patientIdentityId, $source);
+        return $this->confirmAppointment(null, $service, $location, $engagement, $start, $end, $patientIdentityId, $source, $seriesId, $quiet);
     }
 
     /**
@@ -103,6 +105,8 @@ final class BookingService
         CarbonImmutable $end,
         ?string $patientIdentityId,
         string $source,
+        ?string $seriesId = null,
+        bool $quiet = false,
     ): Appointment {
         // T110: istekla/suspendovana licenca zaustavlja NOVI JAVNI booking (spec.md US-02A) —
         // vazi za oba javna puta (direktan confirm() sa javnim izvorom i indirektan
@@ -118,7 +122,7 @@ final class BookingService
         // model tim defaultom u memoriji — ?? 0 pokriva Service kreiran bez eksplicitnih vrijednosti.
         $blockedWindow = $this->engine->blockedWindowFor($start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
 
-        return DB::transaction(function () use ($appointment, $service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow): Appointment {
+        return DB::transaction(function () use ($appointment, $service, $location, $engagement, $start, $end, $patientIdentityId, $source, $blockedWindow, $seriesId, $quiet): Appointment {
             // Korak 7: ponovna provjera unutar transakcije — nikad se ne vjeruje slotu koji je
             // izracunat prije otvaranja transakcije. Usluga sa fazama (T-0001 korak 3) trazi osoblje samo u aktivnim.
             $providerWindows = PhasePlan::providerWindowsFor($service, $start, $end, $service->buffer_before_min ?? 0, $service->buffer_after_min ?? 0);
@@ -143,6 +147,7 @@ final class BookingService
                         'slot' => new TimeRange($start, $end),
                         'status' => AppointmentStatus::Confirmed,
                         'source' => $source,
+                        'series_id' => $seriesId,
                     ]);
                 } else {
                     $appointment->provider_id = $engagement->provider_id;
@@ -181,7 +186,7 @@ final class BookingService
             // Klijent sa aktivnim paketom za ovu uslugu: termin se rezervise iz paketa (spec 004 X19).
             $this->packages->reserveFor($appointment);
 
-            event(new AppointmentConfirmed((string) $appointment->id, $appointment->organization_id));
+            event(new AppointmentConfirmed((string) $appointment->id, $appointment->organization_id, $quiet));
 
             return $appointment;
         });

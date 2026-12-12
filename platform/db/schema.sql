@@ -584,6 +584,9 @@ CREATE TABLE appointments (
   client_package_id uuid,
   -- Migracija 0001_01_01_000095: izabrana varijanta usluge (ADR T-0001 korak 1).
   service_variant_id uuid REFERENCES service_variants(id) ON DELETE SET NULL,
+  -- Migracija 0001_01_01_000303: serija ponavljajucih termina (NULL = pojedinacan termin); izuzetak = otkazan pojedinacno.
+  series_id uuid,
+  series_exception boolean NOT NULL DEFAULT false,
   CHECK (lower(slot) < upper(slot))
 );
 CREATE INDEX appointments_limit_count_idx ON appointments (location_id, (lower(slot))) WHERE status <> 'cancelled';
@@ -2338,3 +2341,32 @@ ALTER TABLE table_guest_keys FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON table_guest_keys
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000303: ponavljajuci termini (serije); termin je obican termin, serija je recept.
+CREATE TABLE appointment_series (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  location_id uuid NOT NULL REFERENCES locations(id),
+  service_id uuid NOT NULL REFERENCES services(id),
+  provider_id uuid NOT NULL REFERENCES providers(id),
+  patient_identity_id uuid NOT NULL REFERENCES patient_identities(id),
+  frequency text NOT NULL CHECK (frequency IN ('weekly', 'biweekly')),
+  starts_at timestamptz NOT NULL,
+  occurrences smallint CHECK (occurrences IS NULL OR occurrences BETWEEN 1 AND 52),
+  until_date date,
+  excluded_dates jsonb NOT NULL DEFAULT '[]'::jsonb,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled')),
+  created_by_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  cancelled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (occurrences IS NOT NULL OR until_date IS NOT NULL)
+);
+CREATE INDEX appointment_series_org_idx ON appointment_series (organization_id, status, starts_at);
+CREATE INDEX appointment_series_patient_idx ON appointment_series (patient_identity_id);
+ALTER TABLE appointment_series ENABLE ROW LEVEL SECURITY;
+ALTER TABLE appointment_series FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON appointment_series
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+ALTER TABLE appointments ADD CONSTRAINT appointments_series_id_fkey FOREIGN KEY (series_id) REFERENCES appointment_series(id) ON DELETE SET NULL;
+CREATE INDEX appointments_series_idx ON appointments (series_id) WHERE series_id IS NOT NULL;

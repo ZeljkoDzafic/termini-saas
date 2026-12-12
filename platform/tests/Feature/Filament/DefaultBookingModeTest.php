@@ -11,6 +11,7 @@ use App\Filament\Practice\Resources\Services\Pages\CreateService;
 use App\Models\CrmSettings;
 use App\Models\Service;
 use Filament\Facades\Filament;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
@@ -70,7 +71,7 @@ final class DefaultBookingModeTest extends TestCase
         $this->actAs($practice);
         $settings = app(CrmSettingsRepository::class)->forOrganization($practice['organization']->id);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         $settings->forceFill(['default_booking_mode' => 'staff_only'])->save();
     }
 }

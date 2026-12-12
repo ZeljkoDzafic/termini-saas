@@ -163,12 +163,18 @@
                                 <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-red-200" role="alert">{{ $error }}</p>
                             @endif
 
+                            @if ($groupFull)
+                                <button type="button" wire:click="joinWaitlist" wire:loading.attr="disabled" class="nt-pill !min-h-12 !px-5 w-full justify-center">{{ __('service_ext.group_waitlist_join') }}</button>
+                            @endif
+
                             <button type="submit" wire:loading.attr="disabled" class="nt-cta nt-cta--lg w-full disabled:opacity-60">
                                 <span wire:loading.remove wire:target="submit">{{ __($patient && ! $services[$serviceId]['request'] ? 'ui.book_submit_confirm' : 'ui.book_submit_request') }}</span>
                                 <span wire:loading wire:target="submit">…</span>
                             </button>
                         </form>
                     </section>
+                @elseif ($waitlisted)
+                    <p class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-200" role="status">{{ __('service_ext.group_waitlist_done') }}</p>
                 @elseif ($error)
                     <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-red-200" role="alert">{{ $error }}</p>
                 @endif

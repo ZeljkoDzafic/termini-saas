@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $booking_link_id
  * @property string|null $client_package_id
  * @property string|null $service_variant_id
+ * @property string|null $series_id
+ * @property bool $series_exception
  * @property array<string, string>|null $utm
  * @property-read Location|null $location
  * @property-read PatientIdentity|null $patientIdentity
@@ -70,6 +72,8 @@ class Appointment extends Model
         'status',
         'source',
         'triage_summary',
+        'series_id',
+        'series_exception',
     ];
 
     protected function casts(): array
@@ -81,6 +85,7 @@ class Appointment extends Model
             'created_at' => 'immutable_datetime',
             'patient_confirmed_at' => 'immutable_datetime',
             'reschedule_count' => 'integer',
+            'series_exception' => 'boolean',
             'utm' => 'array',
         ];
     }

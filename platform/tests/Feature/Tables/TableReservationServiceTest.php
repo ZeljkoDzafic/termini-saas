@@ -13,9 +13,13 @@ use App\Domain\Tables\TableRuleException;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentResource;
+use App\Models\TableDwellRule;
 use App\Models\TableReservation;
+use App\Models\TableSetting;
+use App\Models\TableShift;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature\Tables\Support\TableFixtures;
 use Tests\TestCase;
 
@@ -51,7 +55,7 @@ final class TableReservationServiceTest extends TestCase
     {
         $r = $this->makeRestaurant(['max_party_size' => 4]);
         $this->makeTable($r, 'S1', 1, 4);
-        \App\Models\TableDwellRule::create(['organization_id' => $r['organization']->id, 'location_id' => $r['location']->id, 'party_min' => 3, 'party_max' => 4, 'duration_min' => 120]);
+        TableDwellRule::create(['organization_id' => $r['organization']->id, 'location_id' => $r['location']->id, 'party_min' => 3, 'party_max' => 4, 'duration_min' => 120]);
         $date = $this->futureDate();
 
         $slots = app(TableAvailability::class)->slots($r['location'], $date, 4);
@@ -118,7 +122,7 @@ final class TableReservationServiceTest extends TestCase
             $this->addToAssertionCount(1);
         }
 
-        \App\Models\TableSetting::query()->whereKey($r['location']->id)->update(['overbooking_enabled' => true, 'overbooking_percent' => 50]);
+        TableSetting::query()->whereKey($r['location']->id)->update(['overbooking_enabled' => true, 'overbooking_percent' => 50]);
         $over = $service->book($r['location'], $this->at($date, '18:00'), 2, $this->guest());
 
         $this->assertTrue($over->reservation->overbooked);
@@ -130,7 +134,7 @@ final class TableReservationServiceTest extends TestCase
         $r = $this->makeRestaurant();
         $this->makeTable($r, 'S1', 1, 4);
         $this->makeTable($r, 'S2', 1, 4);
-        \App\Models\TableShift::query()->where('location_id', $r['location']->id)->update(['max_covers' => 4]);
+        TableShift::query()->where('location_id', $r['location']->id)->update(['max_covers' => 4]);
         $date = $this->futureDate();
         $service = app(TableReservationService::class);
         $service->book($r['location'], $this->at($date, '18:00'), 4, $this->guest());
@@ -217,8 +221,8 @@ final class TableReservationServiceTest extends TestCase
         $service->book($r['location'], $this->at($this->futureDate(), '18:00'), 2, $this->guest(), 'online', 'tajna napomena');
         $logger = app(AuditLogger::class);
         $logger->flush();
-        $rows = \Illuminate\Support\Facades\DB::table('access_audit_logs')->where('action', 'like', 'table_reservation.%')->pluck('context')->implode(' ');
-        $this->assertStringContainsString('table_reservation', (string) \Illuminate\Support\Facades\DB::table('access_audit_logs')->where('action', 'like', 'table_reservation.%')->pluck('action')->implode(' '));
+        $rows = DB::table('access_audit_logs')->where('action', 'like', 'table_reservation.%')->pluck('context')->implode(' ');
+        $this->assertStringContainsString('table_reservation', (string) DB::table('access_audit_logs')->where('action', 'like', 'table_reservation.%')->pluck('action')->implode(' '));
         $this->assertStringNotContainsString('tajna napomena', $rows);
         $this->assertSame(1, Appointment::query()->where('source', 'table_walk_in')->count());
     }

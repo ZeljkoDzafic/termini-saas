@@ -23,4 +23,6 @@ return [
     'group_full' => 'Termin je popunjen.',
     'group_attendees' => 'Polaznici',
 
+    'group_waitlist_join' => 'Obavesti me kad se oslobodi mesto',
+    'group_waitlist_done' => 'Upisani ste na listu čekanja. Javićemo vam se čim se oslobodi mesto.',
 ];

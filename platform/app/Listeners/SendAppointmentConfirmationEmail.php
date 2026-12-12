@@ -34,7 +34,7 @@ final class SendAppointmentConfirmationEmail implements ShouldHandleEventsAfterC
 
     public function handle(AppointmentConfirmed $event): void
     {
-        if ($event->organizationId === null) {
+        if ($event->organizationId === null || $event->quiet) {
             return;
         }
 
