@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-// Spec 006 (ADR T-0002): rezervacija stolova za restorane. Konfiguracija lokacije: zone (sala, terasa, basta), stolovi, susjedni
+// Spec 006 (ADR T-0007): rezervacija stolova za restorane. Konfiguracija lokacije: zone (sala, terasa, basta), stolovi, susjedni
 // stolovi (spajanje), smjene po danu, trajanje boravka po velicini drustva i podesavanja lokacije. SVAKI sto je i red u `resources`
 // (resource_type = 'table'), pa dvostruku dodjelu stola brani postojeci `EXCLUDE USING gist` na `appointment_resources`.
 // Sve tabele su pod RLS-om biznisa (ENABLE + FORCE); javni tok ih cita u tenant kontekstu (RunsInTenant), a prekidac

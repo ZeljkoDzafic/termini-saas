@@ -33,6 +33,10 @@ final class TableDepositTest extends TestCase
         $r = $this->makeRestaurant(['deposit_enabled' => true, 'deposit_per_person' => '5.00', 'deposit_min_party' => 6]);
         $this->makeTable($r, 'Veliki', 6, 10);
 
+        if (! $gateway) {
+            config(['payments.gateways.monri.enabled' => false]);
+        }
+
         if ($gateway) {
             config([
                 'payments.default' => 'monri',
