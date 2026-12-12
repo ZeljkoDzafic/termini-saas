@@ -77,10 +77,10 @@ class DiningTable extends Model
     }
 
     /**
-     * @return BelongsTo<resource, $this>
+     * @return BelongsTo<\App\Models\Resource, $this>
      */
     public function resource(): BelongsTo
     {
-        return $this->belongsTo(Resource::class);
+        return $this->belongsTo(\App\Models\Resource::class);
     }
 }

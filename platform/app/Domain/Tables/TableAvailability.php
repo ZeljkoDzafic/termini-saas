@@ -11,6 +11,7 @@ use App\Models\TableAdjacency;
 use App\Models\TableShift;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -179,13 +180,9 @@ final class TableAvailability
 
     private function context(Location $location, string $date, ?string $excludeAppointmentId): ?TableContext
     {
-        try {
-            $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $location->timezone);
-        } catch (\Throwable) {
-            return null;
-        }
+        $day = Row::day($date, $location->timezone);
 
-        if ($day === false) {
+        if (! $day instanceof CarbonImmutable) {
             return null;
         }
 
@@ -233,12 +230,12 @@ final class TableAvailability
                 ->whereIn('ar.resource_id', array_keys($byResource))
                 ->where('ar.active', true)
                 ->whereRaw('ar.slot && tstzrange(?, ?)', [$from->toIso8601String(), $to->toIso8601String()])
-                ->when($excludeAppointmentId !== null, fn ($q) => $q->where('a.id', '!=', $excludeAppointmentId))
+                ->when($excludeAppointmentId !== null, fn (Builder $q) => $q->where('a.id', '!=', $excludeAppointmentId))
                 ->selectRaw('ar.resource_id as resource_id, lower(ar.slot) as s, upper(ar.slot) as e')
                 ->get();
 
             foreach ($rowsBusy as $r) {
-                $busy[$byResource[(string) $r->resource_id]][] = [CarbonImmutable::parse((string) $r->s)->utc(), CarbonImmutable::parse((string) $r->e)->utc()];
+                $busy[$byResource[Row::str($r->resource_id)]][] = [Row::time($r->s), Row::time($r->e)];
             }
 
             $blocks = DB::table('resource_blocks')
@@ -248,29 +245,29 @@ final class TableAvailability
                 ->get();
 
             foreach ($blocks as $r) {
-                $busy[$byResource[(string) $r->resource_id]][] = [CarbonImmutable::parse((string) $r->s)->utc(), CarbonImmutable::parse((string) $r->e)->utc()];
+                $busy[$byResource[Row::str($r->resource_id)]][] = [Row::time($r->s), Row::time($r->e)];
             }
         }
 
         $closures = DB::table('location_closures')
             ->where('blocks_booking', true)
-            ->where(fn ($q) => $q->whereNull('location_id')->orWhere('location_id', $location->id))
+            ->where(fn (Builder $q) => $q->whereNull('location_id')->orWhere('location_id', $location->id))
             ->whereRaw('period && tstzrange(?, ?)', [$from->toIso8601String(), $to->toIso8601String()])
             ->selectRaw('lower(period) as s, upper(period) as e')
             ->get()
-            ->map(fn (object $r): array => [CarbonImmutable::parse((string) $r->s)->utc(), $r->e === null ? CarbonImmutable::now()->addYears(50) : CarbonImmutable::parse((string) $r->e)->utc()])
-            ->all();
+            ->map(fn (\stdClass $r): array => [Row::time($r->s), $r->e === null ? CarbonImmutable::now()->addYears(50) : Row::time($r->e)])
+            ->values()->all();
 
         $reservations = DB::table('table_reservations as tr')
             ->join('appointments as a', 'a.id', '=', 'tr.appointment_id')
             ->where('tr.location_id', $location->id)
             ->whereIn('a.status', self::ACTIVE)
             ->whereRaw('a.slot && tstzrange(?, ?)', [$from->toIso8601String(), $to->toIso8601String()])
-            ->when($excludeAppointmentId !== null, fn ($q) => $q->where('a.id', '!=', $excludeAppointmentId))
+            ->when($excludeAppointmentId !== null, fn (Builder $q) => $q->where('a.id', '!=', $excludeAppointmentId))
             ->selectRaw('tr.party_size as party, tr.shift_id as shift_id, lower(a.slot) as s, upper(a.slot) as e')
             ->get()
-            ->map(fn (object $r): array => ['party' => (int) $r->party, 'shift' => $r->shift_id === null ? null : (string) $r->shift_id, 'start' => CarbonImmutable::parse((string) $r->s)->utc(), 'end' => CarbonImmutable::parse((string) $r->e)->utc()])
-            ->all();
+            ->map(fn (\stdClass $r): array => ['party' => Row::int($r->party), 'shift' => $r->shift_id === null ? null : Row::str($r->shift_id), 'start' => Row::time($r->s), 'end' => Row::time($r->e)])
+            ->values()->all();
 
         return new TableContext($day, $location->timezone, $settings, $shifts, $units, $adjacency, $busy, $closures, $reservations, array_sum(array_map(static fn (TableUnit $u): int => $u->max, $units)));
     }

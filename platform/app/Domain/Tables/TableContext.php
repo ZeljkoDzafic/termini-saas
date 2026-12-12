@@ -21,8 +21,8 @@ final readonly class TableContext
      * @param  list<TableUnit>  $tables
      * @param  array<string, list<string>>  $adjacency
      * @param  array<string, list<array{0: CarbonImmutable, 1: CarbonImmutable}>>  $busy
-     * @param  list<array{0: CarbonImmutable, 1: CarbonImmutable}>  $closures
-     * @param  list<array{party: int, shift: string|null, start: CarbonImmutable, end: CarbonImmutable}>  $reservations
+     * @param  array<int, array{0: CarbonImmutable, 1: CarbonImmutable}>  $closures
+     * @param  array<int, array{party: int, shift: string|null, start: CarbonImmutable, end: CarbonImmutable}>  $reservations
      */
     public function __construct(
         public CarbonImmutable $day,

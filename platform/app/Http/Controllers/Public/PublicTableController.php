@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Domain\Crm\OnlineBookingBlockedException;
 use App\Domain\Tables\GuestContact;
+use App\Domain\Tables\Row;
 use App\Domain\Tables\TableAvailability;
 use App\Domain\Tables\TableConfig;
 use App\Domain\Tables\TableNotAvailableException;
@@ -42,6 +43,7 @@ final class PublicTableController
             return $this->notFound();
         }
 
+        /** @var array<string, mixed> $data */
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'party_size' => ['required', 'integer', 'min:1', 'max:100'],
@@ -53,14 +55,14 @@ final class PublicTableController
                 'starts_at' => $s->start->toIso8601String(),
                 'ends_at' => $s->end->toIso8601String(),
                 'label' => $s->start->setTimezone($location->timezone)->format('H:i'),
-            ], $this->availability->slots($location, (string) $data['date'], (int) $data['party_size']));
+            ], $this->availability->slots($location, Row::str($data['date']), Row::int($data['party_size'])));
 
             return [
                 'date' => $data['date'],
-                'party_size' => (int) $data['party_size'],
+                'party_size' => Row::int($data['party_size']),
                 'max_party_size' => $settings->max_party_size,
                 'slots' => $slots,
-                'waitlist_available' => $slots === [] && $settings->waitlist_enabled && (int) $data['party_size'] <= $settings->max_party_size,
+                'waitlist_available' => $slots === [] && $settings->waitlist_enabled && Row::int($data['party_size']) <= $settings->max_party_size,
             ];
         });
 
@@ -75,6 +77,7 @@ final class PublicTableController
             return $this->notFound();
         }
 
+        /** @var array<string, mixed> $data */
         $data = $request->validate([
             'starts_at' => ['required', 'date'],
             'party_size' => ['required', 'integer', 'min:1', 'max:100'],
@@ -89,12 +92,12 @@ final class PublicTableController
         try {
             $booking = RunsInTenant::run($location->organization_id, fn () => $this->reservations->book(
                 $location,
-                CarbonImmutable::parse((string) $data['starts_at'])->utc(),
-                (int) $data['party_size'],
-                new GuestContact((string) $data['name'], (string) $data['phone'], isset($data['email']) ? (string) $data['email'] : null, (string) ($data['language'] ?? 'sr')),
+                CarbonImmutable::parse(Row::str($data['starts_at']))->utc(),
+                Row::int($data['party_size']),
+                new GuestContact(Row::str($data['name']), Row::str($data['phone']), isset($data['email']) ? Row::str($data['email']) : null, Row::str($data['language'] ?? 'sr')),
                 'online',
-                isset($data['notes']) ? (string) $data['notes'] : null,
-                isset($data['occasion']) ? (string) $data['occasion'] : null,
+                isset($data['notes']) ? Row::str($data['notes']) : null,
+                isset($data['occasion']) ? Row::str($data['occasion']) : null,
             ));
         } catch (TableNotAvailableException) {
             return response()->json(['message' => __('tables.public.slot_taken'), 'code' => 'slot_unavailable'], 409);
@@ -110,7 +113,7 @@ final class PublicTableController
             'status' => $booking->awaitsDeposit() ? AppointmentStatus::Held->value : $appointment->status->value,
             'starts_at' => $booking->slot->start->toIso8601String(),
             'ends_at' => $booking->slot->end->toIso8601String(),
-            'party_size' => (int) $data['party_size'],
+            'party_size' => Row::int($data['party_size']),
             'deposit_required' => $booking->awaitsDeposit(),
             'deposit_url' => $booking->deposit !== null ? DepositPaymentController::linkFor($appointment, $booking->deposit) : null,
             'manage_url' => TableReservationLinks::manageUrl($appointment),
@@ -125,6 +128,7 @@ final class PublicTableController
             return $this->notFound();
         }
 
+        /** @var array<string, mixed> $data */
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'party_size' => ['required', 'integer', 'min:1', 'max:100'],
@@ -139,11 +143,11 @@ final class PublicTableController
         try {
             RunsInTenant::run($location->organization_id, fn () => $this->waitlist->join(
                 $location,
-                new GuestContact((string) $data['name'], (string) $data['phone'], isset($data['email']) ? (string) $data['email'] : null, (string) ($data['language'] ?? 'sr')),
-                (string) $data['date'],
-                (int) $data['party_size'],
-                (string) $data['from_time'],
-                (string) $data['to_time'],
+                new GuestContact(Row::str($data['name']), Row::str($data['phone']), isset($data['email']) ? Row::str($data['email']) : null, Row::str($data['language'] ?? 'sr')),
+                Row::str($data['date']),
+                Row::int($data['party_size']),
+                Row::str($data['from_time']),
+                Row::str($data['to_time']),
             ));
         } catch (TableRuleException $e) {
             return response()->json(['message' => __('tables.public.waitlist_off'), 'code' => $e->reason], 422);

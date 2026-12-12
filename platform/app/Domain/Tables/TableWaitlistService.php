@@ -32,9 +32,9 @@ final class TableWaitlistService
     public function join(Location $location, GuestContact $guest, string $date, int $party, string $from, string $to): TableWaitlistEntry
     {
         $settings = TableConfig::settings($location);
-        $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $location->timezone);
+        $day = Row::day($date, $location->timezone);
 
-        if (! $location->table_booking_enabled || ! $settings->waitlist_enabled || $day === false
+        if (! $location->table_booking_enabled || ! $settings->waitlist_enabled || ! $day instanceof CarbonImmutable
             || $party < 1 || $party > $settings->max_party_size
             || $day->endOfDay()->isPast() || $day->greaterThan(CarbonImmutable::now()->addDays($settings->max_advance_days))
             || preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $from) !== 1 || preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $to) !== 1 || $from > $to) {

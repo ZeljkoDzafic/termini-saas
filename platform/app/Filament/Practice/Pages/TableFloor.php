@@ -6,6 +6,7 @@ namespace App\Filament\Practice\Pages;
 
 use App\Domain\Scheduling\InvalidAppointmentTransitionException;
 use App\Domain\Tables\GuestContact;
+use App\Domain\Tables\Row;
 use App\Domain\Tables\TableAvailability;
 use App\Domain\Tables\TableConfig;
 use App\Domain\Tables\TableFloorBoard;
@@ -33,6 +34,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Url;
 use UnitEnum;
@@ -96,7 +98,7 @@ class TableFloor extends Page
         $location = $this->ownLocation();
 
         if ($this->date === null || preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->date) !== 1) {
-            $this->date = CarbonImmutable::now($location->timezone ?? config('app.timezone'))->toDateString();
+            $this->date = CarbonImmutable::now($location->timezone ?? Config::string('app.timezone'))->toDateString();
         }
     }
 
@@ -155,7 +157,7 @@ class TableFloor extends Page
                     ->options(fn (): array => DiningTable::query()->where('location_id', $this->location)->where('active', true)->orderBy('label')->get()->mapWithKeys(fn (DiningTable $t): array => [$t->id => $t->label.' ('.$t->capacity_min.'-'.$t->capacity_max.')'])->all()),
             ])
             ->action(function (array $data, array $arguments): void {
-                $appointment = Appointment::query()->whereKey((string) ($arguments['appointment'] ?? ''))->whereHas('tableReservation')->firstOrFail();
+                $appointment = Appointment::query()->whereKey(Row::str($arguments['appointment'] ?? ''))->whereHas('tableReservation')->firstOrFail();
                 Gate::authorize('update', $appointment);
                 $ids = array_values(array_filter(is_array($data['tables'] ?? null) ? $data['tables'] : [], 'is_string'));
 
@@ -178,7 +180,7 @@ class TableFloor extends Page
                 ->schema([
                     DatePicker::make('day')->label(PracticeLang::t('tables.manage.date'))->default(fn (): ?string => $this->date)->required()->live(),
                     TextInput::make('party')->label(PracticeLang::t('tables.floor.party'))->numeric()->integer()->minValue(1)->maxValue(100)->default(2)->required()->live(),
-                    Select::make('slot')->label(PracticeLang::t('tables.floor.time'))->required()->options(fn (Get $get): array => $this->staffSlots((string) $get('day'), (int) $get('party'))),
+                    Select::make('slot')->label(PracticeLang::t('tables.floor.time'))->required()->options(fn (Get $get): array => $this->staffSlots(Row::str($get('day')), Row::int($get('party')))),
                     TextInput::make('name')->label(PracticeLang::t('tables.public.name'))->required()->maxLength(120),
                     TextInput::make('phone')->label(PracticeLang::t('tables.public.phone'))->tel()->maxLength(30),
                     TextInput::make('email')->label(PracticeLang::t('tables.public.email'))->email()->maxLength(160),
@@ -196,9 +198,9 @@ class TableFloor extends Page
                     try {
                         app(TableReservationService::class)->book(
                             $location,
-                            CarbonImmutable::parse((string) $data['slot'])->utc(),
-                            (int) $data['party'],
-                            new GuestContact((string) $data['name'], (string) ($data['phone'] ?? ''), ($data['email'] ?? null) !== '' ? ($data['email'] ?? null) : null, app()->getLocale()),
+                            CarbonImmutable::parse(Row::str($data['slot']))->utc(),
+                            Row::int($data['party']),
+                            new GuestContact(Row::str($data['name']), Row::str($data['phone'] ?? ''), Row::str($data['email'] ?? '') !== '' ? Row::str($data['email']) : null, app()->getLocale()),
                             'staff',
                             is_string($data['notes'] ?? null) ? $data['notes'] : null,
                             is_string($data['occasion'] ?? null) ? $data['occasion'] : null,
@@ -231,7 +233,7 @@ class TableFloor extends Page
                     $name = is_string($data['name'] ?? null) ? trim($data['name']) : '';
 
                     try {
-                        app(TableReservationService::class)->walkIn($location, (int) $data['party'], $name !== '' ? new GuestContact($name, '') : null, $picked !== [] ? $picked : null);
+                        app(TableReservationService::class)->walkIn($location, Row::int($data['party']), $name !== '' ? new GuestContact($name, '') : null, $picked !== [] ? $picked : null);
                         Notification::make()->title(PracticeLang::t('tables.floor.seated'))->success()->send();
                     } catch (TableNotAvailableException|TableRuleException) {
                         Notification::make()->title(PracticeLang::t('tables.floor.no_table'))->danger()->send();

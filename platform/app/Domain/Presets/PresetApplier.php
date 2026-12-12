@@ -440,13 +440,14 @@ final class PresetApplier
                 continue;
             }
 
-            foreach (is_array($s['days'] ?? null) ? $s['days'] : [] as $day) {
-                $code = 'shift_'.PresetArr::str($s, 'code').'_'.(int) $day;
+            foreach (is_array($s['days'] ?? null) ? $s['days'] : [] as $dayRaw) {
+                $day = is_numeric($dayRaw) ? $dayRaw : 0;
+                $code = 'shift_'.PresetArr::str($s, 'code').'_'.$day;
                 $name = PresetArr::str($s, 'name');
                 $items[] = TableShift::query()->where('preset_key', $key.':'.$code)->exists()
-                    ? new PresetPlanItem($section, $code, $name.' ('.(int) $day.')', PresetPlanItem::EXISTS)
-                    : new PresetPlanItem($section, $code, $name.' ('.(int) $day.')', PresetPlanItem::CREATE, null, null, [
-                        'kind' => 'shift', 'location_id' => $location->id, 'weekday' => (int) $day, 'name' => $name,
+                    ? new PresetPlanItem($section, $code, $name.' ('.$day.')', PresetPlanItem::EXISTS)
+                    : new PresetPlanItem($section, $code, $name.' ('.$day.')', PresetPlanItem::CREATE, null, null, [
+                        'kind' => 'shift', 'location_id' => $location->id, 'weekday' => $day, 'name' => $name,
                         'starts' => PresetArr::str($s, 'starts'), 'last' => PresetArr::str($s, 'last'), 'ends' => PresetArr::str($s, 'ends'),
                     ]);
             }
@@ -734,7 +735,7 @@ final class PresetApplier
             case 'dwell':
                 foreach (is_array($p['rules'] ?? null) ? $p['rules'] : [] as $rule) {
                     $rule = is_array($rule) ? array_values($rule) : [];
-                    TableDwellRule::create(['organization_id' => $org, 'location_id' => $locationId, 'party_min' => (int) ($rule[0] ?? 1), 'party_max' => (int) ($rule[1] ?? 1), 'duration_min' => (int) ($rule[2] ?? 90)]);
+                    TableDwellRule::create(['organization_id' => $org, 'location_id' => $locationId, 'party_min' => is_numeric($rule[0] ?? null) ? (int) $rule[0] : 1, 'party_max' => is_numeric($rule[1] ?? null) ? (int) $rule[1] : 1, 'duration_min' => is_numeric($rule[2] ?? null) ? (int) $rule[2] : 90]);
                 }
 
                 break;

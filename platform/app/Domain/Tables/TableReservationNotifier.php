@@ -46,7 +46,8 @@ final class TableReservationNotifier
             return false;
         }
 
-        $local = CarbonImmutable::instance($start)->setTimezone($location->timezone)->locale($reservation->language);
+        $local = CarbonImmutable::instance($start)->setTimezone($location->timezone);
+        $local = $local->locale($reservation->language) instanceof CarbonImmutable ? $local->locale($reservation->language) : $local;
 
         Mail::to($email)->locale($reservation->language)->send(new TableReservationMail(
             kind: $kind,
@@ -74,7 +75,8 @@ final class TableReservationNotifier
             return false;
         }
 
-        $day = CarbonImmutable::parse($entry->desired_date->toDateString(), $location->timezone)->locale($entry->language);
+        $day = CarbonImmutable::parse(Row::str($entry->desired_date), $location->timezone);
+        $day = $day->locale($entry->language) instanceof CarbonImmutable ? $day->locale($entry->language) : $day;
         $url = TableReservationLinks::bookUrl($location);
 
         Mail::to($email)->locale($entry->language)->send(new TableReservationMail(
@@ -83,7 +85,7 @@ final class TableReservationNotifier
             address: implode(', ', array_filter([$location->street, $location->city])),
             time: $day->translatedFormat('l, d.m.Y.'),
             party: $entry->party_size,
-            manageUrl: $url !== null ? $url.'?'.http_build_query(['datum' => $entry->desired_date->toDateString(), 'osoba' => $entry->party_size]) : null,
+            manageUrl: $url !== null ? $url.'?'.http_build_query(['datum' => substr(Row::str($entry->desired_date), 0, 10), 'osoba' => $entry->party_size]) : null,
             locale: $entry->language,
         ));
 

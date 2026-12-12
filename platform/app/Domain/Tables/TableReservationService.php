@@ -366,7 +366,7 @@ final class TableReservationService
 
         $end = $start->addMinutes(TableConfig::dwellMinutes($location, $settings, $party));
 
-        return new TableSlot($start, $end, $end->addMinutes($settings->buffer_min), null, array_values($tables->sortBy('id')->pluck('id')->all()));
+        return new TableSlot($start, $end, $end->addMinutes($settings->buffer_min), null, array_values(array_map(Row::str(...), $tables->sortBy('id')->pluck('id')->all())));
     }
 
     private function persist(
@@ -382,7 +382,7 @@ final class TableReservationService
         ?DepositRequirement $requirement,
     ): TableBooking {
         $status = match (true) {
-            $requirement instanceof DepositRequirement && $identity instanceof PatientIdentity => AppointmentStatus::Held,
+            $requirement instanceof DepositRequirement => AppointmentStatus::Held,
             $channel === 'online' && ! $autoConfirm => AppointmentStatus::Requested,
             default => AppointmentStatus::Confirmed,
         };
@@ -416,8 +416,8 @@ final class TableReservationService
 
         $deposit = null;
 
-        if ($status === AppointmentStatus::Held && $requirement instanceof DepositRequirement && $identity instanceof PatientIdentity) {
-            $deposit = $this->deposits->holdExisting($appointment, $identity, $requirement);
+        if ($status === AppointmentStatus::Held) {
+            $deposit = $this->deposits->holdExisting($appointment, $identity ?? throw new TableRuleException(TableRuleException::INVALID_STATE), $requirement);
         }
 
         $this->record($appointment, 'table_reservation.created', [
@@ -462,8 +462,9 @@ final class TableReservationService
             return null;
         }
 
-        /** @var numeric-string $amount */
-        $amount = bcmul((string) $settings->deposit_per_person, (string) $party, 2);
+        /** @var numeric-string $perPerson */
+        $perPerson = Row::str($settings->deposit_per_person);
+        $amount = bcmul($perPerson, (string) $party, 2);
 
         return $this->deposits->requirementForAmount($location, $amount);
     }

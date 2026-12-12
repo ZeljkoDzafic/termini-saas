@@ -25,8 +25,8 @@ final class TableReport
      */
     public function build(Location $location, string $fromDate, string $toDate): array
     {
-        $from = CarbonImmutable::createFromFormat('!Y-m-d', $fromDate, $location->timezone) ?: CarbonImmutable::now($location->timezone)->startOfDay();
-        $to = CarbonImmutable::createFromFormat('!Y-m-d', $toDate, $location->timezone) ?: $from;
+        $from = Row::day($fromDate, $location->timezone) ?? CarbonImmutable::now($location->timezone)->startOfDay();
+        $to = Row::day($toDate, $location->timezone) ?? $from;
 
         if ($to->lessThan($from)) {
             $to = $from;
@@ -53,15 +53,15 @@ final class TableReport
         }
 
         foreach ($rows as $row) {
-            $key = CarbonImmutable::parse((string) $row->s)->setTimezone($location->timezone)->toDateString();
+            $key = Row::time($row->s)->setTimezone($location->timezone)->toDateString();
 
             if (! isset($days[$key])) {
                 continue;
             }
 
-            $status = (string) $row->status;
-            $party = (int) $row->party;
-            $walkIn = (string) $row->channel === 'walk_in';
+            $status = Row::str($row->status);
+            $party = Row::int($row->party);
+            $walkIn = Row::str($row->channel) === 'walk_in';
 
             if ($status === AppointmentStatus::Cancelled->value) {
                 $days[$key]['cancelled']++;

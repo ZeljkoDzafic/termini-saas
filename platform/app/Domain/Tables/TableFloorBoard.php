@@ -14,6 +14,8 @@ use App\Models\PatientIdentity;
 use App\Models\TableReservation;
 use App\Models\TableShift;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -39,24 +41,26 @@ final class TableFloorBoard
     {
         [$from, $to] = $this->window($location, $date, $shiftId);
         $tables = DiningTable::query()->where('location_id', $location->id)->orderBy('position')->orderBy('label')->get();
+        /** @var array<string, string> $byResource */
         $byResource = $tables->pluck('id', 'resource_id')->all();
 
+        /** @var Collection<int, \stdClass> $rows */
         $rows = $byResource === [] ? collect() : DB::table('appointment_resources as ar')
             ->join('appointments as a', 'a.id', '=', 'ar.appointment_id')
             ->join('table_reservations as tr', 'tr.appointment_id', '=', 'a.id')
             ->whereIn('ar.resource_id', array_keys($byResource))
-            ->where(fn ($q) => $q->where('ar.active', true)->orWhere('a.status', AppointmentStatus::Completed->value))
+            ->where(fn (Builder $q) => $q->where('ar.active', true)->orWhere('a.status', AppointmentStatus::Completed->value))
             ->whereIn('a.status', [AppointmentStatus::Requested->value, AppointmentStatus::Held->value, AppointmentStatus::Confirmed->value, AppointmentStatus::CheckedIn->value, AppointmentStatus::InProgress->value, AppointmentStatus::Completed->value])
             ->whereRaw('lower(a.slot) >= ? AND lower(a.slot) < ?', [$from->toIso8601String(), $to->toIso8601String()])
             ->selectRaw('ar.resource_id as resource_id, a.id as appointment_id, a.status as status, a.patient_identity_id as patient, lower(a.slot) as s, tr.party_size as party')
             ->orderByRaw('lower(a.slot)')
             ->get();
 
-        $names = $this->names($rows->pluck('patient')->filter()->unique()->values()->all());
+        $names = $this->names(array_values(array_map(Row::str(...), $rows->pluck('patient')->filter()->unique()->values()->all())));
         $perTable = [];
 
         foreach ($rows as $row) {
-            $perTable[$byResource[(string) $row->resource_id]][] = $this->bookingRow($row, $location, $names);
+            $perTable[$byResource[Row::str($row->resource_id)]][] = $this->bookingRow($row, $location, $names);
         }
 
         $areas = [];
@@ -101,7 +105,7 @@ final class TableFloorBoard
             ->orderByRaw('lower(slot)')
             ->get();
 
-        $names = $this->names($appointments->pluck('patient_identity_id')->filter()->unique()->values()->all());
+        $names = $this->names(array_values(array_map(Row::str(...), $appointments->pluck('patient_identity_id')->filter()->unique()->values()->all())));
         $out = [];
 
         foreach ($appointments as $a) {
@@ -120,7 +124,7 @@ final class TableFloorBoard
                 'party' => $reservation->party_size,
                 'name' => $a->patient_identity_id !== null ? ($names[$a->patient_identity_id] ?? '') : '',
                 'status' => $a->status->value,
-                'tables' => implode(', ', $labels),
+                'tables' => implode(', ', array_map(Row::str(...), $labels)),
                 'occasion' => $reservation->occasion,
                 'notes' => EncryptedBinary::decrypt($reservation->notes_enc),
                 'channel' => $reservation->channel,
@@ -138,9 +142,9 @@ final class TableFloorBoard
      */
     public function shiftCapacity(Location $location, string $date): array
     {
-        $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $location->timezone);
+        $day = Row::day($date, $location->timezone);
 
-        if ($day === false) {
+        if (! $day instanceof CarbonImmutable) {
             return [];
         }
 
@@ -157,14 +161,14 @@ final class TableFloorBoard
                 ->whereRaw('lower(a.slot) >= ? AND lower(a.slot) <= ?', [$from->toIso8601String(), $to->toIso8601String()])
                 ->selectRaw('COUNT(*) as n, COALESCE(SUM(tr.party_size), 0) as covers')
                 ->first();
-            $covers = (int) ($row->covers ?? 0);
+            $covers = Row::int($row->covers ?? 0);
 
             $out[] = [
                 'id' => $shift->id,
                 'name' => $shift->name,
                 'starts_at' => substr($shift->starts_at, 0, 5),
                 'ends_at' => substr($shift->ends_at, 0, 5),
-                'reservations' => (int) ($row->n ?? 0),
+                'reservations' => Row::int($row->n ?? 0),
                 'covers' => $covers,
                 'max_covers' => $shift->max_covers,
                 'seats' => $seats,
@@ -196,7 +200,7 @@ final class TableFloorBoard
      */
     private function window(Location $location, string $date, ?string $shiftId): array
     {
-        $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $location->timezone) ?: CarbonImmutable::now($location->timezone)->startOfDay();
+        $day = Row::day($date, $location->timezone) ?? CarbonImmutable::now($location->timezone)->startOfDay();
         $shift = $shiftId !== null ? TableShift::query()->where('location_id', $location->id)->find($shiftId) : null;
 
         if ($shift instanceof TableShift) {
@@ -229,14 +233,14 @@ final class TableFloorBoard
      * @param  array<string, string>  $names
      * @return array{appointment_id: string, time: string, party: int, name: string, status: string}
      */
-    private function bookingRow(object $row, Location $location, array $names): array
+    private function bookingRow(\stdClass $row, Location $location, array $names): array
     {
         return [
-            'appointment_id' => (string) $row->appointment_id,
-            'time' => CarbonImmutable::parse((string) $row->s)->setTimezone($location->timezone)->format('H:i'),
-            'party' => (int) $row->party,
-            'name' => $row->patient !== null ? ($names[(string) $row->patient] ?? '') : '',
-            'status' => (string) $row->status,
+            'appointment_id' => Row::str($row->appointment_id),
+            'time' => Row::time($row->s)->setTimezone($location->timezone)->format('H:i'),
+            'party' => Row::int($row->party),
+            'name' => $row->patient !== null ? ($names[Row::str($row->patient)] ?? '') : '',
+            'status' => Row::str($row->status),
         ];
     }
 
@@ -252,12 +256,12 @@ final class TableFloorBoard
             ->where('tr.location_id', $location->id)
             ->whereIn('a.status', [AppointmentStatus::Requested->value, AppointmentStatus::Held->value, AppointmentStatus::Confirmed->value, AppointmentStatus::CheckedIn->value])
             ->whereRaw('lower(a.slot) >= ? AND lower(a.slot) < ?', [$from->toIso8601String(), $to->toIso8601String()])
-            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('appointment_resources as ar')->whereColumn('ar.appointment_id', 'a.id')->where('ar.active', true))
+            ->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from('appointment_resources as ar')->whereColumn('ar.appointment_id', 'a.id')->where('ar.active', true))
             ->selectRaw('a.id as appointment_id, a.status as status, a.patient_identity_id as patient, lower(a.slot) as s, tr.party_size as party')
             ->orderByRaw('lower(a.slot)')
             ->get();
-        $names = $this->names($rows->pluck('patient')->filter()->unique()->values()->all());
+        $names = $this->names(array_values(array_map(Row::str(...), $rows->pluck('patient')->filter()->unique()->values()->all())));
 
-        return $rows->map(fn (object $r): array => $this->bookingRow($r, $location, $names))->all();
+        return array_values($rows->map(fn (\stdClass $r): array => $this->bookingRow($r, $location, $names))->all());
     }
 }

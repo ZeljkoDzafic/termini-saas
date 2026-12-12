@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class RunsInTenant
 {
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
     public static function run(string $organizationId, Closure $callback): mixed
     {
         return DB::transaction(static function () use ($organizationId, $callback): mixed {
