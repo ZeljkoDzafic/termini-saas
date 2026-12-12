@@ -70,16 +70,22 @@ final readonly class SlotDiscoveryService
         CarbonImmutable $to,
     ): array {
         /** @var list<Slot> $slots */
-        $slots = $this->tenantContext->runFor(
-            $location->organization_id,
-            fn (): array => $this->availabilityEngine->findSlots(
-                $service,
-                $location,
-                $from,
-                $to,
-                includeEmergencyReserved: false,
-            ),
-        );
+        // Transakcija sa RLS parametrom: motor cita tabele pod RLS-om (engagement_schedules, resources, provider_absences...),
+        // a javni pozivalac je anoniman (bez tenant varijable u bazi).
+        $slots = DB::transaction(function () use ($location, $service, $from, $to): array {
+            $this->tenantVariable->set($location->organization_id);
+
+            return $this->tenantContext->runFor(
+                $location->organization_id,
+                fn (): array => $this->availabilityEngine->findSlots(
+                    $service,
+                    $location,
+                    $from,
+                    $to,
+                    includeEmergencyReserved: false,
+                ),
+            );
+        });
 
         $public = [];
         [$earliest, $latest] = self::bookingWindow($location, null, $service);
