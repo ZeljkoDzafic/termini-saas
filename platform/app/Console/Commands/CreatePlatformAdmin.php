@@ -52,7 +52,8 @@ final class CreatePlatformAdmin extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('Lozinka (najmanje '.self::MIN_PASSWORD_LENGTH.' znakova)');
+        $password = $this->secret('Lozinka (najmanje '.self::MIN_PASSWORD_LENGTH.' znakova)');
+        $password = is_string($password) ? $password : '';
 
         if (mb_strlen($password) < self::MIN_PASSWORD_LENGTH) {
             $this->error('Lozinka je prekratka.');
@@ -60,7 +61,9 @@ final class CreatePlatformAdmin extends Command
             return self::FAILURE;
         }
 
-        if (! hash_equals($password, (string) $this->secret('Ponovi lozinku'))) {
+        $repeat = $this->secret('Ponovi lozinku');
+
+        if (! is_string($repeat) || ! hash_equals($password, $repeat)) {
             $this->error('Lozinke se ne podudaraju.');
 
             return self::FAILURE;
