@@ -52,10 +52,11 @@ final class EntitlementService
     public function state(string $organizationId, ?CarbonImmutable $now = null): EntitlementState
     {
         $now ??= CarbonImmutable::now();
-        $subscription = Subscription::withoutTenantScope()
+        // `subscriptions` je pod RLS-om: citanje ide u kontekstu TE organizacije (poziva se i iz javnih tokova i panela drugog biznisa).
+        $subscription = RunsInTenant::run($organizationId, static fn (): ?Subscription => Subscription::withoutTenantScope()
             ->where('organization_id', $organizationId)
             ->orderByDesc('created_at')
-            ->first();
+            ->first());
 
         if (! $subscription instanceof Subscription) {
             return new EntitlementState($this->catalog->unsubscribed(), 'none', null, null, null);

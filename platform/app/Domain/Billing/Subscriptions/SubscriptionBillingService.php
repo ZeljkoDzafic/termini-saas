@@ -11,6 +11,7 @@ use App\Models\Organization;
 use App\Models\Subscription;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -53,6 +54,12 @@ final class SubscriptionBillingService
      * @return string ishod: applied | duplicate | ignored
      */
     public function handle(SubscriptionEvent $event): string
+    {
+        // Webhook nema kontekst biznisa (referenca pretplate nema organization_id), a `subscriptions` je pod RLS-om: obrada ide kao platforma.
+        return CrossTenantAccess::asPlatformAdmin(fn (): string => $this->process($event));
+    }
+
+    private function process(SubscriptionEvent $event): string
     {
         return DB::transaction(function () use ($event): string {
             // ON CONFLICT DO NOTHING (ne hvatanje izuzetka): kvar unique indeksa bi inace prekinuo transakciju.

@@ -79,11 +79,11 @@ final class AccountAnonymizer
                 throw new AccountDeletionBlockedException(AccountDeletionBlockedException::UPCOMING, $count);
             }
 
-            $paid = DB::table('subscriptions')
+            $paid = $this->inOrganizationInt($organizationId, fn (): int => DB::table('subscriptions')
                 ->where('organization_id', $organizationId)
                 ->where('status', 'active')
                 ->whereNotNull('provider_reference')
-                ->exists();
+                ->count()) > 0;
 
             if ($paid) {
                 throw new AccountDeletionBlockedException(AccountDeletionBlockedException::SUBSCRIPTION);

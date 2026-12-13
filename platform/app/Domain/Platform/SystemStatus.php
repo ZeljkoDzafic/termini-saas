@@ -6,6 +6,7 @@ namespace App\Domain\Platform;
 
 use App\Domain\Billing\Plans\Plan;
 use App\Domain\Billing\Plans\PlanCatalog;
+use App\Support\Tenancy\CrossTenantAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -183,7 +184,8 @@ final class SystemStatus
         $mrr = 0;
         $catalog = app(PlanCatalog::class);
 
-        foreach (DB::table('subscriptions')->selectRaw('plan_code, status, count(*) as c')->groupBy('plan_code', 'status')->get() as $row) {
+        // `subscriptions` je pod RLS-om: zbirni pregled za platform panel cita se kao platforma.
+        foreach (CrossTenantAccess::asPlatformAdmin(static fn () => DB::table('subscriptions')->selectRaw('plan_code, status, count(*) as c')->groupBy('plan_code', 'status')->get()) as $row) {
             $plan = self::str($row->plan_code);
             $subs[$plan][self::str($row->status)] = self::int($row->c);
 

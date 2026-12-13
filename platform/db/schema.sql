@@ -2487,3 +2487,21 @@ CREATE POLICY public_published_read ON public_profiles FOR SELECT
   USING (published = true);
 CREATE POLICY cross_practice_shared_read ON provider_absences FOR SELECT
   USING (cross_practice_shared = true OR organization_id IS NULL);
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscriptions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON subscriptions
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON subscriptions
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE sponsored_campaigns ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sponsored_campaigns FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON sponsored_campaigns
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON sponsored_campaigns
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+CREATE POLICY public_active_read ON sponsored_campaigns FOR SELECT
+  USING (active = true AND period @> now());

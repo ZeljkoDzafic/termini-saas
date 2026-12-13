@@ -93,7 +93,9 @@ final class DeployCheck extends Command
         'service_phases',
         'service_variants',
         'services',
+        'sponsored_campaigns',
         'staff_invitations',
+        'subscriptions',
         'table_adjacencies',
         'table_dwell_rules',
         'table_guest_keys',
@@ -123,8 +125,6 @@ final class DeployCheck extends Command
         'payments',
         'practice_relationships',
         'provider_engagements',
-        'sponsored_campaigns',
-        'subscriptions',
     ];
 
     private int $failures = 0;
