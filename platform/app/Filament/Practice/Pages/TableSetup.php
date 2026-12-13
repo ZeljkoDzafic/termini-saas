@@ -120,7 +120,7 @@ class TableSetup extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         $areas = fn (): array => DiningArea::query()->where('location_id', $this->locationId)->orderBy('position')->orderBy('name')->pluck('name', 'id')->all();
-        $tables = fn (): array => DiningTable::query()->where('location_id', $this->locationId)->orderBy('label')->pluck('label', 'id')->all();
+        $tables = fn (): array => DiningTable::query()->where('location_id', $this->locationId)->naturalLabelOrder()->pluck('label', 'id')->all();
         $weekdays = [1 => 'monday', 2 => 'tuesday', 3 => 'wednesday', 4 => 'thursday', 5 => 'friday', 6 => 'saturday', 7 => 'sunday'];
 
         return $schema->statePath('data')->components([
@@ -224,7 +224,7 @@ class TableSetup extends Page implements HasForms
 
         $out = [];
 
-        foreach (DiningTable::query()->where('location_id', $this->locationId)->where('active', true)->orderBy('position')->orderBy('label')->get() as $t) {
+        foreach (DiningTable::query()->where('location_id', $this->locationId)->where('active', true)->orderBy('position')->naturalLabelOrder()->get() as $t) {
             $out[] = ['id' => $t->id, 'label' => $t->label, 'area' => is_string($areas[$t->area_id] ?? null) ? $areas[$t->area_id] : '', 'capacity' => $t->capacity_max, 'x' => $t->grid_x, 'y' => $t->grid_y];
         }
 

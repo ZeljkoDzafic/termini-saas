@@ -46,7 +46,7 @@ final class TableSetupService
             'enabled' => $location->table_booking_enabled,
             ...$settings->only(self::SETTING_KEYS),
             'areas' => DiningArea::query()->where('location_id', $location->id)->orderBy('position')->orderBy('name')->get()->map(fn (DiningArea $a): array => ['id' => $a->id, 'name' => $a->name, 'position' => $a->position, 'active' => $a->active])->all(),
-            'tables' => DiningTable::query()->where('location_id', $location->id)->orderBy('position')->orderBy('label')->get()->map(fn (DiningTable $t): array => [
+            'tables' => DiningTable::query()->where('location_id', $location->id)->orderBy('position')->naturalLabelOrder()->get()->map(fn (DiningTable $t): array => [
                 'id' => $t->id, 'label' => $t->label, 'area_id' => $t->area_id, 'capacity_min' => $t->capacity_min, 'capacity_max' => $t->capacity_max,
                 'combinable' => $t->combinable, 'active' => $t->active, 'position' => $t->position, 'grid_x' => $t->grid_x, 'grid_y' => $t->grid_y, 'adjacent' => array_values(array_unique($pairs[$t->id] ?? [])),
             ])->all(),

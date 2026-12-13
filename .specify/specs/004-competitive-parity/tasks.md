@@ -12,7 +12,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano. Vlasnik: K = ko
 - [x] X05 (odlučeno 2026-12-10: 25/49/89 KM) Cjenovna odluka; usklađeno `config/pricing.php`, `config/plans.php`, javnu stranicu, lang (7 jezika), testove, `PLAN-DO-PRODUKCIJE.md` | 0,5 | Č, zatim K | isti iznosi svuda
 - [x] X06 RLS za `waitlist_entries` i `reviews`: migracija 000053 + `db/schema.sql` + tenant-isolation test | 0,5 | K | tenant B ne čita/upisuje
 - [x] X07 Čišćenje dental ostataka u javnom dijelu (`pricing.php` komentari/ključevi, view `for-practices`, `PatientIntake` naziv u UI) | 1 | K | grep bez dental pojmova u UI/prevodima (grana close-code-tasks: korisniku vidljivi tekstovi neutralni; interni nazivi `team_role_dental_*`/`portal_scope_dental_history` ostaju namjerno)
-- [ ] X08 Vizuelni pregled javnog sajta i panela u pregledniku (svijetlo/tamno, indigo + koral) | 0,5 | Č/K | snimci ekrana, kontrast AA
+- [~] X08 Vizuelni pregled javnog sajta i panela u pregledniku (svijetlo/tamno, indigo + koral) | 0,5 | Č/K | snimci ekrana, kontrast AA. KOD: 24 headless Chrome snimka (javna stranica, rezervacija stola, zakazivanje, panel sala/kalendar/postavke; 1280/360, svijetlo/tamno) u `marketing/screenshots/`, bez horizontalnog preliva; ispravljen redoslijed oznaka stolova (S2 prije S10). Ostaje (Č): ljudska ocjena kontrasta AA i dizajna
 - [x] X09 PHPStan level max zelen (DemoSeeder tipovi) | 0,25 | K | `phpstan analyse` bez grešaka
 - [x] X10 Pregled Codex komentara na PR #1-#4 (`docs/CODEX_REVIEW_2026-12.md`) | 0,25 | K | dokument s nalazima i statusom
 
@@ -119,7 +119,7 @@ Stanje je preporuka za ljudski pregled; CI, Flutter i staging nisu pokretani. Ta
 | Pasivne faze: prikaz segmenata u kalendaru | KOD, već u `main` | `Calendar` crta faze; faze u presetu `salon` dodane u ovom valu |
 | Grupni termini: polaznici u panelu, podsjetnici polaznicima | KOD, već u `main` | `GroupSessionPanelAndRemindersTest` |
 | Grupni termini: lista čekanja po polazniku, gost bez prijave | KOD, urađeno | `GroupSessionGuestAndWaitlistTest`; gost sa depozitom ostaje zahtjev koji potvrđuje osoblje (plaćanje depozita traži nalog) |
-| Ponavljajući termini (serije) | KOD, urađeno | `AppointmentSeriesTest`, migracija 000303; samo sedmično i svake druge sedmice, najviše 52; izmjena cijele serije (pomjeranje svih termina) nije građena |
+| Ponavljajući termini (serije) | KOD, urađeno | `AppointmentSeriesTest`, migracija 000303; samo sedmično i svake druge sedmice, najviše 52; izmjena cijele serije: `AppointmentSeriesService::moveFrom` + akcija u panelu (sve ili ništa), testirano; depozit za gosta bez naloga na grupnoj usluzi je ODLUKA (gost nikad ne dobija automatsku potvrdu; plaćanje bez naloga traži odluku o verifikaciji kontakta i držanju mjesta) |
 | Tabele bez RLS | KOD, djelimično | `document_links` dobija RLS (000304); ostalih 19 razvrstano u `docs/product/RLS-COVERAGE.md` sa razlogom i uslovom (JAVNO/PLATFORMA/PORTAL/KORISNIK/QUEUE) |
 | O02 terminologija klijent | KOD, urađeno | `pacijent` ostaje samo kao opcioni termin za zdravstvene presete |
 | B03 zbirna stranica Postavke | KOD, već u `main` | `BusinessSettings`, `BusinessSettingsPageTest` |
