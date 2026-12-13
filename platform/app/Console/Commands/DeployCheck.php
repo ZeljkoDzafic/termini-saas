@@ -313,11 +313,8 @@ final class DeployCheck extends Command
             );
         }
 
-        if (self::SCOPE_ONLY_TABLES !== []) {
-            $this->components->warn(
-                'Bez RLS (izolacija samo Eloquent scope + policy, vidi docs/product/RLS-COVERAGE.md): '.implode(', ', self::SCOPE_ONLY_TABLES)
-            );
-        }
+        // Od migracije 000307 nema tabela bez RLS; lista ostaje za buduce izuzetke (svaki uz razlog u docs/product/RLS-COVERAGE.md).
+        $this->components->info('Tabele sa organization_id bez RLS (SCOPE_ONLY_TABLES): '.count(self::SCOPE_ONLY_TABLES));
     }
 
     /**

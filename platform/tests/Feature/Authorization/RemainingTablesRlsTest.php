@@ -33,6 +33,7 @@ use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use Filament\Panel;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -349,6 +350,7 @@ final class RemainingTablesRlsTest extends TestCase
 
         $this->asRestricted();
         $panel = Filament::getPanel('practice');
+        assert($panel instanceof Panel);
         $this->assertTrue($user->canAccessPanel($panel), 'clanstvo se cita prije konteksta biznisa');
         $this->assertFalse($outsider->canAccessPanel($panel));
 
