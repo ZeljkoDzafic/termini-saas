@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature\Availability\Support\BookingFixtures;
+use Tests\Support\RestrictedDatabaseRole;
 use Tests\TestCase;
 
 /**
@@ -29,6 +30,7 @@ final class ProviderCalendarFeedTest extends TestCase
 {
     use BookingFixtures;
     use DatabaseTransactions;
+    use RestrictedDatabaseRole;
 
     private const string PATIENT_NAME = 'Amina Testic';
 
@@ -37,6 +39,7 @@ final class ProviderCalendarFeedTest extends TestCase
         $organization = $this->makeOrganization();
         $location = $this->makeLocation($organization, ['name' => 'Centar Sarajevo']);
         $provider = $this->makeProvider();
+        $this->makeEngagement($provider, $organization, $location);
         $service = $this->makeService($organization, ['name' => 'Kontrolni pregled']);
 
         $patient = PatientIdentity::create([
@@ -89,6 +92,7 @@ final class ProviderCalendarFeedTest extends TestCase
         $organization = $this->makeOrganization();
         $location = $this->makeLocation($organization);
         $provider = $this->makeProvider();
+        $this->makeEngagement($provider, $organization, $location);
         $otherProvider = $this->makeProvider();
 
         $base = CarbonImmutable::now()->addDays(5)->setTime(9, 0);
@@ -122,5 +126,42 @@ final class ProviderCalendarFeedTest extends TestCase
         $this->assertStringNotContainsString('appointment-'.$foreign->id, $body);
         $this->assertStringNotContainsString('appointment-'.$cancelled->id, $body);
         $this->assertStringNotContainsString('appointment-'.$farFuture->id, $body);
+    }
+
+    public function test_feed_lists_appointments_of_every_business_under_the_restricted_role(): void
+    {
+        $this->prepareRestrictedRole();
+        $provider = $this->makeProvider();
+        $start = CarbonImmutable::now()->addDays(4)->setTime(10, 0);
+        $ids = [];
+
+        foreach (['Prvi biznis', 'Drugi biznis'] as $i => $name) {
+            $organization = $this->makeOrganization();
+            $location = $this->makeLocation($organization, ['name' => $name]);
+            $this->makeEngagement($provider, $organization, $location);
+            $service = $this->makeService($organization, ['name' => 'Usluga '.$i]);
+            $patient = PatientIdentity::create([]);
+            $ids[] = Appointment::create([
+                'organization_id' => $organization->id,
+                'location_id' => $location->id,
+                'patient_identity_id' => $patient->id,
+                'provider_id' => $provider->id,
+                'service_id' => $service->id,
+                'slot' => new TimeRange($start->addHours($i), $start->addHours($i)->addMinutes(30)),
+                'status' => AppointmentStatus::Confirmed,
+            ])->id;
+        }
+
+        app(\App\Support\Tenancy\TenantContext::class)->forget();
+        $url = URL::signedRoute('calendar.provider', ['provider' => $provider->id]);
+
+        $this->asRestricted();
+        $body = (string) $this->get($url)->assertOk()->getContent();
+
+        foreach ($ids as $id) {
+            $this->assertStringContainsString('appointment-'.$id, $body);
+        }
+        $this->assertStringContainsString('LOCATION:Prvi biznis', $body);
+        $this->assertStringContainsString('LOCATION:Drugi biznis', $body);
     }
 }
