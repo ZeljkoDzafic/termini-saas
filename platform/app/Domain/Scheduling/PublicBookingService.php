@@ -35,6 +35,7 @@ use App\Models\Service;
 use App\Models\ServiceVariant;
 use App\Models\WaitlistEntry;
 use App\Support\Database\Values\TimeRange;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
@@ -193,7 +194,7 @@ final class PublicBookingService
      */
     public function depositCheckout(Appointment $appointment, PatientIdentity $patient, ?string $email): ?DepositCheckout
     {
-        $location = Location::withoutTenantScope()->find($appointment->location_id);
+        $location = $this->locationOf($appointment);
 
         if (! $location instanceof Location) {
             return null;
@@ -217,7 +218,7 @@ final class PublicBookingService
      */
     public function awaitsDeposit(Appointment $appointment, PatientIdentity $patient): bool
     {
-        $location = Location::withoutTenantScope()->find($appointment->location_id);
+        $location = $this->locationOf($appointment);
 
         if (! $location instanceof Location) {
             return false;
@@ -235,7 +236,7 @@ final class PublicBookingService
      */
     public function releaseDeposit(Appointment $appointment, ?PatientIdentity $patient = null): void
     {
-        $location = Location::withoutTenantScope()->find($appointment->location_id);
+        $location = $this->locationOf($appointment);
 
         if (! $location instanceof Location) {
             return;
@@ -451,5 +452,14 @@ final class PublicBookingService
             ->where('starts_on', '<=', $day)
             ->where(fn (Builder $query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $day))
             ->first();
+    }
+
+    /**
+     * Lokacija termina za tokove bez tenant konteksta (platni povratak, odustajanje od depozita). Lokacija je mozda u medjuvremenu skinuta sa javnog
+     * imenika, a RLS bez konteksta vidi samo objavljene lokacije, pa se trazi u sistemskom kontekstu; pristup vec daje sam termin (potpisan link).
+     */
+    private function locationOf(Appointment $appointment): ?Location
+    {
+        return CrossTenantAccess::asPlatformAdmin(static fn (): ?Location => Location::withoutTenantScope()->find($appointment->location_id));
     }
 }

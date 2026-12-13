@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy;
 
 use App\Models\Location;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Http\Request;
 
 /**
@@ -65,9 +66,10 @@ final class TenantResolver
             return null;
         }
 
-        $organizationId = Location::withoutTenantScope()
+        // Rjesavanje biznisa iz poddomene je prije svakog tenant konteksta (i za neobjavljene lokacije), pa ide u sistemskom kontekstu (RLS na `locations`).
+        $organizationId = CrossTenantAccess::asPlatformAdmin(static fn (): mixed => Location::withoutTenantScope()
             ->where('public_slug', $subdomain)
-            ->value('organization_id');
+            ->value('organization_id'));
 
         return is_string($organizationId) ? $organizationId : null;
     }

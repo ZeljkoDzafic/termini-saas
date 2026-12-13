@@ -30,9 +30,16 @@ final class CrossTenantAccess
     public static function asPlatformAdmin(Closure $callback): mixed
     {
         return DB::transaction(static function () use ($callback): mixed {
+            $previous = DB::selectOne("SELECT current_setting('termini.platform_admin', true) AS v");
+            $previousValue = is_object($previous) && is_string($previous->v ?? null) ? $previous->v : '';
             DB::statement('SELECT set_config(?, ?, true)', ['termini.platform_admin', 'on']);
 
-            return $callback();
+            try {
+                return $callback();
+            } finally {
+                // Unutar vece transakcije bi `on` inace ostao do njenog kraja; vraca se prethodna vrijednost.
+                DB::statement('SELECT set_config(?, ?, true)', ['termini.platform_admin', $previousValue]);
+            }
         });
     }
 

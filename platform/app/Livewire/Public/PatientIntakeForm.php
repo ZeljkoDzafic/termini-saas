@@ -7,6 +7,7 @@ namespace App\Livewire\Public;
 use App\Domain\Clinical\Patient\PatientIntakeService;
 use App\Domain\Forms\IntakeFormService;
 use App\Models\Location;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
@@ -145,7 +146,7 @@ class PatientIntakeForm extends Component
 
     private function location(string $id): Location
     {
-        $location = preg_match('/^[0-9a-f-]{36}$/i', $id) === 1 ? Location::withoutTenantScope()->whereKey($id)->where('active', true)->first() : null;
+        $location = preg_match('/^[0-9a-f-]{36}$/i', $id) === 1 ? CrossTenantAccess::asPlatformAdmin(static fn (): ?Location => Location::withoutTenantScope()->whereKey($id)->where('active', true)->first()) : null;
 
         if (! $location instanceof Location) {
             throw new NotFoundHttpException;
