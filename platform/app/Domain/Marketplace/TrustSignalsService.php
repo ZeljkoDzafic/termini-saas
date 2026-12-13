@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Marketplace;
 
 use App\Enums\AppointmentStatus;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Enums\LicenseStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
@@ -44,15 +45,15 @@ final readonly class TrustSignalsService
     public function forProvider(Provider $provider): array
     {
         // Osoblje nema vlastiti `organization_id` (moze raditi u vise biznisa), a `appointments` su pod RLS-om biznisa:
-        // organizacije se nalaze preko angazmana (`provider_engagements` nije pod RLS-om), pa se brojanje i agregat
+        // organizacije se nalaze preko angazmana (`provider_engagements` je pod RLS-om: lookup ide kao platforma, sistemski kontekst), pa se brojanje i agregat
         // ocjena rade po biznisu u njegovom kontekstu (produkcijska rola bez konteksta vidi 0 redova).
-        $organizationIds = ProviderEngagement::withoutTenantScope()
+        $organizationIds = CrossTenantAccess::asPlatformAdmin(static fn (): array => ProviderEngagement::withoutTenantScope()
             ->where('provider_id', $provider->id)
             ->distinct()
             ->pluck('organization_id')
             ->filter(static fn (mixed $id): bool => is_string($id))
             ->values()
-            ->all();
+            ->all());
 
         $completedAppointmentsCount = 0;
         $ratingSum = 0.0;
