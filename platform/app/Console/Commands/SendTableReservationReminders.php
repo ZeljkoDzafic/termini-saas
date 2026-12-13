@@ -11,6 +11,7 @@ use App\Mail\TableReservationMail;
 use App\Models\Appointment;
 use App\Models\Location;
 use App\Models\TableReservation;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -33,7 +34,8 @@ final class SendTableReservationReminders extends Command
         $now = CarbonImmutable::now();
 
         /** @var list<Location> $locations */
-        $locations = Location::withoutTenantScope()->where('table_booking_enabled', true)->get()->all();
+        // Popis svih biznisa sa rezervacijom stola (i neobjavljenih) je sistemski posao bez tenant konteksta: RLS na `locations` ga dopusta samo u platformskom kontekstu.
+        $locations = CrossTenantAccess::asPlatformAdmin(static fn (): array => Location::withoutTenantScope()->where('table_booking_enabled', true)->get()->all());
 
         foreach ($locations as $location) {
             $sent += (int) RunsInTenant::run($location->organization_id, function () use ($location, $notifier, $waitlist, $now, $hours): int {

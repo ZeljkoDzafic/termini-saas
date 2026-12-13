@@ -14,6 +14,7 @@ use App\Models\Location;
 use App\Models\NotificationLog;
 use App\Models\ProviderEngagement;
 use App\Models\Subscription;
+use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -160,7 +161,7 @@ final class EntitlementService
 
         return match ($limit) {
             PlanLimit::Staff => $this->activeStaff($organizationId),
-            PlanLimit::Locations => Location::withoutTenantScope()->where('organization_id', $organizationId)->count(),
+            PlanLimit::Locations => RunsInTenant::run($organizationId, static fn (): int => Location::withoutTenantScope()->where('organization_id', $organizationId)->count()),
             PlanLimit::AppointmentsPerMonth => $this->appointmentsInMonth($organizationId, $at),
             PlanLimit::ReminderMessagesPerMonth => $this->messagesInMonth($organizationId, $at),
         };

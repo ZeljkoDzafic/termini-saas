@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Domain\Scheduling\WaitingRoomBoard;
 use App\Models\Location;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
@@ -23,7 +24,8 @@ final class WaitingRoomScreenController
 {
     public function __invoke(string $location, WaitingRoomBoard $boards, TenantContext $tenant, SetsPostgresTenantVariable $variable): View
     {
-        $model = Location::withoutTenantScope()->whereKey($location)->firstOrFail();
+        // Potpisan link daje pristup i neobjavljenoj lokaciji; RLS bez konteksta vidi samo objavljene, pa se trazi u sistemskom kontekstu.
+        $model = CrossTenantAccess::asPlatformAdmin(static fn (): Location => Location::withoutTenantScope()->whereKey($location)->firstOrFail());
 
         $board = DB::transaction(function () use ($model, $boards, $tenant, $variable): array {
             $variable->set($model->organization_id);

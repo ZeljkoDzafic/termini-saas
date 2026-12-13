@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Scheduling;
 
 use App\Domain\Scheduling\AppointmentSeriesService;
+use App\Domain\Scheduling\SlotNoLongerAvailableException;
 use App\Enums\AppointmentStatus;
 use App\Events\AppointmentConfirmed;
+use App\Events\AppointmentRescheduled;
 use App\Filament\Practice\Resources\Appointments\Pages\CreateAppointment;
 use App\Filament\Practice\Resources\Appointments\Pages\ViewAppointment;
 use App\Filament\Practice\Resources\Appointments\Schemas\AppointmentBookingFields;
@@ -180,6 +182,53 @@ final class AppointmentSeriesTest extends TestCase
 
         $service->cancelFrom($series, $this->start());
         $this->assertSame('cancelled', $series->refresh()->status);
+    }
+
+    public function test_move_from_shifts_this_and_all_following_confirmed_occurrences_by_the_same_days_and_time(): void
+    {
+        Event::fake([AppointmentRescheduled::class]);
+        $result = $this->make('weekly', 4);
+        $service = app(AppointmentSeriesService::class);
+        $series = $result['series'];
+        $this->assertInstanceOf(AppointmentSeries::class, $series);
+        $second = $result['created'][1];
+        $secondStart = $second->slot->start;
+        $this->assertInstanceOf(CarbonImmutable::class, $secondStart);
+        $service->cancelOccurrence($result['created'][2]);
+
+        $target = $secondStart->setTimezone('Europe/Sarajevo')->addDay()->setTime(11, 30)->utc();
+        $moved = $service->moveFrom($series, $second, $target);
+
+        $this->assertCount(2, $moved, 'drugi i cetvrti; treci je otkazan, prvi je raniji');
+        $this->assertSame($target->toIso8601String(), $moved[0]->slot->start?->utc()->toIso8601String());
+        $fourth = $result['created'][3]->refresh();
+        $this->assertSame($secondStart->setTimezone('Europe/Sarajevo')->addWeeks(2)->addDay()->format('Y-m-d').' 11:30', $fourth->slot->start?->setTimezone('Europe/Sarajevo')->format('Y-m-d H:i'));
+        $this->assertSame($this->start()->setTimezone('Europe/Sarajevo')->format('Y-m-d H:i'), $result['created'][0]->refresh()->slot->start?->setTimezone('Europe/Sarajevo')->format('Y-m-d H:i'), 'raniji termin se ne dira');
+        Event::assertDispatchedTimes(AppointmentRescheduled::class, 2);
+    }
+
+    public function test_move_from_is_all_or_nothing_when_one_occurrence_cannot_move(): void
+    {
+        Event::fake([AppointmentRescheduled::class]);
+        $result = $this->make('weekly', 3);
+        $service = app(AppointmentSeriesService::class);
+        $series = $result['series'];
+        $this->assertInstanceOf(AppointmentSeries::class, $series);
+        $first = $result['created'][0];
+        $before = array_map(fn (Appointment $a): string => $a->refresh()->slot->start?->utc()->toIso8601String() ?? '', $result['created']);
+
+        // Treci termin bi sletio van radnog vremena (16:00-16:30 nije u 08-16): cijela serija mora ostati kako je bila.
+        $firstStart = $first->slot->start;
+        $this->assertInstanceOf(CarbonImmutable::class, $firstStart);
+        $this->expectException(SlotNoLongerAvailableException::class);
+
+        try {
+            $service->moveFrom($series, $first, $firstStart->setTimezone('Europe/Sarajevo')->setTime(16, 0)->utc());
+        } finally {
+            $after = array_map(fn (Appointment $a): string => $a->refresh()->slot->start?->utc()->toIso8601String() ?? '', $result['created']);
+            $this->assertSame($before, $after, 'nista nije premjesteno');
+            Event::assertNotDispatched(AppointmentRescheduled::class);
+        }
     }
 
     public function test_panel_creates_a_series_and_cancels_it_from_the_view_page(): void

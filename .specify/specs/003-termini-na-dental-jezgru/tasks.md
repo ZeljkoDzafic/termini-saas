@@ -87,7 +87,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] P1-02 demo seeder: salon, kozmetika, fizioterapija
 - [ ] P1-03 Coolify projekat termini + baza + backup + GlitchTip + Kuma
 - [ ] P1-04 deploy:check zelen na serveru
-- [ ] P1-05 smoke test kroz preglednik sa snimcima
+- [~] P1-05 smoke test kroz preglednik sa snimcima (lokalni headless snimci u `marketing/screenshots/`; smoke na serveru čeka deploy)
 
 ### Faza 2 — light produkcija
 - [ ] P2-01 e-mail i SMS nalog, Telegram/Viber bot

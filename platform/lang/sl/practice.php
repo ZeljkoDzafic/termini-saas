@@ -1149,5 +1149,8 @@ return [
         'cancel_series' => 'Prekliči ta in vse naslednje termine serije',
         'cancel_series_confirm' => 'Preklicani so vsi prihodnji termini te serije od izbranega naprej. Zaključeni termini ostanejo nespremenjeni.',
         'cancelled_n' => 'Preklicanih terminov: :count.',
+        'move_series' => 'Premakni ta in vse naslednje termine serije',
+        'move_series_description' => 'Vsi naslednji potrjeni termini serije se premaknejo za enako število dni in na isti nov čas. Če vsaj enega ni mogoče premakniti, se ne spremeni nič.',
+        'moved_n' => 'Premaknjenih terminov: :count.',
     ],
 ];

@@ -18,6 +18,7 @@ use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -84,8 +85,9 @@ final class PracticeCalendarPageTest extends TestCase
 
         $this->actAs($practice);
 
-        $page = Livewire::test(Calendar::class, ['date' => $start->toDateString()])
-            ->assertOk()
+        /** @var Testable $page */
+        $page = Livewire::test(Calendar::class, ['date' => $start->toDateString()]);
+        $page->assertOk()
             ->assertSee('Faze Klijent')
             ->assertSee('top: 25%; height: 50%', false)
             ->assertSee(PracticeLang::t('practice.calendar.passive_phase'));
@@ -281,7 +283,8 @@ final class PracticeCalendarPageTest extends TestCase
 
     public function test_overlapping_events_share_column_width(): void
     {
-        $base = ['id' => 'x', 'column' => 'c', 'top' => 0.0, 'height' => 10.0, 'time' => '', 'patient' => '', 'service' => '', 'serviceColor' => null, 'provider' => null, 'status' => '', 'class' => '', 'tone' => 'blue', 'url' => '', 'compact' => false, 'movable' => false, 'lane' => 0, 'lanes' => 1];
+        /** @var array{id: string, column: string, top: float, height: float, time: string, patient: string, service: string, serviceColor: ?string, provider: ?string, status: string, class: string, tone: string, url: string, compact: bool, movable: bool, lane: int, lanes: int, passive: list<array{top: float, height: float}>} $base */
+        $base = ['id' => 'x', 'column' => 'c', 'top' => 0.0, 'height' => 10.0, 'time' => '', 'patient' => '', 'service' => '', 'serviceColor' => null, 'provider' => null, 'status' => '', 'class' => '', 'tone' => 'blue', 'url' => '', 'compact' => false, 'movable' => false, 'lane' => 0, 'lanes' => 1, 'passive' => []];
 
         $events = Calendar::assignLanes([
             ['startMin' => 600, 'endMin' => 630] + $base,

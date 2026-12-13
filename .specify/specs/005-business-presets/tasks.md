@@ -30,7 +30,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] O01 `preset_forms` (obrazac `intake`) pokreće javnu samoprijavu (`IntakeFormService`); zdravstvena polja samo uz saglasnost.
 - [x] O02 Terminologija klijent/pacijent: labele panela i poruke na 7 jezika govore "klijent"; varijanta "pacijent" ostaje samo kao izbor termina u `lang/*/terms.php` (`ClientTerm`) za zdravstvene presete (2026-12-12, grana feat/final-wave).
 - [x] O03 (ADR `T-0001`) `supported_capabilities` sada sadrži `passive_phases` i `group_sessions` (uz `restaurant_tables`): preset `salon` ima pasivne faze (`phases`: boja, pramenovi, balayage, keratin, tretman, farbanje trepavica/obrva; zbir faza = trajanje) a `fitness` kapacitet grupnog časa (`group_capacity`). `multi_resource_booking` ostaje NEPODRŽAN dok proizvod ne potvrdi značenje stavki (soba za dvoje, ODLUKA); upload referenci nije u jezgru.
-- [ ] O04 Pregled prevoda od izvornih govornika (hr, sl, mk); vizuelni pregled kartica i stranice (nije snimljen headless screenshot).
+- [ ] O04 Pregled prevoda od izvornih govornika (hr, sl, mk); vizuelni pregled kartica i stranice (headless snimci javne stranice i panela u `marketing/screenshots/`; ostaje pregled prevoda od izvornih govornika, ČOVJEK).
 - [x] O05 Predlošci poklon bonova iz `vouchers` (`voucher_templates`, sekcija `vouchers`, izbor predloška pri izdavanju).
 - [x] O06 Filter djelatnosti u imeniku (`organizations.activity_keys` iz primijenjenih vgrađenih preseta, 000091).
 - [x] O07 Boja usluge u kalendaru (`services.color`, 000092).

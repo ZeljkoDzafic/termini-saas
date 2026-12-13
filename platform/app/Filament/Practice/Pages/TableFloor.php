@@ -154,7 +154,7 @@ class TableFloor extends Page
             ->modalHeading(PracticeLang::t('tables.floor.move'))
             ->schema([
                 Select::make('tables')->label(PracticeLang::t('tables.floor.move_to'))->multiple()->required()
-                    ->options(fn (): array => DiningTable::query()->where('location_id', $this->location)->where('active', true)->orderBy('label')->get()->mapWithKeys(fn (DiningTable $t): array => [$t->id => $t->label.' ('.$t->capacity_min.'-'.$t->capacity_max.')'])->all()),
+                    ->options(fn (): array => DiningTable::query()->where('location_id', $this->location)->where('active', true)->naturalLabelOrder()->get()->mapWithKeys(fn (DiningTable $t): array => [$t->id => $t->label.' ('.$t->capacity_min.'-'.$t->capacity_max.')'])->all()),
             ])
             ->action(function (array $data, array $arguments): void {
                 $appointment = Appointment::query()->whereKey(Row::str($arguments['appointment'] ?? ''))->whereHas('tableReservation')->firstOrFail();
@@ -218,7 +218,7 @@ class TableFloor extends Page
                 ->schema([
                     TextInput::make('party')->label(PracticeLang::t('tables.floor.party'))->numeric()->integer()->minValue(1)->maxValue(100)->default(2)->required(),
                     Select::make('tables')->label(PracticeLang::t('tables.floor.pick_tables'))->helperText(PracticeLang::t('tables.floor.pick_tables_help'))->multiple()
-                        ->options(fn (): array => DiningTable::query()->where('location_id', $this->location)->where('active', true)->orderBy('label')->get()->mapWithKeys(fn (DiningTable $t): array => [$t->id => $t->label.' ('.$t->capacity_min.'-'.$t->capacity_max.')'])->all()),
+                        ->options(fn (): array => DiningTable::query()->where('location_id', $this->location)->where('active', true)->naturalLabelOrder()->get()->mapWithKeys(fn (DiningTable $t): array => [$t->id => $t->label.' ('.$t->capacity_min.'-'.$t->capacity_max.')'])->all()),
                     TextInput::make('name')->label(PracticeLang::t('tables.floor.walk_in_name'))->maxLength(120),
                 ])
                 ->action(function (array $data): void {

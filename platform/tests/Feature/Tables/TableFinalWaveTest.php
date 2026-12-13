@@ -90,6 +90,20 @@ final class TableFinalWaveTest extends TestCase
         $this->assertSame('03:00', $capacity[0]['ends_at']);
     }
 
+    public function test_floor_plan_lists_tables_in_natural_label_order(): void
+    {
+        $r = $this->makeRestaurant();
+
+        foreach (['S10', 'S2', 'S1', 'S11', 'S3'] as $label) {
+            $this->makeTable($r, $label, 1, 4);
+        }
+
+        $plan = app(TableFloorBoard::class)->plan($r['location'], $this->futureDate());
+        $labels = array_map(static fn (array $t): string => $t['label'], $plan['areas'][0]['tables']);
+
+        $this->assertSame(['S1', 'S2', 'S3', 'S10', 'S11'], $labels, 'S2 ide prije S10');
+    }
+
     public function test_setup_validates_shift_windows_including_past_midnight(): void
     {
         $r = $this->makeRestaurant(withShifts: false);

@@ -32,7 +32,7 @@ final class PublicSlotsRestrictedRoleTest extends TestCase
         $start = $this->tomorrowAt('10:00');
         $this->bookFor($practice, $this->makePatient($practice['organization'], 'Zauzet Klijent'), $start);
 
-        $key = static fn (array $slots): array => array_map(static fn (array $s): string => CarbonImmutable::parse($s['starts_at'])->utc()->toIso8601String(), $slots);
+        $key = $this->startKeys(...);
         $window = [$start->subHours(2)->utc(), $start->addHours(4)->utc()];
 
         app(TenantContext::class)->forget();
@@ -48,5 +48,14 @@ final class PublicSlotsRestrictedRoleTest extends TestCase
         $this->assertNotEmpty($restricted, 'radno vrijeme i angazman se moraju vidjeti i pod ogranicenom ulogom');
         $this->assertNotContains($start->utc()->toIso8601String(), $restricted, 'zauzet termin se ne smije nuditi kao slobodan');
         $this->assertSame($asOwner, $restricted);
+    }
+
+    /**
+     * @param  array<int, array{starts_at: string}>  $slots
+     * @return list<string>
+     */
+    private function startKeys(array $slots): array
+    {
+        return array_values(array_map(static fn (array $s): string => CarbonImmutable::parse($s['starts_at'])->utc()->toIso8601String(), $slots));
     }
 }

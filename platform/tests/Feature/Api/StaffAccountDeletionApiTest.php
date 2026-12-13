@@ -56,7 +56,9 @@ final class StaffAccountDeletionApiTest extends TestCase
             ->postJson(route('staff.account.deletion.store'), ['confirmation' => AccountDeletionService::CONFIRMATION_PHRASE]);
 
         $response->assertStatus(422);
-        $this->assertStringStartsWith('blocked_', (string) $response->json('message'));
+        $message = $response->json('message');
+        $this->assertIsString($message);
+        $this->assertStringStartsWith('blocked_', $message);
     }
 
     public function test_schedules_with_grace_period_and_can_be_cancelled(): void

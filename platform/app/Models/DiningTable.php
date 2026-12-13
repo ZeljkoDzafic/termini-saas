@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,6 +55,20 @@ class DiningTable extends Model
         'grid_y',
         'preset_key',
     ];
+
+    /**
+     * Prirodan redoslijed oznaka za prikaz (S2 prije S10): slovni dio, pa broj, pa cijela oznaka. Samo za prikaz; dodjela stola ne zavisi od ovog redoslijeda.
+     *
+     * @param  Builder<DiningTable>  $query
+     * @return Builder<DiningTable>
+     */
+    public function scopeNaturalLabelOrder(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("regexp_replace(label, '[0-9]+', '', 'g')")
+            ->orderByRaw("COALESCE(NULLIF(substring(label from '[0-9]{1,9}'), '')::bigint, 0)")
+            ->orderBy('label');
+    }
 
     protected function casts(): array
     {

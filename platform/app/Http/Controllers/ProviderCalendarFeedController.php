@@ -8,6 +8,8 @@ use App\Domain\CalendarSync\ProviderIcsBuilder;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
+use App\Models\ProviderEngagement;
+use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Response;
@@ -46,30 +48,39 @@ final class ProviderCalendarFeedController
         $from = CarbonImmutable::now()->subDays(self::DAYS_BACK);
         $to = CarbonImmutable::now()->addDays(self::DAYS_AHEAD);
 
-        // withoutTenantScope (i na eager-load relacijama): provider je GLOBALNI entitet koji radi
-        // u vise ordinacija, a feed je njegov licni kalendar preko svih angazmana — nema sesije
-        // ni tenant konteksta (kalendarski klijent). Pristup ogranicava potpis URL-a vezan za
-        // provider ID, a sadrzaj je minimizovan (bez ijednog podatka pacijenta) — isti obrazac
-        // kao PublicProfileService za javne cross-tenant upite.
+        // Provider je GLOBALNI entitet koji radi u vise biznisa, a feed je njegov licni kalendar preko svih angazmana — nema sesije ni tenant konteksta (kalendarski
+        // klijent). Pristup ogranicava potpis URL-a vezan za provider ID, a sadrzaj je minimizovan (bez ijednog podatka klijenta). `appointments`, `locations` i
+        // `services` su pod RLS-om: umjesto jednog cross-tenant upita feed ide biznis po biznis (angazmani providera), svaki u svom kontekstu.
+        /** @var list<string> $organizationIds */
+        $organizationIds = ProviderEngagement::withoutTenantScope()->where('provider_id', $provider->id)->distinct()->pluck('organization_id')->all();
+
         /** @var list<Appointment> $appointments */
-        $appointments = Appointment::withoutTenantScope()
-            ->with([
-                // Eager-constraint callback prima Relation objekat (ne Builder) — poziv se
-                // prosljedjuje na builder kroz __call (larastan to modelira).
-                'location' => static function (Relation $query): void {
-                    $query->withoutGlobalScope('tenant');
-                },
-                'service' => static function (Relation $query): void {
-                    $query->withoutGlobalScope('tenant');
-                },
-            ])
-            ->where('provider_id', $provider->id)
-            ->where('status', AppointmentStatus::Confirmed)
-            ->whereRaw('lower(slot) >= ?', [$from->toIso8601String()])
-            ->whereRaw('lower(slot) < ?', [$to->toIso8601String()])
-            ->orderByRaw('lower(slot)')
-            ->get()
-            ->all();
+        $appointments = [];
+
+        foreach ($organizationIds as $organizationId) {
+            $rows = RunsInTenant::run($organizationId, static fn (): array => Appointment::withoutTenantScope()
+                ->with([
+                    // Eager-constraint callback prima Relation objekat (ne Builder) — poziv se prosljedjuje na builder kroz __call (larastan to modelira).
+                    'location' => static function (Relation $query): void {
+                        $query->withoutGlobalScope('tenant');
+                    },
+                    'service' => static function (Relation $query): void {
+                        $query->withoutGlobalScope('tenant');
+                    },
+                ])
+                ->where('organization_id', $organizationId)
+                ->where('provider_id', $provider->id)
+                ->where('status', AppointmentStatus::Confirmed)
+                ->whereRaw('lower(slot) >= ?', [$from->toIso8601String()])
+                ->whereRaw('lower(slot) < ?', [$to->toIso8601String()])
+                ->orderByRaw('lower(slot)')
+                ->get()
+                ->all());
+
+            array_push($appointments, ...$rows);
+        }
+
+        usort($appointments, static fn (Appointment $x, Appointment $y): int => $x->slot->start <=> $y->slot->start);
 
         return response($this->builder->build($appointments), 200, [
             'Content-Type' => 'text/calendar; charset=UTF-8',

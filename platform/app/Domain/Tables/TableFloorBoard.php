@@ -40,7 +40,7 @@ final class TableFloorBoard
     public function plan(Location $location, string $date, ?string $shiftId = null): array
     {
         [$from, $to] = $this->window($location, $date, $shiftId);
-        $tables = DiningTable::query()->where('location_id', $location->id)->orderBy('position')->orderBy('label')->get();
+        $tables = DiningTable::query()->where('location_id', $location->id)->orderBy('position')->naturalLabelOrder()->get();
         /** @var array<string, string> $byResource */
         $byResource = $tables->pluck('id', 'resource_id')->all();
 
@@ -115,7 +115,7 @@ final class TableFloorBoard
                 continue;
             }
 
-            $labels = DiningTable::query()->whereIn('resource_id', $a->resources->pluck('resource_id')->all())->orderBy('label')->pluck('label')->all();
+            $labels = DiningTable::query()->whereIn('resource_id', $a->resources->pluck('resource_id')->all())->naturalLabelOrder()->pluck('label')->all();
             $start = $a->slot->start;
 
             $out[] = [

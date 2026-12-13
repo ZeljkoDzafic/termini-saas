@@ -45,11 +45,12 @@ final class RescheduleService
 
     /**
      * @param  string|null  $providerId  null = isti stomatolog
+     * @param  bool  $quiet  true = ne salji dogadjaj AppointmentRescheduled (pozivalac ga salje tek kad cijela grupa premjestanja uspije, npr. serija termina)
      *
      * @throws AppointmentCannotBeRescheduledException
      * @throws SlotNoLongerAvailableException
      */
-    public function reschedule(Appointment $appointment, CarbonImmutable $newStart, ?string $providerId = null): Appointment
+    public function reschedule(Appointment $appointment, CarbonImmutable $newStart, ?string $providerId = null, bool $quiet = false): Appointment
     {
         if ($newStart->isPast()) {
             throw AppointmentCannotBeRescheduledException::pastTime();
@@ -148,7 +149,9 @@ final class RescheduleService
             actingOrganizationId: $this->tenantContext->id() ?? $appointment->organization_id,
         ));
 
-        event(new AppointmentRescheduled((string) $appointment->id, new TimeRange($from, $from->addSeconds((int) $appointment->slot->start?->diffInSeconds($appointment->slot->end))), $appointment->slot));
+        if (! $quiet) {
+            event(new AppointmentRescheduled((string) $appointment->id, new TimeRange($from, $from->addSeconds((int) $appointment->slot->start?->diffInSeconds($appointment->slot->end))), $appointment->slot));
+        }
 
         return $appointment;
     }

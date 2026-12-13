@@ -168,7 +168,7 @@ final class AppointmentsTable
      */
     public static function secondaryActions(): array
     {
-        return [self::rescheduleAction(), InvoiceActions::createFromAppointment(), self::noShowAction(), self::rejectAction(), self::cancelAction(), self::cancelSeriesAction()];
+        return [self::rescheduleAction(), InvoiceActions::createFromAppointment(), self::noShowAction(), self::rejectAction(), self::cancelAction(), self::moveSeriesAction(), self::cancelSeriesAction()];
     }
 
     public static function confirmRequestAction(): Action
@@ -389,6 +389,45 @@ final class AppointmentsTable
                 $offered = app(CancellationService::class)->cancel($record, $reason, (bool) ($data['offer_to_waitlist'] ?? true));
 
                 self::notifyWaitlist(PracticeLang::t('practice.appointment.notifications.cancelled'), $offered);
+            });
+    }
+
+    /** Premjesta ovaj i sve kasnije potvrdjene termine iste serije za isti pomak (sve ili nista). */
+    public static function moveSeriesAction(): Action
+    {
+        return Action::make('moveSeries')
+            ->label(PracticeLang::t('practice.series.move_series'))
+            ->icon('heroicon-o-arrow-path')
+            ->color('gray')
+            ->visible(fn (Appointment $record): bool => $record->series_id !== null && $record->status === AppointmentStatus::Confirmed && (bool) $record->slot->start?->isFuture())
+            ->authorize('update')
+            ->modalHeading(PracticeLang::t('practice.series.move_series'))
+            ->modalDescription(PracticeLang::t('practice.series.move_series_description'))
+            ->modalSubmitActionLabel(PracticeLang::t('practice.series.move_series'))
+            ->fillForm(fn (Appointment $record): array => [
+                'location_id' => $record->location_id,
+                'service_id' => $record->service_id,
+                'provider_id' => $record->provider_id,
+                'date' => $record->slot->start?->setTimezone(PracticeOptions::timezone())->toDateString(),
+            ])
+            ->schema(AppointmentBookingFields::make(withPrefill: false, lockLocation: true, lockService: true))
+            ->action(function (Appointment $record, array $data): void {
+                $series = AppointmentSeries::query()->find($record->series_id);
+                $slot = AppointmentBookingFields::decodeSlot($data['slot'] ?? null);
+
+                if (! $series instanceof AppointmentSeries || $slot === null) {
+                    self::fail(PracticeLang::t('practice.calendar.cannot_move'));
+                }
+
+                try {
+                    $moved = app(AppointmentSeriesService::class)->moveFrom($series, $record, $slot['start'], $slot['providerId'], Auth::id() !== null ? (string) Auth::id() : null);
+                } catch (SlotNoLongerAvailableException) {
+                    self::fail(PracticeLang::t('practice.appointment.errors.slot_taken'));
+                } catch (AppointmentCannotBeRescheduledException) {
+                    self::fail(PracticeLang::t('practice.calendar.cannot_move'));
+                }
+
+                Notification::make()->title(PracticeLang::t('practice.series.moved_n', ['count' => count($moved)]))->success()->send();
             });
     }
 
