@@ -129,3 +129,37 @@ Stanje je preporuka za ljudski pregled; CI, Flutter i staging nisu pokretani. Ta
 | "Reserve with Google" / Meta Book | TREĆA STRANA, odluka: ne radi se u kodu | traži ugovor i odobrenje treće strane; jedini dio bez treće strane (link "Rezerviši" sa atribucijom izvora u profilu biznisa) već radi. Adapter i obrazloženje: `docs/integrations/RESERVE-ADAPTERS.md` |
 | `multi_resource_booking` u presetima, upitnik vezan za uslugu | ODLUKA | značenje "za dvoje" |
 
+
+## Audit i zatvaranje (2026-12-13, grana feat/finish-all)
+
+Pregled svih `[~]` i `[ ]` stavki (001, 003, 004, 005, 006 tasks.md, `docs/RELEASE-CHECKLIST.md` A i C, `NA-VAMA-2026-12.md`). Razvrstavanje je preporuka za ljudski pregled; Flutter, CI i staging nisu pokretani (nema Flutter SDK slike u lokalnom Dockeru).
+Oznake: (a) kod, (b) odluka vlasnika, (c) podešavanje, (d) treća strana/regulatorno, (e) već urađeno (oznaka je bila zastarjela).
+
+| Stavka | Razvrstano | Dokaz / razlog |
+|---|---|---|
+| T602, "Izvještaji (osnovno)", "Detaljni izvještaji + export" (001) | (e) | `Filament/Practice/Pages/Reports.php`, `PracticeReport`, `AppointmentBreakdownReport`, `PracticeReportsTest` (CSV prihoda i raščlambe po usluzi/osoblju/lokaciji) |
+| "Role/policy hardening po ulozi" (001) | (e) | `tests/Feature/Authorization/role-matrix.json` + `RolePolicyMatrixTest`, `AccessEvaluatorTest` |
+| "Settings UI za organizaciju" (001), B03 (003) | (e) | `BusinessSettings` + `BusinessSettingsPageTest`; timezone i pravila na Lokaciji, branding na Javnom profilu |
+| C04 (003) | (e) | widget `routes/public/widget.php` + `BookingWidgetTest`; sve API rute su u ugovoru (`OpenApiContractTest`) |
+| P1-02 demo seeder | (e) | `DemoSeeder` (već označeno `[x]`; Release checklist A je imao zastarjelu oznaku) |
+| `DeployCheck::RLS_TABLES` "ima samo 3 tabele" (Release checklist A) | (e) | 60+ tabela u `DeployCheck::RLS_TABLES`; `CrossTenantRlsTest` |
+| Komanda `platform-admin:create` (Release checklist B) | (a), urađeno | `Console/Commands/CreatePlatformAdmin.php`, `CreatePlatformAdminCommandTest`; lozinka samo skriveni unos |
+| RLS `subscriptions`, `sponsored_campaigns` | (a), urađeno | migracija 000306, `SubscriptionsAndCampaignsRlsTest` (pod ograničenom ulogom) |
+| RLS `provider_engagements` | (a) ostaje, nesigurno bez staginga | imenik (široki SQL), `CrossPracticeBusyMask` (čita angažmane drugih biznisa), ICS i istek licenci; treba `public_listed_read` + cross-practice politiku i pregled SQL-a imenika pod ulogom |
+| RLS `practice_relationships`, `invoices`, `payments` | (a) ostaje | portal i javni booking + platni webhook bez konteksta; treba lookup referenca uplate -> biznis i `patient_own_read` |
+| RLS `organization_memberships` | (a) ostaje | prijava čita članstva prije ikakvog konteksta; treba sesijsku varijablu korisnika (`termini.user_id`) iz auth middleware-a |
+| RLS `notification_log` | (a) ostaje | više pisaca van konteksta (licence, recall, post-visit, kaskada) i dedup upiti bi pri RLS-u tiho vratili 0 redova (dupli slanje); `DeliveryReceiptRecorder` treba biznis ili sistemski kontekst |
+| T302/X03/X17 produkcijski kanali i šabloni | (d) | Viber/WhatsApp/Telegram/Infobip nalozi i šabloni |
+| X16 Monri povrat, X23 Monri recurring | (d) | adapteri čekaju potvrđenu API dokumentaciju; Stripe recurring nije proban naspram živog naloga |
+| X22 Google Reserve / Meta Book | (d) | traži partnerski ugovor/feed odobrenje; adapter opisan u `docs/integrations/RESERVE-ADAPTERS.md` |
+| T503/T504/X21/D06/P4-05 Flutter: klijentski push, ekrani (restoran, serije) | (a) ostaje, nije rađeno | nema Flutter SDK slike (`ghcr.io/cirruslabs/flutter`) u lokalnom Dockeru pa bez `flutter analyze/test` nije provjerljivo; Play/keystore je (c) |
+| `multi_resource_booking` u `supported_capabilities` (X24) | (b) | značenje "dva osoblja" ili "dvije sobe" za `massage_spa` (ADR T-0001, `docs/CLOSE-CODE-TASKS.md`) |
+| D02 upitnik vezan za uslugu | (b) | nije traženo (`preset_forms` pokriva upitnik po djelatnosti) |
+| X14 formula osnove provizije | (b) | pregled sa vlasnikom |
+| X15 tekstovi saglasnosti, A06 pravni tekstovi, E03, X04 | (d) | advokat |
+| X35 TOTP klijent/mobilni, WebAuthn | (b) | ADR T-0005; WebAuthn odluka vlasnika proizvoda |
+| O04/X18/spec 006 O01 prevodi hr/sl/mk | (d) | pregled izvornih govornika |
+| O09 OG slike po jeziku | (c) | dizajnerski asset; kod `OgImage` gotov |
+| A01, A06 (CI), X01, X02, X11, E01, E02, P1-03/04, P2-01/02, Sentry/backup | (c) | GitHub Billing/CI, Coolify, DNS, SMTP, backup restore drill, pilot |
+| X12/X13/X26 fiskalizacija | (d) | memo poreskog savjetnika po jurisdikciji; ne izmišljati pravila |
+| Non-root korisnik u produkcijskoj slici, stvarni Docker build na čistom hostu | (c) | nije provjerljivo bez build-a produkcijske slike (FrankenPHP); poznato ograničenje |

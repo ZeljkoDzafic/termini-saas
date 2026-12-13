@@ -16,7 +16,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 
 - [x] B01 Pravila rezervacije (min. najava, max. unaprijed, rok otkazivanja) na nivou biznisa — T-03.
 - [x] B02 Idempotency key na javnoj rezervaciji (ako dental-saas nema ekvivalent).
-- [~] B03 Postavke biznisa su raspoređene po stranicama (Lokacije: pravila rezervacije, Javni profil, CRM, Plan i potrošnja); zbirna stranica nije napravljena.
+- [x] B03 Postavke biznisa: zbirna stranica `Filament/Practice/Pages/BusinessSettings.php` (kartice samo za stranice kojima korisnik smije pristupiti), test `tests/Feature/Filament/BusinessSettingsPageTest.php`; same postavke ostaju na svojim stranicama (Lokacije: pravila rezervacije, Javni profil, CRM, Plan i potrošnja).
 - [x] B04 Lista čekanja: uskladiti sa `waitlist_entries` iz dental-saas, obavijest kad se slot oslobodi.
 
 ## Faza C — Paritet sa konkurencijom
@@ -24,7 +24,7 @@ Status: `[ ]` todo, `[~]` u toku, `[x]` gotovo, `[!]` blokirano.
 - [x] C01 T-01 djelatnost i predlošci usluga (spec 005, Presetovi).
 - [x] C02 T-02 način potvrde po usluzi (`booking_mode` direct/indirect) i zadani način na nivou biznisa (`crm_settings.default_booking_mode`, stranica CRM postavke; `DefaultBookingModeTest`).
 - [x] C03 T-03 limit rezervacija po danu (lokacija, usluga, pružalac) + samoposluga klijenta.
-- [~] C04 T-06 vidžet + QR: QR i kratki link sa UTM gotovi; vidžet je već postojao.
+- [x] C04 T-06 vidžet + QR: QR i kratki link sa UTM gotovi; vidžet postoji (`routes/public/widget.php`, `BookingWidgetTest`), JSON API u ugovoru (`OpenApiContractTest`).
 - [x] C05 T-07 CRM klijenata (oznake, bilješke, lojalnost, segmenti, nedolasci).
 - [x] C06 T-08 prepiska (uz termin, šabloni, masovne obavijesti uz opt-in).
 - [x] C07 T-11 SaaS planovi, probni period, limiti.

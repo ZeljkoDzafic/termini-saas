@@ -55,7 +55,7 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 ## Faza 6 — Reports/admin
 
 - [x] T601 Dashboard widget (današnji/predstojeći/klijenti/prihod).
-- [~] T602 Izvještaji po usluzi/osoblju/lokaciji (osnovni widget; detaljni reporti pending).
+- [x] T602 Izvještaji po usluzi/osoblju/lokaciji (dokaz: stranica `platform/app/Filament/Practice/Pages/Reports.php`, `Domain/Billing/PracticeReport.php` i `AppointmentBreakdownReport.php`, CSV izvoz prihoda i raščlambe po usluzi/osoblju/lokaciji; test `tests/Feature/Filament/PracticeReportsTest.php`).
 - [x] T603 Platform admin: biznisi (suspenzija), pretplate, korisnici, licence, recenzije, kampanje.
 - [x] T604 Audit log pregled.
 
@@ -65,7 +65,7 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 - [ ] Aplikacija za klijente (Flutter).
 - [x] Web admin za vlasnika/osoblje (Filament).
 - [x] Email potvrda + podsjetnik (scheduler).
-- [~] Izvještaji (osnovno).
+- [x] Izvještaji (vidi T602).
 - [x] Zaposleni + rasporedi + odsustva.
 - [x] Ručna rezervacija.
 - [x] Više zaposlenih/lokacija (model + admin).
@@ -76,9 +76,9 @@ Status legenda: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
 ## Preostalo za "full production"
 
-- [ ] Role/policy hardening po ulozi (owner/admin/reception/staff).
-- [ ] Settings UI za organizaciju (pravila, timezone, branding).
-- [ ] Detaljni izvještaji + export.
+- [x] Role/policy hardening po ulozi (dokaz: matrica uloga `platform/tests/Feature/Authorization/role-matrix.json` + `RolePolicyMatrixTest`, `AccessEvaluatorTest`, tenant izolacija `TenantIsolationTest`/`CrossTenantRlsTest`).
+- [x] Settings UI za organizaciju (dokaz: zbirna stranica `Filament/Practice/Pages/BusinessSettings.php` + `BusinessSettingsPageTest`; pravila rezervacije i vremenska zona su na Lokaciji (`LocationForm`), branding na Javnom profilu (`PublicProfile`)).
+- [x] Detaljni izvještaji + export (vidi T602).
 - [x] Public directory + SEO sitemap/OG.
 - [~] WhatsApp/Viber/Telegram/SMS: kod i opt-in gotovi; produkcijsko povezivanje i šabloni su TREĆA STRANA (X03/X17).
 - [~] Client portal (gotov) + mobile app (KOD, nije urađeno).
