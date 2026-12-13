@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Authorization\Role;
 use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Gate;
@@ -117,6 +118,7 @@ final class RolePolicyMatrixTest extends TestCase
         $guardian = $this->makeMember($practice['organization'], Role::PatientGuardian)->refresh();
         $staff = $this->makeMember($practice['organization'], Role::Reception)->refresh();
         $panel = Filament::getPanel('practice');
+        $this->assertInstanceOf(Panel::class, $panel);
 
         $this->assertFalse($guardian->canAccessPanel($panel));
         $this->assertTrue($staff->canAccessPanel($panel));

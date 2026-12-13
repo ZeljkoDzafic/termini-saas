@@ -64,7 +64,11 @@ final class VariantPublicApiAndInvoiceTest extends TestCase
         $this->assertNotEmpty($items);
         $first = $items[0];
         $this->assertIsArray($first);
-        $this->assertSame(90, (int) CarbonImmutable::parse((string) $first['starts_at'])->diffInMinutes(CarbonImmutable::parse((string) $first['ends_at'])));
+        $startsAt = $first['starts_at'] ?? null;
+        $endsAt = $first['ends_at'] ?? null;
+        $this->assertIsString($startsAt);
+        $this->assertIsString($endsAt);
+        $this->assertSame(90, (int) CarbonImmutable::parse($startsAt)->diffInMinutes(CarbonImmutable::parse($endsAt)));
     }
 
     public function test_slots_api_hides_unknown_foreign_and_inactive_variants_behind_the_same_404(): void
@@ -103,7 +107,9 @@ final class VariantPublicApiAndInvoiceTest extends TestCase
         $this->assertSame('Kratko', $response->json('services.0.variants.0.name'));
         $this->assertSame(30, $response->json('services.0.variants.0.duration_min'));
         $this->assertSame($short->id, $response->json('services.0.variants.0.id'));
-        $this->assertStringContainsString('20,00', (string) $response->json('services.0.variants.0.price'));
+        $price = $response->json('services.0.variants.0.price');
+        $this->assertIsString($price);
+        $this->assertStringContainsString('20,00', $price);
         $this->assertSame([], $response->json('services.0.times'));
         $link = $response->json('services.0.variants.0.times.0.url');
         $this->assertIsString($link);

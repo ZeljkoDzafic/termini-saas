@@ -21,6 +21,7 @@ use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use InvalidArgumentException;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -118,12 +119,16 @@ final class PracticeReportsTest extends TestCase
         $this->actAs($practice);
         $this->bookFor($practice, $this->makePatient($practice['organization'], 'A'), $this->tomorrowAt('09:00'));
 
-        $page = Livewire::test(Reports::class)->set('period', 'this_year');
-        $page->assertSee(PracticeLang::t('reports_detail.title_service'))
-            ->assertSee(PracticeLang::t('reports_detail.title_provider'))
-            ->assertSee(PracticeLang::t('reports_detail.title_location'));
+        /** @var Testable $page */
+        $page = Livewire::test(Reports::class);
+        $page->set('period', 'this_year');
+        $page->assertSee(PracticeLang::t('reports_detail.title_service'));
+        $page->assertSee(PracticeLang::t('reports_detail.title_provider'));
+        $page->assertSee(PracticeLang::t('reports_detail.title_location'));
 
-        $response = $page->instance()->exportBreakdown();
+        $component = $page->instance();
+        $this->assertInstanceOf(Reports::class, $component);
+        $response = $component->exportBreakdown();
         ob_start();
         $response->sendContent();
         $csv = (string) ob_get_clean();

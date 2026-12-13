@@ -6,6 +6,7 @@ namespace App\Domain\Scheduling;
 
 use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Enums\AppointmentStatus;
+use App\Events\AppointmentRescheduled;
 use App\Models\Appointment;
 use App\Models\AppointmentSeries;
 use App\Models\Location;
@@ -13,6 +14,7 @@ use App\Models\ProviderEngagement;
 use App\Models\Service;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
+use App\Support\Database\Values\TimeRange;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -41,7 +43,7 @@ final class AppointmentSeriesService
 
     public const string CONFLICT_LICENSE = 'license';
 
-    public function __construct(private readonly BookingService $booking, private readonly CancellationService $cancellations, private readonly AuditLogger $audit) {}
+    public function __construct(private readonly BookingService $booking, private readonly CancellationService $cancellations, private readonly AuditLogger $audit, private readonly RescheduleService $reschedules) {}
 
     /**
      * Datumi koje serija proizvodi (UTC pocetci).
@@ -205,6 +207,76 @@ final class AppointmentSeriesService
         $this->audit($series, 'appointment_series.cancelled_from', ['cancelled' => $count], $userId);
 
         return $count;
+    }
+
+    /**
+     * Premjesta ovaj i sve kasnije potvrdjene termine serije: isti pomak u danima kao sto je izabran za ovaj termin i isto novo vrijeme sata (po lokalnom satu
+     * lokacije, pa ljetno/zimsko vrijeme ne pomjera sat). Svaki termin ide kroz RescheduleService (osoblje, resursi, radno vrijeme, zatvaranja, EXCLUDE), a sve ili nista:
+     * ako ijedan ne moze, nista se ne mijenja (jedna transakcija), niti se salju dogadjaji. Termini koji nisu potvrdjeni (zavrseni, otkazani, no-show) se ne diraju.
+     * `$providerId` (opciono) vazi za sve premjestene termine. Recept serije (`starts_at`, izuzeti datumi) se ne mijenja.
+     *
+     * @return list<Appointment> premjesteni termini (rastuce po vremenu)
+     *
+     * @throws SlotNoLongerAvailableException kad se neki termin ne moze premjestiti (nista nije premjesteno)
+     * @throws AppointmentCannotBeRescheduledException kad polazni termin nije potvrdjen ili je novo vrijeme u proslosti
+     */
+    public function moveFrom(AppointmentSeries $series, Appointment $anchor, CarbonImmutable $newStart, ?string $providerId = null, ?string $userId = null): array
+    {
+        $anchorStart = $anchor->slot->start;
+
+        if ($anchor->series_id !== $series->id || ! $anchorStart instanceof CarbonImmutable) {
+            throw new InvalidArgumentException('Termin ne pripada seriji.');
+        }
+
+        $timezone = Location::query()->findOrFail($series->location_id)->timezone;
+        $oldLocal = $anchorStart->setTimezone($timezone);
+        $newLocal = $newStart->setTimezone($timezone);
+        $dayShift = (int) $oldLocal->startOfDay()->diffInDays($newLocal->startOfDay(), false);
+
+        /** @var list<array{from: TimeRange, appointment: Appointment}> $moved */
+        $moved = [];
+
+        DB::transaction(function () use ($series, $anchorStart, $newLocal, $dayShift, $providerId, $timezone, &$moved): void {
+            // Ista brava kao kreiranje serije: jedna promjena po lokaciji odjednom.
+            DB::statement('SELECT pg_advisory_xact_lock(hashtext(?))', ['series:'.$series->location_id]);
+
+            $occurrences = Appointment::query()
+                ->where('series_id', $series->id)
+                ->where('status', AppointmentStatus::Confirmed->value)
+                ->whereRaw('lower(slot) >= ?', [$anchorStart->utc()->toIso8601String()])
+                ->orderByRaw('lower(slot)')
+                ->get()
+                ->all();
+
+            // Pomak naprijed ide od zadnjeg termina, pomak unazad od prvog, da novi termin nikad ne udari u jos nepremjesten susjedni termin iste serije.
+            if ($dayShift > 0) {
+                $occurrences = array_reverse($occurrences);
+            }
+
+            foreach ($occurrences as $occurrence) {
+                $old = $occurrence->slot->start;
+                $oldEnd = $occurrence->slot->end;
+
+                if (! $old instanceof CarbonImmutable || ! $oldEnd instanceof CarbonImmutable) {
+                    continue;
+                }
+
+                $target = $old->setTimezone($timezone)->addDays($dayShift)->setTime($newLocal->hour, $newLocal->minute)->utc();
+                $updated = $this->reschedules->reschedule($occurrence, $target, $providerId, quiet: true);
+                $moved[] = ['from' => new TimeRange($old, $oldEnd), 'appointment' => $updated];
+            }
+        });
+
+        foreach ($moved as $row) {
+            event(new AppointmentRescheduled((string) $row['appointment']->id, $row['from'], $row['appointment']->slot));
+        }
+
+        $this->audit($series, 'appointment_series.moved_from', ['moved' => count($moved), 'day_shift' => $dayShift], $userId);
+
+        $appointments = array_map(static fn (array $row): Appointment => $row['appointment'], $moved);
+        usort($appointments, static fn (Appointment $a, Appointment $b): int => $a->slot->start <=> $b->slot->start);
+
+        return $appointments;
     }
 
     /** Otkazuje JEDAN termin (izuzetak); ostatak serije ostaje. */

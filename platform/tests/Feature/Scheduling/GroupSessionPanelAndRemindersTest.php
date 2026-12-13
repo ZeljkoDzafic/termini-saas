@@ -15,6 +15,7 @@ use App\Support\Database\Values\TimeRange;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -66,10 +67,11 @@ final class GroupSessionPanelAndRemindersTest extends TestCase
 
         $this->actAs($practice);
         Filament::setCurrentPanel(Filament::getPanel('practice'));
-        Livewire::test(ViewAppointment::class, ['record' => $session->getRouteKey()])
-            ->assertSee('Amina Polaznica')
-            ->assertSee('Emir Polaznik')
-            ->assertDontSee('Odustao Polaznik');
+        /** @var Testable $page */
+        $page = Livewire::test(ViewAppointment::class, ['record' => $session->getRouteKey()]);
+        $page->assertSee('Amina Polaznica');
+        $page->assertSee('Emir Polaznik');
+        $page->assertDontSee('Odustao Polaznik');
     }
 
     public function test_reminders_go_to_each_active_attendee_of_a_group_session_once(): void
@@ -81,7 +83,7 @@ final class GroupSessionPanelAndRemindersTest extends TestCase
         $written = $service->sendDueReminders();
 
         $this->assertCount(4, $written, '2 aktivna polaznika x (sms + email)');
-        $this->assertEqualsCanonicalizing($active, array_values(array_unique(array_map(static fn (NotificationLog $l): string => $l->patient_identity_id, $written))));
+        $this->assertEqualsCanonicalizing($active, array_values(array_unique(array_map(static fn (NotificationLog $l): string => (string) $l->patient_identity_id, $written))));
         $this->assertSame(0, NotificationLog::query()->where('patient_identity_id', $cancelled)->count(), 'odjavljeni polaznik se ne podsjeca');
 
         $this->assertSame([], $service->sendDueReminders(), 'ponovni prolaz ne duplira (deduplikacija po polazniku)');

@@ -74,12 +74,15 @@ final class PublicAndPlatformTablesRlsTest extends TestCase
         $this->asRestricted();
         $this->assertSame([], $this->ids($table, [$rowA, $rowB]), 'bez konteksta nema redova');
 
+        /** @var list<string> $seenByA */
         $seenByA = RunsInTenant::run($a->id, fn (): array => $this->ids($table, [$rowA, $rowB]));
         $this->assertSame([$rowA], $seenByA, 'biznis A vidi samo svoj red');
 
+        /** @var list<string> $seenByB */
         $seenByB = RunsInTenant::run($b->id, fn (): array => $this->ids($table, [$rowA, $rowB]));
         $this->assertSame([$rowB], $seenByB);
 
+        /** @var list<string> $seenByPlatform */
         $seenByPlatform = CrossTenantAccess::asPlatformAdmin(fn (): array => $this->ids($table, [$rowA, $rowB]));
         sort($seenByPlatform);
         $expected = [$rowA, $rowB];
@@ -149,10 +152,15 @@ final class PublicAndPlatformTablesRlsTest extends TestCase
      */
     private function ids(string $table, array $ids): array
     {
-        /** @var list<string> $rows */
-        $rows = DB::table($table)->whereIn('id', $ids)->pluck('id')->map(static fn (mixed $id): string => (string) $id)->all();
+        $found = [];
 
-        return $rows;
+        foreach (DB::table($table)->whereIn('id', $ids)->pluck('id') as $id) {
+            if (is_string($id)) {
+                $found[] = $id;
+            }
+        }
+
+        return $found;
     }
 
     /**

@@ -1149,5 +1149,8 @@ return [
         'cancel_series' => 'Cancel this and all following appointments in the series',
         'cancel_series_confirm' => 'All future appointments of this series from the selected one are cancelled. Completed appointments are left alone.',
         'cancelled_n' => 'Appointments cancelled: :count.',
+        'move_series' => 'Move this and all following appointments in the series',
+        'move_series_description' => 'All following confirmed appointments of the series are shifted by the same number of days and to the same new time. If even one cannot be moved, nothing changes.',
+        'moved_n' => 'Appointments moved: :count.',
     ],
 ];

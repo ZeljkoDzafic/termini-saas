@@ -1149,5 +1149,8 @@ return [
         'cancel_series' => 'Otkaži ovaj i sve sljedeće termine serije',
         'cancel_series_confirm' => 'Otkazuju se svi budući termini ove serije od izabranog termina. Završeni termini se ne diraju.',
         'cancelled_n' => 'Otkazano termina: :count.',
+        'move_series' => 'Premjesti ovaj i sve sljedeće termine serije',
+        'move_series_description' => 'Svi sljedeći potvrđeni termini serije se pomjeraju za isti broj dana i na isto novo vrijeme. Ako se makar jedan ne može premjestiti, ništa se ne mijenja.',
+        'moved_n' => 'Premješteno termina: :count.',
     ],
 ];

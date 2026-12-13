@@ -8,6 +8,7 @@ use App\Filament\Practice\Pages\BusinessSettings;
 use App\Filament\Practice\Support\PracticeLang;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Feature\Filament\Support\PracticeSchedulingFixtures;
 use Tests\TestCase;
@@ -32,12 +33,16 @@ final class BusinessSettingsPageTest extends TestCase
         $practice = $this->makeBookablePractice();
         $this->actAs($practice);
 
-        $page = Livewire::test(BusinessSettings::class)->assertOk();
-        $page->assertSee(PracticeLang::t('settings_hub.cards.locations.title'))
-            ->assertSee(PracticeLang::t('settings_hub.cards.crm.title'))
-            ->assertSee(PracticeLang::t('settings_hub.cards.plan.title'));
+        /** @var Testable $page */
+        $page = Livewire::test(BusinessSettings::class);
+        $page->assertOk();
+        $page->assertSee(PracticeLang::t('settings_hub.cards.locations.title'));
+        $page->assertSee(PracticeLang::t('settings_hub.cards.crm.title'));
+        $page->assertSee(PracticeLang::t('settings_hub.cards.plan.title'));
 
-        $keys = array_column($page->instance()->cards(), 'key');
+        $component = $page->instance();
+        $this->assertInstanceOf(BusinessSettings::class, $component);
+        $keys = array_column($component->cards(), 'key');
         $this->assertContains('locations', $keys);
         $this->assertContains('crm', $keys);
     }
