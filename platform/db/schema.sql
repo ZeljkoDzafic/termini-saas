@@ -2377,3 +2377,113 @@ ALTER TABLE document_links FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON document_links
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000305: RLS za preostale tabele sa javnim/platformskim citaocima (tenant_isolation + platform_admin_access + uske SELECT-only javne politike).
+ALTER TABLE locations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE locations FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON locations
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON locations
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE location_opening_hours ENABLE ROW LEVEL SECURITY;
+ALTER TABLE location_opening_hours FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON location_opening_hours
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON location_opening_hours
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE location_languages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE location_languages FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON location_languages
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON location_languages
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE location_closures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE location_closures FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON location_closures
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON location_closures
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE services ENABLE ROW LEVEL SECURITY;
+ALTER TABLE services FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON services
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON services
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE price_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE price_items FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON price_items
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON price_items
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE public_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public_profiles FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON public_profiles
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON public_profiles
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE resources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE resources FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON resources
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON resources
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE resource_blocks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE resource_blocks FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON resource_blocks
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON resource_blocks
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE engagement_schedules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE engagement_schedules FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON engagement_schedules
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON engagement_schedules
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE provider_absences ENABLE ROW LEVEL SECURITY;
+ALTER TABLE provider_absences FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON provider_absences
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON provider_absences
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+CREATE POLICY public_listed_read ON locations FOR SELECT
+  USING (public_listed = true);
+CREATE POLICY patient_own_read ON locations FOR SELECT
+  USING (id IN (SELECT a.location_id FROM appointments a WHERE a.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY public_listed_read ON location_opening_hours FOR SELECT
+  USING (location_id IN (SELECT l.id FROM locations l WHERE l.public_listed = true));
+CREATE POLICY public_listed_read ON location_languages FOR SELECT
+  USING (location_id IN (SELECT l.id FROM locations l WHERE l.public_listed = true));
+CREATE POLICY public_published_read ON location_closures FOR SELECT
+  USING (published = true);
+CREATE POLICY public_listed_read ON services FOR SELECT
+  USING (public = true);
+CREATE POLICY patient_own_read ON services FOR SELECT
+  USING (id IN (SELECT a.service_id FROM appointments a WHERE a.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY public_listed_read ON price_items FOR SELECT
+  USING (service_id IS NOT NULL AND service_id IN (SELECT s.id FROM services s WHERE s.public = true));
+CREATE POLICY public_published_read ON public_profiles FOR SELECT
+  USING (published = true);
+CREATE POLICY cross_practice_shared_read ON provider_absences FOR SELECT
+  USING (cross_practice_shared = true OR organization_id IS NULL);
