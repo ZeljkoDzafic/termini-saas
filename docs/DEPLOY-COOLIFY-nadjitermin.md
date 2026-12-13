@@ -138,9 +138,8 @@ Test: pošalji probni e-mail (`php artisan tinker`, `Mail::raw(...)`) i provjeri
    php artisan audit:ensure-partitions
    php artisan deploy:check             # mora završiti "Release gate prosao" (exit 0)
    ```
-4. Prvi platform admin: u repou NEMA artisan komande za to (provjereno popisom komandi). PRETPOSTAVKA: kreira se
-   jednokratno u `php artisan tinker` (korisnik s `is_platform_admin=true`, polje lozinke je `password_hash`);
-   tačan oblik provjeri u `database/seeders/DemoSeeder.php` prije izvršavanja i NE ostavljaj lozinku u shell historiji.
+4. Prvi platform admin: `php artisan platform-admin:create <email>` (lozinka se unosi skriveno, dva puta, najmanje 12 znakova; ne
+   prima se kao argument pa ne ostaje u shell historiji). Postojeci nalog se mijenja samo uz `--promote` (dodjeljuje oznaku, lozinka ostaje).
    Zatim `php artisan users:mfa <email>` prikazuje stanje MFA.
 5. Smoke test sa svoje mašine: `scripts/smoke.sh https://nadjitermin.com` (svi FAIL moraju nestati; WARN pregledati).
 6. Ručni smoke (sintetički podaci): login `/platform` i `/practice` (e-mail kod stiže), kreiranje probnog biznisa

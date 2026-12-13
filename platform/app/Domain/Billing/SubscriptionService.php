@@ -12,7 +12,10 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Organization;
 use App\Models\Subscription;
 use App\Support\Database\Values\TimeRange;
+use App\Support\Tenancy\CrossTenantAccess;
+use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * T1206: `subscriptions.status` CHECK (db/schema.sql sekcija 09). start() uvijek kreira pretplatu
@@ -46,12 +49,12 @@ final class SubscriptionService
 
     public function start(Organization $organization, string $planCode, int $seats = 1): Subscription
     {
-        return Subscription::create([
+        return RunsInTenant::run($organization->id, static fn (): Subscription => Subscription::create([
             'organization_id' => $organization->id,
             'plan_code' => $planCode,
             'status' => SubscriptionStatus::Trialing,
             'seats' => $seats,
-        ]);
+        ]));
     }
 
     /**
@@ -64,7 +67,7 @@ final class SubscriptionService
         $this->assertPlanExists($planCode);
 
         $subscription = $this->start($organization, $planCode);
-        $subscription->forceFill(['current_period' => new TimeRange($now, $now->addDays($this->catalog->trialDays()))])->save();
+        $this->persist($subscription, ['current_period' => new TimeRange($now, $now->addDays($this->catalog->trialDays()))]);
 
         return $subscription;
     }
@@ -76,7 +79,7 @@ final class SubscriptionService
     {
         $this->assertPlanExists($planCode);
 
-        $subscription->forceFill(['plan_code' => $planCode])->save();
+        $this->persist($subscription, ['plan_code' => $planCode]);
 
         return $subscription;
     }
@@ -95,7 +98,7 @@ final class SubscriptionService
         $end = $subscription->current_period?->end;
         $base = $end !== null && $end->greaterThan($now) ? $end : $now;
 
-        $subscription->forceFill(['current_period' => new TimeRange($subscription->current_period->start ?? $now, $base->addDays(max(1, $days)))])->save();
+        $this->persist($subscription, ['current_period' => new TimeRange($subscription->current_period->start ?? $now, $base->addDays(max(1, $days)))]);
 
         return $subscription;
     }
@@ -112,24 +115,25 @@ final class SubscriptionService
     public function downgradeToFree(Subscription $subscription): Subscription
     {
         $subscription = $this->transition($subscription, SubscriptionStatus::Active);
-        $subscription->forceFill(['plan_code' => PlanCatalog::FREE, 'current_period' => null])->save();
+        $this->persist($subscription, ['plan_code' => PlanCatalog::FREE, 'current_period' => null]);
 
         return $subscription;
     }
 
     /**
      * Scheduler (`subscriptions:expire-trials`): spusta sve pretplate ciji je probni period istekao.
-     * Pretplate nisu pod RLS-om (platformski nivo), ali se citaju bez tenant scope-a.
+     * Pretplate su pod RLS-om (migracija 000306): sistemski tok bez HTTP konteksta cita ih kao platforma, a svaku izmjenu radi u kontekstu njenog biznisa.
      */
     public function expireDueTrials(?CarbonImmutable $now = null): int
     {
         $now ??= CarbonImmutable::now();
         $count = 0;
 
-        $due = Subscription::withoutTenantScope()
+        /** @var Collection<int, Subscription> $due */
+        $due = CrossTenantAccess::asPlatformAdmin(static fn () => Subscription::withoutTenantScope()
             ->where('status', SubscriptionStatus::Trialing->value)
             ->whereRaw('upper(current_period) < ?', [$now->utc()->toIso8601String()])
-            ->get();
+            ->get());
 
         foreach ($due as $subscription) {
             $this->downgradeToFree($subscription);
@@ -165,8 +169,16 @@ final class SubscriptionService
         }
 
         $subscription->status = $newStatus;
-        $subscription->save();
+        RunsInTenant::run($subscription->organization_id, static fn (): bool => $subscription->save());
 
         return $subscription;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function persist(Subscription $subscription, array $attributes): void
+    {
+        RunsInTenant::run($subscription->organization_id, static fn (): bool => $subscription->forceFill($attributes)->save());
     }
 }

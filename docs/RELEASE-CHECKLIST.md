@@ -19,8 +19,9 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 - [x] Brisanje naloga i marketinški pristanak ([T-0004](architecture/adr/T-0004-brisanje-naloga-i-marketinski-pristanak.md)); rezervacija stolova ([T-0007](architecture/adr/T-0007-rezervacija-stolova-za-restorane.md))
 - [x] Widget za zakazivanje (`/widget.js`, `data-nadjitermin`), sitemap, robots, PWA manifest, sigurnosna zaglavlja (`SecurityHeaders`)
 - [x] Cijene pretplate odlučene: 25 / 49 / 89 KM, dodatna lokacija 25 KM (OD-01)
-- [ ] Preostali stomatološki tekst u prevodima (P1-01) i demo seeder za uslužne djelatnosti (P1-02) (ja-kod; provjeriti stanje u `PLAN-DO-PRODUKCIJE.md` prije objave)
-- [ ] `DeployCheck::RLS_TABLES` ima samo 3 tabele; uskladiti s novim tenant tabelama (ja-kod, nije blokirajuće)
+- [x] Demo seeder za uslužne djelatnosti (P1-02, `platform/database/seeders/DemoSeeder.php`)
+- [ ] Preostali stomatološki tekst (P1-01): korisnički vidljivi tekstovi su očišćeni; ostaju interni nazivi (uloga `dentist`, enum `team_role_dental_*`) i opcioni termin "pacijent" za zdravstvene presete, vidi AGENTS.md
+- [x] `DeployCheck::RLS_TABLES` uskladjen s tenant tabelama (`platform/app/Console/Commands/DeployCheck.php`; `CrossTenantRlsTest` pada kad tabela sa `organization_id` nije u `RLS_TABLES` ni u `SCOPE_ONLY_TABLES`)
 - [ ] Docker build produkcijske slike stvarno izvršen na čistom hostu (ja-kod/ti; NIJE provjereno u ovom radu)
 - [ ] Non-root korisnik u slici (ja-kod; poznato ograničenje, vidi DEPLOY-COOLIFY §0.11)
 
@@ -35,7 +36,7 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 - [ ] Prvi deploy: `migrate` servis uspješan, `app` healthy, `worker` i `scheduler` healthy, ClamAV healthy (ti)
 - [ ] `php artisan db:seed --force` (praznici + geo šifarnik; NE demo) (ti)
 - [ ] `audit:ensure-partitions` i `deploy:check` = "Release gate prosao" (ti)
-- [ ] Prvi platform admin kreiran (nema artisan komande; vidi DEPLOY-COOLIFY §7.4) (ti; ja-kod: dodati komandu `platform-admin:create`)
+- [ ] Prvi platform admin kreiran (vidi DEPLOY-COOLIFY §7.4) (ti; komanda `php artisan platform-admin:create <email>`, test `CreatePlatformAdminCommandTest`)
 - [ ] Domen, Cloudflare DNS (DNS only), Let's Encrypt, zatim proxy + Full (strict), cache bypass za `/widget.js` i panele (ti)
 - [ ] `scripts/smoke.sh https://nadjitermin.com` bez FAIL (ti)
 - [ ] Backup baze (S3, odvojen nalog) uključen i restore drill izvršen i zapisan (ti)
