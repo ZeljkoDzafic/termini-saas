@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 (grana feat/last-code, nije spojeno)
+
+Zadnji kodni zadaci; CI, Flutter i staging nisu pokretani. Pregled: `docs/product/RLS-COVERAGE.md`.
+
+- RLS za `provider_engagements`, `practice_relationships`, `invoices`, `payments`, `organization_memberships` i `notification_log` (000307): `tenant_isolation` + `platform_admin_access`, uske SELECT politike (`public_listed_read` za angazmane na objavljenoj lokaciji, `patient_own_read` za klijentske odnose, račune i uplate, `user_own_read` po novoj varijabli `termini.user_id`). `DeployCheck::SCOPE_ONLY_TABLES` je prazna.
+- `CrossTenantAccess::forUser`; čitaoci članstava (prijava, panel, API osoblja, `TenantMembershipChecker`), webhook uplate (lookup po referenci pa kontekst biznisa), izvještaj o dostavi, istek licenci, ICS feed, `TrustSignalsService` i brojanje plana prebačeni u kontekst biznisa ili sistemski kontekst.
+- `RemainingTablesRlsTest` (pod ograničenom ulogom), fixture `OrganizationMembership` u `TenantOwnedRowFactory`.
+
 ## 2026-12-12 (grana feat/final-wave, nije spojeno)
 
 Završni val kodnih zadataka; CI, Flutter i staging nisu pokretani. Pregled stanja: `.specify/specs/004-competitive-parity/tasks.md` (sekcija "Završni val").

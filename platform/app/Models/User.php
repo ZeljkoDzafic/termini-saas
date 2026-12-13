@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Audit\AuditEvent;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\Role;
+use App\Support\Tenancy\CrossTenantAccess;
 use Carbon\CarbonImmutable;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;

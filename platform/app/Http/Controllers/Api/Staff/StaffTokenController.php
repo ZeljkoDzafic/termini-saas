@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Staff;
 
 use App\Domain\Identity\PatientApiTokenService;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Domain\Identity\PatientOtpService;
 use App\Models\OrganizationMembership;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

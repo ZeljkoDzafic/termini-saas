@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Domain\Identity\CurrentUserContext;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Models\OrganizationMembership;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Consent;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Domain\Identity\CurrentUserContext;
 use App\Models\AccessAuditLog;
 use App\Models\OrganizationPatientRecord;
@@ -14,6 +13,7 @@ use App\Models\PracticeRelationship;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\Purpose;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Marketplace;
 
 use App\Enums\AppointmentStatus;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Enums\LicenseStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
 use App\Models\ProviderEngagement;
 use App\Models\Review;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 
 /**

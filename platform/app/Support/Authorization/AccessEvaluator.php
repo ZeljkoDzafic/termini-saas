@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Support\Authorization;
 
 use App\Domain\Tenancy\TenantMembershipChecker;
-use App\Support\Tenancy\RunsInTenant;
 use App\Enums\ConsentStatus;
 use App\Models\ConsentGrant;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
 use App\Models\User;
+use App\Support\Tenancy\RunsInTenant;
 use Illuminate\Support\Carbon;
 
 /**

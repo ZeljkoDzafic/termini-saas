@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Consent;
 
 use App\Models\Organization;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Models\PracticeRelationship;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Support\Facades\DB;
 
 /**

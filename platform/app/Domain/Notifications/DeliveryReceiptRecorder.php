@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Models\NotificationLog;
-use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\CrossTenantAccess;
+use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 

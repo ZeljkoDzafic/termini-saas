@@ -21,8 +21,9 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Platformski pregled svih obavjestenja (preko ordinacija), samo za citanje. Pacijent se NE
  * prikazuje (ni relacija ni identifikator), a greska provajdera se maskira kao u SystemStatus.
- * Tenant scope se uklanja jer platformski panel nema tenant kontekst; notification_log nema RLS,
- * pa je NotificationLogPolicy (is_platform_admin) jedina i dovoljna odbrana — kao kod recenzija.
+ * Tenant scope se uklanja jer platformski panel nema tenant kontekst; notification_log je pod RLS-om (migracija 000307), a
+ * `PlatformAdminRlsContext` (platform panel, samo is_platform_admin) otvara politiku `platform_admin_access`; uz to
+ * NotificationLogPolicy (is_platform_admin) ostaje odbrana na nivou aplikacije — kao kod recenzija.
  */
 class NotificationLogResource extends Resource
 {

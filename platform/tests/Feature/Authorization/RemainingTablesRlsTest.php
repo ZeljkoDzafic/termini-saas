@@ -8,7 +8,10 @@ use App\Domain\Billing\Gateway\GatewayCallbackResult;
 use App\Domain\Billing\Gateway\OnlinePaymentService;
 use App\Domain\Billing\Gateway\SettlementOutcome;
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Consent\ShareableOrganizations;
+use App\Domain\Directory\LandingShowcase;
+use App\Domain\Identity\PatientApiTokenService;
 use App\Domain\Notifications\DeliveryReceiptRecorder;
 use App\Domain\Tenancy\TenantMembershipChecker;
 use App\Enums\NotificationChannel;
@@ -18,6 +21,7 @@ use App\Models\Location;
 use App\Models\NotificationLog;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
+use App\Models\OrganizationPatientRecord;
 use App\Models\PatientIdentity;
 use App\Models\Payment;
 use App\Models\PracticeRelationship;
@@ -28,6 +32,7 @@ use App\Models\User;
 use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -283,6 +288,76 @@ final class RemainingTablesRlsTest extends TestCase
         $entitlements = app(EntitlementService::class);
         $this->assertTrue($entitlements->providerIsCounted($a->id, $engagement->provider_id), 'angazman se vidi u kontekstu biznisa');
         $this->assertFalse($entitlements->providerIsCounted($this->organization()->id, $engagement->provider_id));
+    }
+
+    public function test_directory_profile_and_landing_see_engagements_of_a_listed_location_under_restricted_role(): void
+    {
+        $this->prepareRestrictedRole();
+        $org = $this->organization();
+        $factory = new TenantOwnedRowFactory;
+        $engagement = $factory->create(ProviderEngagement::class, $org->id);
+        $location = $factory->create(Location::class, $org->id);
+        assert($engagement instanceof ProviderEngagement && $location instanceof Location);
+        $slug = 'rls-eng-'.substr((string) Str::uuid(), 0, 8);
+        DB::table('locations')->where('id', $location->id)->update(['public_listed' => true, 'public_slug' => $slug, 'city' => 'Sarajevo', 'country_code' => 'BA']);
+        DB::table('provider_engagements')->where('id', $engagement->id)->update(['location_id' => $location->id, 'accepting_new_patients' => true, 'booking_enabled' => true]);
+        DB::table('location_opening_hours')->insert(['organization_id' => $org->id, 'location_id' => $location->id, 'weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '16:00']);
+
+        $this->asRestricted();
+        $this->getJson('/public/practices/'.$slug)->assertOk()->assertJsonPath('accepting_new_patients', true)->assertJsonCount(1, 'providers');
+
+        $this->asRestricted();
+        $this->getJson('/public/practices?city=Sarajevo&accepting_new_patients=1')->assertOk()->assertJsonFragment(['public_slug' => $slug, 'accepting_new_patients' => true]);
+
+        $this->asRestricted();
+        $showcase = app(LandingShowcase::class)->build();
+        $this->assertGreaterThanOrEqual(1, $showcase['dentists']);
+    }
+
+    public function test_staff_api_works_under_restricted_role(): void
+    {
+        $this->prepareRestrictedRole();
+        $org = $this->organization();
+        $foreign = $this->organization();
+        $user = User::create(['email' => 'rls-staff-'.Str::uuid().'@example.test', 'password_hash' => 'x', 'locale' => 'bs']);
+        OrganizationMembership::create(['organization_id' => $org->id, 'user_id' => $user->id, 'role' => 'owner_admin', 'active_from' => CarbonImmutable::now()->subDay()->toDateString()]);
+        $identity = PatientIdentity::create(['legal_name_enc' => EncryptedBinary::encrypt('Amina Testic')]);
+        PracticeRelationship::create(['organization_id' => $org->id, 'patient_identity_id' => $identity->id, 'status' => 'active']);
+        $record = OrganizationPatientRecord::create(['organization_id' => $org->id, 'patient_identity_id' => $identity->id, 'local_record_number' => 'REC-1', 'status' => 'active']);
+        $token = app(PatientApiTokenService::class)->issue($user, 'Test', PatientApiTokenService::ABILITY_STAFF)->plainTextToken;
+
+        $this->asRestricted();
+        $response = $this->withToken($token)->getJson(route('staff.engagements'))->assertOk();
+        $this->assertSame([$org->id], array_column((array) $response->json('data'), 'organization_id'));
+
+        $this->asRestricted();
+        $list = $this->withToken($token)->getJson(route('staff.patients.index', ['organization_id' => $org->id]))->assertOk();
+        $this->assertContains($record->id, array_column((array) $list->json('data'), 'id'));
+
+        $this->asRestricted();
+        $this->withToken($token)->getJson(route('staff.patients.index', ['organization_id' => $foreign->id]))->assertNotFound();
+    }
+
+    public function test_practice_panel_access_check_works_under_restricted_role(): void
+    {
+        $this->prepareRestrictedRole();
+        $org = $this->organization();
+        DB::table('organizations')->where('id', $org->id)->update(['status' => 'active']);
+        $user = User::create(['email' => 'rls-panel-'.Str::uuid().'@example.test', 'password_hash' => 'x', 'locale' => 'bs']);
+        OrganizationMembership::create(['organization_id' => $org->id, 'user_id' => $user->id, 'role' => 'owner_admin', 'active_from' => CarbonImmutable::now()->subDay()->toDateString()]);
+        $outsider = User::create(['email' => 'rls-out-'.Str::uuid().'@example.test', 'password_hash' => 'x', 'locale' => 'bs']);
+
+        $this->asRestricted();
+        $panel = Filament::getPanel('practice');
+        $this->assertTrue($user->canAccessPanel($panel), 'clanstvo se cita prije konteksta biznisa');
+        $this->assertFalse($outsider->canAccessPanel($panel));
+
+        // Stvaran HTTP zahtjev panela: clanstvo (ResolveTenant, prije konteksta) pa kontekst biznisa za sve ostalo.
+        $this->asRestricted();
+        $this->actingAs($user)->withSession(['active_organization_id' => $org->id])->get('/practice')->assertOk();
+
+        $this->asRestricted();
+        $this->actingAs($outsider)->withSession(['active_organization_id' => $org->id])->get('/practice')->assertForbidden();
     }
 
     /**

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\CalendarSync\ProviderIcsBuilder;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
 use App\Models\ProviderEngagement;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;

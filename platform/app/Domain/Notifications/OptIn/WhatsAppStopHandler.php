@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Notifications\OptIn;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Enums\NotificationChannel;
 use App\Models\PatientChannelIdentity;
 use App\Models\PracticeRelationship;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Illuminate\Support\Facades\Log;
 

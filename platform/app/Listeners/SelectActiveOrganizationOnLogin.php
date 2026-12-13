@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Listeners;
 
 use App\Models\OrganizationMembership;
-use App\Support\Tenancy\CrossTenantAccess;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Carbon;
 
