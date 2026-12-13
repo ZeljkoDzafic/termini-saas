@@ -17,6 +17,7 @@ use App\Models\OrganizationMembership;
 use App\Models\PatientChannelIdentity;
 use App\Models\PatientIdentity;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -154,7 +155,7 @@ final class AccountAnonymizer
             foreach ($soleOwned as $organizationId) {
                 // Biznis bez ijednog aktivnog vlasnika se zatvara i skida sa javnog imenika; podaci ostaju
                 // biznisu (racuni, termini), nista se ne otkazuje tiho jer je provjera blokada prethodila.
-                DB::table('locations')->where('organization_id', $organizationId)->update(['public_listed' => false]);
+                $this->inOrganization($organizationId, static fn (): int => DB::table('locations')->where('organization_id', $organizationId)->update(['public_listed' => false]));
                 Organization::query()->whereKey($organizationId)->update(['status' => 'closed']);
                 $counts['closed_organizations']++;
             }
@@ -326,13 +327,14 @@ final class AccountAnonymizer
                 continue;
             }
 
-            $others = OrganizationMembership::query()
+            // Tudja clanstva istog biznisa se vide samo u kontekstu tog biznisa (RLS `tenant_isolation`).
+            $others = $this->inOrganization($membership->organization_id, static fn (): bool => OrganizationMembership::query()
                 ->where('organization_id', $membership->organization_id)
                 ->where('role', 'owner_admin')
                 ->where('user_id', '!=', $user->id)
                 ->where('active_from', '<=', $today)
                 ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $today))
-                ->exists();
+                ->exists());
 
             if (! $others) {
                 $ids[] = $membership->organization_id;
@@ -349,12 +351,13 @@ final class AccountAnonymizer
     {
         $today = CarbonImmutable::now()->toDateString();
 
-        return array_values(OrganizationMembership::query()
+        // Vlastita clanstva korisnika (RLS `user_own_read`, termini.user_id), bez konteksta biznisa.
+        return array_values(CrossTenantAccess::forUser($user->id, static fn (): array => OrganizationMembership::query()
             ->where('user_id', $user->id)
             ->where('active_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $today))
             ->get()
-            ->all());
+            ->all()));
     }
 
     /** Broji nadolazece termine klijenta kroz SVE biznise (po biznisu u RLS kontekstu). */

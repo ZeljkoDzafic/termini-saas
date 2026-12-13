@@ -174,11 +174,12 @@ final class EntitlementService
      */
     public function providerIsCounted(string $organizationId, string $providerId): bool
     {
-        return ProviderEngagement::withoutTenantScope()
+        // `provider_engagements` je pod RLS-om: provjera ide u kontekstu biznisa.
+        return RunsInTenant::run($organizationId, static fn (): bool => ProviderEngagement::withoutTenantScope()
             ->where('organization_id', $organizationId)
             ->where('provider_id', $providerId)
             ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', CarbonImmutable::now()->toDateString()))
-            ->exists();
+            ->exists());
     }
 
     /**
@@ -187,11 +188,11 @@ final class EntitlementService
      */
     private function activeStaff(string $organizationId): int
     {
-        return ProviderEngagement::withoutTenantScope()
+        return RunsInTenant::run($organizationId, static fn (): int => ProviderEngagement::withoutTenantScope()
             ->where('organization_id', $organizationId)
             ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', CarbonImmutable::now()->toDateString()))
             ->distinct()
-            ->count('provider_id');
+            ->count('provider_id'));
     }
 
     private function appointmentsInMonth(string $organizationId, CarbonImmutable $at): int
@@ -217,13 +218,14 @@ final class EntitlementService
     {
         [$from, $to] = $this->monthBounds($at);
 
-        return NotificationLog::withoutTenantScope()
+        // `notification_log` je pod RLS-om: brojanje ide u kontekstu TE organizacije (bez njega bi vratilo 0 i limit bi se tiho zaobisao).
+        return RunsInTenant::run($organizationId, static fn (): int => NotificationLog::withoutTenantScope()
             ->where('organization_id', $organizationId)
             ->whereIn('channel', array_map(static fn (NotificationChannel $c): string => $c->value, self::METERED_CHANNELS))
             ->where('status', 'sent')
             ->where('created_at', '>=', $from->utc()->toIso8601String())
             ->where('created_at', '<', $to->utc()->toIso8601String())
-            ->count();
+            ->count());
     }
 
     /**

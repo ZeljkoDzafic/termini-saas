@@ -13,6 +13,7 @@ use App\Models\PracticeRelationship;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\Purpose;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
@@ -98,9 +99,9 @@ final class PatientExportService
      */
     private function organizationRecords(PatientIdentity $patient): array
     {
-        $organizationIds = PracticeRelationship::withoutTenantScope()
+        $organizationIds = CrossTenantAccess::forPatient($patient->id, static fn () => PracticeRelationship::withoutTenantScope()
             ->where('patient_identity_id', $patient->id)
-            ->pluck('organization_id')
+            ->pluck('organization_id'))
             ->unique();
 
         $records = [];

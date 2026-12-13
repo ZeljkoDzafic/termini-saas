@@ -9,6 +9,7 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Provider;
 use App\Models\ProviderEngagement;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -52,7 +53,7 @@ final class ProviderCalendarFeedController
         // klijent). Pristup ogranicava potpis URL-a vezan za provider ID, a sadrzaj je minimizovan (bez ijednog podatka klijenta). `appointments`, `locations` i
         // `services` su pod RLS-om: umjesto jednog cross-tenant upita feed ide biznis po biznis (angazmani providera), svaki u svom kontekstu.
         /** @var list<string> $organizationIds */
-        $organizationIds = ProviderEngagement::withoutTenantScope()->where('provider_id', $provider->id)->distinct()->pluck('organization_id')->all();
+        $organizationIds = CrossTenantAccess::asPlatformAdmin(static fn (): array => ProviderEngagement::withoutTenantScope()->where('provider_id', $provider->id)->distinct()->pluck('organization_id')->all());
 
         /** @var list<Appointment> $appointments */
         $appointments = [];

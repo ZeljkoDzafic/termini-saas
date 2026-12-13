@@ -66,6 +66,7 @@ final class DeployCheck extends Command
         'inventory_items',
         'inventory_movements',
         'invoice_installments',
+        'invoices',
         'location_closures',
         'location_languages',
         'location_opening_hours',
@@ -75,16 +76,21 @@ final class DeployCheck extends Command
         'message_templates',
         'message_threads',
         'messages',
+        'notification_log',
+        'organization_memberships',
         'organization_patient_records',
         'package_redemptions',
         'patient_intakes',
+        'payments',
         'practice_media',
         'practice_notices',
+        'practice_relationships',
         'practice_team_members',
         'preset_applications',
         'preset_forms',
         'price_items',
         'provider_absences',
+        'provider_engagements',
         'public_profiles',
         'resource_blocks',
         'resources',
@@ -118,14 +124,7 @@ final class DeployCheck extends Command
      *
      * @var list<string>
      */
-    public const SCOPE_ONLY_TABLES = [
-        'invoices',
-        'notification_log',
-        'organization_memberships',
-        'payments',
-        'practice_relationships',
-        'provider_engagements',
-    ];
+    public const SCOPE_ONLY_TABLES = [];
 
     private int $failures = 0;
 
@@ -314,9 +313,8 @@ final class DeployCheck extends Command
             );
         }
 
-        $this->components->warn(
-            'Bez RLS (izolacija samo Eloquent scope + policy, vidi docs/product/RLS-COVERAGE.md): '.implode(', ', self::SCOPE_ONLY_TABLES)
-        );
+        // Od migracije 000307 nema tabela bez RLS; lista ostaje za buduce izuzetke (svaki uz razlog u docs/product/RLS-COVERAGE.md).
+        $this->components->info('Tabele sa organization_id bez RLS (SCOPE_ONLY_TABLES): '.count(self::SCOPE_ONLY_TABLES));
     }
 
     /**

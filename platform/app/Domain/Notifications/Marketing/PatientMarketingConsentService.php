@@ -153,7 +153,9 @@ final class PatientMarketingConsentService
     {
         $ids = [];
 
-        foreach (PracticeRelationship::withoutTenantScope()->where('patient_identity_id', $patient->id)->where('status', 'active')->pluck('organization_id') as $id) {
+        $related = CrossTenantAccess::forPatient($patient->id, static fn () => PracticeRelationship::withoutTenantScope()->where('patient_identity_id', $patient->id)->where('status', 'active')->pluck('organization_id'));
+
+        foreach ($related as $id) {
             if (is_string($id)) {
                 $ids[$id] = $id;
             }

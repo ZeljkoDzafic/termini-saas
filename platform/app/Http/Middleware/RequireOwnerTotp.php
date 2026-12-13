@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Models\OrganizationMembership;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Facades\Filament;
@@ -47,11 +48,11 @@ final class RequireOwnerTotp
     {
         $today = CarbonImmutable::now()->toDateString();
 
-        return OrganizationMembership::query()
+        return CrossTenantAccess::forUser($user->id, static fn (): bool => OrganizationMembership::query()
             ->where('user_id', $user->id)
             ->where('role', 'owner_admin')
             ->where('active_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $today))
-            ->exists();
+            ->exists());
     }
 }

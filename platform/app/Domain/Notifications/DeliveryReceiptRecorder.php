@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Models\NotificationLog;
+use App\Support\Tenancy\CrossTenantAccess;
+use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 
@@ -44,14 +46,15 @@ final class DeliveryReceiptRecorder
             return false;
         }
 
+        // `notification_log` je pod RLS-om (migracija 000307), a izvjestaj stize bez biznisa: trazenje po identifikatoru ide kao platforma.
         // withoutTenantScope: izvjestaj stize iz vanjskog sistema, bez sesije i bez tenant
         // konteksta. Granicu ovdje cuva to sto je provider_message_id neprobojan identifikator
         // koji je izdao sam provajder — webhook ne moze "pogoditi" tudji red, a i da pogodi,
         // jedino sto moze je promijeniti status isporuke, nikad sadrzaj ni primaoca.
         /** @var NotificationLog|null $log */
-        $log = NotificationLog::withoutTenantScope()
+        $log = CrossTenantAccess::asPlatformAdmin(static fn (): ?NotificationLog => NotificationLog::withoutTenantScope()
             ->where('provider_message_id', $identifier)
-            ->first();
+            ->first());
 
         if ($log === null) {
             $this->note('unknown_provider_message_id', null, $outcome);
@@ -76,7 +79,8 @@ final class DeliveryReceiptRecorder
             $log->error = $reasonCode;
         }
 
-        $log->save();
+        // Izmjena ide u kontekstu biznisa tog reda: sistemski (platformski) kontekst ostaje samo za trazenje po identifikatoru provajdera.
+        RunsInTenant::run($log->organization_id, static fn (): bool => $log->save());
         $this->note('receipt_recorded', $log->channel->value, $outcome);
 
         return true;

@@ -6,6 +6,7 @@ namespace App\Domain\Consent;
 
 use App\Models\Organization;
 use App\Models\PracticeRelationship;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,11 +23,12 @@ final class ShareableOrganizations
     public function forPatient(string $patientIdentityId): array
     {
         $listed = DB::table('locations')->where('public_listed', true)->distinct()->pluck('organization_id')->all();
-        $related = PracticeRelationship::withoutTenantScope()
+        // `practice_relationships.patient_own_read`: klijent vidi samo vlastite odnose (termini.patient_identity_id).
+        $related = CrossTenantAccess::forPatient($patientIdentityId, static fn (): array => PracticeRelationship::withoutTenantScope()
             ->where('patient_identity_id', $patientIdentityId)
             ->where('status', 'active')
             ->pluck('organization_id')
-            ->all();
+            ->all());
         $ids = array_values(array_unique(array_filter([...$listed, ...$related], 'is_string')));
 
         $options = [];

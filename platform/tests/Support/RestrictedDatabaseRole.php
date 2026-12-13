@@ -53,7 +53,7 @@ trait RestrictedDatabaseRole
 
     protected function clearRlsVariables(): void
     {
-        foreach (['termini.organization_id', 'termini.patient_identity_id', 'termini.platform_admin'] as $variable) {
+        foreach (['termini.organization_id', 'termini.patient_identity_id', 'termini.platform_admin', 'termini.user_id'] as $variable) {
             DB::statement('SELECT set_config(?, ?, true)', [$variable, '']);
         }
     }

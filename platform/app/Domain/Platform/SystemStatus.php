@@ -113,7 +113,8 @@ final class SystemStatus
      */
     public function deliveries(int $hours): array
     {
-        $rows = DB::table('notification_log')
+        // `notification_log` je pod RLS-om: pregled preko svih biznisa je platformski.
+        $rows = CrossTenantAccess::asPlatformAdmin(static fn () => DB::table('notification_log')
             ->where('created_at', '>=', now()->subHours($hours))
             ->selectRaw("channel,
                 count(*) filter (where delivered_at is not null) as delivered,
@@ -122,7 +123,7 @@ final class SystemStatus
                 count(*) filter (where status not in ('sent', 'failed') and delivered_at is null) as queued,
                 count(*) as total")
             ->groupBy('channel')
-            ->get();
+            ->get());
 
         $out = [];
 
@@ -150,12 +151,12 @@ final class SystemStatus
      */
     public function recentFailures(int $limit = 15): array
     {
-        $rows = DB::table('notification_log as n')
+        $rows = CrossTenantAccess::asPlatformAdmin(static fn () => DB::table('notification_log as n')
             ->join('organizations as o', 'o.id', '=', 'n.organization_id')
             ->where('n.status', 'failed')
             ->orderByDesc('n.created_at')
             ->limit($limit)
-            ->get(['n.created_at', 'o.public_name', 'o.legal_name', 'n.channel', 'n.template_key', 'n.error'])
+            ->get(['n.created_at', 'o.public_name', 'o.legal_name', 'n.channel', 'n.template_key', 'n.error']))
             ->map(fn (object $r): array => [
                 'at' => self::str($r->created_at),
                 'organization' => self::str($r->public_name ?: $r->legal_name),

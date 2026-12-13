@@ -21,7 +21,7 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 - [x] Cijene pretplate odlučene: 25 / 49 / 89 KM, dodatna lokacija 25 KM (OD-01)
 - [x] Demo seeder za uslužne djelatnosti (P1-02, `platform/database/seeders/DemoSeeder.php`)
 - [ ] Preostali stomatološki tekst (P1-01): korisnički vidljivi tekstovi su očišćeni; ostaju interni nazivi (uloga `dentist`, enum `team_role_dental_*`) i opcioni termin "pacijent" za zdravstvene presete, vidi AGENTS.md
-- [x] `DeployCheck::RLS_TABLES` uskladjen s tenant tabelama (`platform/app/Console/Commands/DeployCheck.php`; `CrossTenantRlsTest` pada kad tabela sa `organization_id` nije u `RLS_TABLES` ni u `SCOPE_ONLY_TABLES`)
+- [x] `DeployCheck::RLS_TABLES` uskladjen s tenant tabelama (`platform/app/Console/Commands/DeployCheck.php`; `CrossTenantRlsTest` pada kad tabela sa `organization_id` nije u `RLS_TABLES` ni u `SCOPE_ONLY_TABLES`; od 000307 su sve tenant tabele u `RLS_TABLES`)
 - [ ] Docker build produkcijske slike stvarno izvršen na čistom hostu (ja-kod/ti; NIJE provjereno u ovom radu)
 - [ ] Non-root korisnik u slici (ja-kod; poznato ograničenje, vidi DEPLOY-COOLIFY §0.11)
 

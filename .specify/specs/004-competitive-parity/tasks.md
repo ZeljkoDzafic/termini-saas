@@ -102,7 +102,7 @@ Ovo je preporuka za ljudski pregled, ne konačan zaključak. Legenda: ODLUKA = v
 | Varijante: parametar u javnom API-ju, cijena na računu, upitnik vezan za uslugu | KOD | nije urađeno |
 | Pasivne faze: race test sa dvije konekcije, prikaz segmenata u kalendaru | KOD | nije urađeno |
 | Grupni termini: polaznici u panelu, podsjetnici/računi/lista čekanja po polazniku, race test kapaciteta | KOD | nije urađeno |
-| Tabele bez RLS (`docs/product/RLS-COVERAGE.md`), anonimizacija dokumenata i `notification_log`, suženje kolona `public_reviewed_read` | KOD + pregled sigurnosti | provjera na stagingu traži PODEŠAVANJE |
+| Tabele bez RLS (`docs/product/RLS-COVERAGE.md`): sve uvedene u 000307; anonimizacija dokumenata, suženje kolona `public_reviewed_read` | KOD + pregled sigurnosti | provjera na stagingu traži PODEŠAVANJE |
 | X35 TOTP na klijentskom putu | ODLUKA | ADR T-0005 |
 | O02 terminologija klijent u svim labelama | KOD (postepeno) | |
 | B03 zbirna stranica Postavke biznisa | KOD | postavke su raspoređene (Lokacije, Javni profil, CRM, Plan i potrošnja) |
@@ -145,10 +145,10 @@ Oznake: (a) kod, (b) odluka vlasnika, (c) podešavanje, (d) treća strana/regula
 | `DeployCheck::RLS_TABLES` "ima samo 3 tabele" (Release checklist A) | (e) | 60+ tabela u `DeployCheck::RLS_TABLES`; `CrossTenantRlsTest` |
 | Komanda `platform-admin:create` (Release checklist B) | (a), urađeno | `Console/Commands/CreatePlatformAdmin.php`, `CreatePlatformAdminCommandTest`; lozinka samo skriveni unos |
 | RLS `subscriptions`, `sponsored_campaigns` | (a), urađeno | migracija 000306, `SubscriptionsAndCampaignsRlsTest` (pod ograničenom ulogom) |
-| RLS `provider_engagements` | (a) ostaje, nesigurno bez staginga | imenik (široki SQL), `CrossPracticeBusyMask` (čita angažmane drugih biznisa), ICS i istek licenci; treba `public_listed_read` + cross-practice politiku i pregled SQL-a imenika pod ulogom |
-| RLS `practice_relationships`, `invoices`, `payments` | (a) ostaje | portal i javni booking + platni webhook bez konteksta; treba lookup referenca uplate -> biznis i `patient_own_read` |
-| RLS `organization_memberships` | (a) ostaje | prijava čita članstva prije ikakvog konteksta; treba sesijsku varijablu korisnika (`termini.user_id`) iz auth middleware-a |
-| RLS `notification_log` | (a) ostaje | više pisaca van konteksta (licence, recall, post-visit, kaskada) i dedup upiti bi pri RLS-u tiho vratili 0 redova (dupli slanje); `DeliveryReceiptRecorder` treba biznis ili sistemski kontekst |
+| RLS `provider_engagements` | (a), urađeno | migracija 000307: `public_listed_read` (objavljena lokacija), istek licenci, ICS i `TrustSignalsService` kroz sistemski kontekst, `EntitlementService` u kontekstu biznisa; `RemainingTablesRlsTest` (ograničena rola); provjera na stagingu traži (c) |
+| RLS `practice_relationships`, `invoices`, `payments` | (a), urađeno | migracija 000307: `patient_own_read` (samo SELECT) i `OnlinePaymentService::settle` otkriva biznis jednim uskim lookup-om po referenci (sistemski kontekst) pa radi u kontekstu biznisa; `RemainingTablesRlsTest` |
+| RLS `organization_memberships` | (a), urađeno | migracija 000307: `user_own_read` po `termini.user_id` (`CrossTenantAccess::forUser`) za prijavu, panel, API osoblja i provjeru članstva; `RemainingTablesRlsTest` |
+| RLS `notification_log` | (a), urađeno | migracija 000307: pisci i dedup u kontekstu biznisa, `DeliveryReceiptRecorder`/`SystemStatus` kao platforma, `licenses:notify-expiring` po biznisu; `RemainingTablesRlsTest` |
 | T302/X03/X17 produkcijski kanali i šabloni | (d) | Viber/WhatsApp/Telegram/Infobip nalozi i šabloni |
 | X16 Monri povrat, X23 Monri recurring | (d) | adapteri čekaju potvrđenu API dokumentaciju; Stripe recurring nije proban naspram živog naloga |
 | X22 Google Reserve / Meta Book | (d) | traži partnerski ugovor/feed odobrenje; adapter opisan u `docs/integrations/RESERVE-ADAPTERS.md` |

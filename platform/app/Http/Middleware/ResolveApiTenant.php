@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Domain\Identity\CurrentUserContext;
 use App\Models\OrganizationMembership;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -83,13 +84,14 @@ final class ResolveApiTenant
     {
         $today = CarbonImmutable::now()->toDateString();
 
-        return OrganizationMembership::query()
+        // Clanstvo se cita prije konteksta biznisa: RLS `user_own_read` (termini.user_id) dopusta samo vlastita clanstva.
+        return CrossTenantAccess::forUser($user->id, static fn (): bool => OrganizationMembership::query()
             ->where('user_id', $user->id)
             ->where('organization_id', $organizationId)
             ->where('active_from', '<=', $today)
             ->where(function ($query) use ($today): void {
                 $query->whereNull('active_until')->orWhere('active_until', '>=', $today);
             })
-            ->exists();
+            ->exists());
     }
 }

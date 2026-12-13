@@ -9,6 +9,7 @@ use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Enums\NotificationChannel;
 use App\Models\PatientChannelIdentity;
 use App\Models\PracticeRelationship;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Tenancy\RunsInTenant;
 use Illuminate\Support\Facades\Log;
 
@@ -85,9 +86,10 @@ final class WhatsAppStopHandler
 
         foreach ($identities as $identity) {
             $patientId = $identity->patient_identity_id;
-            $organizationIds = PracticeRelationship::withoutTenantScope()
+            // Webhook nema sesiju: odnosi klijenta se citaju kroz `patient_own_read` (termini.patient_identity_id), pa se opoziv radi po biznisu u njegovom kontekstu.
+            $organizationIds = CrossTenantAccess::forPatient($patientId, static fn () => PracticeRelationship::withoutTenantScope()
                 ->where('patient_identity_id', $patientId)
-                ->pluck('organization_id')
+                ->pluck('organization_id'))
                 ->unique()
                 ->filter(static fn (mixed $id): bool => is_string($id));
 

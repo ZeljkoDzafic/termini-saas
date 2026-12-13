@@ -11,6 +11,7 @@ use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\PracticeRelationship;
 use App\Models\User;
+use App\Support\Tenancy\RunsInTenant;
 use Illuminate\Support\Carbon;
 
 /**
@@ -84,11 +85,12 @@ final class AccessEvaluator
             return true;
         }
 
-        $hasOwnRelationship = PracticeRelationship::withoutTenantScope()
+        // `practice_relationships` je pod RLS-om: provjera odnosa ide u kontekstu biznisa koji se provjerava (ne nuzno tekuceg).
+        $hasOwnRelationship = RunsInTenant::run($organization->id, static fn (): bool => PracticeRelationship::withoutTenantScope()
             ->where('organization_id', $organization->id)
             ->where('patient_identity_id', $patient->id)
             ->where('status', 'active')
-            ->exists();
+            ->exists());
 
         if ($hasOwnRelationship) {
             return true;

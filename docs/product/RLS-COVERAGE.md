@@ -1,5 +1,7 @@
 # Pokrivenost RLS-a (stanje 2026-12-13)
 
+Sve tenant tabele (sa `organization_id`) imaju RLS; nema tabela koje drže samo Eloquent scope + policy (`DeployCheck::SCOPE_ONLY_TABLES` je prazna).
+
 Ovo je pregled za ljudski pregled, ne definitivan sigurnosni zaključak.
 
 `DeployCheck::RLS_TABLES` sadrži sve tenant tabele sa RLS (ENABLE + FORCE + politika). `RlsCoverageTest`
@@ -70,18 +72,30 @@ Pretplate nemaju javnu politiku; kod koji ih dira je prebacen u kontekst:
 
 Provjereno pod ograniceno ulogom: `SubscriptionsAndCampaignsRlsTest` (bez konteksta 0 redova, A ne vidi B, platforma vidi sve, upis/brisanje tudjeg pada, plan se razrjesava bez konteksta, istek probnog perioda i webhook rade, javna kampanja samo kad je aktivna i u periodu). Nije zamjena za provjeru na stagingu sa stvarnom ulogom.
 
-## Tabele bez RLS (izolacija samo Eloquent scope + policy), uslovi za sljedeci korak
+## Dodano u grani feat/last-code (migracija 000307)
 
-Ovo je preporuka za pregled sigurnosti, ne konacan zakljucak. Ostalih šest tabela (subscriptions i sponsored_campaigns su prešle u 000306, vidi gore) NIJE zasticeno u ovom koraku jer svaka ima citaoca koji danas radi bez konteksta i ne moze se
-bezbjedno prebaciti bez promjene ponasanja koju treba provjeriti na stagingu. `deploy:check` ih i dalje ispisuje kao upozorenje; ni za jednu nema potvrdjenog cross-tenant curenja.
+Preostalih šest tabela ima ENABLE + FORCE + `tenant_isolation` i `platform_admin_access` (platform panel i sistemski tokovi, `termini.platform_admin = 'on'`) i nalaze se u `DeployCheck::RLS_TABLES`;
+`DeployCheck::SCOPE_ONLY_TABLES` je sada prazna (`deploy:check` više ne ispisuje upozorenje). Fixture za sve šest su u `TenantOwnedRowFactory` (dodan `OrganizationMembership`).
+Nova sesijska varijabla `termini.user_id` (`CrossTenantAccess::forUser`, transakcijska, vraća prethodnu vrijednost) postoji samo za čitanje vlastitih članstava prije konteksta biznisa.
 
-| Tabela | Razlog | Uslov (sta mora biti napravljeno prije RLS-a) |
+| Tabela | Uža politika (SELECT) | Čitaoci i pisci bez konteksta, kako su riješeni |
 |---|---|---|
-| `provider_engagements` | JAVNO: imenik (`PracticeSearchService` EXISTS, `PublicProfileService`, `LandingShowcase`, `TrustSignalsService`) cita je u sirokom SQL-u preko biznisa, plus `EntitlementService` i `SendLicenseExpiryNotifications` | politika `public_listed_read` (`booking_enabled` + objavljena lokacija) i prebacivanje `LicenseExpiry`/`Entitlement` brojanja u kontekst biznisa; pregled SQL-a imenika pod ulogom |
-| `practice_relationships` | PORTAL (`ShareableOrganizations`, `WhatsAppStopHandler`, marketing saglasnosti) + javni booking (`relate()`) | `patient_own_read` + upis iz javnog toka u kontekstu biznisa; sva tri citaoca preko `CrossTenantAccess::forPatient` |
-| `organization_memberships` | KORISNIK: prijava, izbor biznisa i `TenantMembershipChecker` citaju clanstva prije ikakvog konteksta | politika po prijavljenom korisniku (`termini.user_id`) koju postavlja middleware autentikacije; nema nacina da se izvede bez nove sesijske varijable i provjere prijave pod ulogom |
-| `invoices`, `payments` | PORTAL (avansi/depoziti) + platni webhook (`OnlinePaymentService` trazi uplatu po referenci bez konteksta) | webhook mora iz reference uplate otvoriti kontekst biznisa (referenca nema `organization_id`; traži se lookup tabela ili potpisan `organization_id` u povratnom URL-u); `patient_own_read` preko termina |
-| `notification_log` | QUEUE + PLATFORMA: `DeliveryReceiptRecorder` (izvjestaj o dostavi, vanjski webhook) trazi red po `provider_message_id` bez konteksta; `EntitlementService` broji poruke | `platform_admin_access` + izvjestaj o dostavi mora nositi biznis (ili sistemski kontekst) |
+| `provider_engagements` | `public_listed_read`: angazman na javno objavljenoj lokaciji (`locations.public_listed`) | imenik, javni profil, widget, naslovna i pretraga (EXISTS "prima nove klijente") čitaju kroz tu politiku; istek licenci (`licenses:notify-expiring`), ICS feed osoblja i `TrustSignalsService` traže angazmane kao platforma (`CrossTenantAccess::asPlatformAdmin`, samo `organization_id`) pa rade po biznisu u njegovom kontekstu; `EntitlementService` (broj članova tima, `providerIsCounted`) radi u `RunsInTenant` |
+| `practice_relationships` | `patient_own_read`: red sa `patient_identity_id = termini.patient_identity_id` | `ShareableOrganizations`, izvoz podataka klijenta, marketing saglasnosti i `WhatsAppStopHandler` čitaju kroz `CrossTenantAccess::forPatient`; `AccessEvaluator` (care_relationship) provjerava u `RunsInTenant` biznisa koji se provjerava; upisi (javna rezervacija, rezervacija stola, lista čekanja, unos klijenta) već rade u kontekstu biznisa |
+| `invoices` | `patient_own_read`: `patient_identity_id` = klijent iz sesije | klijent vidi samo svoje račune (samo čitanje); sve ostalo je u kontekstu biznisa (panel, depoziti u javnom toku preko `PublicBookingService::within`) |
+| `payments` | `patient_own_read`: uplate po vlastitim računima | webhook naplate: `OnlinePaymentService::settle` jednim uskim upitom (samo `organization_id` po `provider_reference`, platformski/sistemski kontekst) otkriva biznis, pa se zaključavanje, prelaz stanja i događaji (`PaymentCompleted`) rade u `RunsInTenant` tog biznisa; nepoznata referenca i dvije uplate sa istom referencom ostaju `UnknownReference` / `AmbiguousReference` |
+| `organization_memberships` | `user_own_read`: `user_id = termini.user_id` (samo SELECT) | prijava (`SelectActiveOrganizationOnLogin`), `User::canAccessPanel`, `TenantMembershipChecker` (zove ga `ResolveTenant` prije konteksta), `ResolveApiTenant`, `RequireOwnerTotp`, `StaffTokenController`, `StaffEngagementController` i `AccountAnonymizer` (vlastita članstva) čitaju kroz `CrossTenantAccess::forUser`; tuđa članstva (npr. "ima li biznis drugog vlasnika") i svi upisi traže kontekst biznisa; nema načina da korisnik vidi tuđe članstvo ni u istom biznisu bez konteksta |
+| `notification_log` | nema (nema javnog ni portal čitanja) | pisci i dedup upiti (podsjetnici, ponovni pozivi, poruke nakon posjete, obavještenja, rasporedi, kaskada, obavještenja o isteku licenci) rade u kontekstu biznisa; `EntitlementService` broji poruke u `RunsInTenant`; izvještaj o dostavi (`DeliveryReceiptRecorder`, vanjski webhook) traži red po `provider_message_id` kao platforma, a izmjenu radi u `RunsInTenant` biznisa reda; `SystemStatus` (pregled isporuke i grešaka) i panel "Logovi obavještenja" su platformski |
+
+Dodatno ispravljeno: `AccountAnonymizer` skida klijentove lokacije sa imenika u kontekstu tog biznisa (ranije je upit nad `locations` mogao pogoditi kontekst drugog biznisa).
+
+Provjereno pod ograničenom ulogom (NOSUPERUSER NOBYPASSRLS): `RemainingTablesRlsTest` (svaka tabela: bez konteksta 0 redova, A ne vidi B, platforma vidi sve, brisanje tuđeg pada; javna politika samo za objavljenu lokaciju; klijent vidi samo svoje odnose, račune i uplate
+i ne može pisati; korisnik vidi samo vlastita članstva i prijava/provjera članstva rade prije konteksta; webhook uplate po referenci; izvještaj o dostavi; istek licenci; imenik, profil i pretraga sa angazmanima; API osoblja; provjera pristupa panelu i stvarna stranica panela),
+te postojeći `*RestrictedRole*` testovi (portal, WhatsApp STOP, rezervacija stola, recenzije, podsjetnici, javni tokovi, ICS feed).
+
+Šta NIJE dokazano i ostaje za pregled: provjera na stagingu sa stvarnom ulogom `termini_app` (`deploy:check` + stvarni zahtjevi), puna Filament navigacija panela pod ograničenom ulogom (provjerena je samo početna stranica; ostale stranice koriste ranije uvedene
+tabele sa RLS-om, ali ih nijedan test ne obilazi sve), i produkcijski podaci (nijedan test ne zamjenjuje migraciju na bazu sa stvarnim redovima). Politike ne mogu suziti KOLONE: `provider_engagements.public_listed_read` otkriva cijeli red angazmana na objavljenoj lokaciji (aplikacija bira šta vraća).
+`DemoSeeder` i `DemoScheduleSeeder` pišu bez konteksta biznisa (kao i za ranije tabele sa RLS-om) pa ih treba pokretati kao vlasnik baze, ne kao `termini_app`.
 
 ## Namjerne cross-tenant rute (migracija 000070)
 

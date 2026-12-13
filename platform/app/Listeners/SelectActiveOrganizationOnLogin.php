@@ -6,6 +6,7 @@ namespace App\Listeners;
 
 use App\Models\OrganizationMembership;
 use App\Models\User;
+use App\Support\Tenancy\CrossTenantAccess;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Carbon;
 
@@ -28,14 +29,17 @@ final class SelectActiveOrganizationOnLogin
 
         $today = Carbon::now()->toDateString();
 
-        $organizationId = OrganizationMembership::query()
-            ->where('user_id', $event->user->id)
+        $userId = $event->user->id;
+
+        // Prijava cita clanstva prije ikakvog konteksta biznisa: RLS `user_own_read` (termini.user_id) dopusta samo vlastita.
+        $organizationId = CrossTenantAccess::forUser($userId, static fn (): mixed => OrganizationMembership::query()
+            ->where('user_id', $userId)
             ->where('active_from', '<=', $today)
             ->where(function ($query) use ($today): void {
                 $query->whereNull('active_until')->orWhere('active_until', '>=', $today);
             })
             ->orderBy('active_from')
-            ->value('organization_id');
+            ->value('organization_id'));
 
         if (is_string($organizationId)) {
             session(['active_organization_id' => $organizationId]);

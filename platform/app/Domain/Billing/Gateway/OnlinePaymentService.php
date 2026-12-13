@@ -9,6 +9,8 @@ use App\Enums\PaymentStatus;
 use App\Events\PaymentCompleted;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Support\Tenancy\CrossTenantAccess;
+use App\Support\Tenancy\RunsInTenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -86,22 +88,40 @@ final readonly class OnlinePaymentService
             return SettlementOutcome::UnknownReference;
         }
 
+        // `payments` je pod RLS-om, a referenca nema `organization_id`: biznis se odredjuje JEDNIM uskim lookup-om po referenci kao platforma (sistemski kontekst,
+        // samo `organization_id` redova), a cijela obrada (zakljucavanje, prelaz stanja, dogadjaji) ide u kontekstu tog biznisa.
+        $organizationIds = CrossTenantAccess::asPlatformAdmin(static fn (): array => DB::table('payments')
+            ->where('provider_reference', $reference)
+            ->limit(2)
+            ->pluck('organization_id')
+            ->all());
+
+        if (count($organizationIds) > 1) {
+            return SettlementOutcome::AmbiguousReference;
+        }
+
+        $organizationId = $organizationIds[0] ?? null;
+
+        if (! is_string($organizationId)) {
+            return SettlementOutcome::UnknownReference;
+        }
+
         /** @var SettlementOutcome $outcome */
-        $outcome = DB::transaction(fn (): SettlementOutcome => $this->settleLocked($result, $reference));
+        $outcome = RunsInTenant::run($organizationId, fn (): SettlementOutcome => $this->settleLocked($result, $reference));
 
         return $outcome;
     }
 
     private function settleLocked(GatewayCallbackResult $result, string $reference): SettlementOutcome
     {
+        // Poziva se iz settle() unutar konteksta biznisa pronadjenog reda (`payments` je pod RLS-om, migracija 000307).
         // withoutTenantScope(): callback je NEAUTENTIKOVAN vanjski zahtjev bez sesije, pa nema
         // TenantContext-a — a `provider_reference` je globalno jedinstven UUID koji smo mi izdali, ne
         // korisnicki unos, tako da pretraga po njemu ne moze biti iskoristena za nabrajanje tudjih
         // redova. Ovo je jedina tacka u tenant-facing kodu gdje se scope zaobilazi i zato je odmah
         // ispod nje kontekst POSTAVLJEN na organizaciju pronadjenog reda (runFor), da svaka dalja
-        // izmjena ide kroz normalan tenant put. `payments` nije pokrivena RLS politikom
-        // (db/schema.sql sekcija 13 pokriva klinicke tabele), pa je aplikacioni scope jedina granica
-        // — tim vise je vazno da je izlaz iz njega ovako uzak i obrazlozen (ADR-0007, Ustav §3).
+        // izmjena ide kroz normalan tenant put. `payments` je pod RLS-om (tenant_isolation),
+        // pa baza sama ogranicava upit na red biznisa iz lookup-a (ADR-0007, Ustav §3).
         //
         // limit(2): `payments.provider_reference` NEMA unique indeks u semi (vidi izvjestaj, otvorena
         // tacka). Dva reda sa istom referencom su bug, ne stanje koje se smije "razrijesiti"

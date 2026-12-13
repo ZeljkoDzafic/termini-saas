@@ -7,6 +7,7 @@ namespace App\Domain\Tenancy;
 use App\Models\OrganizationMembership;
 use App\Models\User;
 use App\Support\Authorization\Role;
+use App\Support\Tenancy\CrossTenantAccess;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -30,8 +31,10 @@ final class TenantMembershipChecker
     {
         $today = ($asOf ?? Carbon::now())->toDateString();
 
+        // Clanstva se citaju PRIJE konteksta biznisa (ResolveTenant) i za proizvoljan (korisnik, biznis) par: RLS politika `user_own_read` dopusta korisniku
+        // samo VLASTITA clanstva (`termini.user_id`), pa provjera ne daje uvid u tudja.
         /** @var list<string> $roleStrings */
-        $roleStrings = OrganizationMembership::query()
+        $roleStrings = CrossTenantAccess::forUser($user->id, static fn (): array => OrganizationMembership::query()
             ->where('organization_id', $organizationId)
             ->where('user_id', $user->id)
             ->where('active_from', '<=', $today)
@@ -39,7 +42,7 @@ final class TenantMembershipChecker
                 $query->whereNull('active_until')->orWhere('active_until', '>=', $today);
             })
             ->pluck('role')
-            ->all();
+            ->all());
 
         $roles = [];
         foreach ($roleStrings as $roleString) {

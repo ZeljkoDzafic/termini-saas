@@ -43,6 +43,7 @@ use App\Models\Message;
 use App\Models\MessageTemplate;
 use App\Models\MessageThread;
 use App\Models\NotificationLog;
+use App\Models\OrganizationMembership;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PackageRedemption;
 use App\Models\PatientIdentity;
@@ -76,6 +77,7 @@ use App\Models\TableReservation;
 use App\Models\TableSetting;
 use App\Models\TableShift;
 use App\Models\TableWaitlistEntry;
+use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherTemplate;
 use App\Models\VoucherTransaction;
@@ -290,6 +292,12 @@ final class TenantOwnedRowFactory
                 'organization_id' => $organizationId,
                 'channel' => 'sms',
                 'template_key' => 'appointment_reminder',
+            ]),
+            OrganizationMembership::class => OrganizationMembership::create([
+                'organization_id' => $organizationId,
+                'user_id' => User::create(['email' => 'member-'.Str::uuid().'@example.test'])->id,
+                'role' => 'owner_admin',
+                'active_from' => CarbonImmutable::now()->toDateString(),
             ]),
             OrganizationPatientRecord::class => OrganizationPatientRecord::create([
                 'organization_id' => $organizationId,

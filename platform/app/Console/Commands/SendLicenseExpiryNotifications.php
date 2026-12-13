@@ -10,7 +10,8 @@ use App\Events\LicenseExpiringSoon;
 use App\Models\NotificationLog;
 use App\Models\ProviderEngagement;
 use App\Models\ProviderLicense;
-use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\CrossTenantAccess;
+use App\Support\Tenancy\RunsInTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
@@ -45,7 +46,7 @@ final class SendLicenseExpiryNotifications extends Command
 
     protected $description = 'Evidentira obavjestenja o skorom isteku licenci pruzalaca u notification_log — samo metapodaci, nikad sadrzaj poruke.';
 
-    public function handle(TenantContext $tenantContext): int
+    public function handle(): int
     {
         // config() vraca mixed po Laravel-ovom stubu; tip garantuje config/licenses.php (env()
         // cast na int tamo) — isti @var obrazac kao AppointmentReminderService::sendDueReminders().
@@ -64,7 +65,8 @@ final class SendLicenseExpiryNotifications extends Command
             $reference = sprintf('license:%s:%s', $license->id, $expiresOn);
 
             foreach ($this->organizationIdsFor($license->provider_id, $today) as $organizationId) {
-                $written += $tenantContext->runFor(
+                // `notification_log` je pod RLS-om: dedup upit i upis idu u kontekstu biznisa.
+                $written += RunsInTenant::run(
                     $organizationId,
                     fn (): int => $this->notifyOnce($license->id, $expiresOn, $organizationId, $reference),
                 );
@@ -110,8 +112,9 @@ final class SendLicenseExpiryNotifications extends Command
      */
     private function organizationIdsFor(string $providerId, CarbonImmutable $today): array
     {
+        // `provider_engagements` je pod RLS-om: komanda radi preko SVIH biznisa pa ih trazi kao platforma (sistemski kontekst), a upis ide po biznisu.
         return array_values(
-            ProviderEngagement::withoutTenantScope()
+            CrossTenantAccess::asPlatformAdmin(static fn (): array => ProviderEngagement::withoutTenantScope()
                 ->where('provider_id', $providerId)
                 ->where('starts_on', '<=', $today->toDateString())
                 ->where(function ($query) use ($today): void {
@@ -120,7 +123,7 @@ final class SendLicenseExpiryNotifications extends Command
                 ->get()
                 ->map(static fn (ProviderEngagement $engagement): string => $engagement->organization_id)
                 ->unique()
-                ->all()
+                ->all())
         );
     }
 

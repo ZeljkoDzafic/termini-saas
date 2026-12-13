@@ -59,7 +59,7 @@ Legenda: K = kod, Č = čovjek (vlasnik/ops/dizajn), T = treća strana.
 ## Poznato i NIJE ispravljeno (nalazi)
 
 - ~~`TrustSignalsService` i `ClosureImpactAnalyzer`~~ ispravljeno 2026-12-11 (grana `feat/remaining-code-tasks`, `RunsInTenant`, `TrustAndClosureRestrictedRoleTest`).
-- Tabele bez RLS (`docs/product/RLS-COVERAGE.md`) ostaju otvoren dug.
+- Tabele bez RLS: nema ih od migracije 000307 (`docs/product/RLS-COVERAGE.md`); provjera na stagingu sa stvarnom ulogom ostaje.
 - Dokumenti (datoteke) i evidencija obavijesti (`notification_log`) nisu obuhvaćeni anonimizacijom.
 - `public_reviewed_read` ne može suziti kolone: za termine sa objavljenom recenzijom je cijeli red čitljiv bez konteksta (aplikacija čita samo `location_id`/`provider_id`). Treba pregled sigurnosti.
 
