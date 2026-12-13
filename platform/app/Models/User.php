@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Audit\AuditEvent;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
@@ -314,13 +315,14 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         $today = CarbonImmutable::now()->toDateString();
 
         // `patient_guardian` je uloga portala (klijent/staratelj), ne osoblje: ne otvara panel biznisa (audit uloga T602).
-        return $this->organizationMemberships()
+        // Panel provjerava clanstvo prije konteksta biznisa: RLS `user_own_read` (termini.user_id) dopusta samo vlastita clanstva.
+        return CrossTenantAccess::forUser($this->id, fn (): bool => $this->organizationMemberships()
             ->where('role', '<>', Role::PatientGuardian->value)
             ->where('active_from', '<=', $today)
             ->where(function ($query) use ($today): void {
                 $query->whereNull('active_until')->orWhere('active_until', '>=', $today);
             })
-            ->exists();
+            ->exists());
     }
 
     /**

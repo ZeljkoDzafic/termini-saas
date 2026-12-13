@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Authorization;
 
 use App\Domain\Tenancy\TenantMembershipChecker;
+use App\Support\Tenancy\RunsInTenant;
 use App\Enums\ConsentStatus;
 use App\Models\ConsentGrant;
 use App\Models\Organization;
@@ -84,11 +85,12 @@ final class AccessEvaluator
             return true;
         }
 
-        $hasOwnRelationship = PracticeRelationship::withoutTenantScope()
+        // `practice_relationships` je pod RLS-om: provjera odnosa ide u kontekstu biznisa koji se provjerava (ne nuzno tekuceg).
+        $hasOwnRelationship = RunsInTenant::run($organization->id, static fn (): bool => PracticeRelationship::withoutTenantScope()
             ->where('organization_id', $organization->id)
             ->where('patient_identity_id', $patient->id)
             ->where('status', 'active')
-            ->exists();
+            ->exists());
 
         if ($hasOwnRelationship) {
             return true;

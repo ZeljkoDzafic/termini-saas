@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
  *
  * - `termini.platform_admin`: platform panel (moderacija); poziva se samo za is_platform_admin.
  * - `termini.patient_identity_id`: klijentski portal; vidi samo redove tog klijenta.
+ * - `termini.user_id`: prijava i provjera clanstva; korisnik vidi samo VLASTITA clanstva (`organization_memberships.user_own_read`).
  *
  * Promjenljive vrijede do kraja transakcije (`set_config(..., true)`), pa se pozivalac uvijek
  * izvrsava unutar DB::transaction() (ugnijezdeni poziv je savepoint, set_config ostaje).
@@ -55,6 +56,30 @@ final class CrossTenantAccess
             DB::statement('SELECT set_config(?, ?, true)', ['termini.patient_identity_id', $patientIdentityId]);
 
             return $callback();
+        });
+    }
+
+    /**
+     * Citanje vlastitih clanstava korisnika PRIJE konteksta biznisa (prijava, izbor biznisa, provjera clanstva u middleware-u). Postavlja samo
+     * `termini.user_id` (politika `user_own_read` je SELECT-only) i vraca prethodnu vrijednost na izlasku.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public static function forUser(string $userId, Closure $callback): mixed
+    {
+        return DB::transaction(static function () use ($userId, $callback): mixed {
+            $previous = DB::selectOne("SELECT current_setting('termini.user_id', true) AS v");
+            $previousValue = is_object($previous) && is_string($previous->v ?? null) ? $previous->v : '';
+            DB::statement('SELECT set_config(?, ?, true)', ['termini.user_id', $userId]);
+
+            try {
+                return $callback();
+            } finally {
+                DB::statement('SELECT set_config(?, ?, true)', ['termini.user_id', $previousValue]);
+            }
         });
     }
 }

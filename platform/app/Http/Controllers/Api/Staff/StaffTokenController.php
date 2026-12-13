@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Staff;
 
 use App\Domain\Identity\PatientApiTokenService;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Domain\Identity\PatientOtpService;
 use App\Models\OrganizationMembership;
 use App\Models\User;
@@ -88,11 +89,11 @@ final class StaffTokenController
     {
         $today = CarbonImmutable::now()->toDateString();
 
-        return OrganizationMembership::query()
+        return CrossTenantAccess::forUser($user->id, static fn (): bool => OrganizationMembership::query()
             ->where('user_id', $user->id)
             ->where('active_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $today))
-            ->exists();
+            ->exists());
     }
 
     private function issued(User $user, string $deviceName): JsonResponse

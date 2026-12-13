@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Staff;
 
 use App\Models\OrganizationMembership;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +32,7 @@ final class StaffEngagementController
         $today = CarbonImmutable::now()->toDateString();
 
         /** @var list<OrganizationMembership> $memberships */
-        $memberships = OrganizationMembership::query()
+        $memberships = CrossTenantAccess::forUser($user->id, static fn (): array => OrganizationMembership::query()
             ->with('organization')
             ->where('user_id', $user->id)
             ->where('active_from', '<=', $today)
@@ -39,7 +40,7 @@ final class StaffEngagementController
                 $query->whereNull('active_until')->orWhere('active_until', '>=', $today);
             })
             ->get()
-            ->all();
+            ->all());
 
         $data = [];
 

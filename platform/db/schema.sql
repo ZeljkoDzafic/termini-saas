@@ -2505,3 +2505,63 @@ CREATE POLICY platform_admin_access ON sponsored_campaigns
   WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
 CREATE POLICY public_active_read ON sponsored_campaigns FOR SELECT
   USING (active = true AND period @> now());
+
+-- RLS za preostalih sest tabela (migracija 0001_01_01_000307, docs/product/RLS-COVERAGE.md).
+ALTER TABLE provider_engagements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE provider_engagements FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON provider_engagements
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON provider_engagements
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE practice_relationships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE practice_relationships FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON practice_relationships
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON practice_relationships
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON invoices
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON invoices
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE payments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON payments
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON payments
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE organization_memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE organization_memberships FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON organization_memberships
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON organization_memberships
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+ALTER TABLE notification_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notification_log FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON notification_log
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON notification_log
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');
+CREATE POLICY public_listed_read ON provider_engagements FOR SELECT
+  USING (location_id IN (SELECT l.id FROM locations l WHERE l.public_listed = true));
+CREATE POLICY patient_own_read ON practice_relationships FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON invoices FOR SELECT
+  USING (patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid);
+CREATE POLICY patient_own_read ON payments FOR SELECT
+  USING (invoice_id IN (SELECT i.id FROM invoices i WHERE i.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
+CREATE POLICY user_own_read ON organization_memberships FOR SELECT
+  USING (user_id = NULLIF(current_setting('termini.user_id', true), '')::uuid);

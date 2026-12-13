@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Consent;
 
 use App\Domain\Clinical\Shared\EncryptedBinary;
+use App\Support\Tenancy\CrossTenantAccess;
 use App\Domain\Identity\CurrentUserContext;
 use App\Models\AccessAuditLog;
 use App\Models\OrganizationPatientRecord;
@@ -98,9 +99,9 @@ final class PatientExportService
      */
     private function organizationRecords(PatientIdentity $patient): array
     {
-        $organizationIds = PracticeRelationship::withoutTenantScope()
+        $organizationIds = CrossTenantAccess::forPatient($patient->id, static fn () => PracticeRelationship::withoutTenantScope()
             ->where('patient_identity_id', $patient->id)
-            ->pluck('organization_id')
+            ->pluck('organization_id'))
             ->unique();
 
         $records = [];
