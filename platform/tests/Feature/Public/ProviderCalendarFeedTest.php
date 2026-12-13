@@ -9,6 +9,7 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\PatientIdentity;
 use App\Support\Database\Values\TimeRange;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
@@ -152,7 +153,7 @@ final class ProviderCalendarFeedTest extends TestCase
             ])->id;
         }
 
-        app(\App\Support\Tenancy\TenantContext::class)->forget();
+        app(TenantContext::class)->forget();
         $url = URL::signedRoute('calendar.provider', ['provider' => $provider->id]);
 
         $this->asRestricted();

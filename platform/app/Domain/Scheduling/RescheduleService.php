@@ -150,7 +150,7 @@ final class RescheduleService
         ));
 
         if (! $quiet) {
-    event(new AppointmentRescheduled((string) $appointment->id, new TimeRange($from, $from->addSeconds((int) $appointment->slot->start?->diffInSeconds($appointment->slot->end))), $appointment->slot));
+            event(new AppointmentRescheduled((string) $appointment->id, new TimeRange($from, $from->addSeconds((int) $appointment->slot->start?->diffInSeconds($appointment->slot->end))), $appointment->slot));
         }
 
         return $appointment;

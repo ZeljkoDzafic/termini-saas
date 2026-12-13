@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Scheduling;
 
 use App\Domain\Scheduling\AppointmentSeriesService;
-use App\Enums\AppointmentStatus;
 use App\Domain\Scheduling\SlotNoLongerAvailableException;
+use App\Enums\AppointmentStatus;
 use App\Events\AppointmentConfirmed;
 use App\Events\AppointmentRescheduled;
 use App\Filament\Practice\Resources\Appointments\Pages\CreateAppointment;
