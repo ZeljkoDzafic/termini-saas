@@ -17,6 +17,8 @@ Oznaka **[PROVJERA]** = nije potvrđeno naspram dokumentacije/sandboxa provajder
 PAYMENTS_DRIVER=manual|monri|stripe   (zadano: manual; SUBSCRIPTION_BILLING_DRIVER ostaje kao rezerva)
 ```
 
+**Kompatibilnost:** postojeće instalacije koje već imaju postavljen `SUBSCRIPTION_BILLING_DRIVER` (i ne postavljaju `PAYMENTS_DRIVER`) zadržavaju isto ponašanje: vrijednost se čita kao rezerva, uključujući prazan string (= isključeno). Zadano `manual` vrijedi samo kad nijedna od dvije varijable nije postavljena; eksplicitni `PAYMENTS_DRIVER` uvijek ima prednost.
+
 - **`manual` driver** (`ManualSubscriptionGateway`): nalog za uplatu (primalac iz `config/legal.php` `company`, račun banke iz `PAYMENTS_MANUAL_*`, poziv na broj = 10-cifrena
   referenca, rok `PAYMENTS_MANUAL_DUE_DAYS`). **Fail-closed:** aktivan tek kad su račun banke, naziv i adresa primaoca upisani (placeholder `[...]` se ne računa); inače
   `SubscriptionGatewaySelector::enabled()` vraća `null` i nalog se ne izdaje. Nepoznat driver ne aktivira ništa. Ruta webhooka za `manual` je 404.
