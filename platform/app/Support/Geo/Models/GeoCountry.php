@@ -9,6 +9,16 @@ use Illuminate\Database\Eloquent\Model;
  * Reference data (not tenant data, no organization_id): countries of the geo list.
  *
  * @property string $code
+ * @property string|null $iso3
+ * @property string|null $name_sr
+ * @property string|null $name_sr_cyrl
+ * @property string|null $name_bs
+ * @property string|null $name_hr
+ * @property string|null $name_en
+ * @property string|null $phone_code
+ * @property string|null $currency_code
+ * @property string|null $currency_name
+ * @property bool $separate_mode_only
  */
 class GeoCountry extends Model
 {

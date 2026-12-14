@@ -12,8 +12,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Reference data (no tenant columns): city / municipality seat / larger settlement.
  *
  * @property int $id
+ * @property int $geonames_id
  * @property string $country_code stored country (Kosovo i Metohija is stored as RS; see effectiveCountry())
+ * @property int|null $region_id
  * @property string|null $area_code BiH entity (srp|fbih|brcko) or Serbian area (vojvodina|centralna|kim)
+ * @property string $name
+ * @property string|null $name_cyr
+ * @property string|null $name_en
+ * @property string $kind
+ * @property string|null $postal_code
+ * @property float|null $lat
+ * @property float|null $lon
+ * @property int|null $population
+ * @property string $search
+ * @property bool $is_active
+ * @property-read GeoRegion|null $region
  */
 class GeoCity extends Model
 {

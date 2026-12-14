@@ -59,13 +59,6 @@ Svaki bosanskohercegovački grad nosi entitet (`area_code`: `srp`, `fbih`, `brck
 opština -> kanton (samo FBiH) -> entitet. `BosniaEntity::fiscalJurisdiction()` vraća `ba-srp` / `ba-fbih`. Za Brčko distrikt vraća
 `null` (fail closed) dok se ne postavi `GEO_BRCKO_FISCAL_JURISDICTION`. [PROVJERA] Brčko ima vlastitu poresku upravu; koji režim važi treba potvrditi.
 
-## Integracija u ovom repou (NađiTermin)
-
-* Migracija `0001_01_01_000308_add_geo_city_id_to_locations`: opcioni `locations.geo_city_id`; `locations.city` ostaje slobodan tekst. Postojeći šifarnik `cities`/`CityLookup` je netaknut.
-* `LocationForm`: iznad polja `city` je pretraživa lista (`GeoFields::citySelect`); `CityLookup::suggestNames()` dopunjava datalist gradovima iz geo liste (samo prijedlog).
-* `db/schema.sql` ima novu sekciju za geo tabele i kolonu.
-* Backfill: `php artisan geo:backfill locations --city-id-column=geo_city_id --country-column=country_code`.
-
 ## Poznata ograničenja
 
 * Poštanski brojevi postoje samo za RS, HR, SI i MK (jedini izvori sa dozvolom); za BA, ME i Kosovo polje je prazno.

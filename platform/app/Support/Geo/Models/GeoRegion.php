@@ -7,6 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * @property int $id
+ * @property string $code
+ * @property string $country_code
+ * @property int|null $parent_id
+ * @property string $type
+ * @property string $name
+ * @property string|null $name_cyr
+ * @property string|null $name_en
+ * @property string|null $area_code
+ * @property-read GeoRegion|null $parent
+ *
  * Reference data (no tenant columns): administrative unit (BiH entity / canton / municipality, Serbian area / okrug,
  * Croatian county, municipality, ...). `type` is one of entity, canton, municipality, oblast, okrug, zupanija.
  */
