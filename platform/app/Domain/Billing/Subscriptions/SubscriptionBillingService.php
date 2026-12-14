@@ -57,23 +57,32 @@ final class SubscriptionBillingService
     public function handle(SubscriptionEvent $event): string
     {
         // Webhook nema kontekst biznisa (referenca pretplate nema organization_id), a `subscriptions` je pod RLS-om: obrada ide kao platforma.
-        $this->announcements = [];
+        $this->drainAnnouncements();
         $outcome = CrossTenantAccess::asPlatformAdmin(fn (): string => $this->process($event));
 
         // 'payment.confirmed' se objavljuje tek nakon sto je transakcija obrade zavrsena.
         $payments = app(SubscriptionPaymentService::class);
 
-        foreach ($this->announcements as $payment) {
+        foreach ($this->drainAnnouncements() as $payment) {
             $payments->announce($payment, null);
         }
-
-        $this->announcements = [];
 
         return $outcome;
     }
 
     /** @var list<SubscriptionPayment> */
     private array $announcements = [];
+
+    /**
+     * @return list<SubscriptionPayment>
+     */
+    private function drainAnnouncements(): array
+    {
+        $drained = $this->announcements;
+        $this->announcements = [];
+
+        return $drained;
+    }
 
     private function process(SubscriptionEvent $event): string
     {

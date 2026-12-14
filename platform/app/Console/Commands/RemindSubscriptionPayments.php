@@ -11,6 +11,7 @@ use App\Support\Authorization\Role;
 use App\Support\Tenancy\CrossTenantAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -26,7 +27,7 @@ final class RemindSubscriptionPayments extends Command
     public function handle(): int
     {
         $daysConfig = config('subscription_billing.manual.reminder_days_before');
-        $days = is_int($daysConfig) && $daysConfig >= 0 ? $daysConfig : 2;
+        $days = is_numeric($daysConfig) && (int) $daysConfig >= 0 ? (int) $daysConfig : 2;
         $today = CarbonImmutable::now()->startOfDay();
 
         $sent = CrossTenantAccess::asPlatformAdmin(function () use ($days, $today): int {
@@ -44,7 +45,7 @@ final class RemindSubscriptionPayments extends Command
                     ->where('role', Role::OwnerAdmin->value)
                     ->pluck('user_id')
                     ->all();
-                $recipients = User::query()->whereIn('id', $emails)->pluck('email')->filter()->unique()->values()->all();
+                $recipients = User::query()->whereIn('id', $emails)->pluck('email')->filter()->unique()->map(static fn (mixed $email): string => is_string($email) ? $email : '')->filter()->values()->all();
 
                 if ($recipients === []) {
                     continue;
@@ -58,7 +59,7 @@ final class RemindSubscriptionPayments extends Command
                 ]);
 
                 foreach ($recipients as $email) {
-                    Mail::raw($text, static fn ($message) => $message->to((string) $email)->subject(__('subbilling.reminder_subject')));
+                    Mail::raw($text, static fn (Message $message) => $message->to($email)->subject(__('subbilling.reminder_subject')));
                 }
 
                 $payment->forceFill(['last_reminded_at' => CarbonImmutable::now()])->save();

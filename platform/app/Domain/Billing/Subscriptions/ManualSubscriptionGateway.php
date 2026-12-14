@@ -44,19 +44,19 @@ final class ManualSubscriptionGateway implements SubscriptionGateway
     public function instructions(SubscriptionPayment $payment): array
     {
         $instructions = [
-            'recipient' => (string) config('legal.company.legal_name'),
-            'recipient_address' => (string) config('legal.company.address'),
+            'recipient' => $this->text('legal.company.legal_name'),
+            'recipient_address' => $this->text('legal.company.address'),
         ];
 
         if ($this->filled(config('legal.company.tax_id'))) {
-            $instructions['tax_id'] = (string) config('legal.company.tax_id');
+            $instructions['tax_id'] = $this->text('legal.company.tax_id');
         }
 
         if ($this->filled(config('subscription_billing.manual.bank_name'))) {
-            $instructions['bank'] = (string) config('subscription_billing.manual.bank_name');
+            $instructions['bank'] = $this->text('subscription_billing.manual.bank_name');
         }
 
-        $instructions['account'] = (string) config('subscription_billing.manual.bank_account');
+        $instructions['account'] = $this->text('subscription_billing.manual.bank_account');
         $instructions['amount'] = number_format(($payment->amount_minor ?? 0) / 100, 2, ',', '.').' '.trim((string) $payment->currency);
         $instructions['reference'] = $payment->reference_number;
 
@@ -70,6 +70,13 @@ final class ManualSubscriptionGateway implements SubscriptionGateway
     public function parseWebhook(string $payload, array $headers): ?SubscriptionEvent
     {
         throw SubscriptionBillingException::because('unsupported');
+    }
+
+    private function text(string $key): string
+    {
+        $value = config($key);
+
+        return is_string($value) ? $value : '';
     }
 
     private function filled(mixed $value): bool

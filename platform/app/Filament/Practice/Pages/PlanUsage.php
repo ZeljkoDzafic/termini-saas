@@ -25,7 +25,6 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -103,7 +102,7 @@ class PlanUsage extends Page
                         }
 
                         Notification::make()->title(PracticeLang::t('subbilling.manual_title'))
-                            ->body(new HtmlString(implode('<br>', array_map('e', $lines))))->success()->persistent()->send();
+                            ->body(implode(' · ', $lines))->success()->persistent()->send();
 
                         return;
                     }
