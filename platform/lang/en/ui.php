@@ -15,6 +15,8 @@ return [
     'emergency_banner_link' => 'See available appointments →',
     'nav_what_we_offer' => 'What we offer',
     'nav_find_practice' => 'Find a business',
+    'nav_how' => 'How it works',
+    'nav_contact' => 'Contact',
     'nav_emergency' => 'Available today',
     'nav_patient_login' => 'Client sign-in',
     'nav_practice_login' => 'Business sign-in',
