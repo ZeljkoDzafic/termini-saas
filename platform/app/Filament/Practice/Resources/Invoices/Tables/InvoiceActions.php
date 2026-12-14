@@ -7,6 +7,7 @@ namespace App\Filament\Practice\Resources\Invoices\Tables;
 use App\Domain\Billing\CollectPaymentService;
 use App\Domain\Billing\Exceptions\IndeterminatePriceItemException;
 use App\Domain\Billing\Exceptions\InvalidInvoiceTransitionException;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalOutboxService;
 use App\Domain\Billing\Installments\InstallmentPlanService;
 use App\Domain\Billing\InvoiceHasPaymentsException;
 use App\Domain\Billing\InvoiceService;
@@ -23,14 +24,17 @@ use App\Enums\PaymentMethod;
 use App\Filament\Practice\Resources\Invoices\InvoiceResource;
 use App\Filament\Practice\Resources\Invoices\Schemas\InvoiceForm;
 use App\Filament\Practice\Support\BillingPresenter;
+use App\Filament\Practice\Support\FiscalInvoiceState;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Models\Appointment;
 use App\Models\ClientPackage;
+use App\Models\FiscalOutbox;
 use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Support\Fiscal\FiscalKind;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -40,6 +44,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * Akcije naplate, dijeljene izmedju liste racuna, pregleda racuna i liste termina. Svaka ide kroz
@@ -150,8 +155,10 @@ final class InvoiceActions
                 }
 
                 if ($result['paid_in_full'] && ! $result['fiscalized']) {
+                    $waiting = FiscalInvoiceState::for($record->refresh()) !== null;
+
                     Notification::make()->title(PracticeLang::t('practice.billing.notifications.payment_recorded'))
-                        ->body(PracticeLang::t('practice.billing.notifications.fiscal_failed'))->warning()->persistent()->send();
+                        ->body(PracticeLang::t($waiting ? 'practice.fiscal.waiting_notice' : 'practice.billing.notifications.fiscal_failed'))->warning()->persistent()->send();
 
                     return;
                 }
@@ -306,11 +313,100 @@ final class InvoiceActions
                 }
 
                 if (! $fiscalized) {
-                    self::fail(PracticeLang::t('practice.billing.notifications.fiscal_retry_failed'));
+                    $waiting = FiscalInvoiceState::for($record->refresh()) !== null;
+
+                    self::fail(PracticeLang::t($waiting ? 'practice.fiscal.waiting_notice' : 'practice.billing.notifications.fiscal_retry_failed'));
                 }
 
                 Notification::make()->title(PracticeLang::t('practice.billing.notifications.invoice_paid'))->success()->send();
             });
+    }
+
+    /**
+     * Rucni "pokusaj ponovo" za fiskalni zahtjev koji je odbijen ili ceka, kad je faktura vec placena
+     * (mod optional/probni rad). Za mod required vazi retryFiscalization().
+     */
+    public static function fiscalNudge(): Action
+    {
+        return Action::make('fiscalNudge')
+            ->label(PracticeLang::t('practice.fiscal.retry_now'))
+            ->icon('heroicon-o-arrow-path')
+            ->color('warning')
+            ->visible(fn (Invoice $record): bool => $record->status === InvoiceStatus::Paid
+                && (FiscalInvoiceState::for($record)['state'] ?? FiscalInvoiceState::FISCALIZED) !== FiscalInvoiceState::FISCALIZED
+                && (FiscalInvoiceState::for($record)['state'] ?? '') !== FiscalInvoiceState::TRAINING)
+            ->authorize('update')
+            ->action(function (Invoice $record): void {
+                $outbox = app(FiscalOutboxService::class);
+                $setting = $outbox->settingFor($record);
+
+                if ($setting === null) {
+                    self::fail(PracticeLang::t('practice.billing.notifications.fiscal_retry_failed'));
+                }
+
+                $outbox->dispatch($outbox->enqueueSale($record, $setting));
+                Notification::make()->title(PracticeLang::t('practice.fiscal.retry_started'))->success()->send();
+            });
+    }
+
+    /** Fiskalna refundacija (poziva se na broj FISKALNOG racuna). */
+    public static function fiscalRefund(): Action
+    {
+        return Action::make('fiscalRefund')
+            ->label(PracticeLang::t('practice.fiscal.refund'))
+            ->icon('heroicon-o-receipt-refund')
+            ->color('danger')
+            ->requiresConfirmation()
+            ->modalDescription(PracticeLang::t('practice.fiscal.refund_confirm'))
+            ->visible(fn (Invoice $record): bool => $record->fiscal_receipt_number !== null
+                && ! FiscalOutbox::query()->where('invoice_id', $record->id)->where('kind', FiscalKind::Refund->value)->exists())
+            ->authorize('update')
+            ->action(fn (Invoice $record) => self::enqueueFollowUp($record, 'refund'));
+    }
+
+    /** Kopija fiskalnog racuna (nije novi promet). */
+    public static function fiscalCopy(): Action
+    {
+        return Action::make('fiscalCopy')
+            ->label(PracticeLang::t('practice.fiscal.copy'))
+            ->icon('heroicon-o-document-duplicate')
+            ->color('gray')
+            ->visible(fn (Invoice $record): bool => $record->fiscal_receipt_number !== null)
+            ->authorize('update')
+            ->action(fn (Invoice $record) => self::enqueueFollowUp($record, 'copy'));
+    }
+
+    /** Prikaz fiskalnog racuna: iskljucivo slika iz odgovora uredjaja. */
+    public static function fiscalReceipt(): Action
+    {
+        return Action::make('fiscalReceipt')
+            ->label(PracticeLang::t('practice.fiscal.show_receipt'))
+            ->icon('heroicon-o-receipt-percent')
+            ->color('gray')
+            ->visible(fn (Invoice $record): bool => $record->fiscalReceipts()->exists())
+            ->authorize('view')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel(PracticeLang::t('practice.fiscal.close'))
+            ->modalContent(fn (Invoice $record) => view('filament.practice.invoices.fiscal-receipt', ['receipts' => $record->fiscalReceipts()->get()]));
+    }
+
+    private static function enqueueFollowUp(Invoice $invoice, string $type): void
+    {
+        $outbox = app(FiscalOutboxService::class);
+        $setting = $outbox->settingFor($invoice);
+
+        if ($setting === null) {
+            self::fail(PracticeLang::t('practice.billing.notifications.fiscal_retry_failed'));
+        }
+
+        try {
+            $entry = $type === 'refund' ? $outbox->enqueueRefund($invoice, $setting) : $outbox->enqueueCopy($invoice, $setting);
+        } catch (RuntimeException) {
+            self::fail(PracticeLang::t('practice.fiscal.no_receipts'));
+        }
+
+        $outbox->dispatch($entry);
+        Notification::make()->title(PracticeLang::t('practice.fiscal.queued'))->success()->send();
     }
 
     public static function void(): Action

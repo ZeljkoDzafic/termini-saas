@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Domain\Availability\AvailabilityOpenNowResolver;
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalOutboxService;
 use App\Domain\Billing\FiscalizationAdapter;
+use App\Domain\Billing\InvoiceService;
 use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\Billing\Refunds\RefundGatewaySelector;
@@ -150,6 +152,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             FiscalizationAdapter::class,
             $this->app->isLocal() ? NullFiscalizationAdapter::class : FiscalizationRouter::class,
+        );
+
+        // OFS (RS) outbox: InvoiceService dobija FiscalOutboxService eksplicitno (parametar je
+        // opcion da `new InvoiceService($adapter)` u postojecim testovima ostane validan, a
+        // kontejner opcione parametre sa default vrijednoscu ne autowire-uje).
+        $this->app->bind(
+            InvoiceService::class,
+            fn ($app): InvoiceService => new InvoiceService(
+                $app->make(FiscalizationAdapter::class),
+                $app->make(FiscalOutboxService::class),
+            ),
         );
 
         // T306: isti adapter obrazac kao fiskalizacija — stvarni SMS/email provajder je otvorena

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 (grana feat/fiscal-payments, nije spojeno)
+
+- Fiskalizacija RS preko OFS ESIR API-ja prenesena iz pilota (dental-saas, `feat/fiscal-ofs-rs`), isključena zadano, neprovjerena na uređaju: `app/Support/Fiscal/*`, outbox `fiscal_outbox`, `fiscal_receipts`, `fiscal_settings`, `fiscal_item_codes`, `invoice_lines` (migracija 000308, FORCE RLS), komande `fiscal:process` i `fiscal:reconcile`, stranica Fiskalizacija u Practice i Platform panelu. Avansi (depozit, bon, paket) su isključeni iz toka (`FiscalAdvanceGuard`) [PROVJERA]. Vidi `docs/FISCALIZATION-RS-OFS.md`, ADR T-0008.
+
 ## 2026-12-13 (grana feat/last-code, nije spojeno)
 
 Zadnji kodni zadaci; CI, Flutter i staging nisu pokretani. Pregled: `docs/product/RLS-COVERAGE.md`.

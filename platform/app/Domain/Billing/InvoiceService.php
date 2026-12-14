@@ -7,14 +7,19 @@ namespace App\Domain\Billing;
 use App\Domain\Billing\Deposits\DepositService;
 use App\Domain\Billing\Exceptions\IndeterminatePriceItemException;
 use App\Domain\Billing\Exceptions\InvalidInvoiceTransitionException;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalOutboxService;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalRouting;
 use App\Enums\InvoiceStatus;
 use App\Enums\PriceType;
 use App\Models\Appointment;
+use App\Models\FiscalSetting;
 use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
 use App\Models\PriceItem;
 use App\Models\ServiceVariant;
+use App\Support\Fiscal\FiscalOperatingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -48,6 +53,7 @@ final class InvoiceService
 
     public function __construct(
         private readonly FiscalizationAdapter $fiscalizationAdapter,
+        private readonly ?FiscalOutboxService $fiscalOutbox = null,
     ) {}
 
     /**
@@ -76,6 +82,8 @@ final class InvoiceService
             // payments.currency (NOT NULL) i pucalo QueryException-om.
             'currency' => 'BAM',
         ]);
+
+        $this->recordLines($organization, $invoice, $lineItemPriceItemIds);
 
         $invoice = $this->transition($invoice, InvoiceStatus::Issued, ['issued_at' => CarbonImmutable::now()]);
 
@@ -114,6 +122,14 @@ final class InvoiceService
 
     public function markPaid(Invoice $invoice): Invoice
     {
+        // OFS (RS) tok: red u outbox-u umjesto sinkronog HTTP poziva. Organizacije bez aktivnih
+        // fiskalnih postavki (mode=off) ostaju na postojecem toku ispod, nepromijenjenom.
+        $setting = $this->fiscalOutbox?->settingFor($invoice);
+
+        if ($setting !== null && $this->fiscalOutbox !== null) {
+            return $this->markPaidViaOutbox($invoice, $setting, $this->fiscalOutbox);
+        }
+
         // Fiskalizacija se desava kad je faktura stvarno naplacena, ne pri izdavanju (FR-007).
         // Adapter je ubrizgan preko interfejsa (isti obrazac kao GeocoderInterface u Directory
         // domenu) — regionalni FiscalizationRouter zamjenjuje NullFiscalizationAdapter u
@@ -140,6 +156,60 @@ final class InvoiceService
 
             return $invoice;
         });
+    }
+
+    /**
+     * Outbox tok. Upis reda i (za optional/training) prelaz u 'paid' su jedna transakcija; HTTP
+     * poziv ide tek poslije commit-a, kroz posao. Za mode=required faktura ostaje 'issued'
+     * ("ceka fiskalizaciju") dok uredjaj ne vrati fiskalni racun: tada je obrada prebacuje u 'paid'.
+     */
+    private function markPaidViaOutbox(Invoice $invoice, FiscalSetting $setting, FiscalOutboxService $outbox): Invoice
+    {
+        $entry = DB::transaction(function () use ($invoice, $setting, $outbox) {
+            $locked = Invoice::query()
+                ->where('organization_id', $invoice->organization_id)
+                ->whereKey($invoice->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $entry = $outbox->enqueueSale($locked, $setting);
+
+            if (FiscalRouting::effectiveMode($setting) !== FiscalOperatingMode::Required
+                && in_array($locked->status, [InvoiceStatus::Issued, InvoiceStatus::Overdue], true)) {
+                $this->transition($locked, InvoiceStatus::Paid);
+            }
+
+            return $entry;
+        });
+
+        $outbox->dispatch($entry);
+
+        return $invoice->refresh();
+    }
+
+    /**
+     * @param  list<string>  $priceItemIds
+     */
+    private function recordLines(Organization $organization, Invoice $invoice, array $priceItemIds): void
+    {
+        if ($priceItemIds === []) {
+            return;
+        }
+
+        $priceItems = PriceItem::query()
+            ->where('organization_id', $organization->id)
+            ->whereIn('id', $priceItemIds)
+            ->get();
+
+        foreach ($priceItems as $priceItem) {
+            InvoiceLine::create([
+                'organization_id' => $organization->id,
+                'invoice_id' => $invoice->id,
+                'price_item_id' => $priceItem->id,
+                'quantity' => '1.000',
+                'unit_amount' => $priceItem->amount_min,
+            ]);
+        }
     }
 
     public function void(Invoice $invoice): Invoice

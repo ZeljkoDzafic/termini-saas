@@ -136,7 +136,9 @@ final class CollectPaymentService
             return false;
         }
 
-        return true;
+        // Outbox tok (OFS): markPaid ne baca izuzetak kad racun "ceka fiskalizaciju" (mode=required),
+        // pa se uspjeh utvrdjuje iz stvarnog statusa, ne iz izostanka izuzetka.
+        return $invoice->refresh()->status === InvoiceStatus::Paid;
     }
 
     private function lock(Invoice $invoice): Invoice

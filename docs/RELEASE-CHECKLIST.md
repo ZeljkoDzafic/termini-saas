@@ -44,6 +44,9 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 ## C. Odluke vlasnika
 
 - [ ] OD-02 fiskalizacija: ostaje fail-closed (preporuka za start) ili "račun na uređaju" (ti, uz poreskog savjetnika)
+- [ ] Fiskalizacija RS (OFS): zadano ISKLJUČENA (`FISCALIZATION_BA_SRP_ENABLED=false`); implementirana kao pilot, NIJE provjerena na uređaju ni u sandboxu PURS ([FISCALIZATION-RS-OFS.md](FISCALIZATION-RS-OFS.md)). Preduslovi: odgovor PURS, ugovor/test uređaj OFS (ti, treća strana)
+- [ ] Fiskalizacija i avansi [PROVJERA]: depoziti, bonovi i paketi su avans (čl. 4 i 6 Zakona) i NISU u OFS toku (`FiscalAdvanceGuard`); ne uključivati mod `required` za biznise sa depozitima dok PURS ne odgovori (ti, poreski savjetnik)
+- [ ] Prije uključenja: `php artisan fiscal:process` ispiše da je fiskalizacija isključena; RLS test `FiscalRlsTest` zelen; `deploy:check` prolazi
 - [ ] OD-03 prva fiskalna jurisdikcija i pilot gradovi (ti)
 - [ ] OD-04 domen registrovan i zaštita imena (`nadjitermin.ba/.rs/.hr` kao preusmjerenja), e-mail adrese `no-reply@`, `platform@`, `dmarc@` (ti)
 - [ ] Mail provajder: SMTP, Brevo, SendGrid ili Mailgun (ti)
