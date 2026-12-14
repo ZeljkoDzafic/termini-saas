@@ -415,7 +415,7 @@ return [
                 [
                     'h' => '4. Pravni osnov',
                     'p' => [
-                        'Pravni osnov po svrsi je naveden u tabeli. Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamenjuje raniji zakon :pending',
+                        'Pravni osnov po svrsi je naveden u tabeli. Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamjenjuje raniji zakon :pending',
                     ],
                 ],
                 [
@@ -571,7 +571,7 @@ return [
                     'p' => ['Osoblje sa pristupom je obavezno na povjerljivost. :pending'],
                 ],
                 [
-                    'h' => '5. Mere sigurnosti',
+                    'h' => '5. Mjere sigurnosti',
                     'p' => [
                         'Izolacija podataka po biznisu na nivou baze, uloge i dozvole, drugi faktor za osoblje, zapis pristupa koji se ne može mijenjati ni brisati, šifrovanje osjetljivih polja, antivirusna provjera otpremljenih dokumenata (kad je uključena), ograničenje broja zahtjeva. Potpun opis mjera čeka advokata i tehnički pregled. :pending',
                     ],
