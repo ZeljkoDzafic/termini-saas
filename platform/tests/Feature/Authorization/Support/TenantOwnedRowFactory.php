@@ -76,6 +76,7 @@ use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Models\TableAdjacency;
 use App\Models\TableDwellRule;
 use App\Models\TableGuestKey;
@@ -479,6 +480,15 @@ final class TenantOwnedRowFactory
                 'preset_key' => 'general',
                 'form_key' => 'intake',
                 'definition' => ['title' => 'Test', 'fields' => []],
+            ]),
+            SubscriptionPayment::class => SubscriptionPayment::create([
+                'organization_id' => $organizationId,
+                'plan_code' => 'pro',
+                'driver' => 'manual',
+                'status' => 'pending',
+                'amount_minor' => 4900,
+                'currency' => 'BAM',
+                'reference_number' => (string) random_int(1_000_000_000, 9_999_999_999),
             ]),
             FiscalSetting::class => FiscalSetting::create(['organization_id' => $organizationId]),
             FiscalItemCode::class => FiscalItemCode::create(['organization_id' => $organizationId, 'price_item_id' => PriceItemFactory::new(Organization::query()->findOrFail($organizationId))->id]),

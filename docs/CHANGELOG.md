@@ -2,6 +2,8 @@
 
 ## 2026-12-14 (grana feat/fiscal-payments, nije spojeno)
 
+- Naplata pretplate: `PAYMENTS_DRIVER` (zadano `manual`), `ManualSubscriptionGateway` (fail-closed), interni model `subscription_payments` (migracija 000309, FORCE RLS), `SubscriptionPaymentService` (ručna potvrda platform admina, audit), događaj `payment.confirmed`, resurs "Uplate pretplate", komanda `subscription-payments:remind`. Postojeći Stripe/Monri/fake sloj i `subscription_events` nepromijenjeni. Vidi `docs/PAYMENTS.md`.
+
 - Fiskalizacija RS preko OFS ESIR API-ja prenesena iz pilota (dental-saas, `feat/fiscal-ofs-rs`), isključena zadano, neprovjerena na uređaju: `app/Support/Fiscal/*`, outbox `fiscal_outbox`, `fiscal_receipts`, `fiscal_settings`, `fiscal_item_codes`, `invoice_lines` (migracija 000308, FORCE RLS), komande `fiscal:process` i `fiscal:reconcile`, stranica Fiskalizacija u Practice i Platform panelu. Avansi (depozit, bon, paket) su isključeni iz toka (`FiscalAdvanceGuard`) [PROVJERA]. Vidi `docs/FISCALIZATION-RS-OFS.md`, ADR T-0008.
 
 ## 2026-12-13 (grana feat/last-code, nije spojeno)

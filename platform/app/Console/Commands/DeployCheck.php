@@ -106,6 +106,7 @@ final class DeployCheck extends Command
         'services',
         'sponsored_campaigns',
         'staff_invitations',
+        'subscription_payments',
         'subscriptions',
         'table_adjacencies',
         'table_dwell_rules',

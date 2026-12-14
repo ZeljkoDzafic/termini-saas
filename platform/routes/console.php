@@ -79,3 +79,6 @@ Schedule::command('documents:retention-review', config('retention.apply') ? ['--
 // rade nista dok je platformski prekidac fiscalization.jurisdictions.ba-srp.enabled iskljucen.
 Schedule::command('fiscal:process')->everyMinute()->withoutOverlapping(10);
 Schedule::command('fiscal:reconcile')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Naplata pretplate (PAYMENTS_DRIVER=manual): podsjetnik za rucne naloge kojima rok placanja istice.
+Schedule::command('subscription-payments:remind')->dailyAt('09:00')->withoutOverlapping(30);

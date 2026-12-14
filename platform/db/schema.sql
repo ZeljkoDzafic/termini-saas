@@ -2710,3 +2710,36 @@ ALTER TABLE fiscal_receipts FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON fiscal_receipts
   USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+
+-- Migracija 0001_01_01_000309: interni model uplate pretplate platforme (manual | stripe | monri | fake), nezavisan od provajdera.
+-- amount_minor je NULL kad provajder potvrdi uplatu bez iznosa u dogadjaju. Najvise jedan otvoren `manual` nalog po biznisu.
+CREATE TABLE subscription_payments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  plan_code text NOT NULL,
+  driver text NOT NULL CHECK (driver IN ('manual','stripe','monri','fake')),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','failed','cancelled','refunded')),
+  amount_minor bigint CHECK (amount_minor IS NULL OR amount_minor > 0),
+  currency char(3),
+  reference_number text NOT NULL UNIQUE,
+  provider_reference text,
+  due_on date,
+  paid_at timestamptz,
+  confirmed_by_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  confirmation_note text,
+  last_reminded_at timestamptz,
+  refunded_amount_minor bigint NOT NULL DEFAULT 0 CHECK (refunded_amount_minor >= 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX subscription_payments_org_idx ON subscription_payments (organization_id, status);
+CREATE INDEX subscription_payments_due_idx ON subscription_payments (driver, status, due_on);
+CREATE UNIQUE INDEX subscription_payments_one_pending_idx ON subscription_payments (organization_id) WHERE status = 'pending' AND driver = 'manual';
+ALTER TABLE subscription_payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscription_payments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON subscription_payments
+  USING (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('termini.organization_id', true), '')::uuid);
+CREATE POLICY platform_admin_access ON subscription_payments
+  USING (current_setting('termini.platform_admin', true) = 'on')
+  WITH CHECK (current_setting('termini.platform_admin', true) = 'on');

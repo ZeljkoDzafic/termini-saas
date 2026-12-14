@@ -25,6 +25,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -89,6 +90,20 @@ class PlanUsage extends Page
                         $checkout = app(SubscriptionBillingService::class)->startCheckout($organization, $plan, url('/practice/plan'), url('/practice/plan'));
                     } catch (SubscriptionBillingException) {
                         Notification::make()->title(PracticeLang::t('subbilling.failed'))->danger()->send();
+
+                        return;
+                    }
+
+                    // Rucno placanje: nalog za uplatu (uplatnica/virman) umjesto preusmjeravanja na provajdera.
+                    if ($checkout->instructions !== []) {
+                        $lines = [];
+
+                        foreach ($checkout->instructions as $key => $value) {
+                            $lines[] = PracticeLang::t('subbilling.instr.'.$key).': '.$value;
+                        }
+
+                        Notification::make()->title(PracticeLang::t('subbilling.manual_title'))
+                            ->body(new HtmlString(implode('<br>', array_map('e', $lines))))->success()->persistent()->send();
 
                         return;
                     }

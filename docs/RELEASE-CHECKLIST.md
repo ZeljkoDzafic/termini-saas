@@ -52,6 +52,8 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 - [ ] Mail provajder: SMTP, Brevo, SendGrid ili Mailgun (ti)
 - [ ] Koji kanali se uključuju na startu (preporuka: nijedan osim e-pošte; svaki kanal traži DPA + DPIA unos) (ti)
 - [ ] Cijene i probni period: potvrditi 25/49/89 KM i trajanje triala; naplata pretplate (`SUBSCRIPTION_BILLING_DRIVER`) ostaje isključena dok nema ugovora; do tada plan mijenja platform admin (ti)
+- [ ] Naplata pretplate (`PAYMENTS_DRIVER`, zadano `manual`, [PAYMENTS.md](PAYMENTS.md)): upisati `PAYMENTS_MANUAL_BANK_ACCOUNT` i podatke primaoca (`LEGAL_COMPANY_*`), potvrditi iznose (`config/pricing.php` ili `PAYMENTS_SUBSCRIPTION_AMOUNT_*_MINOR`) i format poziva na broj sa bankom; bez toga se nalog ne izdaje (ti)
+- [ ] Stripe/Monri za pretplatu: ugovor, ključevi, sandbox test potpisa i polja događaja prije uključivanja; fiskalni račun za pretplatu (slušalac `payment.confirmed`) čeka odluku poreskog savjetnika (ti, treća strana)
 - [ ] Mobilna: applicationId `app.termini.business` ili `com.nadjitermin.business` PRIJE prvog uploada (ti); ime "NađiTermin Biznis" (potvrditi)
 - [ ] Nalog izdavača u prodavnicama: organizacijski (firma/s.p., D-U-N-S traje do ~30 dana, provjeriti) ili lični (ti)
 - [ ] Odluka o Google Calendar sinhronizaciji (OAuth verifikacija) kao funkciji pri lansiranju ili kasnije (ti)
