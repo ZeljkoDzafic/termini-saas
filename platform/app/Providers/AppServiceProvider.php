@@ -224,6 +224,7 @@ class AppServiceProvider extends ServiceProvider
         // T806 / docs/agents/RECIPES.md "Recept: novi javni endpoint" tacka 2: anonimni pristup
         // ima rate limit po IP-u; hitni endpoint dobija blazi limit jer je blokiranje hitnog
         // zahtjeva sigurnosni rizik, ne UX detalj (nikad CAPTCHA na tom putu).
+        RateLimiter::for('contact', static fn (Request $request) => [Limit::perMinute(2)->by($request->ip() ?? 'unknown'), Limit::perHour(8)->by($request->ip() ?? 'unknown')]);
         RateLimiter::for('public', static fn (Request $request) => Limit::perMinute(60)->by($request->ip() ?? 'unknown'));
         RateLimiter::for('public-emergency', static fn (Request $request) => Limit::perMinute(120)->by($request->ip() ?? 'unknown'));
 

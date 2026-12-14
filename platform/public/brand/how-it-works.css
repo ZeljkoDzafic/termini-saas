@@ -1,0 +1,56 @@
+/* /kako-radi, /kontakt. Plain CSS on top of the Tailwind theme variables (with fallbacks), no build step needed. */
+.hiw { --hiw-ink: #1c1917; --hiw-muted: #57534e; --hiw-line: var(--color-canvas-300, #d2d2d7); --hiw-brand: var(--color-brand-600, #5b5bd6); --hiw-brand-dark: var(--color-brand-950, #1d1d4a); --hiw-accent: var(--color-accent-600, #b9482a); --hiw-card: #fff; max-width: 72rem; margin: 0 auto; padding: 0 1rem 4rem; color: var(--hiw-ink); }
+@media (min-width: 40rem) { .hiw { padding-inline: 1.5rem; } }
+.hiw h1, .hiw h2, .hiw h3 { color: var(--hiw-brand-dark); letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+.hiw-intro { padding: 3rem 0 2rem; max-width: 46rem; }
+.hiw-eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hiw-accent); margin: 0 0 .75rem; }
+.hiw-intro h1 { font-size: clamp(2.1rem, 5.6vw, 3.6rem); font-weight: 700; }
+.hiw-lead { margin: 1.25rem 0 1.75rem; font-size: 1.15rem; line-height: 1.6; color: var(--hiw-muted); }
+.hiw-fine { font-size: .9rem; color: var(--hiw-muted); margin-top: 1rem; }
+.hiw-btns { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hiw-btn { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0 1.4rem; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid var(--hiw-brand-dark); color: var(--hiw-brand-dark); background: #fff; }
+.hiw-btn:hover { background: #f5f5f7; }
+.hiw-btn-primary { background: var(--hiw-brand-dark); color: #fff; }
+.hiw-btn-primary:hover { background: var(--color-brand-800, #253e67); }
+.hiw a:focus-visible, .hiw button:focus-visible, .hiw summary:focus-visible, .hiw input:focus-visible, .hiw textarea:focus-visible { outline: 3px solid var(--color-brand-500, #4174b8); outline-offset: 2px; }
+.hiw-product-video { padding: 1rem 0 3rem; }
+.hiw-product-video h2, .hiw-audience h2, .hiw-cta h2, .hiw-faq h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 700; margin-bottom: 1rem; }
+.hiw-video { max-width: 46rem; }
+.hiw-audience { padding: 3rem 0; border-top: 1px solid var(--hiw-line); }
+.hiw-audience-lead { color: var(--hiw-muted); max-width: 40rem; margin: 0 0 2rem; }
+.hiw-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 3rem; }
+.hiw-step { display: grid; gap: 1.25rem; align-items: center; }
+@media (min-width: 60rem) { .hiw-step { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 3rem; } .hiw-step:nth-child(even) .hiw-copy { order: 2; } }
+.hiw-num { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--hiw-brand); padding: .35rem .7rem; border-radius: 999px; margin-bottom: .8rem; }
+.hiw-copy h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: .5rem; font-family: var(--font-display, inherit); }
+.hiw-copy p { color: var(--hiw-muted); line-height: 1.65; margin: 0; }
+.hiw-shot { display: block; width: 100%; height: auto; border-radius: 1rem; border: 1px solid var(--hiw-line); box-shadow: 0 20px 50px -28px rgb(29 29 74 / .5); background: #ececf0; }
+.hiw-shot--phone { width: auto; max-width: min(100%, 17rem); max-height: 34rem; margin-inline: auto; border-radius: 1.6rem; }
+.hiw-cta { background: #fff; border: 1px solid var(--hiw-line); border-radius: 1.5rem; padding: 2rem 1.5rem; margin-block: 2rem 3rem; }
+.hiw-cta > p { color: var(--hiw-muted); max-width: 38rem; margin: 0; }
+.hiw-cta-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+@media (min-width: 48rem) { .hiw-cta-grid { grid-template-columns: 1fr 1fr; gap: 3rem; } .hiw-cta { padding: 2.5rem; } }
+.hiw-cta h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .75rem; }
+.hiw-faq { max-width: 46rem; }
+.hiw-faq details { border-top: 1px solid var(--hiw-line); }
+.hiw-faq details:last-of-type { border-bottom: 1px solid var(--hiw-line); }
+.hiw-faq summary { cursor: pointer; padding: 1rem 0; font-weight: 600; font-size: 1.05rem; color: var(--hiw-ink); }
+.hiw-faq details p { color: var(--hiw-muted); padding-bottom: 1rem; margin: 0; line-height: 1.65; }
+.hiw-faq a, .hiw-link { color: var(--hiw-brand); text-decoration: underline; text-underline-offset: .2em; }
+/* contact */
+.contact-grid { display: grid; gap: 2.5rem; padding-bottom: 2rem; }
+@media (min-width: 60rem) { .contact-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 4rem; } }
+.contact-form { display: grid; gap: 1.25rem; max-width: 38rem; }
+.contact-field label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.contact-field input[type=text], .contact-field input[type=email], .contact-field textarea { width: 100%; box-sizing: border-box; padding: .75rem .9rem; font: inherit; color: var(--hiw-ink); background: #fff; border: 1px solid #a8a29e; border-radius: .75rem; }
+.contact-field [aria-invalid="true"] { border-color: #b91c1c; }
+.contact-check { display: grid; grid-template-columns: auto 1fr; gap: .25rem .6rem; align-items: start; }
+.contact-check label { font-weight: 400; margin: 0; color: var(--hiw-muted); }
+.contact-check input { margin-top: .3rem; width: 1.1rem; height: 1.1rem; }
+.contact-check .contact-error { grid-column: 1 / -1; }
+.contact-error { color: #b91c1c; font-size: .9rem; margin: .35rem 0 0; }
+.contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #064e3b; border-radius: 1rem; padding: 1rem 1.25rem; max-width: 34rem; }
+.contact-links { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .6rem; }
+.contact-warn { border-left: 4px solid #b45309; background: #fffbeb; padding: .75rem 1rem; border-radius: .5rem; margin: 0 0 1.25rem; max-width: 38rem; }
+.hiw-form-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem !important; }

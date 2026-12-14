@@ -9,7 +9,9 @@ use App\Http\Controllers\Public\AccountDeletionController;
 use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\DepositPaymentController;
+use App\Http\Controllers\Public\HowItWorksController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LegalPageController;
 use App\Http\Controllers\Public\LocaleController;
@@ -42,6 +44,12 @@ use Illuminate\Support\Facades\Route;
 // "/public/*" JSON API (routes/api.php): mora biti dostupan anonimno, bez izuzetka.
 Route::get('/', LandingPageController::class)->name('home');
 
+// Kako radi (koraci sa ekranima, video, FAQ) i kontakt/podrska (forma samo uz adresu: CONTACT_EMAIL ili
+// LEGAL_COMPANY_EMAIL; honeypot + vremenski pecat + throttle:contact). Vidi docs/HOW-IT-WORKS.md.
+Route::get('/kako-radi', HowItWorksController::class)->name('how-it-works');
+Route::get('/kontakt', [ContactController::class, 'show'])->name('contact');
+Route::post('/kontakt', [ContactController::class, 'send'])->middleware('throttle:contact')->name('contact.send');
+
 Route::get('/sitemap.xml', function () {
     $urls = [url('/'), url('/za-biznise'), route('pricing'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
     $slugs = Location::withoutTenantScope()->where('public_listed', true)->whereNotNull('public_slug')->orderBy('public_slug')->limit(5000)->pluck('public_slug');
@@ -56,6 +64,8 @@ Route::get('/sitemap.xml', function () {
     foreach ($slugs as $slug) {
         $urls[] = route('public.practice-profile', ['slug' => $slug]);
     }
+
+    $urls = array_merge($urls, [route('how-it-works'), route('contact')]);
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 

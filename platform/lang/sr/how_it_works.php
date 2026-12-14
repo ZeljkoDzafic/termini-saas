@@ -1,0 +1,89 @@
+<?php
+
+/* Public "How it works" page (/kako-radi). Source language. */
+
+return [
+    'meta_title' => ':brand: kako radi, koraci za klijente i biznise',
+    'meta_description' => 'Korak po korak: kako klijent pronalazi biznis i zakazuje termin ili stol, a biznis vodi kalendar, salu i podešavanja. Sa ekranima iz demo okruženja.',
+    'og_image_alt' => ':brand',
+    'eyebrow' => 'Kako radi',
+    'title' => 'Od pretrage do termina, korak po korak',
+    'lead' => ':brand povezuje klijente i uslužne biznise: klijent bira biznis i termin bez čekanja na telefon, a biznis vodi raspored u svom panelu. Evo koraka, sa ekranima iz demo okruženja.',
+    'demo_note' => 'Svi ekrani su iz demo okruženja sa izmišljenim podacima.',
+    'jump_label' => 'Izaberite publiku',
+    'step' => 'Korak :n',
+    'audience_client' => 'Za klijente',
+    'audience_business' => 'Za biznise',
+    'client' => [
+        'title' => 'Za klijente',
+        'lead' => 'Pretraga i zakazivanje su javni. Klijent bira uslugu, dan i vrijeme, ili broj gostiju za stol.',
+        'steps' => [
+            [
+                'title' => 'Otvorite stranicu biznisa',
+                'text' => 'Javna stranica biznisa prikazuje tim, usluge, radno vrijeme, jezike i dugme Zakaži termin. Biznise nalazite u imeniku ili preko njihovog direktnog linka.',
+                'alt' => 'Javna stranica biznisa sa timom, uslugama, radnim vremenom i dugmetom Zakaži termin',
+            ],
+            [
+                'title' => 'Izaberite uslugu i vrijeme',
+                'text' => 'Prvi korak je izbor usluge, sa trajanjem pored svake. Zatim birate dan i slobodno vrijeme, pa potvrđujete termin. Bez naloga se šalje zahtjev koji biznis potvrđuje.',
+                'alt' => 'Obrazac za zakazivanje: izbor usluge sa trajanjem (30, 45 ili 90 minuta)',
+            ],
+            [
+                'title' => 'Za ugostitelje: rezervacija stola',
+                'text' => 'Gost bira broj gostiju i dan, pa jedno od slobodnih vremena. Za veća društva (preko 10 gostiju) poziva se lokal.',
+                'alt' => 'Rezervacija stola: izbor broja gostiju, dana i slobodnog vremena',
+            ],
+        ],
+    ],
+    'business' => [
+        'title' => 'Za biznise',
+        'lead' => 'Osoblje radi u panelu na adresi /practice: kalendar, sala, klijenti i podešavanja na jednom mjestu.',
+        'steps' => [
+            [
+                'title' => 'Kalendar: dan, sedmica, mjesec',
+                'text' => 'Kalendar ima prikaz po danu, sedmici i mjesecu, filter po lokaciji i pružaocu usluge, i boje po statusu: zahtjev, potvrđen, klijent stigao, u toku, završen. Uz njega su Moj dan, čekaonica i lista čekanja.',
+                'alt' => 'Dnevni kalendar sa filterima i statusima termina',
+            ],
+            [
+                'title' => 'Sala i rezervacije stolova',
+                'text' => 'Za ugostitelje: pregled sale po zonama (npr. sala i bašta), stolovi sa brojem mjesta i statusom, popunjenost po smjenama (ručak, večera) i dnevna lista rezervacija, uz dugmad Nova rezervacija i Gosti bez rezervacije.',
+                'alt' => 'Pregled sale: smjene, stolovi po zonama i dnevna lista rezervacija',
+            ],
+            [
+                'title' => 'Podešavanja biznisa',
+                'text' => 'Sva podešavanja su na jednom mjestu: lokacije i pravila rezervacije, javni profil, usluge i radno vrijeme, tim i pozivnice, privatnost i podaci, API ključevi i plan.',
+                'alt' => 'Podešavanja biznisa: kartice za lokacije, javni profil, CRM, plan, tim i API ključeve',
+            ],
+        ],
+    ],
+    'video_heading' => 'Pogledajte za minut',
+    'video_title' => 'Video: kako radi :brand',
+    'video_soon' => 'Video uskoro',
+    'video_soon_text' => 'Video-uputstvo se priprema. Do tada pogledajte korake iznad.',
+    'video_play' => 'Pusti video: :title',
+    'video_privacy' => 'Video se učitava tek kad kliknete. Do tada se ništa ne šalje servisu YouTube.',
+    'video_privacy_wistia' => 'Video se učitava tek kad kliknete. Do tada se ništa ne šalje servisu Wistia.',
+    'video_transcript' => 'Transkript videa',
+    'video_noscript' => 'Otvori video na servisu YouTube',
+    'video_noscript_wistia' => 'Otvori video na servisu Wistia',
+    'video_music' => 'Muzika: ":track" (skraćeno) Kevin MacLeod (incompetech.com), CC BY 4.0',
+    'cta_title' => 'Spremni da počnete?',
+    'cta_lead' => 'Klijenti pronalaze biznis u imeniku, a osoblje se prijavljuje u panel.',
+    'cta_business' => 'Prijava za osoblje',
+    'cta_business_more' => 'Više za biznise',
+    'cta_pricing' => 'Cijene',
+    'cta_client' => 'Pronađi biznis',
+    'cta_client_login' => 'Prijava za klijente',
+    'faq_title' => 'Česta pitanja',
+    'faq' => [
+        [
+            'q' => 'Moram li imati nalog da zakažem termin?',
+            'a' => 'Ne. Bez naloga šaljete zahtjev koji biznis potvrđuje. Uz nalog termine pratite u portalu za klijente.',
+        ],
+        [
+            'q' => 'Mogu li zakazati stol u restoranu?',
+            'a' => 'Da, kod biznisa koji nude rezervaciju stola: birate broj gostiju, dan i vrijeme. Za društva veća od 10 gostiju pozovite lokal.',
+        ],
+    ],
+    'languages' => 'Jezici',
+];

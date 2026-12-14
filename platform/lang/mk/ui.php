@@ -15,6 +15,8 @@ return [
     'emergency_banner_link' => 'Погледнете слободни термини →',
     'nav_what_we_offer' => 'Што нудиме',
     'nav_find_practice' => 'Најди бизнис',
+    'nav_how' => 'Како работи',
+    'nav_contact' => 'Контакт',
     'nav_emergency' => 'Слободно денес',
     'nav_patient_login' => 'Најава за клиенти',
     'nav_practice_login' => 'Најава за бизниси',
