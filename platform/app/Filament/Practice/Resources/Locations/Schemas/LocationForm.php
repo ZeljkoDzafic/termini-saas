@@ -9,6 +9,7 @@ use App\Domain\Directory\Geo\SubdivisionCatalog;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Models\Location;
 use App\Models\Organization;
+use App\Support\Geo\Filament\GeoFields;
 use App\Support\Tenancy\TenantContext;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
@@ -89,6 +90,7 @@ class LocationForm
                         // CIJELA lista gradova izabrane države, a ne filtrirana po ukucanom tekstu
                         // — sužavanje po unosu radi sam browser nad `<datalist>`-om, bez round-tripa
                         // na server. Grad koji nije u šifarniku i dalje se snima kako je unesen.
+                        GeoFields::citySelect('city', 'geo_city_id', 'country_code'),
                         TextInput::make('city')
                             ->label(PracticeLang::t('practice.ui.grad'))
                             ->maxLength(255)

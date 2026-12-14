@@ -7,6 +7,8 @@ namespace App\Domain\Directory\Geo;
 use App\Domain\Directory\Languages\Transliterator;
 use App\Models\City;
 use App\Models\Country;
+use App\Support\Geo\GeoService;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Citanje geo sifarnika (`cities`/`countries`, migracija 0001_01_01_000016) za autocomplete i
@@ -104,10 +106,25 @@ final readonly class CityLookup
     {
         // Bez array_values(): search() vraca listu, a array_map nad jednim nizom cuva kljuceve — pa je
         // rezultat vec list<string> i preindeksiranje ne bi imalo nikakav efekat.
-        return array_map(
+        $names = array_map(
             static fn (City $city): string => $city->name,
             $this->search($term, $countryCode, $limit),
         );
+
+        // Shared geo list (App\Support\Geo): fills the suggestion list up to $limit with cities the older catalogue lacks.
+        // Only a suggestion: the field stays free text.
+        if (count($names) < $limit && Schema::hasTable('geo_cities')) {
+            $seen = array_map(fn (string $n): string => $this->transliterator->normalize($n), $names);
+            foreach (app(GeoService::class)->searchCities($term, $countryCode, min($limit, 20)) as $geo) {
+                $key = $this->transliterator->normalize($geo['name']);
+                if (! in_array($key, $seen, true) && count($names) < $limit) {
+                    $names[] = $geo['name'];
+                    $seen[] = $key;
+                }
+            }
+        }
+
+        return $names;
     }
 
     /**

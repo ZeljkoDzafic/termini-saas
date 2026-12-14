@@ -115,6 +115,7 @@ class Location extends Model
         'latitude',
         'longitude',
         'city',
+        'geo_city_id',
         'municipality',
         'postal_code',
         'country_code',
