@@ -234,8 +234,8 @@
             </div>
             <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a href="{{ route('public.trust') }}" class="inline-flex items-center rounded-xl bg-brand-600 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">{{ __('trust.landing_cta') }} →</a>
-                <a href="{{ route('legal.privatnost') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-950">{{ __('ui.legal_privacy') }}</a>
-                <a href="{{ route('legal.uslovi') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-950">{{ __('ui.legal_terms') }}</a>
+                <a href="{{ route('legal.privacy') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-950">{{ __('ui.legal_privacy') }}</a>
+                <a href="{{ route('legal.terms') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-950">{{ __('ui.legal_terms') }}</a>
             </div>
         </div>
     </section>

@@ -27,8 +27,7 @@ Povezano: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md) (arhitektura, RLS
 6. **Kanali (Telegram/Viber/WhatsApp/SMS) su isključeni** i nisu neophodni za start; e-mail je jedini obavezni kanal
    (MFA osoblja ide na e-mail, `STAFF_MFA_REQUIRED=true`). Bez ispravnog SMTP-a nije moguć prvi login osoblja.
 7. **Fiskalizacija, online plaćanje, naplata pretplate i AI su isključeni** (zadano). Ne uključivati bez ugovora i DPIA.
-8. **Pravni tekstovi** (`/uslovi`, `/privatnost`, `/kolacici`, `/impressum`) su nacrti dok advokat ne potvrdi. Nema env zastavice
-   `LEGAL_REVIEWED` u kodu; status se prati u RELEASE-CHECKLIST.md. Dok nisu revidirani, ne pozivati stvarne korisnike.
+8. **Pravni tekstovi** (`/uslovi-koristenja`, `/politika-privatnosti`, `/politika-kolacica`, `/obrada-podataka`, `/pravne-informacije`, `/zahtjev-podataka`) su nacrti dok advokat ne potvrdi. Zastavica `LEGAL_REVIEWED` (zadano `false`) pokazuje baner, noindex i upozorenje u admin panelu; vidi `docs/LEGAL.md`. Dok nisu revidirani, ne pozivati stvarne korisnike.
 9. **Nema `keys:reencrypt` komande** u ovom repou: APP_KEY generiši jednom, prije prvih stvarnih podataka, i čuvaj u sefu.
 10. **Sesije/queue na Redisu**: `QUEUE_CONNECTION=redis` je obavezno (Horizon). Pad `scheduler` servisa tiho zaustavlja
     podsjetnike i kreiranje mjesečnih audit particija (`audit:ensure-partitions`).

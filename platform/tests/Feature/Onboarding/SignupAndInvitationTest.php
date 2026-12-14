@@ -133,6 +133,11 @@ final class SignupAndInvitationTest extends TestCase
         $form->call('submit');
         $form->assertSet('sent', true);
 
+        // Dokaz pristanka (docs/LEGAL.md): verzija paketa dokumenata i vrijeme su u šifrovanom payloadu.
+        $payload = (array) json_decode((string) \App\Domain\Clinical\Shared\EncryptedBinary::decrypt(PendingSignup::query()->where('email', $email)->sole()->payload_enc), true);
+        $this->assertSame(config('legal.version'), $payload['terms_version']);
+        $this->assertNotEmpty($payload['terms_accepted_at']);
+
         $url = null;
         Mail::assertSent(SignupMail::class, function (SignupMail $m) use (&$url): bool {
             $url = $m->url;

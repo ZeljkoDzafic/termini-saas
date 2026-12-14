@@ -138,7 +138,10 @@ final class SignupService
                 purpose: 'administration',
                 consentGrantId: null,
                 result: 'success',
-                context: ['terms_accepted_at' => is_string($payload['terms_accepted_at'] ?? null) ? $payload['terms_accepted_at'] : ''],
+                context: [
+                    'terms_accepted_at' => is_string($payload['terms_accepted_at'] ?? null) ? $payload['terms_accepted_at'] : '',
+                    'terms_version' => is_string($payload['terms_version'] ?? null) ? $payload['terms_version'] : '',
+                ],
                 actorUserId: $user->id,
                 actingOrganizationId: $organizationId,
             ));
@@ -175,6 +178,8 @@ final class SignupService
                 ...$fields,
                 'password_hash' => Hash::make($password),
                 'terms_accepted_at' => now()->toIso8601String(),
+                // Verzija paketa pravnih dokumenata koji su prihvaćeni (config/legal.php; docs/LEGAL.md).
+                'terms_version' => (string) config('legal.version'),
             ])),
             'token_hash' => hash('sha256', $token),
             'locale' => $locale,
