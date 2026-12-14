@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingPageController::class)->name('home');
 
 Route::get('/sitemap.xml', function () {
-    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
+    $urls = [url('/'), url('/za-biznise'), route('pricing'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
     $slugs = Location::withoutTenantScope()->where('public_listed', true)->whereNotNull('public_slug')->orderBy('public_slug')->limit(5000)->pluck('public_slug');
 
     foreach ($slugs as $slug) {
@@ -58,6 +58,8 @@ Route::get('/sitemap.xml', function () {
 })->name('sitemap');
 
 Route::view('/za-biznise', 'public.for-practices')->name('public.for-practices');
+// Samostalna stranica cjenovnika (ista komponenta kao sekcija #cijene na /za-biznise; cijene iz config/pricing.php).
+Route::get('/cijene', \App\Http\Controllers\Public\PricingController::class)->name('pricing');
 Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');
 Route::get('/biznisi/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
 Route::get('/biznisi/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');

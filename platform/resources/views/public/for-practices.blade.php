@@ -9,12 +9,6 @@
         ['billing', 'invoices.jpg', 'green'],
         ['reports', 'reports.jpg', 'violet'],
     ];
-    $pricing = config('pricing');
-    $currencies = $pricing['currencies'];
-    $currency = $pricing['default_currency'][app()->getLocale()] ?? 'BAM';
-    $money = fn (string $code, int $amount): string => $code === 'EUR'
-        ? number_format($amount, 0, ',', '.').' €'
-        : number_format($amount, 0, ',', '.').' '.$currencies[$code]['label'];
     $trust = ['b2b_security_1', 'b2b_security_2', 'b2b_security_3', 'b2b_check_2', 'b2b_check_3', 'b2b_check_1'];
 @endphp
 
@@ -197,7 +191,7 @@
     </section>
 
     {{-- ─── Cijene ───────────────────────────────────────────────────────────────────────── --}}
-    <section id="cijene" class="bg-white scroll-mt-20" x-data="{ cur: @js($currency) }">
+    <section id="cijene" class="bg-white scroll-mt-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
             <div class="mx-auto max-w-3xl text-center">
                 <p class="text-sm font-semibold tracking-wide text-accent-600">{{ __('ui.b2b_pricing_eyebrow') }}</p>
@@ -205,80 +199,9 @@
                 <p class="mx-auto mt-5 max-w-xl text-lg text-stone-500">{{ __('ui.b2b_pricing_body') }}</p>
             </div>
 
-            <div class="mt-10 flex justify-center">
-                <div class="inline-flex rounded-full bg-canvas-100 p-1 ring-1 ring-black/[.04]" role="radiogroup" aria-label="{{ __('ui.b2b_pricing_currency') }}">
-                    @foreach ($currencies as $code => $c)
-                        <button type="button" role="radio" x-on:click="cur = @js($code)" x-bind:aria-checked="cur === @js($code)" aria-checked="{{ $code === $currency ? 'true' : 'false' }}"
-                                class="rounded-full px-4 py-1.5 text-sm font-semibold transition"
-                                x-bind:class="cur === @js($code) ? 'bg-white text-brand-950 shadow-sm' : 'text-stone-500 hover:text-brand-950'"
-                                @class(['bg-white text-brand-950 shadow-sm' => $code === $currency, 'text-stone-500' => $code !== $currency])>{{ $code === 'BAM' ? 'KM' : $code }}</button>
-                    @endforeach
-                </div>
+            <div class="mt-12">
+                <x-pricing.plans />
             </div>
-
-            <div class="mt-12 grid gap-5 lg:grid-cols-3">
-                @foreach ($pricing['plans'] as $key => $plan)
-                    <div data-plan="{{ $key }}" @class([
-                        'relative flex flex-col rounded-[1.75rem] p-8',
-                        'bg-brand-950 text-white shadow-[0_30px_80px_-30px_rgba(29,29,74,.6)] lg:-my-3 lg:py-11' => $plan['featured'],
-                        'bg-canvas-100 text-brand-950' => ! $plan['featured'],
-                    ])>
-                        @if ($plan['featured'])
-                            <span class="absolute -top-3 left-8 rounded-full bg-accent-600 px-3 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">{{ __('ui.b2b_plan_popular') }}</span>
-                        @elseif ($plan['trial_days'])
-                            <span class="absolute -top-3 left-8 rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">{{ __('ui.b2b_trial_badge') }}</span>
-                        @endif
-                        <h3 class="text-2xl font-bold tracking-tight">{{ __('ui.b2b_plan_'.$key) }}</h3>
-                        {{-- Opis zauzima uvijek dva reda, pa cijene i liste u sve tri kartice stoje na istoj liniji. --}}
-                        <p @class(['mt-1 text-sm leading-5 lg:min-h-10', 'text-white/70' => $plan['featured'], 'text-stone-500' => ! $plan['featured']])>{{ __('ui.b2b_plan_'.$key.'_for') }}</p>
-                        <p class="mt-7 flex flex-wrap items-baseline gap-x-2" data-price>
-                            @foreach ($currencies as $code => $c)
-                                <span x-show="cur === @js($code)" @if ($code !== $currency) x-cloak style="display:none" @endif class="whitespace-nowrap"><span class="font-display text-6xl font-extrabold tracking-[-0.03em] tabular-nums">{{ number_format($c[$key], 0, ',', '.') }}</span> <span class="text-2xl font-bold tracking-tight">{{ $c['label'] }}</span></span>
-                            @endforeach
-                            <span @class(['ms-1 text-sm', 'text-white/70' => $plan['featured'], 'text-stone-500' => ! $plan['featured']])>{{ __('ui.b2b_plan_per_month') }}</span>
-                        </p>
-                        <ul @class(['mt-7 space-y-3 text-[15px]', 'text-white/90' => $plan['featured'], 'text-stone-700' => ! $plan['featured']])>
-                            @php
-                                $lines = [
-                                    $plan['staff'] ? __('ui.b2b_plan_staff', ['count' => $plan['staff']]) : __('ui.b2b_plan_staff_unlimited'),
-                                    $plan['locations'] === 1 ? __('ui.b2b_plan_one_location') : null,
-                                ];
-                            @endphp
-                            @foreach (array_filter($lines) as $line)
-                                <li class="flex gap-3"><span @class(['text-accent-300' => $plan['featured'], 'text-brand-600' => ! $plan['featured']]) aria-hidden="true"><svg class="mt-[3px] h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>{{ $line }}</li>
-                            @endforeach
-                            @if ($plan['locations'] === null)
-                                @foreach ($currencies as $code => $c)
-                                    <li class="flex gap-3" x-show="cur === @js($code)" @if ($code !== $currency) x-cloak style="display:none" @endif><span @class(['text-accent-300' => $plan['featured'], 'text-brand-600' => ! $plan['featured']]) aria-hidden="true"><svg class="mt-[3px] h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>{{ __('ui.b2b_plan_more_locations', ['price' => $money($code, $c['extra_location'])]) }}</li>
-                                @endforeach
-                            @endif
-                            @if ($plan['trial_days'])
-                                <li class="flex gap-3"><span class="text-emerald-600" aria-hidden="true"><svg class="mt-[3px] h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>{{ __('ui.b2b_trial_note') }}</li>
-                            @endif
-                        </ul>
-                        <div class="mt-auto pt-8">
-                            <a href="{{ route('signup.practice') }}" @class([
-                                'block rounded-full px-6 py-4 text-center font-display text-base font-bold transition active:scale-[.98]',
-                                'bg-white text-brand-950 hover:bg-brand-50' => $plan['featured'],
-                                'bg-accent-600 text-white hover:bg-accent-700' => ! $plan['featured'],
-                            ])>{{ __('ui.b2b_signup_cta') }}</a>
-                            @if ($pricing['contact_email'])
-                                <a href="mailto:{{ $pricing['contact_email'] }}?subject={{ rawurlencode(__('ui.b2b_plan_'.$key)) }}" @class(['mt-3 block text-center text-sm font-semibold', 'text-white/80 hover:text-white' => $plan['featured'], 'text-brand-700 hover:text-brand-950' => ! $plan['featured']])>{{ __('ui.b2b_plan_cta') }}</a>
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-
-            <div class="mt-14 rounded-[1.75rem] bg-canvas-100 p-8 sm:p-10">
-                <h3 class="text-lg font-semibold text-brand-950">{{ __('ui.b2b_pricing_all_features') }}</h3>
-                <ul class="mt-5 grid gap-x-8 gap-y-3 text-[15px] text-stone-700 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach (range(1, 6) as $n)
-                        <li class="flex gap-3"><span class="text-brand-600" aria-hidden="true"><svg class="mt-[3px] h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>{{ __('ui.b2b_pricing_f'.$n) }}</li>
-                    @endforeach
-                </ul>
-            </div>
-            <p class="mt-6 text-center text-sm text-stone-500">{{ __('ui.b2b_pricing_note') }} <span x-show="cur !== 'BAM'" @if ($currency === 'BAM') x-cloak style="display:none" @endif>{{ __('ui.b2b_pricing_currency_note') }}</span></p>
         </div>
     </section>
 

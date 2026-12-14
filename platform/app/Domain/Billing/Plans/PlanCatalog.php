@@ -123,7 +123,8 @@ final class PlanCatalog
             return null;
         }
 
-        $price = $this->arrayAt($this->arrayAt($this->pricing, 'currencies'), $currency)[$plan->pricingKey] ?? null;
+        $planRow = $this->arrayAt($this->arrayAt($this->pricing, 'plans'), $plan->pricingKey);
+        $price = $this->arrayAt($planRow, 'price')[$currency] ?? null;
 
         return is_int($price) ? $price : null;
     }
@@ -135,7 +136,7 @@ final class PlanCatalog
     {
         if ($pricingKey !== null && in_array($limit, [PlanLimit::Staff, PlanLimit::Locations], true)) {
             $pricingPlan = $this->arrayAt($this->arrayAt($this->pricing, 'plans'), $pricingKey);
-            $value = $pricingPlan[$limit === PlanLimit::Staff ? 'staff' : 'locations'] ?? null;
+            $value = $this->arrayAt($pricingPlan, 'limits')[$limit === PlanLimit::Staff ? 'staff' : 'locations'] ?? null;
 
             return is_int($value) ? $value : null;
         }

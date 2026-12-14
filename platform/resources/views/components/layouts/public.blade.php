@@ -56,7 +56,7 @@
             <div class="hidden xl:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-stone-600">
                 <a href="{{ url('/') }}#ponuda" class="transition hover:text-brand-950">{{ __('ui.nav_what_we_offer') }}</a>
                 {{-- Trenutna sekcija tamnija (aria-current), kao u Apple globalnoj navigaciji. --}}
-                @foreach ([['biznisi*', url('/biznisi'), 'ui.nav_find_practice'], ['za-biznise', url('/za-biznise'), 'ui.nav_for_practices']] as [$pattern, $href, $label])
+                @foreach ([['biznisi*', url('/biznisi'), 'ui.nav_find_practice'], ['za-biznise', url('/za-biznise'), 'ui.nav_for_practices'], ['cijene', route('pricing'), 'ui.b2b_nav_pricing']] as [$pattern, $href, $label])
                     <a href="{{ $href }}" @if (request()->is($pattern)) aria-current="page" @endif @class(['transition hover:text-brand-950', 'text-brand-950' => request()->is($pattern)])>{{ __($label) }}</a>
                 @endforeach
             </div>
@@ -82,6 +82,7 @@
                 <a href="{{ url('/') }}#ponuda" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_what_we_offer') }}</a>
                 <a href="{{ url('/biznisi') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_find_practice') }}</a>
                 <a href="{{ url('/za-biznise') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_for_practices') }}</a>
+                <a href="{{ route('pricing') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.b2b_nav_pricing') }}</a>
                 <div class="my-1 border-t border-stone-200"></div>
                 <a href="{{ url('/klijent/prijava') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_patient_login') }}</a>
                 <a href="{{ url('/practice/login') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_practice_login') }}</a>
@@ -111,6 +112,7 @@
             <div>
                 <h3 class="text-sm font-semibold text-white mb-3">{{ __('ui.footer_for_practices') }}</h3>
                 <ul class="space-y-2 text-sm text-brand-200/70">
+                    <li><a href="{{ route('pricing') }}" class="hover:text-white transition">{{ __('ui.b2b_nav_pricing') }}</a></li>
                     <li><a href="{{ url('/practice/login') }}" class="hover:text-white transition">{{ __('ui.footer_staff_login') }}</a></li>
                     <li><a href="{{ route('public.trust') }}" class="hover:text-white transition">{{ __('trust.nav') }}</a></li>
                 </ul>
