@@ -2633,7 +2633,7 @@ CREATE INDEX geo_cities_name_index ON geo_cities (name);
 
 ALTER TABLE locations ADD COLUMN geo_city_id bigint REFERENCES geo_cities(id) ON DELETE SET NULL;
 -- ============================================================
--- 15 Rotacija e-pošte (migracija 0001_01_01_000308)
+-- 15 Rotacija e-pošte (migracija 0001_01_01_000309)
 -- ============================================================
 -- Globalni agregati slanja (provajder / sat / klasa poruke / ishod). Nema tenant podataka, primalaca
 -- ni sadržaja: bez organization_id, pa NAMJERNO bez RLS politike (kao cache/jobs).
