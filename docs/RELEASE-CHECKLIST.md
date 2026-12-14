@@ -18,7 +18,7 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 - [x] TOTP, MFA osoblja ([T-0002](architecture/adr/T-0002-totp-drugi-faktor-osoblja.md), [T-0005](architecture/adr/T-0005-totp-na-klijentskom-i-mobilnom-loginu.md)), API ključevi ([T-0003](architecture/adr/T-0003-api-kljucevi-po-biznisu.md))
 - [x] Brisanje naloga i marketinški pristanak ([T-0004](architecture/adr/T-0004-brisanje-naloga-i-marketinski-pristanak.md)); rezervacija stolova ([T-0007](architecture/adr/T-0007-rezervacija-stolova-za-restorane.md))
 - [x] Widget za zakazivanje (`/widget.js`, `data-nadjitermin`), sitemap, robots, PWA manifest, sigurnosna zaglavlja (`SecurityHeaders`)
-- [x] Cijene pretplate odlučene: 25 / 49 / 89 KM, dodatna lokacija 25 KM (OD-01)
+- [x] Cijene pretplate odlučene: 25 / 49 / 89 KM, dodatna lokacija 25 KM (OD-01). Javna stranica `/cijene` (i sekcija `#cijene` na `/za-biznise`) čita `config/pricing.php`; prije objave: `SALES_CONTACT_EMAIL`, provjera PDV/fiskalne napomene [PROVJERA]. Vidi `docs/PRICING.md`.
 - [x] Demo seeder za uslužne djelatnosti (P1-02, `platform/database/seeders/DemoSeeder.php`)
 - [ ] Preostali stomatološki tekst (P1-01): korisnički vidljivi tekstovi su očišćeni; ostaju interni nazivi (uloga `dentist`, enum `team_role_dental_*`) i opcioni termin "pacijent" za zdravstvene presete, vidi AGENTS.md
 - [x] `DeployCheck::RLS_TABLES` uskladjen s tenant tabelama (`platform/app/Console/Commands/DeployCheck.php`; `CrossTenantRlsTest` pada kad tabela sa `organization_id` nije u `RLS_TABLES` ni u `SCOPE_ONLY_TABLES`; od 000307 su sve tenant tabele u `RLS_TABLES`)
@@ -67,7 +67,9 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 
 ## E. Treće strane i pravno
 
-- [ ] Advokat: Uslovi korištenja, Privatnost, Kolačići, Impressum (trenutno nacrti; operater Technetis s.p. ili drugi pravni subjekat) (treća strana)
+- [x] [ja-kod] Ujednačene javne pravne stranice `/uslovi-koristenja`, `/politika-privatnosti`, `/politika-kolacica`, `/obrada-podataka` (novo: javna obavijest o obradi), `/pravne-informacije`, `/zahtjev-podataka`; zastavica `LEGAL_REVIEWED` (zadano false: baner, noindex, upozorenje u admin panelu u produkciji); stare rute 301. Vidi `docs/LEGAL.md`.
+- [ ] Popuniti `LEGAL_COMPANY_*` i `LEGAL_PRIVACY_EMAIL` u produkciji; `LEGAL_REVIEWED=true` TEK poslije pisanog odobrenja advokata (ti)
+- [ ] Advokat: Uslovi korištenja, Politika privatnosti, Kolačići, Obrada podataka (DPA; potpisan ugovor još ne postoji), Pravne informacije (trenutno nacrti; operater Technetis s.p. ili drugi pravni subjekat; sve oznake `[ČEKA PRAVNI PREGLED]`) (treća strana)
 - [ ] DPA sa obrađivačima (hosting Hetzner, mail provajder, SMS/Viber/WhatsApp/Telegram ako se uključe, Sentry) i DPIA unos prije uključenja svakog (treća strana + ti)
 - [ ] Rokovi i tekst brisanja naloga ([T-0004](architecture/adr/T-0004-brisanje-naloga-i-marketinski-pristanak.md); `ACCOUNT_DELETION_*` su operativni default, ne pravni savjet) i retention (`RETENTION_APPLY=false` dok DPO ne potvrdi) (treća strana)
 - [ ] Opt-in dokazi za poruke (WhatsApp/Viber/Telegram) i marketinški pristanak (treća strana)
@@ -85,7 +87,7 @@ Napomena: klijentska aplikacija je planirana kasnije (P4-05). Prvo web + PWA, pa
 - [ ] `targetSdk` 36 (provjeriti aktuelno pravilo Play-a i manifest-merger izvještaj) (ti)
 - [ ] Play Console: ako je lični nalog, zatvoreno testiranje (12 testera, 14 dana; **provjeriti aktuelno pravilo**), organizacijski nalog može biti izuzet (provjeriti) (ti, treća strana)
 - [ ] Data safety (email/lozinka, podaci klijenata koje server vrati, termini; bez pusha, kamere i lokacije), content rating (IARC), target audience odrasli, kategorija Business/Productivity (ti; pravni pregled)
-- [ ] Privacy policy URL: objavljena `https://nadjitermin.com/privatnost` nakon pravne revizije (treća strana + ti)
+- [ ] Privacy policy URL: objavljena `https://nadjitermin.com/politika-privatnosti` (stara `/privatnost` preusmjerava) nakon pravne revizije (treća strana + ti)
 - [ ] Brisanje naloga: u aplikaciji nema (0 referenci); naloge osoblja kreira organizacija; odluka i URL za zahtjev je `https://nadjitermin.com/brisanje-naloga` (ti; ja-kod za in-app tok ako Apple/Play zatraži)
 - [ ] Testni nalog za review (podaci samo u Play Console, sintetički; MFA prema [T-0005](architecture/adr/T-0005-totp-na-klijentskom-i-mobilnom-loginu.md)) (ti)
 - [ ] Huawei AppGallery: bez pusha radi bez izmjene koda; zasebna registracija i pregled (ti, kasnije)

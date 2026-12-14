@@ -1,0 +1,29 @@
+/* <x-video-embed>. Only the first block (token mapping) differs between products. */
+.mv-video {
+    --vid-bg: var(--color-canvas-200, #ececf0);
+    --vid-accent: var(--color-accent-600, #b9482a);
+    --vid-on-accent: #fff;
+    --vid-focus: var(--color-brand-500, #7070dc);
+    --vid-muted: #57534e;
+    --vid-line: var(--color-canvas-300, #d2d2d7);
+    --vid-title: var(--color-brand-950, #1d1d4a);
+    --vid-display: var(--font-display, inherit);
+    --vid-radius: 1.75rem;
+    --vid-shadow: 0 20px 50px -25px rgb(29 29 74 / .45);
+    margin: 0;
+}
+.mv-video-frame { position:relative; aspect-ratio:16/9; border-radius:var(--vid-radius); overflow:hidden; background:var(--vid-bg); box-shadow:var(--vid-shadow); }
+.mv-video-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.mv-video-play { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:var(--vid-bg); cursor:pointer; display:grid; place-items:center; }
+.mv-video-play img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; }
+.mv-video-play img.mv-video-poster-full { opacity:1; }
+.mv-video-icon { position:relative; width:4.25rem; height:4.25rem; border-radius:50%; background:var(--vid-accent); color:var(--vid-on-accent); display:grid; place-items:center; box-shadow:var(--vid-shadow); }
+.mv-video-play:has(img.mv-video-poster-full) .mv-video-icon { box-shadow:0 0 0 .35rem rgb(255 255 255 / .55), var(--vid-shadow); }
+.mv-video-play:hover .mv-video-icon { transform:scale(1.06); }
+.mv-video-play:focus-visible { outline:3px solid var(--vid-focus); outline-offset:-3px; }
+.mv-video figcaption { display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin-top:.6rem; font-size:.85rem; color:var(--vid-muted); }
+.mv-video-credit { flex-basis:100%; }
+.mv-video-credit a { color:inherit; }
+.mv-video-empty { display:grid; place-content:center; justify-items:center; gap:.4rem; padding:1.5rem; text-align:center; color:var(--vid-muted); border:2px dashed var(--vid-line); box-shadow:none; }
+.mv-video-empty strong { font:800 1.2rem var(--vid-display); color:var(--vid-title); }
+@media (prefers-reduced-motion: no-preference) { .mv-video-icon { transition:transform .2s ease; } }

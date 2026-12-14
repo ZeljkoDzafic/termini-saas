@@ -2565,3 +2565,89 @@ CREATE POLICY patient_own_read ON payments FOR SELECT
   USING (invoice_id IN (SELECT i.id FROM invoices i WHERE i.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
 CREATE POLICY user_own_read ON organization_memberships FOR SELECT
   USING (user_id = NULLIF(current_setting('termini.user_id', true), '')::uuid);
+
+
+-- ============================================================
+-- Geo (zajednicki modul App\Support\Geo, migracije 0000_01_01_000099 i *_add_geo_city_id_to_locations)
+-- GLOBALNE referentne tabele: nemaju organization_id i nisu pod RLS-om (isti status kao countries/cities iznad).
+-- locations.city ostaje slobodan tekst; geo_city_id je opciona referenca.
+-- ============================================================
+
+CREATE TABLE geo_countries (
+  code char(2) PRIMARY KEY,
+  iso3 char(3),
+  name_sr varchar(255),
+  name_sr_cyrl varchar(255),
+  name_bs varchar(255),
+  name_hr varchar(255),
+  name_en varchar(255),
+  phone_code varchar(8),
+  currency_code char(3),
+  currency_name varchar(40),
+  geonames_id bigint,
+  separate_mode_only boolean NOT NULL DEFAULT false
+);
+
+CREATE TABLE geo_regions (
+  id bigserial PRIMARY KEY,
+  code varchar(40) NOT NULL UNIQUE,
+  country_code char(2) NOT NULL,
+  parent_id bigint,
+  type varchar(20) NOT NULL,
+  name varchar(255) NOT NULL,
+  name_cyr varchar(255),
+  name_en varchar(255),
+  area_code varchar(20),
+  geonames_id bigint,
+  wikidata_id varchar(20),
+  lat double precision,
+  lon double precision,
+  population integer
+);
+CREATE INDEX geo_regions_country_code_index ON geo_regions (country_code);
+CREATE INDEX geo_regions_parent_id_index ON geo_regions (parent_id);
+CREATE INDEX geo_regions_country_code_type_index ON geo_regions (country_code, type);
+
+CREATE TABLE geo_cities (
+  id bigserial PRIMARY KEY,
+  geonames_id bigint NOT NULL UNIQUE,
+  country_code char(2) NOT NULL,
+  region_id bigint,
+  area_code varchar(20),
+  name varchar(255) NOT NULL,
+  name_cyr varchar(255),
+  name_en varchar(255),
+  kind varchar(20) NOT NULL,
+  postal_code varchar(12),
+  lat double precision,
+  lon double precision,
+  population integer,
+  aliases text,
+  search text NOT NULL,
+  is_active boolean NOT NULL DEFAULT true
+);
+CREATE INDEX geo_cities_region_id_index ON geo_cities (region_id);
+CREATE INDEX geo_cities_country_code_area_code_index ON geo_cities (country_code, area_code);
+CREATE INDEX geo_cities_country_code_population_index ON geo_cities (country_code, population);
+CREATE INDEX geo_cities_name_index ON geo_cities (name);
+
+ALTER TABLE locations ADD COLUMN geo_city_id bigint REFERENCES geo_cities(id) ON DELETE SET NULL;
+-- ============================================================
+-- 15 Rotacija e-pošte (migracija 0001_01_01_000309)
+-- ============================================================
+-- Globalni agregati slanja (provajder / sat / klasa poruke / ishod). Nema tenant podataka, primalaca
+-- ni sadržaja: bez organization_id, pa NAMJERNO bez RLS politike (kao cache/jobs).
+
+CREATE TABLE mail_rotation_stats (
+  id bigserial PRIMARY KEY,
+  provider varchar(40) NOT NULL,
+  bucket_hour timestamptz(0) NOT NULL,
+  priority varchar(16) NOT NULL,
+  outcome varchar(40) NOT NULL,
+  count integer NOT NULL DEFAULT 0,
+  duration_ms_total bigint NOT NULL DEFAULT 0,
+  created_at timestamptz(0),
+  updated_at timestamptz(0),
+  UNIQUE (provider, bucket_hour, priority, outcome)
+);
+CREATE INDEX mail_rotation_stats_bucket_hour_index ON mail_rotation_stats (bucket_hour);

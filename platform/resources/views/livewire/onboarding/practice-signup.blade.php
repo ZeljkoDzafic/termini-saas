@@ -98,7 +98,7 @@
                     </label>
                     <label class="flex items-start gap-3 text-sm text-stone-600">
                         <input type="checkbox" wire:model="terms" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
-                        <span>{!! __('signup.terms', ['terms' => '<a href="'.route('legal.uslovi').'" target="_blank" class="font-medium text-brand-700 underline">'.e(__('ui.legal_terms')).'</a>', 'privacy' => '<a href="'.route('legal.privatnost').'" target="_blank" class="font-medium text-brand-700 underline">'.e(__('ui.legal_privacy')).'</a>']) !!}</span>
+                        <span>{!! __('signup.terms', ['terms' => '<a href="'.route('legal.terms').'" target="_blank" class="font-medium text-brand-700 underline">'.e(__('ui.legal_terms')).'</a>', 'privacy' => '<a href="'.route('legal.privacy').'" target="_blank" class="font-medium text-brand-700 underline">'.e(__('ui.legal_privacy')).'</a>']) !!}</span>
                     </label>
                     @error('terms') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
                     <button type="submit" wire:loading.attr="disabled" class="nt-cta nt-cta--lg w-full disabled:opacity-60">

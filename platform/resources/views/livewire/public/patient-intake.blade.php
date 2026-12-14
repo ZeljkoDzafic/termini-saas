@@ -81,7 +81,7 @@
                 <div class="hidden" aria-hidden="true"><input type="text" wire:model="website" tabindex="-1" autocomplete="off"></div>
                 <label class="flex items-start gap-3 px-1 text-sm text-stone-600">
                     <input type="checkbox" wire:model="privacy" class="mt-0.5 rounded border-stone-300 text-brand-600 focus:ring-brand-600">
-                    <span>{{ __('ui.intake_privacy') }} <a href="{{ route('legal.privatnost') }}" class="font-medium text-brand-700 underline" target="_blank">{{ __('ui.book_privacy_link') }}</a></span>
+                    <span>{{ __('ui.intake_privacy') }} <a href="{{ route('legal.privacy') }}" class="font-medium text-brand-700 underline" target="_blank">{{ __('ui.book_privacy_link') }}</a></span>
                 </label>
                 @error('privacy') <p class="px-1 text-sm text-red-700">{{ $message }}</p> @enderror
                 @if ($error)<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-red-200" role="alert">{{ $error }}</p>@endif

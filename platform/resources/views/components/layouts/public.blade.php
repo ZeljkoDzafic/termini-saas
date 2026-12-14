@@ -22,6 +22,10 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    @if (request()->routeIs('home'))
+        <x-structured-data />
+    @endif
+    @isset($head){{ $head }}@endisset
     @isset($jsonLd)
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
     @endisset
@@ -56,9 +60,10 @@
             <div class="hidden xl:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-stone-600">
                 <a href="{{ url('/') }}#ponuda" class="transition hover:text-brand-950">{{ __('ui.nav_what_we_offer') }}</a>
                 {{-- Trenutna sekcija tamnija (aria-current), kao u Apple globalnoj navigaciji. --}}
-                @foreach ([['biznisi*', url('/biznisi'), 'ui.nav_find_practice'], ['za-biznise', url('/za-biznise'), 'ui.nav_for_practices']] as [$pattern, $href, $label])
+                @foreach ([['biznisi*', url('/biznisi'), 'ui.nav_find_practice'], ['za-biznise', url('/za-biznise'), 'ui.nav_for_practices'], ['cijene', route('pricing'), 'ui.b2b_nav_pricing']] as [$pattern, $href, $label])
                     <a href="{{ $href }}" @if (request()->is($pattern)) aria-current="page" @endif @class(['transition hover:text-brand-950', 'text-brand-950' => request()->is($pattern)])>{{ __($label) }}</a>
                 @endforeach
+                <a href="{{ route('how-it-works') }}" @if (request()->routeIs('how-it-works')) aria-current="page" @endif @class(['transition hover:text-brand-950', 'text-brand-950' => request()->routeIs('how-it-works')])>{{ __('ui.nav_how') }}</a>
             </div>
             <div class="flex min-w-0 items-center gap-1 sm:gap-3">
                 <x-locale-switcher />
@@ -80,8 +85,10 @@
         <div id="dh-mobile-menu" x-show="menu" x-transition x-cloak class="xl:hidden border-t border-black/[.06] bg-white/95 backdrop-blur-xl" x-on:click.outside="menu = false">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 py-3 grid gap-1 text-base font-medium text-stone-700">
                 <a href="{{ url('/') }}#ponuda" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_what_we_offer') }}</a>
+                <a href="{{ route('how-it-works') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_how') }}</a>
                 <a href="{{ url('/biznisi') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_find_practice') }}</a>
                 <a href="{{ url('/za-biznise') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_for_practices') }}</a>
+                <a href="{{ route('pricing') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.b2b_nav_pricing') }}</a>
                 <div class="my-1 border-t border-stone-200"></div>
                 <a href="{{ url('/klijent/prijava') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_patient_login') }}</a>
                 <a href="{{ url('/practice/login') }}" class="rounded-lg px-3 py-2.5 hover:bg-stone-100">{{ __('ui.nav_practice_login') }}</a>
@@ -111,8 +118,11 @@
             <div>
                 <h3 class="text-sm font-semibold text-white mb-3">{{ __('ui.footer_for_practices') }}</h3>
                 <ul class="space-y-2 text-sm text-brand-200/70">
+                    <li><a href="{{ route('pricing') }}" class="hover:text-white transition">{{ __('ui.b2b_nav_pricing') }}</a></li>
                     <li><a href="{{ url('/practice/login') }}" class="hover:text-white transition">{{ __('ui.footer_staff_login') }}</a></li>
                     <li><a href="{{ route('public.trust') }}" class="hover:text-white transition">{{ __('trust.nav') }}</a></li>
+                    <li><a href="{{ route('how-it-works') }}" class="hover:text-white transition">{{ __('ui.nav_how') }}</a></li>
+                    <li><a href="{{ route('contact') }}" class="hover:text-white transition">{{ __('ui.nav_contact') }}</a></li>
                 </ul>
             </div>
             <div>
@@ -124,10 +134,7 @@
             <p>© {{ date('Y') }} {{ $brand }} · {{ config('legal.company.legal_name') }} · {{ __('ui.footer_ai_disclaimer') }}</p>
             <p class="mt-2 space-x-3">
                 <a href="{{ route('public.trust') }}" class="font-semibold text-brand-100 hover:text-white transition">{{ __('trust.nav') }}</a>
-                <a href="{{ route('legal.uslovi') }}" class="hover:text-white transition">{{ __('ui.legal_terms') }}</a>
-                <a href="{{ route('legal.privatnost') }}" class="hover:text-white transition">{{ __('ui.legal_privacy') }}</a>
-                <a href="{{ route('legal.kolacici') }}" class="hover:text-white transition">{{ __('ui.legal_cookies') }}</a>
-                <a href="{{ route('legal.impressum') }}" class="hover:text-white transition">{{ __('ui.legal_impressum') }}</a>
+                <x-legal.links />
                 <a href="{{ route('account-deletion.form') }}" class="hover:text-white transition">{{ __('privacy.footer_link') }}</a>
             </p>
         </div>

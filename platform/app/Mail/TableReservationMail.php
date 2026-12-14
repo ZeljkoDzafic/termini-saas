@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Support\MailRotation\Concerns\HasMailPriority;
+use App\Support\MailRotation\MessagePriority;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -15,6 +17,7 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 final class TableReservationMail extends Mailable
 {
+    use HasMailPriority;
     use Queueable;
 
     public const string CONFIRMED = 'confirmed';
@@ -33,6 +36,7 @@ final class TableReservationMail extends Mailable
         string $locale,
     ) {
         $this->locale($locale);
+        $this->mailPriority(MessagePriority::Normal);
     }
 
     public function envelope(): Envelope

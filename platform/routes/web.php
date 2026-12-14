@@ -9,13 +9,17 @@ use App\Http\Controllers\Public\AccountDeletionController;
 use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\AppointmentResponseController;
 use App\Http\Controllers\Public\BookingLinkRedirectController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\DepositPaymentController;
+use App\Http\Controllers\Public\HowItWorksController;
 use App\Http\Controllers\Public\LandingPageController;
+use App\Http\Controllers\Public\LegalPageController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\MarketingOptOutController;
 use App\Http\Controllers\Public\MessageThreadController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
+use App\Http\Controllers\Public\PricingController;
 use App\Http\Controllers\Public\ReviewFormController;
 use App\Http\Controllers\Public\SignupVerifyController;
 use App\Http\Controllers\Public\TableReservationController;
@@ -33,6 +37,7 @@ use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
 use App\Livewire\Public\TableBooking;
 use App\Models\Location;
+use App\Support\Legal\LegalPages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -40,13 +45,28 @@ use Illuminate\Support\Facades\Route;
 // "/public/*" JSON API (routes/api.php): mora biti dostupan anonimno, bez izuzetka.
 Route::get('/', LandingPageController::class)->name('home');
 
+// Kako radi (koraci sa ekranima, video, FAQ) i kontakt/podrska (forma samo uz adresu: CONTACT_EMAIL ili
+// LEGAL_COMPANY_EMAIL; honeypot + vremenski pecat + throttle:contact). Vidi docs/HOW-IT-WORKS.md.
+Route::get('/kako-radi', HowItWorksController::class)->name('how-it-works');
+Route::get('/kontakt', [ContactController::class, 'show'])->name('contact');
+Route::post('/kontakt', [ContactController::class, 'send'])->middleware('throttle:contact')->name('contact.send');
+
 Route::get('/sitemap.xml', function () {
-    $urls = [url('/'), url('/za-biznise'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
+    $urls = [url('/'), url('/za-biznise'), route('pricing'), url('/biznisi'), route('public.trust'), route('public.api-docs')];
     $slugs = Location::withoutTenantScope()->where('public_listed', true)->whereNotNull('public_slug')->orderBy('public_slug')->limit(5000)->pluck('public_slug');
+
+    // Pravne stranice su u sitemap-u tek kad su pravno pregledane (inače su noindex).
+    if ((bool) config('legal.reviewed')) {
+        foreach (LegalPages::keys() as $legalKey) {
+            $urls[] = LegalPages::url($legalKey);
+        }
+    }
 
     foreach ($slugs as $slug) {
         $urls[] = route('public.practice-profile', ['slug' => $slug]);
     }
+
+    $urls = array_merge($urls, [route('how-it-works'), route('contact')]);
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 
@@ -58,6 +78,8 @@ Route::get('/sitemap.xml', function () {
 })->name('sitemap');
 
 Route::view('/za-biznise', 'public.for-practices')->name('public.for-practices');
+// Samostalna stranica cjenovnika (ista komponenta kao sekcija #cijene na /za-biznise; cijene iz config/pricing.php).
+Route::get('/cijene', PricingController::class)->name('pricing');
 Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');
 Route::get('/biznisi/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
 Route::get('/biznisi/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
@@ -141,10 +163,16 @@ Route::middleware('signed')->group(function (): void {
     Route::post('/ocjena/{organization}/{appointment}', [ReviewFormController::class, 'store'])->middleware('throttle:public')->name('review.store');
 });
 
-Route::view('/uslovi', 'public.legal.uslovi')->name('legal.uslovi');
-Route::view('/privatnost', 'public.legal.privatnost')->name('legal.privatnost');
-Route::view('/kolacici', 'public.legal.kolacici')->name('legal.kolacici');
-Route::view('/impressum', 'public.legal.impressum')->name('legal.impressum');
+// Javne pravne stranice (ujednačene rute u svih šest proizvoda; docs/LEGAL.md). Sadržaj je NACRT dok je
+// config('legal.reviewed') false (baner + noindex). Stare rute (/uslovi, /privatnost, /kolacici, /impressum)
+// trajno preusmjeravaju na nove.
+foreach (LegalPages::PATHS as $legalKey => $legalPath) {
+    Route::get('/'.$legalPath, [LegalPageController::class, 'show'])->defaults('page', $legalKey)->name('legal.'.$legalKey);
+}
+Route::post('/'.LegalPages::PATHS['request'], [LegalPageController::class, 'submitRequest'])->middleware('throttle:5,10')->name('legal.request.submit');
+foreach (LegalPages::LEGACY as $legacyPath => $legalKey) {
+    Route::get('/'.$legacyPath, fn () => redirect(LegalPages::url($legalKey), 301));
+}
 
 // Klijentski login (sesijski "web" guard, opcioni OTP korak gated na users.mfa_required).
 // Namjerno u web.php, ne api.php: sesijski Auth::attempt tok treba "web" middleware grupu

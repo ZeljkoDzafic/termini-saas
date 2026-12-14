@@ -29,7 +29,7 @@ final class TrustPageTest extends TestCase
                 ->getContent();
 
             $this->assertDoesNotMatchRegularExpression('/trust\.[a-z_0-9]+/', $html, $locale);
-            foreach (['/uslovi', '/privatnost', '/kolacici', '/impressum'] as $path) {
+            foreach (['/uslovi-koristenja', '/politika-privatnosti', '/politika-kolacica', '/pravne-informacije'] as $path) {
                 $this->assertStringContainsString($path.'"', $html, $locale.' '.$path);
             }
         }

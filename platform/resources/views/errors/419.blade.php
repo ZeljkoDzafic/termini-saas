@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '419')
+@section('title', __('errors.419.title'))
+@section('text', __('errors.419.text'))
+@section('search', '1')

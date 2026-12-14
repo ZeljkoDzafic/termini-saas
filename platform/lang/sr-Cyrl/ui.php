@@ -18,6 +18,8 @@ return [
     'emergency_banner_link' => 'Погледајте слободне термине →',
     'nav_what_we_offer' => 'Шта нудимо',
     'nav_find_practice' => 'Пронађи бизнис',
+    'nav_how' => 'Како ради',
+    'nav_contact' => 'Контакт',
     'nav_emergency' => 'Данас слободно',
     'nav_patient_login' => 'Пријава за клијенте',
     'nav_practice_login' => 'Пријава за бизнисе',

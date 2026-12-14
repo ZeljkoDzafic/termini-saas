@@ -148,4 +148,9 @@ return [
     'pretplata_status_active' => 'Active',
     'pretplata_status_past_due' => 'Past due',
     'pretplata_status_cancelled' => 'Cancelled',
+    'mail_rotation_provider_off' => 'Provider :name disabled',
+    'mail_rotation_provider_on' => 'Provider :name enabled',
+    'mail_rotation_no_email' => 'The account has no email address',
+    'mail_rotation_test_sent' => 'Test message sent to your address',
+    'mail_rotation_test_failed' => 'Sending failed (:error)',
 ];

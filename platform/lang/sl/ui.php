@@ -14,6 +14,8 @@ return [
     'emergency_banner_link' => 'Poglejte proste termine →',
     'nav_what_we_offer' => 'Kaj ponujamo',
     'nav_find_practice' => 'Poišči podjetje',
+    'nav_how' => 'Kako deluje',
+    'nav_contact' => 'Stik',
     'nav_emergency' => 'Danes prosto',
     'nav_patient_login' => 'Prijava za stranke',
     'nav_practice_login' => 'Prijava za podjetja',

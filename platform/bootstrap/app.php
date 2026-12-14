@@ -7,6 +7,7 @@ use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCacheControlHeader;
 use App\Http\Middleware\SetUiLocale;
+use App\Http\Middleware\VideoEmbedCsp;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -75,6 +76,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // tasks.md T1104: UI locale (users.locale → sesija → Accept-Language → sr) za javni
         // frontend i panele — samo "web" grupa, API rute ne renderuju lokalizovan UI.
         $middleware->web(append: SetUiLocale::class);
+
+        // Adds `frame-src https://fast.wistia.net` only on the page that renders a video (docs/HOW-IT-WORKS.md).
+        // SecurityHeaders (global) appends its own CSP header; the browser enforces both.
+        $middleware->web(append: VideoEmbedCsp::class);
 
         // tasks.md T004: tenant middleware aliasi za ordinacijske rute.
         // tasks.md T806: eksplicitna keš politika za javne "/public/*" rute.

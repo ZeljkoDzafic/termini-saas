@@ -14,10 +14,10 @@
         ['eu', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z', 'from-blue-600 to-blue-800'],
     ];
     $legal = [
-        ['legal.uslovi', 'ui.legal_terms'],
-        ['legal.privatnost', 'ui.legal_privacy'],
-        ['legal.kolacici', 'ui.legal_cookies'],
-        ['legal.impressum', 'ui.legal_impressum'],
+        ['legal.terms', 'ui.legal_terms'],
+        ['legal.privacy', 'ui.legal_privacy'],
+        ['legal.cookies', 'ui.legal_cookies'],
+        ['legal.imprint', 'ui.legal_impressum'],
     ];
 @endphp
 

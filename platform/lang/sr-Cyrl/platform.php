@@ -148,4 +148,9 @@ return [
     'pretplata_status_active' => 'Активна',
     'pretplata_status_past_due' => 'Касни плаћање',
     'pretplata_status_cancelled' => 'Отказана',
+    'mail_rotation_provider_off' => 'Провајдер :name искључен',
+    'mail_rotation_provider_on' => 'Провајдер :name укључен',
+    'mail_rotation_no_email' => 'Налог нема е-адресу',
+    'mail_rotation_test_sent' => 'Тестна порука послата на вашу адресу',
+    'mail_rotation_test_failed' => 'Слање није успело (:error)',
 ];
