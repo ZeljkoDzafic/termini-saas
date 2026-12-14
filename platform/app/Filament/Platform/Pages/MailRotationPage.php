@@ -61,7 +61,7 @@ class MailRotationPage extends Page
         $disable = ! $breaker->isManuallyDisabled($name);
         $breaker->setManuallyDisabled($name, $disable);
 
-        Notification::make()->title($disable ? "Provajder {$name} isključen" : "Provajder {$name} uključen")->success()->send();
+        Notification::make()->title(__($disable ? 'platform.mail_rotation_provider_off' : 'platform.mail_rotation_provider_on', ['name' => $name]))->success()->send();
     }
 
     public function sendTest(): void
@@ -70,7 +70,7 @@ class MailRotationPage extends Page
         $user = Auth::user();
         $address = is_object($user) && is_string($user->email ?? null) ? $user->email : '';
         if ($address === '') {
-            Notification::make()->title('Nalog nema e-adresu')->danger()->send();
+            Notification::make()->title(__('platform.mail_rotation_no_email'))->danger()->send();
 
             return;
         }
@@ -80,10 +80,10 @@ class MailRotationPage extends Page
                 $m->to($address)->subject('NađiTermin: test rotacije pošte');
                 $m->getSymfonyMessage()->getHeaders()->addTextHeader(MessagePriority::HEADER, MessagePriority::Critical->value);
             });
-            Notification::make()->title('Testna poruka poslana na vašu adresu')->success()->send();
+            Notification::make()->title(__('platform.mail_rotation_test_sent'))->success()->send();
         } catch (\Throwable $e) {
             // Class name only: exception text may contain addresses.
-            Notification::make()->title('Slanje nije uspjelo ('.class_basename($e).')')->danger()->send();
+            Notification::make()->title(__('platform.mail_rotation_test_failed', ['error' => class_basename($e)]))->danger()->send();
         }
     }
 }

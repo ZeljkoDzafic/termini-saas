@@ -148,4 +148,9 @@ return [
     'pretplata_status_active' => 'Aktivna',
     'pretplata_status_past_due' => 'Zamuja plačilo',
     'pretplata_status_cancelled' => 'Preklicana',
+    'mail_rotation_provider_off' => 'Ponudnik :name izklopljen',
+    'mail_rotation_provider_on' => 'Ponudnik :name vklopljen',
+    'mail_rotation_no_email' => 'Račun nima e-naslova',
+    'mail_rotation_test_sent' => 'Testno sporočilo poslano na vaš naslov',
+    'mail_rotation_test_failed' => 'Pošiljanje ni uspelo (:error)',
 ];
