@@ -18,7 +18,7 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 - [x] TOTP, MFA osoblja ([T-0002](architecture/adr/T-0002-totp-drugi-faktor-osoblja.md), [T-0005](architecture/adr/T-0005-totp-na-klijentskom-i-mobilnom-loginu.md)), API ključevi ([T-0003](architecture/adr/T-0003-api-kljucevi-po-biznisu.md))
 - [x] Brisanje naloga i marketinški pristanak ([T-0004](architecture/adr/T-0004-brisanje-naloga-i-marketinski-pristanak.md)); rezervacija stolova ([T-0007](architecture/adr/T-0007-rezervacija-stolova-za-restorane.md))
 - [x] Widget za zakazivanje (`/widget.js`, `data-nadjitermin`), sitemap, robots, PWA manifest, sigurnosna zaglavlja (`SecurityHeaders`)
-- [x] Cijene pretplate odlučene: 25 / 49 / 89 KM, dodatna lokacija 25 KM (OD-01)
+- [x] Cijene pretplate odlučene: 25 / 49 / 89 KM, dodatna lokacija 25 KM (OD-01). Javna stranica `/cijene` (i sekcija `#cijene` na `/za-biznise`) čita `config/pricing.php`; prije objave: `SALES_CONTACT_EMAIL`, provjera PDV/fiskalne napomene [PROVJERA]. Vidi `docs/PRICING.md`.
 - [x] Demo seeder za uslužne djelatnosti (P1-02, `platform/database/seeders/DemoSeeder.php`)
 - [ ] Preostali stomatološki tekst (P1-01): korisnički vidljivi tekstovi su očišćeni; ostaju interni nazivi (uloga `dentist`, enum `team_role_dental_*`) i opcioni termin "pacijent" za zdravstvene presete, vidi AGENTS.md
 - [x] `DeployCheck::RLS_TABLES` uskladjen s tenant tabelama (`platform/app/Console/Commands/DeployCheck.php`; `CrossTenantRlsTest` pada kad tabela sa `organization_id` nije u `RLS_TABLES` ni u `SCOPE_ONLY_TABLES`; od 000307 su sve tenant tabele u `RLS_TABLES`)
