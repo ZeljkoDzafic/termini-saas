@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Domain\Availability\AvailabilityOpenNowResolver;
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalOutboxService;
 use App\Domain\Billing\FiscalizationAdapter;
+use App\Domain\Billing\InvoiceService;
 use App\Domain\Billing\NullFiscalizationAdapter;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\Billing\Refunds\RefundGatewaySelector;
@@ -55,6 +57,7 @@ use App\Models\Service;
 use App\Models\ServicePackage;
 use App\Models\SponsoredCampaign;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Policies\AccessAuditLogPolicy;
@@ -83,6 +86,7 @@ use App\Policies\ReviewPolicy;
 use App\Policies\ServicePackagePolicy;
 use App\Policies\ServicePolicy;
 use App\Policies\SponsoredCampaignPolicy;
+use App\Policies\SubscriptionPaymentPolicy;
 use App\Policies\SubscriptionPolicy;
 use App\Policies\VoucherPolicy;
 use App\Support\Audit\AuditLogger;
@@ -150,6 +154,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             FiscalizationAdapter::class,
             $this->app->isLocal() ? NullFiscalizationAdapter::class : FiscalizationRouter::class,
+        );
+
+        // OFS (RS) outbox: InvoiceService dobija FiscalOutboxService eksplicitno (parametar je
+        // opcion da `new InvoiceService($adapter)` u postojecim testovima ostane validan, a
+        // kontejner opcione parametre sa default vrijednoscu ne autowire-uje).
+        $this->app->bind(
+            InvoiceService::class,
+            fn (): InvoiceService => new InvoiceService(
+                $this->app->make(FiscalizationAdapter::class),
+                $this->app->make(FiscalOutboxService::class),
+            ),
         );
 
         // T306: isti adapter obrazac kao fiskalizacija — stvarni SMS/email provajder je otvorena
@@ -345,6 +360,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(SponsoredCampaign::class, SponsoredCampaignPolicy::class);
         Gate::policy(Subscription::class, SubscriptionPolicy::class);
+        Gate::policy(SubscriptionPayment::class, SubscriptionPaymentPolicy::class);
         Gate::policy(AppointmentDeposit::class, AppointmentDepositPolicy::class);
         Gate::policy(ServicePackage::class, ServicePackagePolicy::class);
         Gate::policy(CommissionRule::class, CommissionRulePolicy::class);

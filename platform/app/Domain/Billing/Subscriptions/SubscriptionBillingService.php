@@ -9,6 +9,7 @@ use App\Domain\Billing\SubscriptionService;
 use App\Enums\SubscriptionStatus;
 use App\Models\Organization;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\CrossTenantAccess;
@@ -56,7 +57,31 @@ final class SubscriptionBillingService
     public function handle(SubscriptionEvent $event): string
     {
         // Webhook nema kontekst biznisa (referenca pretplate nema organization_id), a `subscriptions` je pod RLS-om: obrada ide kao platforma.
-        return CrossTenantAccess::asPlatformAdmin(fn (): string => $this->process($event));
+        $this->drainAnnouncements();
+        $outcome = CrossTenantAccess::asPlatformAdmin(fn (): string => $this->process($event));
+
+        // 'payment.confirmed' se objavljuje tek nakon sto je transakcija obrade zavrsena.
+        $payments = app(SubscriptionPaymentService::class);
+
+        foreach ($this->drainAnnouncements() as $payment) {
+            $payments->announce($payment, null);
+        }
+
+        return $outcome;
+    }
+
+    /** @var list<SubscriptionPayment> */
+    private array $announcements = [];
+
+    /**
+     * @return list<SubscriptionPayment>
+     */
+    private function drainAnnouncements(): array
+    {
+        $drained = $this->announcements;
+        $this->announcements = [];
+
+        return $drained;
     }
 
     private function process(SubscriptionEvent $event): string
@@ -122,11 +147,17 @@ final class SubscriptionBillingService
                 ])->save();
                 $this->record($subscription, 'subscription.activated', ['plan' => $plan->code, 'provider' => $event->provider]);
 
+                // Rucna potvrda upisuje i objavljuje uplatu sama (SubscriptionPaymentService::confirmManually).
+                if ($event->provider !== 'manual') {
+                    $this->announcements[] = app(SubscriptionPaymentService::class)->recordProviderPayment($event, $subscription->organization_id, $plan->code);
+                }
+
                 return 'applied';
             case SubscriptionEvent::RENEWED:
                 if ($subscription->status === SubscriptionStatus::PastDue) {
                     $subscription->forceFill(['status' => SubscriptionStatus::Active])->save();
                     $this->record($subscription, 'subscription.recovered', ['provider' => $event->provider]);
+                    $this->announcements[] = app(SubscriptionPaymentService::class)->recordProviderPayment($event, $subscription->organization_id, $subscription->plan_code);
 
                     return 'applied';
                 }

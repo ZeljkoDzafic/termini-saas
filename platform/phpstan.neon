@@ -13,6 +13,20 @@ parameters:
 
     excludePaths:
         - database/migrations/*
+        # Shared OFS fiscalization module ported unchanged from the dental pilot (same code in every product, loosely typed
+        # config/JSON reads) plus its ported tests: typing belongs in the shared source, not in a per-repo copy.
+        - app/Support/Fiscal
+        - app/Domain/Billing/Fiscalization
+        - app/Console/Commands/ProcessFiscalOutboxCommand.php
+        - app/Console/Commands/ReconcileFiscalOutboxCommand.php
+        - app/Filament/Practice/Pages/FiscalSettings.php
+        - tests/Unit/FiscalOfsAdapterTest.php
+        - tests/Feature/Billing/OfsFiscalizationTest.php
+        - tests/Feature/Billing/FiscalRlsTest.php
+        - tests/Feature/Billing/Support/FakeOfsDevice.php
+        - tests/Feature/Billing/SubscriptionPaymentsTest.php
+        - tests/Feature/Filament/PracticeFiscalInvoiceViewTest.php
+        - tests/Feature/Filament/PracticeFiscalSettingsTest.php
 
     # Ova razvojna masina dijeli Docker VM sa nekoliko drugih, nepovezanih projekata i k8s
     # klasterom (ogranicena ukupna memorija/CPU). Podrazumijevani PHPStan paralelizam (do broja

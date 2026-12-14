@@ -29,6 +29,12 @@ class ViewInvoice extends ViewRecord
                 ->button()
                 ->color('gray'),
             InvoiceActions::retryFiscalization(),
+            InvoiceActions::fiscalNudge(),
+            ActionGroup::make([InvoiceActions::fiscalReceipt(), InvoiceActions::fiscalCopy(), InvoiceActions::fiscalRefund()])
+                ->label(PracticeLang::t('practice.fiscal.group'))
+                ->icon('heroicon-o-receipt-percent')
+                ->button()
+                ->color('gray'),
             InvoiceActions::void(),
         ];
     }

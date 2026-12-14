@@ -35,6 +35,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Appointment|null $appointment
  * @property-read Collection<int, Payment> $payments
  * @property-read Collection<int, InvoiceInstallment> $installments
+ * @property-read Collection<int, InvoiceLine> $lines
+ * @property-read Collection<int, FiscalReceipt> $fiscalReceipts
+ * @property-read Collection<int, FiscalOutbox> $fiscalOutbox
  * @property-read Organization|null $organization
  */
 class Invoice extends Model
@@ -99,6 +102,30 @@ class Invoice extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * @return HasMany<InvoiceLine, $this>
+     */
+    public function lines(): HasMany
+    {
+        return $this->hasMany(InvoiceLine::class);
+    }
+
+    /**
+     * @return HasMany<FiscalReceipt, $this>
+     */
+    public function fiscalReceipts(): HasMany
+    {
+        return $this->hasMany(FiscalReceipt::class)->orderBy('created_at');
+    }
+
+    /**
+     * @return HasMany<FiscalOutbox, $this>
+     */
+    public function fiscalOutbox(): HasMany
+    {
+        return $this->hasMany(FiscalOutbox::class)->orderBy('created_at');
     }
 
     /**

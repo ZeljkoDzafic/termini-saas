@@ -20,6 +20,7 @@ use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\PatientIdentity;
+use App\Support\Fiscal\Exceptions\FiscalNotAvailableException;
 use App\Support\Tenancy\TenantContext;
 use Database\Factories\PriceItemFactory;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -177,9 +178,9 @@ final class FiscalizationTest extends TestCase
 
     public function test_disabled_jurisdiction_fails_closed_instead_of_falling_back_to_a_local_reference(): void
     {
-        Config::set('fiscalization.jurisdictions.ba-fbih.enabled', false);
+        Config::set('fiscalization.jurisdictions.rs.enabled', false);
 
-        $organization = $this->makeOrganization(['country_code' => 'BA', 'subdivision_code' => 'BA-BIH']);
+        $organization = $this->makeOrganization(['country_code' => 'RS', 'subdivision_code' => null]);
         app(TenantContext::class)->set($organization->id);
 
         $service = new InvoiceService(app(FiscalizationRouter::class));
@@ -206,7 +207,7 @@ final class FiscalizationTest extends TestCase
     {
         $this->fakeAllProviders();
 
-        $organization = $this->makeOrganization(['country_code' => 'BA', 'subdivision_code' => 'BA-BIH']);
+        $organization = $this->makeOrganization(['country_code' => 'RS', 'subdivision_code' => null]);
         app(TenantContext::class)->set($organization->id);
 
         $service = new InvoiceService(app(FiscalizationRouter::class));
@@ -217,16 +218,16 @@ final class FiscalizationTest extends TestCase
         $fresh = $this->freshInvoice($invoice);
 
         $this->assertSame(InvoiceStatus::Paid, $fresh->status);
-        $this->assertSame('FBIH-0001', $fresh->fiscal_receipt_number);
-        $this->assertSame(FiscalJurisdiction::BosniaFbih, $fresh->fiscal_jurisdiction);
+        $this->assertSame('TEST-PFR-INVOICE-NUMBER', $fresh->fiscal_receipt_number);
+        $this->assertSame(FiscalJurisdiction::Serbia, $fresh->fiscal_jurisdiction);
         $this->assertNotNull($fresh->fiscalized_at);
         $this->assertNotNull($fresh->fiscal_payload);
-        $this->assertSame('ba-fbih', $fresh->fiscal_payload['jurisdiction'] ?? null);
-        $this->assertSame('FBIH-0001', $fresh->fiscal_payload['receipt_number'] ?? null);
+        $this->assertSame('rs', $fresh->fiscal_payload['jurisdiction'] ?? null);
+        $this->assertSame('TEST-PFR-INVOICE-NUMBER', $fresh->fiscal_payload['receipt_number'] ?? null);
 
         // Instanca koju pozivalac drzi mora biti sinhronizovana, inace bi kod poslije markPaid()
         // mislio da faktura nije fiskalizovana.
-        $this->assertSame('FBIH-0001', $invoice->fiscal_receipt_number);
+        $this->assertSame('TEST-PFR-INVOICE-NUMBER', $invoice->fiscal_receipt_number);
     }
 
     public function test_serbia_persists_the_verification_link_and_signature_returned_by_the_pfr(): void
@@ -257,7 +258,7 @@ final class FiscalizationTest extends TestCase
     {
         $this->fakeAllProviders();
 
-        $organization = $this->makeOrganization(['country_code' => 'BA', 'subdivision_code' => 'BA-BIH']);
+        $organization = $this->makeOrganization(['country_code' => 'RS', 'subdivision_code' => null]);
         app(TenantContext::class)->set($organization->id);
 
         $router = app(FiscalizationRouter::class);
@@ -265,7 +266,7 @@ final class FiscalizationTest extends TestCase
         $invoice = $service->issue($organization, PatientIdentity::create([]), null, []);
 
         $service->markPaid($invoice);
-        $this->assertSame('FBIH-0001', $this->freshInvoice($invoice)->fiscal_receipt_number);
+        $this->assertSame('TEST-PFR-INVOICE-NUMBER', $this->freshInvoice($invoice)->fiscal_receipt_number);
 
         try {
             $router->issueFiscalReceipt($invoice);
@@ -278,41 +279,53 @@ final class FiscalizationTest extends TestCase
         // izdao NOVI racun (novi broj), unique indeks ga ne bi prijavio, i promet bi bio prijavljen
         // dva puta. Zato provjera mora biti u kodu, prije mreznog poziva.
         Http::assertSentCount(1);
-        $this->assertSame('FBIH-0001', $this->freshInvoice($invoice)->fiscal_receipt_number);
+        $this->assertSame('TEST-PFR-INVOICE-NUMBER', $this->freshInvoice($invoice)->fiscal_receipt_number);
     }
 
     // -------------------------------------------------------------------------------------------
     // 5. Svaki adapter pravi ocekivan HTTP zahtjev.
     // -------------------------------------------------------------------------------------------
 
-    public function test_fbih_adapter_posts_to_the_configured_local_fiscal_device(): void
+    public function test_fbih_adapter_is_a_fail_closed_skeleton_that_sends_and_issues_nothing(): void
     {
-        $this->fiscalizeFor('BA', 'BA-BIH');
+        $organization = $this->makeOrganization(['country_code' => 'BA', 'subdivision_code' => 'BA-BIH']);
+        app(TenantContext::class)->set($organization->id);
 
-        Http::assertSent(function (Request $request): bool {
-            return $request->method() === 'POST'
-                && $request->url() === self::FBIH_ENDPOINT.'/fiscal/receipts'
-                && $request->hasHeader('X-Api-Key', 'test-key-fbih')
-                && $request['device_id'] === 'FBIH-DEV-1'
-                && $request['tax_number'] === '4200000000001'
-                && $request['tax_label'] === 'FBIH-TAX-LABEL-TBD'
-                && $request['currency'] === 'BAM'
-                && $request['total_amount'] === '0.00';
-        });
+        $service = new InvoiceService(app(FiscalizationRouter::class));
+        $invoice = $service->issue($organization, PatientIdentity::create([]), null, []);
+
+        try {
+            $service->markPaid($invoice);
+            $this->fail('FBiH nema podrzanu integraciju: markPaid mora pasti.');
+        } catch (FiscalNotAvailableException) {
+            // Ocekivano.
+        }
+
+        $fresh = $this->freshInvoice($invoice);
+        $this->assertSame(InvoiceStatus::Issued, $fresh->status);
+        $this->assertNull($fresh->fiscal_receipt_number);
+        Http::assertNothingSent();
     }
 
-    public function test_republika_srpska_adapter_posts_to_its_own_endpoint_not_the_fbih_one(): void
+    public function test_republika_srpska_legacy_sync_path_never_sends_anything(): void
     {
-        $this->fiscalizeFor('BA', 'BA-SRP');
+        // RS se fiskalizuje iskljucivo kroz OFS outbox (tests/Feature/Billing/OfsFiscalizationTest).
+        // Stari sinkroni put (router) je fail-closed i ne pravi nikakav HTTP poziv, bez obzira na
+        // to sto je stari konfiguracioni kljuc 'endpoint' postavljen.
+        $organization = $this->makeOrganization(['country_code' => 'BA', 'subdivision_code' => 'BA-SRP']);
+        app(TenantContext::class)->set($organization->id);
 
-        Http::assertSent(function (Request $request): bool {
-            return $request->method() === 'POST'
-                && $request->url() === self::SRPSKA_ENDPOINT.'/fiskalni-racun'
-                && $request['fiscal_module_id'] === 'SRP-DEV-1'
-                && $request['tax_number'] === '4400000000001';
-        });
+        $service = new InvoiceService(app(FiscalizationRouter::class));
+        $invoice = $service->issue($organization, PatientIdentity::create([]), null, []);
 
-        Http::assertNotSent(fn (Request $request): bool => str_starts_with($request->url(), self::FBIH_ENDPOINT));
+        $this->expectException(FiscalJurisdictionNotConfiguredException::class);
+
+        try {
+            $service->markPaid($invoice);
+        } finally {
+            $this->assertSame(InvoiceStatus::Issued, $this->freshInvoice($invoice)->status);
+            Http::assertNothingSent();
+        }
     }
 
     public function test_serbia_adapter_posts_a_signed_invoice_request_to_the_pfr(): void

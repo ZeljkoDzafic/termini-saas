@@ -93,6 +93,20 @@ class PlanUsage extends Page
                         return;
                     }
 
+                    // Rucno placanje: nalog za uplatu (uplatnica/virman) umjesto preusmjeravanja na provajdera.
+                    if ($checkout->instructions !== []) {
+                        $lines = [];
+
+                        foreach ($checkout->instructions as $key => $value) {
+                            $lines[] = PracticeLang::t('subbilling.instr.'.$key).': '.$value;
+                        }
+
+                        Notification::make()->title(PracticeLang::t('subbilling.manual_title'))
+                            ->body(implode(' · ', $lines))->success()->persistent()->send();
+
+                        return;
+                    }
+
                     $this->redirect($checkout->url);
                 }),
         ];

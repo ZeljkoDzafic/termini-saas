@@ -17,9 +17,12 @@ use App\Models\Invoice;
  *    Sam ne govori nijedan fiskalni protokol; odredi jurisdikciju organizacije
  *    (organizations.country_code + subdivision_code) i delegira na jedan od cetiri jurisdikcijska
  *    adaptera, pa upise fiskalni trag na fakturu. Fail-closed za nepoznatu jurisdikciju.
- *  - App\Domain\Billing\Fiscalization\{Fbih,RepublikaSrpska,Serbia,NorthMacedonia}FiscalizationAdapter
+ *  - App\Domain\Billing\Fiscalization\{Serbia,NorthMacedonia}FiscalizationAdapter
  *    — po jurisdikciji. VAZNO: tacan protokol i format polja NISU potvrdjeni iz zvanicne
  *    dokumentacije poreskih uprava; vidi docblock svakog adaptera.
+ *  - Republika Srpska (`ba-srp`) se NE fiskalizuje kroz ovaj sinkroni interfejs nego kroz OFS outbox
+ *    (App\Domain\Billing\Fiscalization\Ofs, App\Support\Fiscal\Ofs\OfsRsFiscalAdapter, ADR-0027);
+ *    FBiH nema integraciju (fail-closed). Ovdje su RS/FBiH adapteri samo fail-closed zamjena.
  *  - App\Domain\Billing\NullFiscalizationAdapter — samo lokalno/test, nikad produkcija.
  *
  * Napomena za implementatore: implementacija MORA biti idempotentna na nivou fakture ili se koristi

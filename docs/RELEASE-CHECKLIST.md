@@ -44,11 +44,16 @@ Izvori: [operations/DEPLOYMENT.md](operations/DEPLOYMENT.md), [DEPLOY-COOLIFY-na
 ## C. Odluke vlasnika
 
 - [ ] OD-02 fiskalizacija: ostaje fail-closed (preporuka za start) ili "račun na uređaju" (ti, uz poreskog savjetnika)
+- [ ] Fiskalizacija RS (OFS): zadano ISKLJUČENA (`FISCALIZATION_BA_SRP_ENABLED=false`); implementirana kao pilot, NIJE provjerena na uređaju ni u sandboxu PURS ([FISCALIZATION-RS-OFS.md](FISCALIZATION-RS-OFS.md)). Preduslovi: odgovor PURS, ugovor/test uređaj OFS (ti, treća strana)
+- [ ] Fiskalizacija i avansi [PROVJERA]: depoziti, bonovi i paketi su avans (čl. 4 i 6 Zakona) i NISU u OFS toku (`FiscalAdvanceGuard`); ne uključivati mod `required` za biznise sa depozitima dok PURS ne odgovori (ti, poreski savjetnik)
+- [ ] Prije uključenja: `php artisan fiscal:process` ispiše da je fiskalizacija isključena; RLS test `FiscalRlsTest` zelen; `deploy:check` prolazi
 - [ ] OD-03 prva fiskalna jurisdikcija i pilot gradovi (ti)
 - [ ] OD-04 domen registrovan i zaštita imena (`nadjitermin.ba/.rs/.hr` kao preusmjerenja), e-mail adrese `no-reply@`, `platform@`, `dmarc@` (ti)
 - [ ] Mail provajder: SMTP, Brevo, SendGrid ili Mailgun (ti)
 - [ ] Koji kanali se uključuju na startu (preporuka: nijedan osim e-pošte; svaki kanal traži DPA + DPIA unos) (ti)
 - [ ] Cijene i probni period: potvrditi 25/49/89 KM i trajanje triala; naplata pretplate (`SUBSCRIPTION_BILLING_DRIVER`) ostaje isključena dok nema ugovora; do tada plan mijenja platform admin (ti)
+- [ ] Naplata pretplate (`PAYMENTS_DRIVER`, zadano `manual`, [PAYMENTS.md](PAYMENTS.md)): upisati `PAYMENTS_MANUAL_BANK_ACCOUNT` i podatke primaoca (`LEGAL_COMPANY_*`), potvrditi iznose (`config/pricing.php` ili `PAYMENTS_SUBSCRIPTION_AMOUNT_*_MINOR`) i format poziva na broj sa bankom; bez toga se nalog ne izdaje (ti)
+- [ ] Stripe/Monri za pretplatu: ugovor, ključevi, sandbox test potpisa i polja događaja prije uključivanja; fiskalni račun za pretplatu (slušalac `payment.confirmed`) čeka odluku poreskog savjetnika (ti, treća strana)
 - [ ] Mobilna: applicationId `app.termini.business` ili `com.nadjitermin.business` PRIJE prvog uploada (ti); ime "NađiTermin Biznis" (potvrditi)
 - [ ] Nalog izdavača u prodavnicama: organizacijski (firma/s.p., D-U-N-S traje do ~30 dana, provjeriti) ili lični (ti)
 - [ ] Odluka o Google Calendar sinhronizaciji (OAuth verifikacija) kao funkciji pri lansiranju ili kasnije (ti)

@@ -9,6 +9,7 @@ use App\Domain\Billing\Installments\InstallmentPlanService;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentStatus;
 use App\Filament\Practice\Support\BillingPresenter;
+use App\Filament\Practice\Support\FiscalInvoiceState;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeOptions;
 use App\Models\Invoice;
@@ -60,6 +61,26 @@ final class InvoiceInfolist
                         ->color(fn (Invoice $record): string => bccomp(CollectPaymentService::balance($record), '0', 2) > 0 ? 'danger' : 'gray'),
                     TextEntry::make('fiscal_receipt_number')
                         ->label(PracticeLang::t('practice.billing.fields.fiscal_number'))
+                        ->placeholder('—'),
+                ]),
+            Section::make(PracticeLang::t('practice.fiscal.invoice_section'))
+                ->visible(fn (Invoice $record): bool => FiscalInvoiceState::for($record) !== null)
+                ->columns(2)
+                ->schema([
+                    TextEntry::make('fiscal_state')
+                        ->label(PracticeLang::t('practice.fiscal.invoice_state'))
+                        ->badge()
+                        ->getStateUsing(fn (Invoice $record): string => PracticeLang::t('practice.fiscal.state.'.(FiscalInvoiceState::for($record)['state'] ?? 'waiting')))
+                        ->color(fn (Invoice $record): string => match (FiscalInvoiceState::for($record)['state'] ?? 'waiting') {
+                            FiscalInvoiceState::FISCALIZED => 'success',
+                            FiscalInvoiceState::FAILED => 'danger',
+                            default => 'warning',
+                        }),
+                    TextEntry::make('fiscal_reason')
+                        ->label(PracticeLang::t('practice.fiscal.invoice_reason'))
+                        ->getStateUsing(fn (Invoice $record): ?string => ($state = FiscalInvoiceState::for($record)) !== null && $state['state'] !== FiscalInvoiceState::FISCALIZED && $state['state'] !== FiscalInvoiceState::TRAINING
+                            ? FiscalInvoiceState::reasonLabel($state['reason'])
+                            : null)
                         ->placeholder('—'),
                 ]),
             Section::make(PracticeLang::t('practice.billing.installments.title'))

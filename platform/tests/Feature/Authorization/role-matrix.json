@@ -172,6 +172,10 @@
             "viewAny": false,
             "create": false
         },
+        "SubscriptionPayment": {
+            "viewAny": false,
+            "create": false
+        },
         "User": {
             "viewAny": false,
             "create": false
@@ -355,6 +359,10 @@
             "create": false
         },
         "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "SubscriptionPayment": {
             "viewAny": false,
             "create": false
         },
@@ -544,6 +552,10 @@
             "viewAny": false,
             "create": false
         },
+        "SubscriptionPayment": {
+            "viewAny": false,
+            "create": false
+        },
         "User": {
             "viewAny": false,
             "create": false
@@ -727,6 +739,10 @@
             "create": false
         },
         "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "SubscriptionPayment": {
             "viewAny": false,
             "create": false
         },
@@ -916,6 +932,10 @@
             "viewAny": false,
             "create": false
         },
+        "SubscriptionPayment": {
+            "viewAny": false,
+            "create": false
+        },
         "User": {
             "viewAny": false,
             "create": false
@@ -1099,6 +1119,10 @@
             "create": false
         },
         "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "SubscriptionPayment": {
             "viewAny": false,
             "create": false
         },
@@ -1288,6 +1312,10 @@
             "viewAny": false,
             "create": false
         },
+        "SubscriptionPayment": {
+            "viewAny": false,
+            "create": false
+        },
         "User": {
             "viewAny": false,
             "create": false
@@ -1474,6 +1502,10 @@
             "viewAny": false,
             "create": false
         },
+        "SubscriptionPayment": {
+            "viewAny": false,
+            "create": false
+        },
         "User": {
             "viewAny": false,
             "create": false
@@ -1657,6 +1689,10 @@
             "create": false
         },
         "Subscription": {
+            "viewAny": false,
+            "create": false
+        },
+        "SubscriptionPayment": {
             "viewAny": false,
             "create": false
         },
