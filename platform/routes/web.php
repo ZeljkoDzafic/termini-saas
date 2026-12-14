@@ -12,7 +12,6 @@ use App\Http\Controllers\Public\BookingLinkRedirectController;
 use App\Http\Controllers\Public\DepositPaymentController;
 use App\Http\Controllers\Public\LandingPageController;
 use App\Http\Controllers\Public\LegalPageController;
-use App\Support\Legal\LegalPages;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\MarketingOptOutController;
 use App\Http\Controllers\Public\MessageThreadController;
@@ -35,6 +34,7 @@ use App\Livewire\Public\PatientIntakeForm;
 use App\Livewire\Public\PracticeDirectory;
 use App\Livewire\Public\TableBooking;
 use App\Models\Location;
+use App\Support\Legal\LegalPages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
