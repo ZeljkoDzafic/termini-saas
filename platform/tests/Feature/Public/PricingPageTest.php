@@ -34,7 +34,7 @@ final class PricingPageTest extends TestCase
 
     #[Test]
     #[DataProvider('locales')]
-    public function pageRendersInEveryLocaleWithSeoMetaAndDecidedPrices(string $locale): void
+    public function page_renders_in_every_locale_with_seo_meta_and_decided_prices(string $locale): void
     {
         $html = $this->page($locale);
 
@@ -47,7 +47,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function decidedPricesAreUnchangedAndComeFromConfig(): void
+    public function decided_prices_are_unchanged_and_come_from_config(): void
     {
         $html = $this->page('bs');
 
@@ -67,7 +67,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function nullPriceShowsOnRequestAndNoNumberOrOffer(): void
+    public function null_price_shows_on_request_and_no_number_or_offer(): void
     {
         foreach (config('pricing.plans') as $key => $plan) {
             config(['pricing.plans.'.$key.'.price' => array_map(static fn ($v) => null, $plan['price']), 'pricing.plans.'.$key.'.extra_location' => null]);
@@ -84,7 +84,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function proposedPriceIsHiddenUnlessPublishFlagIsOn(): void
+    public function proposed_price_is_hidden_unless_publish_flag_is_on(): void
     {
         config(['pricing.plans.start.proposed' => true]);
 
@@ -98,7 +98,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function schemaHasNoDuplicatedSourcesAndForPracticesUsesTheSameComponent(): void
+    public function schema_has_no_duplicated_sources_and_for_practices_uses_the_same_component(): void
     {
         foreach ((array) config('pricing.plans') as $plan) {
             $this->assertSame(['plan_code', 'price', 'extra_location', 'limits', 'trial_days', 'proposed'], array_keys((array) $plan));
@@ -114,7 +114,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function navigationAndSitemapLinkToPricing(): void
+    public function navigation_and_sitemap_link_to_pricing(): void
     {
         $home = (string) $this->get('/')->getContent();
         $this->assertGreaterThanOrEqual(2, substr_count($home, 'href="'.route('pricing').'"'), 'header and footer Cijene links');
@@ -124,7 +124,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function everyLocaleHasTheSameKeysAndSrNeverSaysCas(): void
+    public function every_locale_has_the_same_keys_and_sr_never_says_cas(): void
     {
         $keys = fn (string $l): array => array_keys(Arr::dot((array) trans('pricing', [], $l)));
         foreach (self::LOCALES as $locale) {
@@ -134,7 +134,7 @@ final class PricingPageTest extends TestCase
     }
 
     #[Test]
-    public function adminWidgetListsPlansWithConfigPricesAndOrganizationCounts(): void
+    public function admin_widget_lists_plans_with_config_prices_and_organization_counts(): void
     {
         $org = Organization::query()->create(['legal_name' => 'Cjenik Test d.o.o.', 'public_name' => 'Cjenik Test', 'country_code' => 'BA', 'status' => 'active']);
         DB::table('subscriptions')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org->id, 'plan_code' => 'pro', 'status' => 'active']);

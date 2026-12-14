@@ -8,6 +8,7 @@ use App\Http\Middleware\VideoEmbedCsp;
 use App\View\Components\VideoEmbed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,13 +24,13 @@ final class HowItWorksPageTest extends TestCase
         return array_combine(self::LOCALES, array_map(fn (string $l): array => [$l], self::LOCALES));
     }
 
-    private function page(string $locale = 'sr'): \Illuminate\Testing\TestResponse
+    private function page(string $locale = 'sr'): TestResponse
     {
         return $this->withSession(['ui_locale' => $locale])->get('/kako-radi');
     }
 
     /** @return list<string> */
-    private function csp(\Illuminate\Testing\TestResponse $r): array
+    private function csp(TestResponse $r): array
     {
         return array_values(array_map('strval', (array) $r->headers->all('content-security-policy')));
     }

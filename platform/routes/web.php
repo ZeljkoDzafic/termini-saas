@@ -19,6 +19,7 @@ use App\Http\Controllers\Public\MarketingOptOutController;
 use App\Http\Controllers\Public\MessageThreadController;
 use App\Http\Controllers\Public\PracticeMediaController;
 use App\Http\Controllers\Public\PracticeProfilePageController;
+use App\Http\Controllers\Public\PricingController;
 use App\Http\Controllers\Public\ReviewFormController;
 use App\Http\Controllers\Public\SignupVerifyController;
 use App\Http\Controllers\Public\TableReservationController;
@@ -78,7 +79,7 @@ Route::get('/sitemap.xml', function () {
 
 Route::view('/za-biznise', 'public.for-practices')->name('public.for-practices');
 // Samostalna stranica cjenovnika (ista komponenta kao sekcija #cijene na /za-biznise; cijene iz config/pricing.php).
-Route::get('/cijene', \App\Http\Controllers\Public\PricingController::class)->name('pricing');
+Route::get('/cijene', PricingController::class)->name('pricing');
 Route::get('/biznisi', PracticeDirectory::class)->name('public.directory');
 Route::get('/biznisi/{slug}', [PracticeProfilePageController::class, 'show'])->name('public.practice-profile');
 Route::get('/biznisi/{slug}/zakazi', BookAppointment::class)->middleware('throttle:public')->name('public.book');
