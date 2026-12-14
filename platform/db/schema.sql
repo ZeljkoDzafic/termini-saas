@@ -2632,3 +2632,22 @@ CREATE INDEX geo_cities_country_code_population_index ON geo_cities (country_cod
 CREATE INDEX geo_cities_name_index ON geo_cities (name);
 
 ALTER TABLE locations ADD COLUMN geo_city_id bigint REFERENCES geo_cities(id) ON DELETE SET NULL;
+-- ============================================================
+-- 15 Rotacija e-pošte (migracija 0001_01_01_000308)
+-- ============================================================
+-- Globalni agregati slanja (provajder / sat / klasa poruke / ishod). Nema tenant podataka, primalaca
+-- ni sadržaja: bez organization_id, pa NAMJERNO bez RLS politike (kao cache/jobs).
+
+CREATE TABLE mail_rotation_stats (
+  id bigserial PRIMARY KEY,
+  provider varchar(40) NOT NULL,
+  bucket_hour timestamptz(0) NOT NULL,
+  priority varchar(16) NOT NULL,
+  outcome varchar(40) NOT NULL,
+  count integer NOT NULL DEFAULT 0,
+  duration_ms_total bigint NOT NULL DEFAULT 0,
+  created_at timestamptz(0),
+  updated_at timestamptz(0),
+  UNIQUE (provider, bucket_hour, priority, outcome)
+);
+CREATE INDEX mail_rotation_stats_bucket_hour_index ON mail_rotation_stats (bucket_hour);

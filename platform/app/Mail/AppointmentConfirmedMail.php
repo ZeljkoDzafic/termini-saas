@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Support\MailRotation\Concerns\HasMailPriority;
+use App\Support\MailRotation\MessagePriority;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -14,6 +16,7 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 final class AppointmentConfirmedMail extends Mailable
 {
+    use HasMailPriority;
     use Queueable;
 
     public function __construct(
@@ -25,6 +28,7 @@ final class AppointmentConfirmedMail extends Mailable
         public readonly ?string $meetingUrl = null,
     ) {
         $this->locale($locale);
+        $this->mailPriority(MessagePriority::Normal);
     }
 
     public function envelope(): Envelope

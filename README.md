@@ -68,6 +68,7 @@ provjeru drifta između migracija i `db/schema.sql` i gitleaks.
 - Deployment i release gate: `docs/operations/DEPLOYMENT.md`
 - Produkcijski checklist: `docs/operations/PRODUCTION.md`
 - Obavještajni kanali: `docs/operations/NOTIFICATIONS.md`
+- Rotacija e-pošte (`MAIL_MAILER=rotating`, besplatni SMTP provajderi, kvote, stranica "Pošta"): `docs/MAIL-ROTATION.md`
 - Paritet funkcionalnosti sa konkurencijom: `docs/product/FEATURE-PARITY.md`
 - Analiza iz 2026-12-06 je ZASTARJELA (vidi napomenu na vrhu dokumenta): `docs/product/ANALIZA-2026-12-06.md`
 

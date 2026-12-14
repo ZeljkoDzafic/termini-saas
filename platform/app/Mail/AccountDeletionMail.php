@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Support\MailRotation\Concerns\HasMailPriority;
+use App\Support\MailRotation\Concerns\RetriesWhenMailUnavailable;
+use App\Support\MailRotation\MessagePriority;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,7 +21,9 @@ use Illuminate\Queue\SerializesModels;
  */
 final class AccountDeletionMail extends Mailable implements ShouldQueue
 {
+    use HasMailPriority;
     use Queueable, SerializesModels;
+    use RetriesWhenMailUnavailable;
 
     public const string CONFIRM = 'confirm';
 
@@ -33,6 +38,15 @@ final class AccountDeletionMail extends Mailable implements ShouldQueue
         ?string $locale = null,
     ) {
         $this->locale($locale ?? config()->string('app.locale'));
+    }
+
+    /**
+     * Queued mailable: the priority header is attached when the worker builds the message (a closure set in the
+     * constructor could not be serialized onto the queue). Account/security mail: critical.
+     */
+    public function build(): static
+    {
+        return $this->mailPriority(MessagePriority::Critical);
     }
 
     public function envelope(): Envelope
