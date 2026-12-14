@@ -7,7 +7,7 @@ return [
     | Izbor provajdera
     |---------------------------------------------------------------------------
     | Jedna env varijabla bira provajdera, bez izmjene koda: MAIL_MAILER =
-    | smtp | mailgun | sendgrid | brevo | mailchimp | log | array
+    | smtp | mailgun | sendgrid | brevo | mailchimp | rotating | log | array
     |
     | Nativno (Symfony/Laravel transport vec u vendor/): smtp, sendmail, log,
     | array, ses, sesv2, failover, roundrobin.
@@ -90,6 +90,11 @@ return [
         'log' => [
             'transport' => 'log',
             'channel' => env('MAIL_LOG_CHANNEL'),
+        ],
+
+        // Rotacija besplatnih SMTP provajdera po kvotama; vidi config/mail_rotation.php, docs/MAIL-ROTATION.md.
+        'rotating' => [
+            'transport' => 'rotating',
         ],
 
         // Za testove: poruke se drze u memoriji (Mail::fake() ga koristi implicitno).

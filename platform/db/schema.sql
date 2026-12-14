@@ -2565,3 +2565,23 @@ CREATE POLICY patient_own_read ON payments FOR SELECT
   USING (invoice_id IN (SELECT i.id FROM invoices i WHERE i.patient_identity_id = NULLIF(current_setting('termini.patient_identity_id', true), '')::uuid));
 CREATE POLICY user_own_read ON organization_memberships FOR SELECT
   USING (user_id = NULLIF(current_setting('termini.user_id', true), '')::uuid);
+
+-- ============================================================
+-- 15 Rotacija e-pošte (migracija 0001_01_01_000308)
+-- ============================================================
+-- Globalni agregati slanja (provajder / sat / klasa poruke / ishod). Nema tenant podataka, primalaca
+-- ni sadržaja: bez organization_id, pa NAMJERNO bez RLS politike (kao cache/jobs).
+
+CREATE TABLE mail_rotation_stats (
+  id bigserial PRIMARY KEY,
+  provider varchar(40) NOT NULL,
+  bucket_hour timestamptz(0) NOT NULL,
+  priority varchar(16) NOT NULL,
+  outcome varchar(40) NOT NULL,
+  count integer NOT NULL DEFAULT 0,
+  duration_ms_total bigint NOT NULL DEFAULT 0,
+  created_at timestamptz(0),
+  updated_at timestamptz(0),
+  UNIQUE (provider, bucket_hour, priority, outcome)
+);
+CREATE INDEX mail_rotation_stats_bucket_hour_index ON mail_rotation_stats (bucket_hour);

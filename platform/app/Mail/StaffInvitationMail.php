@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Support\Authorization\Role;
+use App\Support\MailRotation\Concerns\HasMailPriority;
+use App\Support\MailRotation\MessagePriority;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -13,9 +15,13 @@ use Illuminate\Queue\SerializesModels;
 
 final class StaffInvitationMail extends Mailable
 {
+    use HasMailPriority;
     use Queueable, SerializesModels;
 
-    public function __construct(public readonly string $practice, public readonly Role $role, public readonly string $url) {}
+    public function __construct(public readonly string $practice, public readonly Role $role, public readonly string $url)
+    {
+        $this->mailPriority(MessagePriority::Critical);
+    }
 
     public function envelope(): Envelope
     {
