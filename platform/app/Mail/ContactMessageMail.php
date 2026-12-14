@@ -19,8 +19,10 @@ class ContactMessageMail extends Mailable
         public readonly string $senderName,
         public readonly string $senderEmail,
         public readonly string $body,
-        public readonly string $locale,
-    ) {}
+        string $locale,
+    ) {
+        $this->locale($locale);
+    }
 
     public function envelope(): Envelope
     {

@@ -60,11 +60,11 @@ final class ContactPageTest extends TestCase
         Mail::fake();
         config(['site.contact_email' => 'hello@example.com']);
 
-        $this->post('/kontakt', ['name' => '', 'email' => 'nope', 'message' => 'x'] + $this->valid())->assertSessionHasErrors(['name', 'email', 'message']);
-        $this->post('/kontakt', ['website' => 'http://spam.example'] + $this->valid())->assertSessionHasErrors('website');
-        $this->post('/kontakt', ['consent' => null] + $this->valid())->assertSessionHasErrors('consent');
-        $this->post('/kontakt', $this->valid(0))->assertRedirect('/kontakt');
-        $this->post('/kontakt', ['stamp' => 'forged'] + $this->valid())->assertRedirect('/kontakt');
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])->post('/kontakt', ['name' => '', 'email' => 'nope', 'message' => 'x'] + $this->valid())->assertSessionHasErrors(['name', 'email', 'message']);
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])->post('/kontakt', ['website' => 'http://spam.example'] + $this->valid())->assertSessionHasErrors('website');
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.3'])->post('/kontakt', ['consent' => null] + $this->valid())->assertSessionHasErrors('consent');
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.4'])->post('/kontakt', $this->valid(0))->assertRedirect('/kontakt');
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])->post('/kontakt', ['stamp' => 'forged'] + $this->valid())->assertRedirect('/kontakt');
 
         Mail::assertNothingQueued();
     }
@@ -97,7 +97,8 @@ final class ContactPageTest extends TestCase
         $this->assertStringContainsString(config('app.name'), $html);
         $this->assertStringContainsString(__('errors.404.title'), html_entity_decode($html));
         $this->assertStringNotContainsString('rel="canonical"', $html);
-        $this->assertDoesNotMatchRegularExpression('#<(?:script|link)[^>]+(?:src|href)="https?://#', $html, 'no external requests from the error page');
+        // Only third-party hosts are forbidden: asset() renders same-origin absolute URLs.
+        $this->assertDoesNotMatchRegularExpression('#<(?:script|link)[^>]+(?:src|href)="https?://#', str_replace(url('/'), '', $html), 'no external requests from the error page');
 
         foreach ([403, 419, 429, 500, 503] as $code) {
             $this->assertStringContainsString(html_entity_decode(__("errors.$code.title")), html_entity_decode(view("errors.$code")->render()), (string) $code);

@@ -1,6 +1,6 @@
 @php
     $brand = (string) config('app.name');
-    $privacyLink = '<a class="hiw-link" href="'.e(route('legal.privatnost')).'">'.e(__('contact.privacy_link')).'</a>';
+    $privacyLink = '<a class="hiw-link" href="'.e(route('legal.privacy')).'">'.e(__('contact.privacy_link')).'</a>';
 @endphp
 <x-layouts.public :title="__('contact.meta_title')" :description="__('contact.meta_description')">
     <x-slot:head>
@@ -53,8 +53,8 @@
                 <ul class="contact-links">
                     <li><a class="hiw-link" href="{{ route('how-it-works') }}#faq-h">{{ __('contact.help_faq') }}</a></li>
                     <li><a class="hiw-link" href="{{ route('how-it-works') }}">{{ __('contact.help_how') }}</a></li>
-                    <li><a class="hiw-link" href="{{ route('legal.privatnost') }}">{{ __('contact.help_privacy') }}</a></li>
-                    <li><a class="hiw-link" href="{{ route('legal.impressum') }}">{{ __('contact.help_imprint') }}</a></li>
+                    <li><a class="hiw-link" href="{{ route('legal.privacy') }}">{{ __('contact.help_privacy') }}</a></li>
+                    <li><a class="hiw-link" href="{{ route('legal.imprint') }}">{{ __('contact.help_imprint') }}</a></li>
                 </ul>
             </aside>
         </div>

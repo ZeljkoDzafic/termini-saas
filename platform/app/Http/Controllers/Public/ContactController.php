@@ -23,7 +23,10 @@ class ContactController extends Controller
 
     public function show(): View
     {
-        return view('contact', [
+        /** @var view-string $view */
+        $view = 'public.contact';
+
+        return view($view, [
             'enabled' => $this->address() !== null,
             'stamp' => Crypt::encryptString((string) now()->timestamp),
             'sent' => session('contact_sent') === true,
