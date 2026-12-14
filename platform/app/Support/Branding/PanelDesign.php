@@ -32,6 +32,13 @@ final class PanelDesign
             ->renderHook(
                 PanelsRenderHook::STYLES_AFTER,
                 static fn (): string => app(Vite::class)([self::UTILITIES, self::STYLESHEET])->toHtml(),
+            )
+            // Produkcija bez odobrenih pravnih tekstova: vidljivo upozorenje na vrhu sadržaja (docs/LEGAL.md).
+            ->renderHook(
+                PanelsRenderHook::CONTENT_START,
+                static fn (): string => (app()->environment('production') && ! config('legal.reviewed'))
+                    ? '<div role="alert" data-legal-admin-warning style="margin:0 0 1rem;padding:.75rem 1rem;border:2px solid #b45309;border-radius:.5rem;background:#fffbeb;color:#451a03;font-weight:600">'.e((string) __('legal.admin_warning')).'</div>'
+                    : '',
             );
     }
 }

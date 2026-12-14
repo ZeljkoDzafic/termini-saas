@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Onboarding;
 
+use App\Domain\Clinical\Shared\EncryptedBinary;
 use App\Domain\Onboarding\SignupService;
 use App\Domain\Onboarding\StaffInvitationService;
 use App\Filament\Practice\Pages\Team;
@@ -132,6 +133,11 @@ final class SignupAndInvitationTest extends TestCase
         $form->set('terms', true);
         $form->call('submit');
         $form->assertSet('sent', true);
+
+        // Dokaz pristanka (docs/LEGAL.md): verzija paketa dokumenata i vrijeme su u šifrovanom payloadu.
+        $payload = (array) json_decode((string) EncryptedBinary::decrypt(PendingSignup::query()->where('email', $email)->sole()->payload_enc), true);
+        $this->assertSame(config('legal.version'), $payload['terms_version']);
+        $this->assertNotEmpty($payload['terms_accepted_at']);
 
         $url = null;
         Mail::assertSent(SignupMail::class, function (SignupMail $m) use (&$url): bool {

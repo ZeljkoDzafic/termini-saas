@@ -126,10 +126,7 @@
             <p>© {{ date('Y') }} {{ $brand }} · {{ config('legal.company.legal_name') }} · {{ __('ui.footer_ai_disclaimer') }}</p>
             <p class="mt-2 space-x-3">
                 <a href="{{ route('public.trust') }}" class="font-semibold text-brand-100 hover:text-white transition">{{ __('trust.nav') }}</a>
-                <a href="{{ route('legal.uslovi') }}" class="hover:text-white transition">{{ __('ui.legal_terms') }}</a>
-                <a href="{{ route('legal.privatnost') }}" class="hover:text-white transition">{{ __('ui.legal_privacy') }}</a>
-                <a href="{{ route('legal.kolacici') }}" class="hover:text-white transition">{{ __('ui.legal_cookies') }}</a>
-                <a href="{{ route('legal.impressum') }}" class="hover:text-white transition">{{ __('ui.legal_impressum') }}</a>
+                <x-legal.links />
                 <a href="{{ route('account-deletion.form') }}" class="hover:text-white transition">{{ __('privacy.footer_link') }}</a>
             </p>
         </div>
