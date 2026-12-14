@@ -89,7 +89,8 @@ final class PricingPageTest extends TestCase
         config(['pricing.plans.start.proposed' => true]);
 
         $hidden = $this->page('bs');
-        $this->assertDoesNotMatchRegularExpression('#data-plan="start".*?text-6xl[^>]*>25<#s', $hidden);
+        preg_match('#data-plan="start".*?data-plan="pro"#s', $hidden, $card);
+        $this->assertStringNotContainsString('tabular-nums', $card[0] ?? '', 'hidden proposed amount shows no number in its card');
         $this->assertStringContainsString('data-on-request', $hidden);
 
         config(['pricing.publish_proposed' => true]);
