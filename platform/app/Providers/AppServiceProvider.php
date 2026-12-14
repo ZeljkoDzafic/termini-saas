@@ -161,9 +161,9 @@ class AppServiceProvider extends ServiceProvider
         // kontejner opcione parametre sa default vrijednoscu ne autowire-uje).
         $this->app->bind(
             InvoiceService::class,
-            fn ($app): InvoiceService => new InvoiceService(
-                $app->make(FiscalizationAdapter::class),
-                $app->make(FiscalOutboxService::class),
+            fn (): InvoiceService => new InvoiceService(
+                $this->app->make(FiscalizationAdapter::class),
+                $this->app->make(FiscalOutboxService::class),
             ),
         );
 

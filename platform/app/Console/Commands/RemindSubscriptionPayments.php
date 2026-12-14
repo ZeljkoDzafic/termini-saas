@@ -69,7 +69,7 @@ final class RemindSubscriptionPayments extends Command
             return $count;
         });
 
-        $this->info(sprintf('Poslato podsjetnika: %d.', is_int($sent) ? $sent : 0));
+        $this->info(sprintf('Poslato podsjetnika: %d.', $sent));
 
         return self::SUCCESS;
     }

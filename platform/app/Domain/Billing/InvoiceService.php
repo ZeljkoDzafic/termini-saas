@@ -126,7 +126,7 @@ final class InvoiceService
         // fiskalnih postavki (mode=off) ostaju na postojecem toku ispod, nepromijenjenom.
         $setting = $this->fiscalOutbox?->settingFor($invoice);
 
-        if ($setting !== null && $this->fiscalOutbox !== null) {
+        if ($setting !== null) {
             return $this->markPaidViaOutbox($invoice, $setting, $this->fiscalOutbox);
         }
 

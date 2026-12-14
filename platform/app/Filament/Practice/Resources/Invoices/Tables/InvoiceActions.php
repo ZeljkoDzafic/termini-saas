@@ -334,7 +334,7 @@ final class InvoiceActions
             ->color('warning')
             ->visible(fn (Invoice $record): bool => $record->status === InvoiceStatus::Paid
                 && (FiscalInvoiceState::for($record)['state'] ?? FiscalInvoiceState::FISCALIZED) !== FiscalInvoiceState::FISCALIZED
-                && (FiscalInvoiceState::for($record)['state'] ?? '') !== FiscalInvoiceState::TRAINING)
+                && FiscalInvoiceState::for($record)['state'] !== FiscalInvoiceState::TRAINING)
             ->authorize('update')
             ->action(function (Invoice $record): void {
                 $outbox = app(FiscalOutboxService::class);
