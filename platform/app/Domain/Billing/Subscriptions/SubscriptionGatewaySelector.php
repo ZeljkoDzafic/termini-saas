@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Billing\Subscriptions;
 
 /**
- * Bira gateway iz `subscription_billing.driver` (prazno = naplata pretplate iskljucena; `fake` samo van
+ * Bira gateway iz `subscription_billing.driver` (zadano `manual`; prazno = naplata pretplate iskljucena; `fake` samo van
  * produkcije). Nepoznato = iskljuceno (fail-closed). Test moze predati vlastiti kroz `override()`.
  */
 final class SubscriptionGatewaySelector
@@ -26,6 +26,7 @@ final class SubscriptionGatewaySelector
         $driver = config('subscription_billing.driver');
 
         return match (is_string($driver) ? $driver : '') {
+            'manual' => (new ManualSubscriptionGateway)->active() ? new ManualSubscriptionGateway : null,
             'fake' => app()->environment('production') ? null : new FakeSubscriptionGateway,
             'stripe' => $this->stripeConfigured() ? new StripeSubscriptionGateway : null,
             'monri' => new MonriSubscriptionGateway,
@@ -37,7 +38,8 @@ final class SubscriptionGatewaySelector
     {
         $gateway = $this->enabled();
 
-        return $gateway !== null && $gateway->identifier() === $provider ? $gateway : null;
+        // `manual` nema webhook (potvrda je rucna): za njega ruta webhooka je 404.
+        return $gateway !== null && $gateway->identifier() === $provider && $provider !== 'manual' ? $gateway : null;
     }
 
     private function stripeConfigured(): bool

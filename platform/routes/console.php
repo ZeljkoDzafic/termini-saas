@@ -74,3 +74,11 @@ Schedule::command('clients:recall-invites')->weeklyOn(2, '10:00')->withoutOverla
 Schedule::command('documents:retention-review', config('retention.apply') ? ['--apply'] : [])
     ->dailyAt('04:00')
     ->withoutOverlapping(120);
+
+// Fiskalizacija (OFS, RS): slanje dospjelih zahtjeva i razrjesavanje nepoznatog ishoda. Komande ne
+// rade nista dok je platformski prekidac fiscalization.jurisdictions.ba-srp.enabled iskljucen.
+Schedule::command('fiscal:process')->everyMinute()->withoutOverlapping(10);
+Schedule::command('fiscal:reconcile')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Naplata pretplate (PAYMENTS_DRIVER=manual): podsjetnik za rucne naloge kojima rok placanja istice.
+Schedule::command('subscription-payments:remind')->dailyAt('09:00')->withoutOverlapping(30);

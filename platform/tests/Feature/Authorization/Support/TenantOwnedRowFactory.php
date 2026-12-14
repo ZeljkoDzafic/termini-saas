@@ -28,11 +28,16 @@ use App\Models\DiningTable;
 use App\Models\Document;
 use App\Models\DocumentLink;
 use App\Models\EngagementSchedule;
+use App\Models\FiscalItemCode;
+use App\Models\FiscalOutbox;
+use App\Models\FiscalReceipt;
+use App\Models\FiscalSetting;
 use App\Models\IntakeConsent;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
 use App\Models\Invoice;
 use App\Models\InvoiceInstallment;
+use App\Models\InvoiceLine;
 use App\Models\Location;
 use App\Models\LocationClosure;
 use App\Models\LocationLanguage;
@@ -43,6 +48,7 @@ use App\Models\Message;
 use App\Models\MessageTemplate;
 use App\Models\MessageThread;
 use App\Models\NotificationLog;
+use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\OrganizationPatientRecord;
 use App\Models\PackageRedemption;
@@ -70,6 +76,7 @@ use App\Models\ServiceVariant;
 use App\Models\SponsoredCampaign;
 use App\Models\StaffInvitation;
 use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Models\TableAdjacency;
 use App\Models\TableDwellRule;
 use App\Models\TableGuestKey;
@@ -83,7 +90,9 @@ use App\Models\VoucherTemplate;
 use App\Models\VoucherTransaction;
 use App\Models\WaitlistEntry;
 use App\Support\Database\Values\TimeRange;
+use App\Support\Fiscal\FiscalKind;
 use Carbon\CarbonImmutable;
+use Database\Factories\PriceItemFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -472,6 +481,33 @@ final class TenantOwnedRowFactory
                 'form_key' => 'intake',
                 'definition' => ['title' => 'Test', 'fields' => []],
             ]),
+            SubscriptionPayment::class => SubscriptionPayment::create([
+                'organization_id' => $organizationId,
+                'plan_code' => 'pro',
+                'driver' => 'manual',
+                'status' => 'pending',
+                'amount_minor' => 4900,
+                'currency' => 'BAM',
+                'reference_number' => (string) random_int(1_000_000_000, 9_999_999_999),
+            ]),
+            FiscalSetting::class => FiscalSetting::create(['organization_id' => $organizationId]),
+            FiscalItemCode::class => FiscalItemCode::create(['organization_id' => $organizationId, 'price_item_id' => PriceItemFactory::new(Organization::query()->findOrFail($organizationId))->id]),
+            InvoiceLine::class => InvoiceLine::create([
+                'organization_id' => $organizationId,
+                'invoice_id' => $this->invoice($organizationId)->id,
+                'price_item_id' => PriceItemFactory::new(Organization::query()->findOrFail($organizationId))->id,
+                'unit_amount' => '10.00',
+            ]),
+            FiscalOutbox::class => $this->fiscalOutbox($organizationId),
+            FiscalReceipt::class => FiscalReceipt::create([
+                'organization_id' => $organizationId,
+                'invoice_id' => $this->invoice($organizationId)->id,
+                'outbox_id' => $this->fiscalOutbox($organizationId)->id,
+                'jurisdiction' => 'ba-srp',
+                'kind' => FiscalKind::Sale,
+                'request_id' => Str::random(32),
+                'fiscal_number' => 'N-'.Str::random(8),
+            ]),
             default => throw new InvalidArgumentException(sprintf(
                 '%s nema registrovanu fixture definiciju u %s — dodaj granu u create() (novi tenant-owned model).',
                 $modelClass,
@@ -592,6 +628,20 @@ final class TenantOwnedRowFactory
             'location_id' => $this->location($organizationId)->id,
             'resource_type' => 'chair',
             'name' => 'Stolica 1',
+        ]);
+    }
+
+    private function fiscalOutbox(string $organizationId): FiscalOutbox
+    {
+        /** @var FiscalOutbox */
+        return $this->cache[$organizationId]['fiscal_outbox'] ??= FiscalOutbox::create([
+            'organization_id' => $organizationId,
+            'invoice_id' => $this->invoice($organizationId)->id,
+            'kind' => FiscalKind::Sale,
+            'idempotency_key' => $this->invoice($organizationId)->id.':sale:'.Str::random(6),
+            'request_id' => str_replace('-', '', (string) Str::uuid()),
+            'status' => 'pending',
+            'payload' => ['kind' => 'sale'],
         ]);
     }
 
