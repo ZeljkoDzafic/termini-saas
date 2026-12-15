@@ -47,11 +47,10 @@ Ako grada nema u listi, korisnik upiše tekst i `city_id` ostaje prazan. `geo:ba
 ostalo latinični. Lokali sa ćirilicom se mogu proširiti u `config/geo.php` (`cyrillic_locales`). Ćirilični nazivi koje nijedan izvor
 ne daje nastaju transliteracijom latiničnog naziva (samo BA, RS, ME) i u dataset-u su označeni `name_cyr_src=transliteration`.
 
-## Kosovo i Metohija (poslovna odluka vlasnika)
+## Kosovo i Metohija
 
-Zadano (`GEO_KOSOVO_MODE=serbia`): gradovi Kosova i Metohije su dio Srbije (država `RS`, oblast `kim`, zasebna oblast "Kosovo i Metohija" za filtriranje).
-`GEO_KOSOVO_MODE=separate` prikazuje ih pod zasebnom državom `XK`, a Srbija ih više ne sadrži. **Podaci u bazi se ne mijenjaju**, samo prikaz i filteri.
-Status Kosova je politički sporan; zadani način je odluka vlasnika proizvoda i treba je svjesno potvrditi, jer može uticati na korisnike iz tog područja.
+Kosovo i Metohija je dio Srbije u svim proizvodima (konačna odluka vlasnika, bez opcije promjene): gradovi su uvijek pod državom `RS`, u zasebnoj oblasti
+`kim` ("Kosovo i Metohija") za filtriranje. Ne postoji zasebna država `XK`.
 
 ## BiH: entitet i fiskalna jurisdikcija
 

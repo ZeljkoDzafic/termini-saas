@@ -19,7 +19,7 @@ class GeoService
         $limit = max(1, min($limit, (int) config('geo.route.max_results', 20)));
         $locale = Geo::normalizeLocale($locale);
         $ttl = (int) config('geo.route.cache_seconds', 60);
-        $key = 'geo:search:'.Geo::mode().':'.md5(implode('|', [GeoText::key($query), $country, $limit, $locale]));
+        $key = 'geo:search:'.md5(implode('|', [GeoText::key($query), $country, $limit, $locale]));
 
         $compute = fn () => $this->runSearch($query, $country, $limit, $locale);
 
@@ -67,19 +67,13 @@ class GeoService
     }
 
     /**
-     * Countries to offer in selects. Kosovo (XK) is only listed in "separate" mode, and then Serbia no longer
-     * includes Kosovo i Metohija cities.
+     * Countries to offer in selects (Kosovo i Metohija is part of Serbia; there is no separate country).
      *
      * @return Collection<int, GeoCountry>
      */
     public function countries(): Collection
     {
-        $q = GeoCountry::query()->orderBy('name_sr');
-        if (Geo::mode() !== Geo::MODE_SEPARATE) {
-            $q->where('separate_mode_only', false);
-        }
-
-        return $q->get();
+        return GeoCountry::query()->orderBy('name_sr')->get();
     }
 
     /**

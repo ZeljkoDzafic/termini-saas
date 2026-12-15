@@ -25,7 +25,6 @@ return new class extends Migration
             $table->char('currency_code', 3)->nullable();
             $table->string('currency_name', 40)->nullable();
             $table->unsignedBigInteger('geonames_id')->nullable();
-            $table->boolean('separate_mode_only')->default(false);
         });
 
         Schema::create('geo_regions', function (Blueprint $table) {

@@ -19,7 +19,7 @@ class GeoFullDatasetTest extends TestCase
     #[Test]
     public function bundled_dataset_seeds_and_is_sane(): void
     {
-        config(['geo.kosovo_mode' => 'serbia', 'geo.route.cache_seconds' => 0]);
+        config(['geo.route.cache_seconds' => 0]);
         Cache::flush();
         $this->artisan('geo:seed')->assertSuccessful();
         $cities = DB::table('geo_cities')->count();
@@ -39,5 +39,12 @@ class GeoFullDatasetTest extends TestCase
         $this->assertSame('ba-fbih', BosniaEntity::fiscalJurisdiction($svc->searchCities('Mostar', 'BA')[0]['id']));
         $this->assertSame('ba-srp', BosniaEntity::fiscalJurisdiction($svc->searchCities('Trebinje', 'BA')[0]['id']));
         $this->assertSame('Đakovo', $svc->searchCities('Dakovo', 'HR')[0]['name_latin']);
+
+        // Kosovo i Metohija is always part of Serbia: no XK country, its cities are RS / area kim
+        $this->assertSame(0, DB::table('geo_countries')->where('code', 'XK')->count());
+        $this->assertSame(0, DB::table('geo_cities')->where('country_code', 'XK')->count());
+        $this->assertGreaterThan(10, DB::table('geo_cities')->where('country_code', 'RS')->where('area_code', 'kim')->count());
+        $this->assertContains('Priština', array_column($svc->searchCities('Pristina', 'RS'), 'name_latin'));
+        $this->assertSame([], $svc->searchCities('Pristina', 'XK'));
     }
 }
