@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $phone_code
  * @property string|null $currency_code
  * @property string|null $currency_name
- * @property bool $separate_mode_only
  */
 class GeoCountry extends Model
 {
@@ -33,11 +32,6 @@ class GeoCountry extends Model
     public $timestamps = false;
 
     protected $guarded = [];
-
-    protected function casts(): array
-    {
-        return ['separate_mode_only' => 'boolean'];
-    }
 
     public function localizedName(?string $locale = null): string
     {

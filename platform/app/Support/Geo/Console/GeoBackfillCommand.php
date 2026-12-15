@@ -100,7 +100,7 @@ class GeoBackfillCommand extends Command
     private function normalizeCountry(mixed $value): ?string
     {
         $v = strtoupper(trim((string) $value));
-        $map = ['BIH' => 'BA', 'SRB' => 'RS', 'HRV' => 'HR', 'SVN' => 'SI', 'MNE' => 'ME', 'MKD' => 'MK', 'XKX' => 'XK'];
+        $map = ['BIH' => 'BA', 'SRB' => 'RS', 'HRV' => 'HR', 'SVN' => 'SI', 'MNE' => 'ME', 'MKD' => 'MK', 'XKX' => 'RS', 'XK' => 'RS'];
         $v = $map[$v] ?? $v;
 
         return strlen($v) === 2 ? $v : null;

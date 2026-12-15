@@ -30,7 +30,6 @@ All of these are listed in `generator/build.py` (constants at the top) and can b
   Serbian areas (Vojvodina, Centralna Srbija, Kosovo i Metohija).
 * Serbian names of the 25 Serbian districts (`RS_OKRUZI`), keyed by the GeoNames English names.
 * `BA_CANTON_OVERRIDES` / Mostar and Sarajevo canton links (upstream does not link them).
-* Phone code of Kosovo (`+383`), because GeoNames `countryInfo.txt` leaves it empty.
 
 ## Known data gaps (not invented)
 

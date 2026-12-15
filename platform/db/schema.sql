@@ -2584,8 +2584,7 @@ CREATE TABLE geo_countries (
   phone_code varchar(8),
   currency_code char(3),
   currency_name varchar(40),
-  geonames_id bigint,
-  separate_mode_only boolean NOT NULL DEFAULT false
+  geonames_id bigint
 );
 
 CREATE TABLE geo_regions (

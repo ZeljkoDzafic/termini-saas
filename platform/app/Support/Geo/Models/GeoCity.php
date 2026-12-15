@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $geonames_id
- * @property string $country_code stored country (Kosovo i Metohija is stored as RS; see effectiveCountry())
+ * @property string $country_code stored country (Kosovo i Metohija is RS, area kim)
  * @property int|null $region_id
  * @property string|null $area_code BiH entity (srp|fbih|brcko) or Serbian area (vojvodina|centralna|kim)
  * @property string $name
@@ -46,10 +46,10 @@ class GeoCity extends Model
         return $this->belongsTo(GeoRegion::class, 'region_id');
     }
 
-    /** Country code as presented to the user, honouring GEO_KOSOVO_MODE. */
+    /** Country code as presented to the user (Kosovo i Metohija is part of Serbia: stored and shown as RS). */
     public function effectiveCountry(): string
     {
-        return Geo::mode() === 'separate' && $this->area_code === 'kim' && $this->country_code === 'RS' ? 'XK' : $this->country_code;
+        return $this->country_code;
     }
 
     public function localizedName(?string $locale = null): string
@@ -65,22 +65,12 @@ class GeoCity extends Model
         return (string) $this->name;
     }
 
-    /** Active cities of a country as the user sees it (Kosovo mode aware). */
+    /** Active cities of a country as the user sees it (Kosovo i Metohija is part of RS). */
     public function scopeInCountry(Builder $query, ?string $country): Builder
     {
         $country = $country ? strtoupper($country) : null;
         if ($country === null || $country === '') {
             return $query;
-        }
-        if (Geo::mode() === 'separate') {
-            if ($country === 'XK') {
-                return $query->where('country_code', 'RS')->where('area_code', 'kim');
-            }
-            if ($country === 'RS') {
-                return $query->where('country_code', 'RS')->where(fn ($q) => $q->whereNull('area_code')->orWhere('area_code', '!=', 'kim'));
-            }
-        } elseif ($country === 'XK') {
-            return $query->whereRaw('1 = 0'); // no separate country in serbia mode
         }
 
         return $query->where('country_code', $country);

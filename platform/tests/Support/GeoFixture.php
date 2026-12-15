@@ -10,9 +10,9 @@ trait GeoFixture
     /** @return array<string, mixed> */
     protected function geoData(): array
     {
-        $country = fn (string $code, string $sr, bool $sep = false) => [
+        $country = fn (string $code, string $sr) => [
             'code' => $code, 'iso3' => $code.'X', 'name_sr' => $sr, 'name_sr_cyrl' => null, 'name_bs' => $sr, 'name_hr' => $sr, 'name_en' => $sr,
-            'phone_code' => '000', 'currency_code' => 'EUR', 'currency_name' => 'Euro', 'geonames_id' => null, 'separate_mode_only' => $sep,
+            'phone_code' => '000', 'currency_code' => 'EUR', 'currency_name' => 'Euro', 'geonames_id' => null,
         ];
         $region = fn (string $code, string $cc, ?string $parent, string $type, string $name, ?string $area = null) => [
             'code' => $code, 'country_code' => $cc, 'parent_code' => $parent, 'type' => $type, 'name' => $name, 'name_cyr' => null, 'name_en' => null,
@@ -25,7 +25,7 @@ trait GeoFixture
         ];
 
         return [
-            'countries' => [$country('BA', 'Bosna i Hercegovina'), $country('RS', 'Srbija'), $country('HR', 'Hrvatska'), $country('XK', 'Kosovo', true)],
+            'countries' => [$country('BA', 'Bosna i Hercegovina'), $country('RS', 'Srbija'), $country('HR', 'Hrvatska')],
             'regions' => [
                 $region('ba-fbih', 'BA', null, 'entity', 'Federacija Bosne i Hercegovine', 'fbih'),
                 $region('ba-srp', 'BA', null, 'entity', 'Republika Srpska', 'srp'),

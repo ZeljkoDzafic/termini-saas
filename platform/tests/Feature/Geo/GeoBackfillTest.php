@@ -19,7 +19,6 @@ class GeoBackfillTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['geo.kosovo_mode' => 'serbia']);
         $this->seedGeoFixture();
         Schema::create('geo_backfill_probe', function ($t) {
             $t->id();

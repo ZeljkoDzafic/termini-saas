@@ -2,7 +2,7 @@
  "meta": {
   "generator": "geo-data/generator/build.py",
   "min_population": 1000,
-  "kosovo": "Kosovo i Metohija records are stored under country RS with area_code 'kim'; country XK exists only for GEO_KOSOVO_MODE=separate.",
+  "kosovo": "Kosovo i Metohija records are stored under country RS with area_code 'kim'; there is no separate country XK.",
   "sources": {
    "geonames": "https://download.geonames.org/export/dump/ (CC BY 4.0)",
    "geonames_postal": "https://download.geonames.org/export/zip/ (CC BY 4.0), RS HR SI MK only",
@@ -23,8 +23,7 @@
    "phone_code": "387",
    "currency_code": "BAM",
    "currency_name": "Marka",
-   "geonames_id": 3277605,
-   "separate_mode_only": false
+   "geonames_id": 3277605
   },
   {
    "code": "RS",
@@ -37,8 +36,7 @@
    "phone_code": "381",
    "currency_code": "RSD",
    "currency_name": "Dinar",
-   "geonames_id": 6290252,
-   "separate_mode_only": false
+   "geonames_id": 6290252
   },
   {
    "code": "HR",
@@ -51,8 +49,7 @@
    "phone_code": "385",
    "currency_code": "EUR",
    "currency_name": "Euro",
-   "geonames_id": 3202326,
-   "separate_mode_only": false
+   "geonames_id": 3202326
   },
   {
    "code": "SI",
@@ -65,8 +62,7 @@
    "phone_code": "386",
    "currency_code": "EUR",
    "currency_name": "Euro",
-   "geonames_id": 3190538,
-   "separate_mode_only": false
+   "geonames_id": 3190538
   },
   {
    "code": "ME",
@@ -79,8 +75,7 @@
    "phone_code": "382",
    "currency_code": "EUR",
    "currency_name": "Euro",
-   "geonames_id": 3194884,
-   "separate_mode_only": false
+   "geonames_id": 3194884
   },
   {
    "code": "MK",
@@ -93,22 +88,7 @@
    "phone_code": "389",
    "currency_code": "MKD",
    "currency_name": "Denar",
-   "geonames_id": 718075,
-   "separate_mode_only": false
-  },
-  {
-   "code": "XK",
-   "iso3": "XKX",
-   "name_sr": "Kosovo",
-   "name_sr_cyrl": "Косово",
-   "name_bs": "Kosovo",
-   "name_hr": "Kosovo",
-   "name_en": "Kosovo",
-   "phone_code": "383",
-   "currency_code": "EUR",
-   "currency_name": "Euro",
-   "geonames_id": 831053,
-   "separate_mode_only": true
+   "geonames_id": 718075
   }
  ],
  "regions": [

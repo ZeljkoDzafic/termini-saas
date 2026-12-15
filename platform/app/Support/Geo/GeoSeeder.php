@@ -28,7 +28,6 @@ class GeoSeeder
                 'code' => $c['code'], 'iso3' => $c['iso3'], 'name_sr' => $c['name_sr'], 'name_sr_cyrl' => $c['name_sr_cyrl'],
                 'name_bs' => $c['name_bs'], 'name_hr' => $c['name_hr'], 'name_en' => $c['name_en'], 'phone_code' => $c['phone_code'],
                 'currency_code' => $c['currency_code'], 'currency_name' => $c['currency_name'], 'geonames_id' => $c['geonames_id'],
-                'separate_mode_only' => (bool) $c['separate_mode_only'],
             ], $data['countries']);
             foreach (array_chunk($countries, self::CHUNK) as $chunk) {
                 DB::table('geo_countries')->upsert($chunk, ['code'], array_keys($chunk[0]));

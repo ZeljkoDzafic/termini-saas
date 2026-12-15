@@ -23,7 +23,7 @@ class GeoModuleTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['geo.kosovo_mode' => 'serbia', 'geo.route.cache_seconds' => 0]);
+        config(['geo.route.cache_seconds' => 0]);
         $this->seedGeoFixture();
     }
 
@@ -99,26 +99,13 @@ class GeoModuleTest extends TestCase
     }
 
     #[Test]
-    public function kosovo_is_part_of_serbia_by_default(): void
+    public function kosovo_is_always_part_of_serbia(): void
     {
         $svc = app(GeoService::class);
         $this->assertContains('Priština', $this->names($svc->searchCities('', 'RS')));
         $this->assertSame([], $svc->searchCities('', 'XK'));
         $this->assertSame(['BA', 'HR', 'RS'], $svc->countries()->pluck('code')->sort()->values()->all());
         $this->assertSame('RS', GeoCity::query()->where('geonames_id', 5)->firstOrFail()->effectiveCountry());
-    }
-
-    #[Test]
-    public function kosovo_mode_separate_moves_the_same_data_to_its_own_country(): void
-    {
-        config(['geo.kosovo_mode' => 'separate']);
-        Cache::flush();
-        $svc = app(GeoService::class);
-        $this->assertNotContains('Priština', $this->names($svc->searchCities('', 'RS')));
-        $this->assertSame(['Priština'], $this->names($svc->searchCities('', 'XK')));
-        $this->assertContains('XK', $svc->countries()->pluck('code')->all());
-        $this->assertSame('XK', GeoCity::query()->where('geonames_id', 5)->firstOrFail()->effectiveCountry());
-        $this->assertSame('RS', DB::table('geo_cities')->where('geonames_id', 5)->value('country_code'), 'data is unchanged by the mode');
     }
 
     #[Test]

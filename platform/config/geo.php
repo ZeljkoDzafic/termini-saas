@@ -5,14 +5,6 @@
  * so an app can override values; app/Support/Geo/GeoServiceProvider merges these as fallback.
  */
 return [
-    /*
-     * How Kosovo i Metohija is presented. This is a political and business decision of the product owner, not a technical one.
-     *   serbia   (default) KiM cities are part of Serbia (country RS, area "kim"); there is no separate country in the lists.
-     *   separate           KiM cities are listed under a separate country "XK"; RS no longer contains them.
-     * The data in the database never changes between modes.
-     */
-    'kosovo_mode' => env('GEO_KOSOVO_MODE', 'serbia'),
-
     /** Locales that should show Cyrillic names (name_cyr), compared case-insensitively with "_" and "-" treated alike. */
     'cyrillic_locales' => ['sr-cyrl', 'sr_cyrl', 'sr-cyr', 'mk'],
 
